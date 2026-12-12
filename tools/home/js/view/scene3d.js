@@ -285,10 +285,10 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
   }
 
   /** Grey pattern of a floor covering (multiplied with the room colour), one texture per kind, kept for
-   * the life of the view: planks for wood, square tiles for tile, large slabs for stone. 256 px = SIZE m. */
+   * the life of the view: planks for wood, square tiles for tile, large slabs for stone, a diagonal chequerboard for checker. 256 px = SIZE m. */
   function pattern(kind) {
     if (patterns[kind]) return patterns[kind];
-    const SIZE = { wood: 1.2, boards: 1.32, tile: 0.6, stone: 1.2 }[kind] || 1;
+    const SIZE = { wood: 1.2, boards: 1.32, tile: 0.6, stone: 1.2, checker: 0.85 }[kind] || 1;
     const c = document.createElement("canvas");
     c.width = c.height = 256;
     const x = c.getContext("2d");
@@ -323,6 +323,16 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
         x.fillStyle = shade(0.3);
         x.fillRect(0, r * hgt, 256, 2);                              // gap between boards
       }
+    } else if (kind === "checker") {
+      // diagonal chequerboard (Dennis's DG bath): every second tile nearly black, grout lines between
+      const img = x.getImageData(0, 0, 256, 256), px = img.data, s2 = 128;
+      for (let v = 0; v < 256; v++) for (let u = 0; u < 256; u++) {
+        const a = u + v, b = u - v + 256, dark = (Math.floor(a / s2) + Math.floor(b / s2)) % 2 === 1;
+        const edge = Math.min(a % s2, s2 - (a % s2), b % s2, s2 - (b % s2)) < 1.2;
+        const g = edge ? 170 : dark ? 34 : 250, i = (v * 256 + u) * 4;
+        px[i] = px[i + 1] = px[i + 2] = g;
+      }
+      x.putImageData(img, 0, 0);
     } else {
       const n = kind === "tile" ? 2 : 3;
       const step = 256 / n;

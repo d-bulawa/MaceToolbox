@@ -62,4 +62,6 @@
 // 0.16.2 Loft bed ladder stringers lean the right way (were mirrored); new furniture kind beanbag.
 // 0.17.0 Outdoor pieces may sit below ground level (z down to −3 m) for a lower garden; the ground
 //        shadow catcher follows the lowest piece.
-export const VERSION = "0.17.0";
+// 0.18.0 Furniture kind slats (acoustic slat panel), low platform bed without headboard, flooring checker
+//        (diagonal black and white tiles).
+export const VERSION = "0.18.0";

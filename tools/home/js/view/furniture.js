@@ -38,7 +38,8 @@ const DEF = {
   lawn: ["#7f9e5a", "#64844a"],         // lint-ok grass
   archdoor: ["#14524a", "#ece6da"],     // lint-ok green door, light stone surround
   fence: ["#3f8a55", "#3f8a55"],        // lint-ok green bars
-  loftbed: ["#f1f0ec", "#f7f7f5"],      // lint-ok white painted pine, mattress
+  loftbed: ["#f1f0ec", "#f7f7f5"],
+  slats: ["#c9a26a", "#26262a"],        // lint-ok oak slats, dark felt      // lint-ok white painted pine, mattress
   cubeshelf: ["#f3f3f1", "#1d1d20"],    // lint-ok white cube shelf, black bins
 };
 const GLASS = 0xbcd3dc;                 // lint-ok
@@ -114,6 +115,12 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         break;
       }
       case "bed": {
+        if (h < 0.6) {                     // low platform bed without a headboard: base (accent) and mattress up to h
+          box(0, 0.12, 0, w - 0.06, 0.24, d - 0.06, acc);
+          box(0, 0.24 + (h - 0.24) / 2, 0, w, h - 0.24, d, col);
+          for (const sx of w > 1.2 ? [-1, 1] : [0]) box(sx * w / 4, h + 0.05, -d / 2 + 0.3, w > 1.2 ? w / 2 - 0.2 : w - 0.2, 0.1, 0.35, mat("#f6f4f0"));   // lint-ok pillows
+          break;
+        }
         box(0, 0.15, 0, w, 0.3, d, acc);
         box(0, 0.38, 0.03, w - 0.08, 0.18, d - 0.1, col);
         box(0, Math.max(0.6, h) / 2, -d / 2 + 0.04, w, Math.max(0.6, h), 0.08, acc);   // headboard at the back (local −z)
@@ -345,6 +352,16 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         add(new THREE.SphereGeometry(0.5, 16, 10), col);
         M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(0, h * 0.5, -d * 0.22), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.35), new THREE.Vector3(w * 0.85, h, d * 0.5)));
         add(new THREE.SphereGeometry(0.5, 16, 10), col);
+        break;
+      }
+      case "slats": {                      // acoustic slat panel on a wall: oak slats (colour) on dark felt (accent), tops in a skyline up to h
+        const pitch = 0.045, n = Math.max(1, Math.round(w / pitch)), step = w / n;
+        for (let i = 0; i < n; i++) {
+          const u = i / n, k = 0.5 + 0.5 * Math.sin(u * 23.7) * Math.cos(u * 9.1 + 1.3), j = ((i * 7919) % 13) / 13;
+          const sh = h * (0.62 + 0.3 * k + 0.08 * j), x = -w / 2 + (i + 0.5) * step;
+          box(x, sh / 2, -d / 2 + 0.005, step, sh, 0.01, acc);
+          box(x, sh / 2, 0.005, step * 0.6, sh, d - 0.01, col);
+        }
         break;
       }
       case "cubeshelf": {                  // cube shelf (33 cm cells, 1.5 cm boards) with bins (accent) in every cell
