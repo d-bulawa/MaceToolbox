@@ -419,7 +419,9 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     // ground shadow catcher and the sun's shadow box follow the house
     const size = Math.max(hb.w, hb.h, 4) * 3;
     ground.scale.set(size, size, 1);
-    ground.position.set(hb.cx, Math.min(0, house.floors[0]?.elevation ?? 0) - SLAB - 0.01, hb.cy);
+    // below the lowest floor or the lowest outdoor piece (a garden that lies lower than the house)
+    const low = Math.min(0, house.floors[0]?.elevation ?? 0, ...house.floors.flatMap((f) => (f.furniture || []).map((x) => f.elevation + Math.min(0, x.z || 0) + SLAB)));
+    ground.position.set(hb.cx, low - SLAB - 0.01, hb.cy);
     sunBox = { cx: hb.cx, cy: hb.cy, lo, hi, r: Math.max(hb.w, hb.h, hi - lo) * 0.9 + 2 };
     applyMood();
     buildLamps();

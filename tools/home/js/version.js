@@ -60,4 +60,6 @@
 // 0.16.1 Furniture kinds loftbed (posts, rails, mattress, ladder at −x on the front) and cubeshelf
 //        (cube grid with bins in the accent colour), for Dennis's kids room.
 // 0.16.2 Loft bed ladder stringers lean the right way (were mirrored); new furniture kind beanbag.
-export const VERSION = "0.16.2";
+// 0.17.0 Outdoor pieces may sit below ground level (z down to −3 m) for a lower garden; the ground
+//        shadow catcher follows the lowest piece.
+export const VERSION = "0.17.0";

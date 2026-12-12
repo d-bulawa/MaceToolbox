@@ -52,7 +52,7 @@ function normalizeFurniture(list) {
     if (!at || !FURNITURE.includes(x?.kind)) return null;
     const o = { id: String(x?.id || `fu${i + 1}`), kind: x.kind, at,
       w: Math.max(0.02, Math.min(12, num(x?.w, 0.6))), d: Math.max(0.01, Math.min(12, num(x?.d, 0.6))), h: Math.max(0.005, Math.min(12, num(x?.h, 0.75))),
-      rot: num(x?.rot, 0), z: Math.max(0, Math.min(4, num(x?.z, 0))) };
+      rot: num(x?.rot, 0), z: Math.max(-3, Math.min(4, num(x?.z, 0))) };   // below 0 only outdoors: a lower garden
     if (hex(x?.color)) o.color = hex(x.color);
     if (hex(x?.accent)) o.accent = hex(x.accent);
     if (Number.isFinite(Number(x?.glass))) o.glass = Math.max(0, Math.min(o.h, Number(x.glass)));   // cabinet: glass part on top (m)
