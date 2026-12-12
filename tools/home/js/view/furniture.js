@@ -165,14 +165,14 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         for (let i = 0; i < n; i++) box(0, (i + 1) * rise - 0.025, d / 2 - (i + 0.5) * run, w - 0.08, 0.05, run + 0.02, col);
         const len = Math.hypot(d, h), ang = Math.atan2(h, d);
         for (const sx of [-1, 1]) {        // stringers along both sides
-          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.03), h / 2 - 0.08, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang), new THREE.Vector3(1, 1, 1)));
+          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.03), h / 2 - 0.08, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -ang), new THREE.Vector3(1, 1, 1)));
           add(new THREE.BoxGeometry(0.05, 0.24, len), acc);
         }
         // handrail rising with the stair on its open side(s), white balusters on every tread
         const white = mat(DEF.railing[0]);
         for (const sx of f.rail === 2 ? [-1, 1] : f.rail ? [f.rail] : []) {
           const x = sx * (w / 2 - 0.03);
-          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(x, h / 2 + 0.9, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang), new THREE.Vector3(1, 1, 1)));
+          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(x, h / 2 + 0.9, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -ang), new THREE.Vector3(1, 1, 1)));
           add(new THREE.BoxGeometry(0.06, 0.06, len), white);
           // balusters end under the rail (rail centre at 0.9 + rise·(i + ½) above tread i's middle)
           const bh = 0.87 - rise / 2;
@@ -334,10 +334,17 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         // ladder: two stringers from the platform's front edge down to the floor 45 cm out, rungs every 28 cm
         const lx = -w / 2 + 0.3, run = 0.45, len = Math.hypot(top, run), ang = Math.atan2(run, top);
         for (const sx of [-1, 1]) {
-          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(lx + sx * 0.2, top / 2, d / 2 + run / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang), new THREE.Vector3(1, 1, 1)));
+          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(lx + sx * 0.2, top / 2, d / 2 + run / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -ang), new THREE.Vector3(1, 1, 1)));
           add(new THREE.BoxGeometry(0.05, len, 0.07), col);
         }
         for (let y = 0.28; y < top - 0.1; y += 0.28) box(lx, y, d / 2 + run * (1 - y / top), 0.4, 0.03, 0.09, col);
+        break;
+      }
+      case "beanbag": {                    // bean bag: soft squashed seat plus a raised back at −z
+        M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(0, h * 0.3, d * 0.06), new THREE.Quaternion(), new THREE.Vector3(w, h * 0.6, d * 0.88)));
+        add(new THREE.SphereGeometry(0.5, 16, 10), col);
+        M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(0, h * 0.5, -d * 0.22), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.35), new THREE.Vector3(w * 0.85, h, d * 0.5)));
+        add(new THREE.SphereGeometry(0.5, 16, 10), col);
         break;
       }
       case "cubeshelf": {                  // cube shelf (33 cm cells, 1.5 cm boards) with bins (accent) in every cell

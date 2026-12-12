@@ -59,4 +59,5 @@
 //        every item. model/storage.js, ui/storage.js.
 // 0.16.1 Furniture kinds loftbed (posts, rails, mattress, ladder at −x on the front) and cubeshelf
 //        (cube grid with bins in the accent colour), for Dennis's kids room.
-export const VERSION = "0.16.1";
+// 0.16.2 Loft bed ladder stringers lean the right way (were mirrored); new furniture kind beanbag.
+export const VERSION = "0.16.2";
