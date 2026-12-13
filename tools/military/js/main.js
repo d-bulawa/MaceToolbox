@@ -6,7 +6,7 @@ import * as S from "./settings.js";
 import { VERSION } from "./version.js";
 import { MODULES, moduleById } from "./registry.js";
 import { createRepo } from "./data/repo.js";
-import { deviceLocal, memoryLocal } from "./data/local.js";
+import { deviceLocal, memoryLocal, deviceTexts, memoryTexts } from "./data/local.js";
 import { httpTransport } from "./data/http.js";
 import { mockTransport } from "./data/mock.js";
 import { TransportError } from "./data/errors.js";
@@ -47,7 +47,7 @@ async function start() {
   const root = document.getElementById("app");
   const routeSubs = new Set();
 
-  let repo = null, homeLink = null, transport = null;
+  let repo = null, homeLink = null, transport = null, texts = null;
   function build() {
     if (MOCK) {
       transport = mockTransport({ state: MOCK_STATE, defaults });
@@ -55,12 +55,14 @@ async function start() {
       const seed = MOCK_STATE === "offline" ? (() => { const kit = sampleKit(Date.now(), defaults); return { kit, base: { version: "1", stamps: stampsOf(kit) }, pending: {}, conflicts: [], lastSync: Date.now() - 3 * 3600e3 }; })() : null;
       repo = createRepo({ local: memoryLocal(seed), transport, defaults });
       homeLink = mockHomeLink({ state: MOCK_STATE });
+      texts = memoryTexts();
     } else {
       const token = S.get("ha-token", "");
       const base = S.get("api-url") || config.apiUrl || defaultApi();
       transport = token ? httpTransport({ base, token }) : { load: async () => { throw new TransportError("unconfigured", "Not connected"); } };
       repo = createRepo({ local: deviceLocal(), transport, defaults });
       homeLink = httpHomeLink({ base: S.get("home-url") || config.homeApiUrl || defaultHome(), token });
+      texts = deviceTexts();
     }
   }
   build();
@@ -71,6 +73,8 @@ async function start() {
     get kit() { return repo.kit; },
     get homeLink() { return homeLink; },
     get transport() { return transport; },
+    /** device cache of the document texts (knowledge base) */
+    get texts() { return texts; },
     route: parseRoute(),
     onRoute(fn) { routeSubs.add(fn); return () => routeSubs.delete(fn); },
     /** Go to a route inside the tool, e.g. app.go("equipment/item/i_1"). */
@@ -79,8 +83,9 @@ async function start() {
     categories: () => [...categories.keys()],
     toast, snack,
     remount: () => mount(),
-    async reconnect() { build(); mount(); await open(); },
-    async wipeDevice() { await deviceLocal().clear?.(); toast(t("The copy on this device was removed.")); await app.reconnect(); },
+    async reconnect() { build(); app.kb = null; mount(); await open(); },
+    kb: null, // knowledge index (modules/knowledge/kb.js), built when first needed
+    async wipeDevice() { await deviceLocal().clear?.(); await deviceTexts().clear?.(); toast(t("The copy on this device was removed.")); await app.reconnect(); },
     /** Runs fn; failures become a toast. Returns fn's result, or undefined after a failure. */
     async act(fn) {
       try { return await fn(); } catch (err) { console.warn(err?.name || "error"); toast(t("Something went wrong: {msg}", { msg: t(err?.message || String(err)) }), { error: true }); return undefined; }

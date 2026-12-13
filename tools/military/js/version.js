@@ -9,4 +9,8 @@
 //        unreadable quantities kept as 1 to check); category guess by the longest hint; demo with the real item list.
 // 0.2.1  The floating add button only shows on phones (on desktop it was an unstyled grey box) and carries its
 //        label ("Add Item", "New Checklist"); more room below the list on phones.
-export const VERSION = "0.2.1";
+// 0.3.0  Stage 2a: module Knowledge. Own uploads (PDF, text, Markdown) with classification check (quarantine,
+//        mandatory "contains no classified information"), text per page via pdf.js, full-text search in the
+//        browser (stems DE/EN, typos and swapped letters, abbreviations both ways), hits with marked text and
+//        page, viewer that opens the page. Komga, notes/bookmarks and offline copies of files come later.
+export const VERSION = "0.3.0";

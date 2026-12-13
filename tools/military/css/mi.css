@@ -93,6 +93,43 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mi-verbadge { position: fixed; right: 12px; bottom: 5px; z-index: 1; font: 500 10px/1 var(--font-sans); letter-spacing: .04em; color: var(--text-2); opacity: .55; pointer-events: none; user-select: none; }
 
 /* ── phone ── */
+/* ---- Knowledge (stage 2) ---- */
+.mi-sectionlabel { margin: var(--space-5) 0 var(--space-3); font: 600 11px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.mi-ksearchrow { position: relative; margin-bottom: var(--space-3); }
+.mi-ksearchico { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); display: grid; color: var(--text-2); pointer-events: none; }
+.mi-ksearchico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mi-ksearch { width: 100%; height: 56px; padding-left: 50px; font-size: 16px; }
+.mi-knowledge .mi-filters { margin-bottom: var(--space-4); }
+.mi-kresults > .mi-meta { margin: var(--space-2) 0; display: block; }
+.mi-hits, .mi-docs, .mi-kfiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.mi-hit { display: grid; gap: 6px; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); color: var(--text); text-decoration: none; }
+.mi-hit:hover, .mi-hit:focus-visible { box-shadow: var(--shadow-pop); }
+.mi-hittitle { font: 600 14px/1.35 var(--font-sans); }
+.mi-hittext { font: 400 14px/1.55 var(--font-sans); color: var(--text-2); }
+.mi-mark { background: var(--accent-soft); color: var(--accent-text); border-radius: 4px; padding: 0 2px; font-weight: 600; }
+.mi-doc { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.mi-docmain { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: var(--space-3); min-height: 52px; color: var(--text); text-decoration: none; }
+.mi-docico { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--accent-text); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mi-doctext { display: grid; gap: 3px; min-width: 0; }
+.mi-doctext b { font: 600 15px/1.35 var(--font-sans); }
+.mi-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.mi-docedit { flex: none; }
+.mi-emptyico { width: 40px; height: 40px; color: var(--text-2); fill: none; stroke: currentColor; stroke-width: 1.6; }
+.mi-kfile { display: grid; gap: 6px; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.mi-kfile:last-child { border-bottom: 0; }
+.mi-kfilehead { display: flex; align-items: center; gap: var(--space-3); }
+.mi-kfilehead .m-input { flex: 1; min-width: 0; }
+.mi-kfilehead b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mi-kfile[data-status="error"] .mi-kfilehead, .mi-kfile[data-status="cancelled"] .mi-kfilehead { opacity: .7; }
+.mi-inline { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 500 14px/1.3 var(--font-sans); }
+.mi-kpager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-3) 0; }
+.mi-kpager .m-btn { min-height: 48px; }
+.mi-kpaper { display: flex; justify-content: center; margin-bottom: var(--space-4); }
+.mi-kcanvas { max-width: 100%; height: auto; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-soft); }
+.mi-ktext { padding: var(--space-4) var(--space-5); }
+.mi-ktext p { margin: 0; font: 400 15px/1.65 var(--font-sans); color: var(--text); white-space: pre-wrap; }
+.mi-ktext .mi-sectionlabel { margin-top: 0; }
+
 @media (max-width: 760px) {
   .mi-verbadge { display: none; }
   .mi-header { padding: 10px 14px; }
@@ -295,3 +332,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* forms: gloves-friendly segments and stepper */
 .mi-form .m-seg button { min-height: 44px; padding: 0 16px; font-size: 13px; }
 .mi-form .mi-stepper { align-self: flex-start; width: max-content; }
+/* Knowledge on phones: the two selects share one row, the search hint stays short */
+@media (max-width: 760px) {
+  .mi-knowledge .mi-filters .m-select { flex: 1 1 calc(50% - var(--space-3)); min-width: 0; }
+  .mi-knowledge .mi-filters .m-seg { height: 44px; }
+}

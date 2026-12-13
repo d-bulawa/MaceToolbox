@@ -5,6 +5,8 @@ import { normalizeKit, normalizeTemplate } from "../model/kit.js";
 import { fromTemplate, setCheck } from "../model/checklist.js";
 import { guessCategory } from "../model/ban.js";
 import { BAN_SET } from "./ban-set.js";
+import { SAMPLE_DOCS } from "./sample-docs.js";
+import { sections } from "../search/text.js";
 
 // rough weights in grams for the demo (invented, by Bezeichnung)
 const WEIGHT = {
@@ -57,7 +59,9 @@ export function sampleKit(now = Date.now(), defaults = {}) {
     I("Kompass", "navigation", 1, "private", "pl_kiste3", 80),
     I("Knieschützer", "protection", 1, "private", "pl_kiste3", 300, { condition: "defective", notes: "Klettverschluss gerissen." }),
   ]);
-  const kit = normalizeKit({ schema: 1, items, places, templates: {}, checklists: {}, files: {} });
+  const docs = Object.fromEntries(SAMPLE_DOCS.map(({ pages, ...d }, i) => [d.id, { ...d, fileId: "", textId: `msample-${i + 1}`, size: pages.join("").length,
+    pages: pages.length, sections: sections(pages).length, emptyPages: 0, noClassified: true, markings: [], addedAt: now - (30 - i) * 864e5 }]));
+  const kit = normalizeKit({ schema: 1, items, places, templates: {}, checklists: {}, docs, files: {} });
   for (const t of defaults.templates || []) kit.templates[t.id] = normalizeTemplate(t);
   const biwak = kit.templates["tpl-biwak"], schiessen = kit.templates["tpl-schulschiessen"];
   if (biwak) {
@@ -70,4 +74,9 @@ export function sampleKit(now = Date.now(), defaults = {}) {
   }
   if (schiessen) kit.checklists.c_demo3 = { ...fromTemplate(kit, schiessen, { title: "Schulschießen", date: day(now, 40) }), id: "c_demo3" };
   return normalizeKit(kit);
+}
+
+/** The texts of the sample documents by text id (what the mock server holds as files). */
+export function sampleTexts() {
+  return Object.fromEntries(SAMPLE_DOCS.map((d, i) => [`msample-${i + 1}`, { v: 1, pages: d.pages }]));
 }

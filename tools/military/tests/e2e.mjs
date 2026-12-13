@@ -39,6 +39,19 @@ async function banPdf(opts, extra = "") {
 }
 
 let nav = 0;
+/** A PDF with pages of text lines (knowledge upload). */
+async function textPdf(pages, name) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const lines of pages) {
+    const page = doc.addPage([595, 842]);
+    lines.forEach((l, i) => page.drawText(l, { x: 50, y: 780 - i * 18, size: 11, font }));
+  }
+  const file = path.join(OUT, name);
+  fs.writeFileSync(file, await doc.save());
+  return file;
+}
+
 const fresh = (q, hash = "") => `${base}?${q}&n=${++nav}${hash}`;
 const fails = [];
 const check = (ok, msg) => { if (!ok) { fails.push(msg); console.error("FAIL", msg); } else console.log("ok  ", msg); };
@@ -182,6 +195,65 @@ try {
   await page.waitForSelector(".mi-irow:not(.mi-ihead)");
   check((await page.innerText(".mi-header")).includes("Ausrüstung"), "German tab names");
   await page.evaluate(() => localStorage.removeItem("np-lang"));
+
+  // knowledge: sample documents, search with typo and abbreviation, viewer, upload with quarantine
+  await page.goto(fresh("mock=1", "#/knowledge"));
+  await page.waitForSelector(".mi-doc");
+  check((await page.locator(".mi-doc").count()) === 3, "knowledge lists the 3 sample documents");
+  await page.fill(".mi-ksearch", "Biawk");
+  await page.waitForSelector(".mi-hit");
+  check((await page.innerText(".mi-hit >> nth=0")).includes("Merkblatt Biwak"), "search with swapped letters finds Biwak");
+  check((await page.locator(".mi-hit .mi-mark").first().innerText()).toLowerCase().includes("biwak"), "hit word is marked");
+  await page.fill(".mi-ksearch", "unterkühlng");
+  await page.waitForSelector(".mi-hit");
+  check((await page.innerText(".mi-hit >> nth=0")).includes("Erste Hilfe"), "typo finds Unterkühlung");
+  await page.screenshot({ path: `${OUT}/14-knowledge-search.png` });
+  await page.locator(".mi-hit").first().click();
+  await page.waitForSelector(".mi-kviewer .mi-ktext");
+  check((await page.innerText(".mi-kpager")).includes("Page 2 of 2"), "hit opens its page in the viewer");
+  check((await page.locator(".mi-ktext .mi-mark").count()) >= 1, "viewer marks the search word");
+  await page.keyboard.press("ArrowLeft");
+  const turned = await page.waitForFunction(() => location.hash.endsWith("/1") && document.querySelector(".mi-kpager")?.innerText.includes("Page 1 of 2"), null, { timeout: 5000 }).then(() => true, () => false);
+  check(turned, "arrow key turns the page");
+  // upload: a PDF, a Markdown file and a marked PDF
+  const okPdf = await textPdf([["Funkgeraet Bedienung (Testdokument)", "Die Antenne wird vor dem Einschalten montiert."], ["Seite zwei: Akku laden und Reservebatterien mitnehmen."]], "funk.pdf");
+  const md = path.join(OUT, "notizen.md"); fs.writeFileSync(md, "# Notizen\n\nDer Spaten gehoert in die Klappspatentasche.\n");
+  const markedDoc = await textPdf([["VS-NUR FUER DEN DIENSTGEBRAUCH", "VS-NfD", "Testinhalt"]], "marked.pdf");
+  await page.goto(fresh("mock=1", "#/knowledge/add"));
+  await page.setInputFiles(".mi-kupload input[type=file]", [okPdf, md, markedDoc]);
+  await page.waitForSelector(".mi-kfiles");
+  check((await page.locator('.mi-kfile[data-status="quarantine"]').count()) === 1, "marked PDF is held back");
+  check((await page.locator('.mi-kfile[data-status="ready"]').count()) === 2, "PDF and Markdown are ready");
+  const add = page.locator(".mi-kupload .mi-endrow .m-btn").last();
+  check(await add.isDisabled(), "add stays disabled until the confirmation");
+  await page.screenshot({ path: `${OUT}/15-knowledge-upload.png`, fullPage: true });
+  await page.check("#mi-knoclass");
+  check((await add.innerText()).includes("Add 2 Documents"), "only the 2 clean files are added");
+  await add.click();
+  await page.waitForSelector(".mi-kupload .m-notice[data-level=ok]");
+  const docs = await page.evaluate(() => Object.values(window.__mi.repo.kit.docs).filter((d) => !d.deleted).map((d) => [d.title, d.kind, d.pages, d.noClassified]));
+  check(docs.length === 5 && docs.every((d) => d[3] === true) && !docs.some((d) => /marked/.test(d[0])), "5 documents, none of them the marked one");
+  await page.goto(fresh("mock=1", "#/knowledge"));
+  await page.waitForSelector(".mi-doc");
+  check((await page.locator(".mi-doc").count()) === 3, "a reload of the mock starts again from the sample");
+  await page.evaluate(() => { location.hash = "#/knowledge/add"; });
+  await page.waitForSelector(".mi-kupload input[type=file]", { state: "attached" });
+  await page.setInputFiles(".mi-kupload input[type=file]", [okPdf]);
+  await page.waitForSelector(".mi-kfiles");
+  await page.check("#mi-knoclass");
+  await page.locator(".mi-kupload .mi-endrow .m-btn").last().click();
+  await page.waitForSelector(".mi-kupload .m-notice[data-level=ok]");
+  await page.evaluate(() => { location.hash = "#/knowledge"; });
+  await page.waitForSelector(".mi-doc");
+  await page.fill(".mi-ksearch", "Reservebatterie");
+  await page.waitForSelector(".mi-hit");
+  check((await page.innerText(".mi-hit >> nth=0")).includes("Page 2"), "the new PDF is searchable at once, with its page");
+  await page.locator(".mi-hit").first().click();
+  await page.waitForSelector(".mi-kcanvas");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/16-knowledge-viewer.png` });
+  check(await page.evaluate(() => document.querySelector(".mi-kcanvas").width > 100), "the PDF page is drawn");
+  await page.fill(".mi-ksearch", "").catch(() => {});
 
   // phone, dark, offline
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

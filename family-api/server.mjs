@@ -136,7 +136,7 @@ const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {})
 
 const emptyTree = () => MEALS ? { schema: 1, recipes: {}, files: {} }
   : HOME ? { schema: 1, v: 1, name: "Home", floors: [], devices: [], files: {} }
-  : MILITARY ? { schema: 1, items: {}, places: {}, templates: {}, checklists: {}, files: {} }
+  : MILITARY ? { schema: 1, items: {}, places: {}, templates: {}, checklists: {}, docs: {}, files: {} }
   : { schema: 1, meta: { homeId: null }, people: {}, unions: {}, files: {} };
 
 // The stored state keeps the document under "tree" for the family, "book" for meals and "house" for home.
@@ -189,7 +189,8 @@ function checkHouse(h, obj) {
 // Shape only; the tool normalizes the rest. Never holds personal data from the BAN (the tool drops it).
 function checkKit(k, obj) {
   if (!obj(k) || k.schema !== 1) throw new HttpError(400, "Not a kit");
-  for (const key of ["items", "places", "templates", "checklists", "files"]) {
+  for (const key of ["items", "places", "templates", "checklists", "docs", "files"]) {
+    if (key === "docs" && k.docs === undefined) continue; // kits from before stage 2
     if (!obj(k[key])) throw new HttpError(400, `Broken ${key}`);
     if (Object.keys(k[key]).length > 20000) throw new HttpError(400, `Too many ${key}`);
     for (const [id, x] of Object.entries(k[key])) if (!obj(x) || x.id !== id) throw new HttpError(400, `Broken ${key} entry`);
@@ -297,8 +298,9 @@ async function authenticate(req) {
 
 // ── files ──
 
-const TYPES = !FAMILY
+const TYPES = !FAMILY && !MILITARY
   ? { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } // recipe photos and plan pictures only
+  // family: documents; military: item photos plus the knowledge base (PDFs, text/Markdown and the extracted text)
   : { "application/pdf": "pdf", "text/plain": "txt", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 function sniff(buf) {

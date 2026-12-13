@@ -12,7 +12,8 @@
 import { addDict } from "./i18n.js";
 import equipment from "./modules/equipment/module.js";
 import checklists from "./modules/checklists/module.js";
+import knowledge from "./modules/knowledge/module.js";
 
-export const MODULES = [equipment, checklists];
+export const MODULES = [equipment, checklists, knowledge];
 for (const m of MODULES) addDict(m.dict);
 export const moduleById = (id) => MODULES.find((m) => m.id === id) || null;

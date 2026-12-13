@@ -2,7 +2,7 @@
 // Same interface as the mock (mock.js), so the sync does not care which one it talks to:
 //   health() → { auth }   whoami() → { name }   load() → { kit, version }
 //   save(kit, version, changes) → version (TransportError "conflict" with .kit/.version on 409)
-//   upload(blob, name) → { id }   fileUrl(id) → object URL
+//   upload(blob, name) → { id }   fileUrl(id) → object URL   fileText(id) → string   fileBytes(id) → Uint8Array
 import { serviceBase } from "../../../shared/net.js";
 import { TransportError } from "./errors.js";
 
@@ -42,6 +42,18 @@ export function httpTransport({ base, token, user = "" }) {
       const r = await call("/api/files", { method: "POST", headers: { "X-File-Name": encodeURIComponent(name) }, body: blob });
       if (!r.ok) throw await fail(r);
       return r.json();
+    },
+    /** The text of a file (the extracted text of a document, JSON). */
+    async fileText(id) {
+      const r = await call(`/api/files/${id}`);
+      if (!r.ok) throw await fail(r);
+      return r.text();
+    },
+    /** The bytes of a file (a document for the viewer). */
+    async fileBytes(id) {
+      const r = await call(`/api/files/${id}`);
+      if (!r.ok) throw await fail(r);
+      return new Uint8Array(await r.arrayBuffer());
     },
     async fileUrl(id) {
       if (urls.has(id)) return urls.get(id);

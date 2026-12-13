@@ -63,9 +63,21 @@ test("If-Match, 409 and shape check", async () => {
   assert.equal((await put({ kit }, v)).status, 200);
 });
 
-test("only images are accepted as files", async () => {
-  const pdf = await fetch(`${base}/api/files`, { method: "POST", body: Buffer.from("%PDF-1.4 test") });
-  assert.equal(pdf.status, 415);
-  const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
-  assert.equal((await fetch(`${base}/api/files`, { method: "POST", body: png })).status, 201);
+test("files: photos, PDFs and text (knowledge base), nothing else", async () => {
+  const post = (body) => fetch(`${base}/api/files`, { method: "POST", body });
+  assert.equal((await post(Buffer.from("%PDF-1.4 test"))).status, 201);
+  assert.equal((await post(Buffer.from(JSON.stringify({ v: 1, pages: ["Seite eins"] })))).status, 201);
+  assert.equal((await post(Buffer.from("89504e470d0a1a0a0000000d49484452", "hex"))).status, 201);
+  assert.equal((await post(Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]))).status, 415, "a zip is refused");
+});
+
+test("a kit with documents is accepted, a broken docs map is not", async () => {
+  const res = await fetch(`${base}/api/kit`);
+  const cur = { kit: await res.json(), version: res.headers.get("etag").replace(/"/g, "") };
+  const kit = { ...cur.kit, docs: { d_1: { id: "d_1", title: "Merkblatt", kind: "md", updatedAt: 1 } } };
+  const ok = await fetch(`${base}/api/kit`, { method: "PUT", headers: { "Content-Type": "application/json", "If-Match": `"${cur.version}"` }, body: JSON.stringify({ kit, changes: [] }) });
+  assert.equal(ok.status, 200, await ok.clone().text());
+  const v = (await ok.json()).version;
+  const bad = await fetch(`${base}/api/kit`, { method: "PUT", headers: { "Content-Type": "application/json", "If-Match": `"${v}"` }, body: JSON.stringify({ kit: { ...kit, docs: { d_1: { id: "other" } } }, changes: [] }) });
+  assert.equal(bad.status, 400);
 });
