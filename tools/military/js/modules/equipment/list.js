@@ -47,7 +47,7 @@ function render(app, root, redraw) {
       catSel,
       seg([["category", t("By Category")], ["place", t("By Place")]], F.group, (v) => { F.group = v; redraw(); }, t("Group By"))),
     items.length ? groups(app, items, today) : empty(app, all.length)),
-  h("button", { type: "button", class: "mi-fab", "aria-label": t("Add Item"), onclick: () => openItem(app, null) }, icon("plus", { cls: "" })));
+  h("button", { type: "button", class: "mi-fab", onclick: () => openItem(app, null) }, icon("plus", { cls: "" }), h("span", {}, t("Add Item"))));
 }
 
 function dueNotice(app, due) {

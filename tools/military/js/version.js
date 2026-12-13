@@ -7,4 +7,6 @@
 //        "missing last time", print).
 // 0.2.0  BAN import for the real layout (ASD-Nr., Ausgabe, losses ignored, sizes taken off the names, OCR fixes,
 //        unreadable quantities kept as 1 to check); category guess by the longest hint; demo with the real item list.
-export const VERSION = "0.2.0";
+// 0.2.1  The floating add button only shows on phones (on desktop it was an unstyled grey box) and carries its
+//        label ("Add Item", "New Checklist"); more room below the list on phones.
+export const VERSION = "0.2.1";

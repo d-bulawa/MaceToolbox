@@ -29,7 +29,7 @@ function render(app, root) {
       h("p", {}, t("Make a checklist for your next exercise from a template. It compares what you need with what you have.")), btn(t("New Checklist"), () => newChecklist(app), { iconName: "plus" })),
     upcoming.length ? section(app, t("Upcoming"), upcoming, today) : null,
     past.length ? section(app, t("Past"), past, today) : null),
-  h("button", { type: "button", class: "mi-fab", "aria-label": t("New Checklist"), onclick: () => newChecklist(app) }, icon("plus", { cls: "" })));
+  h("button", { type: "button", class: "mi-fab", onclick: () => newChecklist(app) }, icon("plus", { cls: "" }), h("span", {}, t("New Checklist"))));
 }
 
 function section(app, title, list, today) {
