@@ -30,4 +30,6 @@ guns-data/
 tools/guns/config.json
 # Mace Home: Grundriss, Planbilder und Geräte (sensibel, Aufbau und Zugänge) und lokale Tool-Konfiguration, nie einchecken
 home-data/
+military-data/
+tools/military/config.json
 tools/home/config.json

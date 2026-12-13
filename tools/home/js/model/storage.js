@@ -3,6 +3,8 @@
 // every operation returns a new house. Kept in the house document (home-api), like the devices.
 //   storage: [{ id, floor, at: [x, y], z (m above the floor), name, kind (STORAGE_KINDS),
 //               items: [{ id, name, category (CATEGORIES), qty (≥ 1), note? }] }]
+//   storagePending: [{ id, name, kind, items, from? }]   (0.19.0) pins created elsewhere (Mace Military) that
+//               have no place on the plan yet; Place Pins → Storage lists them, a tap places one with its id kept.
 
 import { roomAt } from "./house.js";
 import { pointInPolygon } from "./geometry.js";
@@ -57,6 +59,27 @@ export function normalizeStorage(list, floorIds) {
       items: (Array.isArray(p?.items) ? p.items : []).map(normalizeItem).filter(Boolean),
     };
   }).filter(Boolean);
+}
+
+/** Pins waiting to be placed (no floor or position yet). */
+export function normalizePending(list) {
+  return (Array.isArray(list) ? list : []).map((p, i) => {
+    const o = { id: String(p?.id || `sp${i + 1}`), name: str(p?.name) || "", kind: STORAGE_KINDS[p?.kind] ? p.kind : "other",
+      items: (Array.isArray(p?.items) ? p.items : []).map(normalizeItem).filter(Boolean) };
+    if (p?.from) o.from = str(p.from, 40);
+    return o;
+  });
+}
+
+/** Place a waiting pin on the plan: it moves to storage with the same id (other tools refer to it). */
+export function placePending(house, id, floor, at, { z = 1 } = {}) {
+  const p = (house.storagePending || []).find((x) => x.id === id);
+  if (!p) return { house, id: null };
+  const rest = (house.storagePending || []).filter((x) => x.id !== id);
+  const pin = { id: p.id, floor, at: [...at], z, name: p.name, kind: p.kind, items: p.items || [] };
+  const next = { ...house, storage: [...(house.storage || []), pin] };
+  if (rest.length) next.storagePending = rest; else delete next.storagePending;
+  return { house: next, id: p.id };
 }
 
 const withStorage = (house, storage) => ({ ...house, storage });

@@ -22,6 +22,7 @@ SAMPLE = {
  ('Music Player','Playing'):'1', ('Music Player','Paused'):'0', ('Music Player','Players'):'6',
  ('Family Tree','People'):'148', ('Family Tree','Families'):'52', ('Family Tree','Files'):'311',
  ('Meals','Recipes'):'86', ('Meals','Planned'):'4', ('Meals','To buy'):'12',
+ ('Military','Items'):'23', ('Military','Upcoming'):'2', ('Military','Due'):'2',
  ('Money','Accounts'):'3', ('Money','Bookings'):'1240', ('Money','Latest'):'Dec 5',
  ('Games','Titles'):'2061', ('Games','Hours'):'13780', ('Games','Free now'):'2', ('Games','New'):'1',
 }
@@ -31,7 +32,7 @@ e = html.escape
 def href_of(h):
     # Demo ohne echte Adressen: nur die eigenen Tools (relativ) und öffentliche Doku-Links bleiben Links
     h = h or ''
-    if h.startswith(('/tools/family/', '/tools/meals/', '/tools/music-player/', '/tools/library/', '/tools/status/', '/tools/health/', '/tools/pdf-editor/', '/tools/money/', '/tools/guns/', '/tools/home/')): return h[1:]   # diese Tools stehen auf der Seite (Music Player, Library, Status, Health und Guns mit Beispieldaten; PDF Editor im Browser-Modus ohne Backend; Money nur mit selbst erzeugten Beispieldaten; Smart Home = Mace Home nur mit dem selbst gezeichneten Beispielhaus und Mock-HA)
+    if h.startswith(('/tools/family/', '/tools/meals/', '/tools/music-player/', '/tools/library/', '/tools/status/', '/tools/health/', '/tools/pdf-editor/', '/tools/money/', '/tools/guns/', '/tools/home/', '/tools/military/')): return h[1:]   # diese Tools stehen auf der Seite (Music Player, Library, Status, Health und Guns mit Beispieldaten; PDF Editor im Browser-Modus ohne Backend; Money nur mit selbst erzeugten Beispieldaten; Smart Home = Mace Home nur mit dem selbst gezeichneten Beispielhaus und Mock-HA; Military nur mit erfundener Beispielausrüstung)
     if h.startswith('https://gethomepage.dev'): return h
     return '#'
 def card(name, c):

@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.19.0 Neues Tool Mace Military (Karte Military in Lifestyle): Ausrüstung, Lagerorte mit Mace-Home-Pins, BAN-Import, Checklisten je Übung; Mace Home 0.19.0 mit wartenden Lager-Pins
   // 0.18.0 Karte Smart Home öffnet Mace Home (3D-Grundriss mit Home Assistant) und wandert nach Lifestyle; Mace Home in der Demo
   // 0.17.1 Neues Kartenbild für Guns
   // 0.17.0 New tool Mace Guns (stage 1: inventory, ammunition bookings; card hidden by default, not in the demo)
@@ -46,7 +47,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.18.0";
+  const VERSION = "0.19.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -98,6 +99,7 @@
       "Internet":              ["#2FB8C9", "#0B6475"],
       "Family Tree":           ["#D9A05B", "#7A4B1E"],
       "Meals":                 ["#F4A259", "#7C3A12"],
+      "Military":              ["#8A9A4B", "#34431A"],
       "Music Player":          ["#FF9F1C", "#6B2A5C"],
       "Plex":                  ["#F0B21A", "#9A5B00"],
       "Immich":                ["#5B6BE0", "#262F8A"],
@@ -160,10 +162,11 @@
       "Your home as a 3D floor plan, with every device where it is": "Dein Zuhause als 3D-Grundriss, jedes Gerät dort, wo es steht.",
             "Browse the library, build playlists and control playback.": "Bibliothek durchsuchen, Playlists bauen und Wiedergabe steuern.",
       "Family tree with photos, documents and dates.": "Stammbaum mit Fotos, Dokumenten und Daten.",
-      "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen",
+      "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen", "Military": "Militär",
       "Workouts, trained muscle zones and a training coach.": "Trainings, trainierte Muskelzonen und ein Trainingscoach.",
       "Sport shooting: inventory, ammunition, sessions and targets.": "Sportschießen: Bestand, Munition, Termine und Scheiben.",
       "Family recipes with scaling, search and photos.": "Familienrezepte mit Umrechnen, Suche und Fotos.",
+      "Reservist kit, storage places and checklists per exercise.": "Reservistenausrüstung, Lagerorte und Checklisten je Übung.",
       "Statements, spending and recurring costs at a glance.": "Kontoauszüge, Ausgaben und laufende Kosten im Blick.",
       "Edit your HA configuration and dashboards right in the browser.": "HA-Konfiguration und Dashboards direkt im Browser bearbeiten.",
       "Stream movies, shows and videos on any device.": "Filme, Serien und Videos auf jedem Gerät streamen.",
@@ -179,7 +182,7 @@
       "Home": "Zuhause", "Lights on": "Lichter an", "Playing": "Spielt", "Players": "Player",
       "Titles": "Spiele", "Hours": "Stunden", "Free now": "Gratis jetzt",
       "Paused": "Pausiert", "People": "Personen", "Families": "Familien", "Files": "Dateien",
-      "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen",
+      "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen", "Items": "Gegenstände", "Upcoming": "Anstehend", "Due": "Fällig",
       "Latest": "Zuletzt", "Version": "Version", "Update": "Update",
       "Yes": "Ja", "No": "Nein",
       // Wetterlagen des Wetter-Widgets (Open-Meteo, Texte aus Homepages englischer Übersetzung)

@@ -10,7 +10,7 @@ import { toast } from "../ui/popover.js";
 import { wallFrame, labelPoint, bounds, fitView } from "../model/geometry.js";
 import { normalizeHouse } from "../model/house.js";
 import * as E from "./ops.js";
-import { STORAGE_KINDS, addPin, updatePin, deletePin } from "../model/storage.js";
+import { STORAGE_KINDS, addPin, updatePin, deletePin, placePending } from "../model/storage.js";
 import { ICONS, ICON_NAMES, PLACEABLE, domainOf, kindOf, defaultIcon, entityName, groupByArea, roomForArea } from "../ha/entities.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -21,6 +21,7 @@ const HINT = {
   storage: "Tap on the plan where the cupboard, shelf or box is.",
   device: "Pick a Home Assistant entity in the list, then tap where the device is.",
   devicePlace: "Tap on the plan where {name} is.",
+  storagePlace: "Tap on the plan where {name} is.",
 };
 const GRID = 0.05;
 
@@ -33,6 +34,7 @@ export function mountEditor(app, host) {
   const living = () => cur().floors.filter((f) => !f.shell);
   let floorId = app.state.floor !== "all" && app.house.floors.some((f) => f.id === app.state.floor && !f.shell) ? app.state.floor : (app.house.floors.find((f) => !f.shell) || app.house.floors[0])?.id;
   let tool = "select", sel = null, hover = null, preview = null;
+  let waiting = null; // a pin from storagePending chosen to be placed (0.19.0)
   let pick = null, query = "";             // device tool: the entity to place, the list's search text
   let view = { scale: 40, ox: 0, oy: 0 }, fitted = false;
 
@@ -127,14 +129,14 @@ export function mountEditor(app, host) {
       h("button", { type: "button", class: "m-circle", "data-size": "xs", "aria-label": t("Redo"), title: t("Redo"), disabled: !hist.canRedo || null, onclick: redo }, icon("redo", { cls: "" })),
       h("button", { type: "button", class: "m-btn hm-edsave", disabled: !app.dirty || null, onclick: () => app.saveHouse() }, app.dirty ? t("Save") : t("Saved")),
       h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.exitEditor() }, t("Done")));
-    hint.textContent = tool === "device" && pick ? t(HINT.devicePlace, { name: pick.name }) : t(HINT[tool]);
+    hint.textContent = tool === "device" && pick ? t(HINT.devicePlace, { name: pick.name }) : tool === "storage" && waiting ? t(HINT.storagePlace, { name: waiting.name || t(STORAGE_KINDS[waiting.kind].name) }) : t(HINT[tool]);
     clear(bottom,
       h("div", { class: "m-floors", "data-row": "", role: "radiogroup", "aria-label": t("Floor") },
         [...living()].reverse().map((f) => h("button", { type: "button", role: "radio", "aria-checked": String(f.id === floorId), onclick: () => setFloor(f.id) }, t(f.name)))));
   }
 
   function setTool(id) {
-    tool = id; hover = null; pick = null;
+    tool = id; hover = null; pick = null; waiting = null;
     if (id !== "select") sel = null;
     tools(); panel(); draw();
     canvas.dataset.tool = id;
@@ -173,7 +175,7 @@ export function mountEditor(app, host) {
     if (!f) { clear(side, title(t("No Floor Yet")), h("p", { class: "m-hint" }, t("The house has no floors. Load a house file."))); return; }
     if (sel?.type === "device") { const d = cur().devices.find((x) => x.id === sel.id); if (d) return clear(side, devicePanel(f, d)); }
     if (sel?.type === "storage") { const p = (cur().storage || []).find((x) => x.id === sel.id); if (p) return clear(side, storagePanel(f, p)); }
-    if (tool === "storage") return clear(side, title(t("Storage")), h("p", { class: "m-hint" }, t(HINT.storage)));
+    if (tool === "storage") return clear(side, storageToolPanel());
     if (tool === "device") return clear(side, entityPanel(f));
     clear(side, overviewPanel(f));
   }
@@ -182,10 +184,12 @@ export function mountEditor(app, host) {
     const houseFile = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: (e) => importHouse(e.target.files[0], e.target) });
     const n = cur().devices.filter((d) => d.floor === f.id).length;
     const ns = (cur().storage || []).filter((p) => p.floor === f.id).length;
+    const np = (cur().storagePending || []).length;
     return [
       title(t("Place Pins")),
       h("p", { class: "m-hint" }, t("{n} devices on {floor}.", { n, floor: t(f.name) })),
       h("p", { class: "m-hint" }, t("{n} storage places on {floor}.", { n: ns, floor: t(f.name) })),
+      np ? h("div", { class: "m-notice", "data-level": "warn" }, t("{n} storage places from Mace Military are waiting to be placed.", { n: np })) : null,
       h("div", { class: "hm-edrow" }, btn(t("Add Device"), () => setTool("device"), ""), btn(t("Add Storage"), () => setTool("storage"))),
       h("div", { class: "m-sep" }),
       h("div", { class: "m-section-title" }, t("House File")),
@@ -308,7 +312,26 @@ export function mountEditor(app, host) {
     ];
   }
 
+  /** Storage tool: the hint, and the pins created in Mace Military that still need a place (tap one, then the plan). */
+  function storageToolPanel() {
+    const list = cur().storagePending || [];
+    return [
+      title(t("Storage")),
+      h("p", { class: "m-hint" }, waiting ? t(HINT.storagePlace, { name: waiting.name || t(STORAGE_KINDS[waiting.kind].name) }) : t(HINT.storage)),
+      list.length ? h("div", { class: "m-section-title" }, t("Waiting to Be Placed")) : null,
+      list.length ? h("p", { class: "m-hint" }, t("Created in Mace Military. Pick one, then tap where it is.")) : null,
+      ...list.map((p) => h("button", { type: "button", class: "m-btn hm-edwait", "data-variant": waiting?.id === p.id ? null : "ghost", "aria-pressed": String(waiting?.id === p.id),
+        onclick: () => { waiting = waiting?.id === p.id ? null : p; tools(); panel(); } }, p.name || t(STORAGE_KINDS[p.kind].name))),
+    ];
+  }
+
   function placeStorage(p) {
+    if (waiting) {
+      const r = placePending(hist.current, waiting.id, floorId, p, { z: 1 });
+      waiting = null; hover = null;
+      if (r.id) { commit(r.house); sel = { type: "storage", id: r.id }; tool = "select"; canvas.dataset.tool = tool; tools(); panel(); draw(); }
+      return;
+    }
     const r = addPin(hist.current, floorId, p, { kind: "cabinet", z: 1 });
     hover = null;
     commit(r.house); sel = { type: "storage", id: r.id }; tool = "select"; canvas.dataset.tool = tool; tools(); panel(); draw();

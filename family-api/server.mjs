@@ -7,6 +7,8 @@
 //                                     (same routes otherwise; images only, no Immich)
 //   MACE_COLLECTION=home              Mace Home: the house plan at /api/house, HOME_* settings
 //                                     (images only: plan pictures; no Immich, no web import)
+//   MACE_COLLECTION=military          Mace Military: the kit (equipment, storage places, checklist
+//                                     templates, checklists) at /api/kit, MILITARY_* settings (images only)
 //
 //   GET  /api/health                     no auth; { ok, auth, version, immich, emergency }
 //   GET  /api/whoami                     { name }
@@ -42,14 +44,15 @@ import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import net from "node:net";
 
-const COLLECTION = ["meals", "home"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
+const COLLECTION = ["meals", "home", "military"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
 const MEALS = COLLECTION === "meals";
 const HOME = COLLECTION === "home";
+const MILITARY = COLLECTION === "military";
 const FAMILY = COLLECTION === "family";
 const PREFIX = COLLECTION.toUpperCase();
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith(`${PREFIX}_`)).map(([k, v]) => [`FAMILY_${k.slice(PREFIX.length + 1)}`, v]));
 const NAME = `${COLLECTION}-api`;
-const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792 }[COLLECTION]);
+const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792, military: 8793 }[COLLECTION]);
 const DATA = path.resolve(env.FAMILY_DATA_DIR || `./${COLLECTION}-data`);
 const ORIGINS = String(env.FAMILY_ALLOWED_ORIGINS || "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
 const AUTH = ["none", "password", "homeassistant"].includes(env.FAMILY_AUTH) ? env.FAMILY_AUTH : "homeassistant";
@@ -58,7 +61,7 @@ const HA_URL = String(env.FAMILY_HA_URL || "").replace(/\/+$/, "");
 const HA_USERS = String(env.FAMILY_HA_USERS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const IMMICH_URL = !FAMILY ? "" : String(env.FAMILY_IMMICH_URL || "").replace(/\/+$/, "");
 const MAX_FILE = Number(env.FAMILY_MAX_FILE_MB || 20) * 1024 * 1024;
-const MAX_TREE = ({ family: 16, meals: 32, home: 8 })[COLLECTION] * 1024 * 1024;
+const MAX_TREE = ({ family: 16, meals: 32, home: 8, military: 8 })[COLLECTION] * 1024 * 1024;
 const WEB_IMPORT = MEALS && String(env.FAMILY_WEB_IMPORT || "on").toLowerCase() !== "off";
 const VERSION = "1";
 // What differs per collection: the document's route, key in the JSON bodies, file, check and count.
@@ -66,6 +69,7 @@ const DOC = {
   family: { route: "/api/tree", key: "tree", file: "tree.json", user: "x-family-user", fallbackUser: "family", what: "the family tree", count: "people" },
   meals: { route: "/api/recipes", key: "book", file: "recipes.json", user: "x-meals-user", fallbackUser: "meals", what: "the recipes", count: "recipes" },
   home: { route: "/api/house", key: "house", file: "house.json", user: "x-home-user", fallbackUser: "home", what: "the house plan", count: "floors" },
+  military: { route: "/api/kit", key: "kit", file: "kit.json", user: "x-military-user", fallbackUser: "military", what: "the kit", count: "items" },
 }[COLLECTION];
 
 // Started as root with FAMILY_UID (the compose file does this): make the data folder ours,
@@ -132,6 +136,7 @@ const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {})
 
 const emptyTree = () => MEALS ? { schema: 1, recipes: {}, files: {} }
   : HOME ? { schema: 1, v: 1, name: "Home", floors: [], devices: [], files: {} }
+  : MILITARY ? { schema: 1, items: {}, places: {}, templates: {}, checklists: {}, files: {} }
   : { schema: 1, meta: { homeId: null }, people: {}, unions: {}, files: {} };
 
 // The stored state keeps the document under "tree" for the family, "book" for meals and "house" for home.
@@ -147,6 +152,7 @@ function checkTree(t) {
   const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
   if (MEALS) return checkBook(t, obj);
   if (HOME) return checkHouse(t, obj);
+  if (MILITARY) return checkKit(t, obj);
   if (!obj(t) || t.schema !== 1 || !obj(t.people) || !obj(t.unions) || !obj(t.files) || !obj(t.meta)) throw new HttpError(400, "Not a family tree");
   for (const [id, p] of Object.entries(t.people)) if (!obj(p) || p.id !== id) throw new HttpError(400, "Broken person entry");
   for (const [id, u] of Object.entries(t.unions)) if (!obj(u) || u.id !== id || !Array.isArray(u.partners) || !Array.isArray(u.children)) throw new HttpError(400, "Broken relationship entry");
@@ -176,6 +182,19 @@ function checkHouse(h, obj) {
   }
   for (const d of h.devices) if (!obj(d) || typeof d.entity !== "string") throw new HttpError(400, "Broken device entry");
   for (const [id, f] of Object.entries(h.files)) if (!obj(f) || f.id !== id || !/^[a-f0-9]{32}$/.test(id)) throw new HttpError(400, "Broken file entry");
+}
+
+// The kit (Mace Military, model in tools/military/js/model/): maps of entries with id and updatedAt, deleted
+// entries stay as tombstones { id, deleted: true, updatedAt } so the offline sync of other devices sees them.
+// Shape only; the tool normalizes the rest. Never holds personal data from the BAN (the tool drops it).
+function checkKit(k, obj) {
+  if (!obj(k) || k.schema !== 1) throw new HttpError(400, "Not a kit");
+  for (const key of ["items", "places", "templates", "checklists", "files"]) {
+    if (!obj(k[key])) throw new HttpError(400, `Broken ${key}`);
+    if (Object.keys(k[key]).length > 20000) throw new HttpError(400, `Too many ${key}`);
+    for (const [id, x] of Object.entries(k[key])) if (!obj(x) || x.id !== id) throw new HttpError(400, `Broken ${key} entry`);
+  }
+  for (const [id] of Object.entries(k.files)) if (!/^[a-f0-9]{32}$/.test(id)) throw new HttpError(400, "Broken file entry");
 }
 
 /** A change log entry from the client: English summary plus a message code and its values (for translation). */
@@ -466,7 +485,7 @@ async function importRoute(req, res, user) {
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
-  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME ? { collection: COLLECTION } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
+  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME || MILITARY ? { collection: COLLECTION } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
   if (!p.startsWith("/api/")) throw new HttpError(404, "Not found");
   const user = await authenticate(req);
 
@@ -477,6 +496,14 @@ async function handle(req, res) {
     const t = (await loadState()).tree || {};
     const n = (o) => Object.keys(o || {}).length;
     if (FAMILY) return send(res, 200, { people: n(t.people), families: n(t.unions), files: n(t.files) });
+    if (MILITARY) {
+      // counts only: items, checklists from today on, deadlines due within 30 days (or past)
+      const live = (o) => Object.values(o || {}).filter((x) => x && !x.deleted);
+      const today = new Date().toISOString().slice(0, 10);
+      const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+      const due = live(t.items).reduce((s, it) => s + (Array.isArray(it.deadlines) ? it.deadlines.filter((d) => d?.due && String(d.due) <= soon).length : 0), 0);
+      return send(res, 200, { items: live(t.items).length, upcoming: live(t.checklists).filter((c) => String(c.date || "") >= today).length, due });
+    }
     if (HOME) {
       const floors = Array.isArray(t.floors) ? t.floors : [];
       return send(res, 200, { floors: floors.length, rooms: floors.reduce((s, f) => s + (Array.isArray(f?.rooms) ? f.rooms.length : 0), 0), devices: Array.isArray(t.devices) ? t.devices.length : 0 });
@@ -591,7 +618,7 @@ function cors(req, res) {
   res.setHeader("Access-Control-Expose-Headers", "ETag");
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", MEALS ? "Authorization, Content-Type, If-Match, X-File-Name, X-Meals-User" : HOME ? "Authorization, Content-Type, If-Match, X-File-Name, X-Home-User" : "Authorization, Content-Type, If-Match, X-File-Name, X-Family-User, X-Immich-Key, X-Immich-Url");
+    res.setHeader("Access-Control-Allow-Headers", MEALS ? "Authorization, Content-Type, If-Match, X-File-Name, X-Meals-User" : HOME ? "Authorization, Content-Type, If-Match, X-File-Name, X-Home-User" : MILITARY ? "Authorization, Content-Type, If-Match, X-File-Name, X-Military-User" : "Authorization, Content-Type, If-Match, X-File-Name, X-Family-User, X-Immich-Key, X-Immich-Url");
     res.setHeader("Access-Control-Max-Age", "600");
   }
   return true;

@@ -1,0 +1,1076 @@
+{
+ "about": "Starting data of Mace Military: categories (ids are fixed, names are English UI text and translated) and the checklist templates per Vorhaben (user data, German, editable in the tool). Templates are copied into the kit once, on the first start with an empty template list; later changes happen in the tool, not here. Positions: name, category, qty, required, match (lower-case words that suggest inventory items of the same category).",
+ "categories": [
+  [
+   "clothing",
+   "Clothing"
+  ],
+  [
+   "footwear",
+   "Footwear"
+  ],
+  [
+   "headgear",
+   "Helmet and Headgear"
+  ],
+  [
+   "protection",
+   "Eye, Ear and Body Protection"
+  ],
+  [
+   "cbrn",
+   "CBRN Protection"
+  ],
+  [
+   "carry",
+   "Carrying and Packs"
+  ],
+  [
+   "sleep",
+   "Sleeping and Shelter"
+  ],
+  [
+   "food",
+   "Water and Food"
+  ],
+  [
+   "hygiene",
+   "Hygiene and Care"
+  ],
+  [
+   "medical",
+   "First Aid"
+  ],
+  [
+   "light",
+   "Lights and Batteries"
+  ],
+  [
+   "navigation",
+   "Navigation and Notes"
+  ],
+  [
+   "tools",
+   "Tools"
+  ],
+  [
+   "documents",
+   "Documents"
+  ],
+  [
+   "other",
+   "Other"
+  ]
+ ],
+ "abbreviations": {
+  "BAN": "Bekleidungs- und Ausrüstungsnachweis",
+  "KLF": "Körperliche Leistungsfähigkeit",
+  "IGF": "Individuelle Grundfertigkeiten",
+  "RDL": "Reservistendienstleistung",
+  "DVag": "Dienstliche Veranstaltung",
+  "ABC": "Atomar, Biologisch, Chemisch"
+ },
+ "templates": [
+  {
+   "id": "tpl-biwak",
+   "name": "Biwak",
+   "note": "Übernachtung im Feld.",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Rucksack",
+     "category": "carry",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "rucksack"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Schlafsack",
+     "category": "sleep",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schlafsack"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Isomatte",
+     "category": "sleep",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "isomatte",
+      "matte"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Biwaksack",
+     "category": "sleep",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "biwaksack"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Poncho / Nässeschutz",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "poncho",
+      "nässeschutz",
+      "regen"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 2,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Essbesteck und Becher",
+     "category": "food",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "besteck",
+      "becher"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Kocher",
+     "category": "food",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "kocher",
+      "esbit"
+     ]
+    },
+    {
+     "id": "p9",
+     "name": "Stirnlampe",
+     "category": "light",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stirnlampe",
+      "lampe"
+     ]
+    },
+    {
+     "id": "p10",
+     "name": "Ersatzbatterien",
+     "category": "light",
+     "qty": 4,
+     "required": false,
+     "match": [
+      "batterie",
+      "akku"
+     ]
+    },
+    {
+     "id": "p11",
+     "name": "Socken",
+     "category": "clothing",
+     "qty": 3,
+     "required": true,
+     "match": [
+      "socken"
+     ]
+    },
+    {
+     "id": "p12",
+     "name": "Hygieneartikel",
+     "category": "hygiene",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "hygiene",
+      "kulturbeutel",
+      "zahnbürste"
+     ]
+    },
+    {
+     "id": "p13",
+     "name": "Erste-Hilfe-Päckchen",
+     "category": "medical",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "erste-hilfe",
+      "verband",
+      "ifak"
+     ]
+    },
+    {
+     "id": "p14",
+     "name": "Taschenmesser",
+     "category": "tools",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "messer",
+      "multitool"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-klf-igf",
+   "name": "KLF/IGF",
+   "note": "Körperliche Leistungsfähigkeit / Individuelle Grundfertigkeiten.",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Sportbekleidung",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "sport"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Laufschuhe",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "laufschuh",
+      "sportschuh"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Feldanzug",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldanzug",
+      "feldbluse",
+      "feldhose"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Kampfstiefel",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stiefel"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Gefechtshelm",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "helm"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Gehörschutz",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "gehörschutz",
+      "ohrstöpsel"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Schutzbrille",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schutzbrille",
+      "brille"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Handschuhe",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p9",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p10",
+     "name": "Kompass",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "kompass"
+     ]
+    },
+    {
+     "id": "p11",
+     "name": "Notizblock und Stift",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "notiz",
+      "stift",
+      "block"
+     ]
+    },
+    {
+     "id": "p12",
+     "name": "Erste-Hilfe-Päckchen",
+     "category": "medical",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "erste-hilfe",
+      "verband",
+      "ifak"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-schulschiessen",
+   "name": "Schulschießen",
+   "note": "Waffen und Munition stellt die Truppe; hier nur die eigene Ausrüstung.",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Gehörschutz",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "gehörschutz",
+      "ohrstöpsel"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Schutzbrille",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schutzbrille",
+      "brille"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Gefechtshelm",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "helm"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Feldanzug",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldanzug",
+      "feldbluse",
+      "feldhose"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Kampfstiefel",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stiefel"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Handschuhe",
+     "category": "clothing",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Schießbuch",
+     "category": "documents",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "schießbuch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-formaldienst",
+   "name": "Formaldienst",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Dienstanzug",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "dienstanzug"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Barett",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "barett"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Dienstschuhe",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "dienstschuh",
+      "halbschuh"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Schuhputzzeug",
+     "category": "hygiene",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schuhputz",
+      "schuhcreme"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Fusselrolle",
+     "category": "hygiene",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "fussel"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Truppenausweis",
+     "category": "documents",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "ausweis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-wache",
+   "name": "Wache",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Feldanzug",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldanzug",
+      "feldbluse",
+      "feldhose"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Kampfstiefel",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stiefel"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Gefechtshelm",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "helm"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Nässe- und Kälteschutz",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "nässeschutz",
+      "kälteschutz",
+      "poncho",
+      "unterziehjacke"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Handschuhe",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Taschenlampe",
+     "category": "light",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "lampe"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Ersatzbatterien",
+     "category": "light",
+     "qty": 2,
+     "required": true,
+     "match": [
+      "batterie",
+      "akku"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p9",
+     "name": "Uhr",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "uhr"
+     ]
+    },
+    {
+     "id": "p10",
+     "name": "Notizblock und Stift",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "notiz",
+      "stift",
+      "block"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-streife",
+   "name": "Streife",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Feldanzug",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldanzug",
+      "feldbluse",
+      "feldhose"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Kampfstiefel",
+     "category": "footwear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stiefel"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Gefechtshelm",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "helm"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Tragesystem",
+     "category": "carry",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "trage",
+      "koppel",
+      "weste"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 2,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Kompass",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "kompass"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Karte mit Kartenschutzhülle",
+     "category": "navigation",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "karte"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Stirnlampe mit Rotlicht",
+     "category": "light",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stirnlampe",
+      "lampe"
+     ]
+    },
+    {
+     "id": "p9",
+     "name": "Tarnschminke",
+     "category": "hygiene",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "tarnschminke"
+     ]
+    },
+    {
+     "id": "p10",
+     "name": "Handschuhe",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p11",
+     "name": "Erste-Hilfe-Päckchen",
+     "category": "medical",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "erste-hilfe",
+      "verband",
+      "ifak"
+     ]
+    },
+    {
+     "id": "p12",
+     "name": "Nässeschutz",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "nässeschutz",
+      "poncho"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-haeuserkampf",
+   "name": "Häuserkampf",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "Gefechtshelm",
+     "category": "headgear",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "helm"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Schutzbrille",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schutzbrille",
+      "brille"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Gehörschutz",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "gehörschutz",
+      "ohrstöpsel"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "Handschuhe",
+     "category": "clothing",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "Knieschützer",
+     "category": "protection",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "knie"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Ellenbogenschützer",
+     "category": "protection",
+     "qty": 1,
+     "required": false,
+     "match": [
+      "ellenbogen"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Tragesystem",
+     "category": "carry",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "trage",
+      "koppel",
+      "weste"
+     ]
+    },
+    {
+     "id": "p8",
+     "name": "Stirnlampe",
+     "category": "light",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "stirnlampe",
+      "lampe"
+     ]
+    },
+    {
+     "id": "p9",
+     "name": "Feldflasche",
+     "category": "food",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "feldflasche",
+      "trinkflasche"
+     ]
+    },
+    {
+     "id": "p10",
+     "name": "Erste-Hilfe-Päckchen",
+     "category": "medical",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "erste-hilfe",
+      "verband",
+      "ifak"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tpl-abc",
+   "name": "ABC",
+   "positions": [
+    {
+     "id": "p1",
+     "name": "ABC-Schutzmaske",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schutzmaske"
+     ]
+    },
+    {
+     "id": "p2",
+     "name": "Maskenfilter",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "filter"
+     ]
+    },
+    {
+     "id": "p3",
+     "name": "Maskentasche",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "maskentasche"
+     ]
+    },
+    {
+     "id": "p4",
+     "name": "ABC-Schutzanzug",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "schutzanzug",
+      "anzug"
+     ]
+    },
+    {
+     "id": "p5",
+     "name": "ABC-Schutzhandschuhe",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "handschuh"
+     ]
+    },
+    {
+     "id": "p6",
+     "name": "Überstiefel",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "überstiefel"
+     ]
+    },
+    {
+     "id": "p7",
+     "name": "Hautentgiftungsmittel",
+     "category": "cbrn",
+     "qty": 1,
+     "required": true,
+     "match": [
+      "entgiftung"
+     ]
+    }
+   ]
+  }
+ ],
+ "categoryHints": {
+  "footwear": [
+   "stiefel",
+   "schuh",
+   "sandale"
+  ],
+  "headgear": [
+   "helm",
+   "barett",
+   "mütze",
+   "feldmütze",
+   "kopfbedeckung"
+  ],
+  "protection": [
+   "gehörschutz",
+   "schutzbrille",
+   "brille",
+   "knie",
+   "ellenbogen",
+   "schutzweste"
+  ],
+  "cbrn": [
+   "abc",
+   "schutzmaske",
+   "maskenfilter",
+   "überstiefel",
+   "entgiftung"
+  ],
+  "carry": [
+   "rucksack",
+   "trage",
+   "koppel",
+   "tasche",
+   "weste",
+   "packsack"
+  ],
+  "sleep": [
+   "schlafsack",
+   "isomatte",
+   "biwak",
+   "zelt",
+   "plane"
+  ],
+  "food": [
+   "feldflasche",
+   "trinkflasche",
+   "besteck",
+   "becher",
+   "kocher",
+   "essgeschirr"
+  ],
+  "hygiene": [
+   "hygiene",
+   "kulturbeutel",
+   "handtuch",
+   "schuhputz",
+   "tarnschminke"
+  ],
+  "medical": [
+   "verband",
+   "erste-hilfe",
+   "sanität",
+   "ifak"
+  ],
+  "light": [
+   "lampe",
+   "batterie",
+   "akku",
+   "leuchte"
+  ],
+  "navigation": [
+   "kompass",
+   "karte",
+   "notiz",
+   "uhr"
+  ],
+  "tools": [
+   "messer",
+   "werkzeug",
+   "spaten",
+   "multitool"
+  ],
+  "documents": [
+   "ausweis",
+   "buch",
+   "nachweis"
+  ],
+  "clothing": [
+   "anzug",
+   "hose",
+   "jacke",
+   "bluse",
+   "hemd",
+   "shirt",
+   "socke",
+   "unterwäsche",
+   "handschuh",
+   "poncho",
+   "nässeschutz",
+   "pullover",
+   "halstuch"
+  ]
+ }
+}

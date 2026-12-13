@@ -53,3 +53,19 @@ test("search: every word in name, note, category or pin name; accents and case i
   assert.equal(searchItems(house, "Werkzeug", (c) => ({ tools: "Werkzeuge" })[c] || c).length, 1);
   assert.equal(searchItems(house, "nichts").length, 0);
 });
+
+test("pins waiting to be placed (from Mace Military): kept by normalizeHouse, placed with their id", async () => {
+  const { normalizeHouse } = await import("../js/model/house.js");
+  const { placePending } = await import("../js/model/storage.js");
+  const h = normalizeHouse({ floors: [{ id: "og", walls: [], rooms: [], openings: [] }], storagePending: [{ id: "st_x", name: "Kiste 3", kind: "box", from: "military" }, { name: "" , kind: "nope" }] });
+  assert.equal(h.storagePending.length, 2);
+  assert.equal(h.storagePending[1].kind, "other");
+  const r = placePending(h, "st_x", "og", [1, 2]);
+  assert.equal(r.id, "st_x");
+  assert.deepEqual([r.house.storage.at(-1).id, r.house.storage.at(-1).floor, r.house.storage.at(-1).name], ["st_x", "og", "Kiste 3"]);
+  assert.equal(r.house.storagePending.length, 1);
+  assert.equal(placePending(r.house, "missing", "og", [0, 0]).id, null);
+  const done = placePending(r.house, r.house.storagePending[0].id, "og", [0, 0]).house;
+  assert.ok(!("storagePending" in done));
+  assert.ok(!("storagePending" in normalizeHouse({ floors: [] })));
+});

@@ -81,6 +81,30 @@
               label: To buy
               format: number
 
+    # Eigenes Tool Mace Military (tools/military + Container military-api): Werkzeugkasten für den Reservistendienst
+    # (Ausrüstung, Lagerorte, BAN-Import, Checklisten je Übung). Keine Verschlusssachen, keine Personendaten aus dem
+    # BAN. KPIs aus military-api (/api/summary, nur Anzahlen), Token wie bei Family Tree.
+    - Military:
+        icon: mdi-shield-outline
+        href: /tools/military/index.html
+        description: Reservist kit, storage places and checklists per exercise.
+        widget:
+          type: customapi
+          url: "{{HOMEPAGE_VAR_MILITARY_API}}/api/summary"
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_HA_TOKEN}}"
+          refreshInterval: 300000
+          mappings:
+            - field: items
+              label: Items
+              format: number
+            - field: upcoming
+              label: Upcoming
+              format: number
+            - field: due
+              label: Due
+              format: number
+
     # Eigenes Tool Mace Money (tools/money + Container money-api): Kontoauszüge einlesen, kategorisieren,
     # auswerten. Sensible Finanzdaten liegen nur im Backend (./money-data), nie unter tools/.
     - Money:

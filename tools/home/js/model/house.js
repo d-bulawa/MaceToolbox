@@ -20,11 +20,12 @@
 //                       picture's top-left corner), rotation (rad), opacity, ratio?, renderScale? } }],
 //   devices: [{ id, entity, floor, at: [x, y], z (m above the floor), icon, label }],
 //   storage: [{ id, floor, at, z, name, kind, items: [{ id, name, category, qty, note? }] }]   (model/storage.js)
+//   storagePending?: [{ id, name, kind, items }]   pins still to place (created in Mace Military; model/storage.js)
 //   files: { [id]: { id, name, type } }   (plan pictures stored in the backend)
 // }
 // Plan metres, x right, y down. Openings: offset = centre in metres from the wall's point a.
 
-import { normalizeStorage } from "./storage.js";
+import { normalizeStorage, normalizePending } from "./storage.js";
 import { wallFrame, clampOpening, bounds, labelPoint, area, pointInPolygon } from "./geometry.js";
 
 export const MODEL_VERSION = 1;
@@ -87,7 +88,8 @@ export function normalizeHouse(raw) {
   for (const [id, f] of Object.entries(src.files && typeof src.files === "object" ? src.files : {})) {
     if (/^[a-f0-9]{32}$/.test(id) || /^m[\w-]+$/.test(id)) files[id] = { id, name: String(f?.name || "plan"), type: String(f?.type || "") };
   }
-  return { schema: 1, v: MODEL_VERSION, name: String(src.name || "Home"), floors: floors.sort((a, b) => a.elevation - b.elevation), devices, storage: normalizeStorage(src.storage, floorIds), files };
+  const pending = normalizePending(src.storagePending);
+  return { schema: 1, v: MODEL_VERSION, name: String(src.name || "Home"), floors: floors.sort((a, b) => a.elevation - b.elevation), devices, storage: normalizeStorage(src.storage, floorIds), ...(pending.length ? { storagePending: pending } : {}), files };
 }
 
 function normalizeFloor(f, i) {

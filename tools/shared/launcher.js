@@ -18,11 +18,13 @@ const tx = (k) => (TEXT[getLang()] || TEXT.en)[k];
 // Fallback without the dashboard's list: own tools only, relative to this file (works under /<repo>/ too)
 const OWN = [
   ["Family Tree", "Stammbaum", "family", "family-tree"], ["Health", "Gesundheit", "health", "health"],
-  ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"],
+  ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"], ["Military", "Militär", "military", "military"],
   ["Money", "Finanzen", "money", "money"], ["Music Player", "Music Player", "music-player", "music-player"],
   ["PDF Editor", "PDF Editor", "pdf-editor", "pdf-editor"], ["Smart Home", "Smart Home", "home", "smart-home"],
   ["Status", "Status", "status", "status"],
 ];
+// tools whose card image is still an svg placeholder without the name baked in
+const SVG_TILES = new Set(["military"]);
 const here = (p) => new URL(p, import.meta.url).href;
 
 function readApps() {
@@ -32,7 +34,7 @@ function readApps() {
   return {
     dashboard: null,
     items: OWN.map(([name, de, dir, slug]) => ({
-      name, de, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.webp`), titled: true,
+      name, de, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.${SVG_TILES.has(slug) ? "svg" : "webp"}`), titled: !SVG_TILES.has(slug),
     })),
   };
 }

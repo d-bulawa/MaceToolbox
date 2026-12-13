@@ -1,0 +1,209 @@
+// Browser walk-through with ?mock=1 (Playwright, installed globally): list, item sheet, storage places with a
+// new Mace Home pin, exercises badge, BAN import from a generated PDF (and quarantine of a marked one), checklist
+// ticking and weights, templates, offline state. Screenshots to the folder given as the first argument.
+//   node tools/military/tests/e2e.mjs /tmp/mil
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { execSync } from "node:child_process";
+import { PDFDocument, StandardFonts } from "../../pdf-editor/vendor/pdf-lib/pdf-lib.esm.min.js";
+import { synthBan } from "./ban-synth.mjs";
+
+const { chromium } = createRequire(import.meta.url)(path.join(execSync("npm root -g", { encoding: "utf8" }).trim(), "playwright"));
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const OUT = process.argv[2] || "/tmp/military-e2e";
+fs.mkdirSync(OUT, { recursive: true });
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream" });
+  fs.createReadStream(p).pipe(res);
+}).listen(0);
+const base = `http://127.0.0.1:${server.address().port}/tools/military/index.html`;
+
+/** A real PDF from the synthetic BAN pages (text at the same positions). */
+async function banPdf(opts, extra = "") {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const pg of synthBan(opts)) {
+    const page = doc.addPage([595, 842]);
+    for (const it of pg.items) page.drawText(it.str.replace(/[^\x20-\x7e -ÿ]/g, "-"), { x: it.x, y: it.y, size: it.h >= 14 ? 14 : 9, font });
+    if (extra) page.drawText(extra, { x: 200, y: 820, size: 10, font });
+  }
+  const file = path.join(OUT, `ban-${Math.random().toString(36).slice(2)}.pdf`);
+  fs.writeFileSync(file, await doc.save());
+  return file;
+}
+
+let nav = 0;
+const fresh = (q, hash = "") => `${base}?${q}&n=${++nav}${hash}`;
+const fails = [];
+const check = (ok, msg) => { if (!ok) { fails.push(msg); console.error("FAIL", msg); } else console.log("ok  ", msg); };
+
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(`${base}?mock=1`);
+  await page.waitForSelector(".mi-irow:not(.mi-ihead)");
+  await page.waitForFunction(() => document.querySelector(".mi-syncbtn")?.dataset.state === "ok");
+  check(await page.locator(".mi-irow:not(.mi-ihead)").count() >= 20, "inventory list shows the sample items");
+  await page.screenshot({ path: `${OUT}/01-list.png` });
+
+  // search
+  await page.fill(".mi-search", "kiste 3");
+  check(await page.locator(".mi-namebtn", { hasText: "Kompass" }).count() === 1 && await page.locator(".mi-namebtn", { hasText: "Schlafsack" }).count() === 0, "search finds by storage place");
+  check(await page.evaluate(() => document.activeElement?.classList.contains("mi-search")), "search keeps focus while typing");
+  await page.fill(".mi-search", "");
+
+  // exercises badge → add the helmet to the upcoming Biwak
+  const helmRow = page.locator(".mi-irow", { has: page.locator(".mi-namebtn", { hasText: "Gefechtshelm" }) });
+  const before = Number(await helmRow.locator(".mi-exbtn").innerText());
+  await helmRow.locator(".mi-exbtn").click();
+  await page.waitForSelector(".mi-dialog .mi-addex");
+  await page.screenshot({ path: `${OUT}/02-exercises.png` });
+  await page.selectOption(".mi-addex select", { label: await page.locator(".mi-addex option", { hasText: "Biwak Übungsplatz" }).innerText() });
+  await page.click(".mi-addex .m-btn");
+  await page.waitForFunction((n) => [...document.querySelectorAll(".mi-irow")].find((r) => r.textContent.includes("Gefechtshelm"))?.querySelector(".mi-exbtn")?.textContent === String(n + 1), before);
+  check(true, "exercise badge counts up after Add to Exercise");
+
+  // add an item with a new storage place inside "Keller"
+  await page.click(".mi-addbtn");
+  await page.fill(".mi-dialog input[data-autofocus]", "Wärmflasche");
+  await page.click(".mi-dialog .mi-placebox .m-btn");
+  await page.fill(".mi-newplace input", "Kiste 7");
+  await page.click(".mi-newplace .m-btn");
+  await page.waitForFunction(() => document.querySelector(".mi-placebox select option:checked")?.textContent.includes("Kiste 7"));
+  await page.click(".mi-dialog button:has-text('Add Deadline')");
+  await page.fill(".mi-dlrow input[type=date]", "2020-01-01");
+  await page.screenshot({ path: `${OUT}/03-item.png` });
+  await page.click(".mi-dialog button[type=submit]");
+  await page.waitForSelector(".mi-namebtn:has-text('Wärmflasche')");
+  check(await page.locator(".mi-irow", { hasText: "Wärmflasche" }).locator(".mi-warn").count() === 1, "new item with a past deadline is flagged");
+
+  // delete with undo
+  await page.click(".mi-namebtn:has-text('Wärmflasche')");
+  await page.click(".mi-dialog .mi-danger");
+  await page.click(".mi-dialog .mi-danger");
+  await page.waitForSelector(".m-snack.is-on");
+  check(await page.locator(".mi-namebtn:has-text('Wärmflasche')").count() === 0, "delete removes the item");
+  await page.click(".m-snack-btn");
+  await page.waitForSelector(".mi-namebtn:has-text('Wärmflasche')");
+  check(true, "undo brings it back");
+
+  // storage places: link to Mace Home (pick, create)
+  await page.click("button:has-text('Storage Places')");
+  await page.waitForSelector(".mi-tree");
+  check(await page.locator(".mi-homechip").count() === 2, "places linked to Mace Home show a chip");
+  await page.screenshot({ path: `${OUT}/04-places.png` });
+  await page.click(".mi-tree button:has-text('Kiste 7')");
+  await page.click(".mi-dialog button:has-text('Create Pin in Mace Home')");
+  await page.waitForSelector(".mi-refline");
+  check((await page.locator(".mi-refline").innerText()).includes("Kiste 7"), "a new Mace Home pin is created and linked");
+  await page.click(".mi-dialog button[type=submit]");
+  await page.waitForFunction(() => document.querySelectorAll(".mi-homechip").length === 3);
+  check(true, "the place now carries the Mace Home link");
+
+  // BAN import: unknown layout, quarantine, preview, re-import
+  await page.goto(fresh("mock=1", "#/equipment/import"));
+  await page.waitForSelector(".mi-dropbox");
+  const bad = await banPdf({ header: ["Lfd. Nr.", "Gegenstand"], rows: [{ name: "Feldbluse", qty: 2 }] });
+  await page.setInputFiles(".mi-dropbox input[type=file]", bad);
+  await page.waitForSelector(".m-notice[data-level=error]");
+  check((await page.innerText(".m-notice[data-level=error]")).includes("not known"), "unknown layout gives a clear message");
+  await page.click("button:has-text('Try Another File')");
+  const marked = await banPdf({ rows: [{ name: "Feldbluse", qty: 2 }] }, "VS-NfD");
+  await page.setInputFiles(".mi-dropbox input[type=file]", marked);
+  await page.waitForSelector(".mi-import .m-notice[data-level=error]");
+  await page.screenshot({ path: `${OUT}/05-quarantine.png` });
+  check(await page.locator(".mi-li", { hasText: "VS-NfD" }).count() >= 1, "a VS-NfD marking puts the BAN into quarantine");
+  await page.click("button:has-text('Discard')");
+  const good = await banPdf({ rows: [
+    { nsn: "8415-12-000-0001", name: "Feldbluse", size: "52", qty: 2 }, { nsn: "8430-12-000-0003", name: "Kampfstiefel", size: "44", qty: 1 },
+    { name: "Feldflasche", qty: 2 }, { name: "Biwaksack", qty: 1 }] });
+  await page.setInputFiles(".mi-dropbox input[type=file]", good);
+  await page.waitForSelector(".mi-prow:not(.mi-ihead)");
+  await page.screenshot({ path: `${OUT}/06-preview.png`, fullPage: true });
+  const txt = await page.innerText(".mi-ptable");
+  check(!/Mustermann|Obergefreiter|010101|Musterweg/.test(txt), "no personal data in the preview");
+  check(await page.locator(".mi-prow:not(.mi-ihead)").count() === 4, "four rows in the preview");
+  check(await page.locator("button:has-text('Save')").isDisabled(), "save waits for the confirmation");
+  await page.check("#mi-noclass");
+  await page.click("button:has-text('Save')");
+  await page.waitForSelector(".m-notice[data-level=ok]");
+  // same file again: nothing new
+  await page.click("button:has-text('Import Another')");
+  await page.setInputFiles(".mi-dropbox input[type=file]", good);
+  await page.waitForSelector(".mi-prow:not(.mi-ihead)");
+  check((await page.innerText(".mi-import .mi-pane > .mi-meta")).includes("0 new"), "re-import of the same BAN finds nothing new");
+
+  // checklists: tick, weights, missing last time, print layout
+  await page.goto(fresh("mock=1", "#/checklists"));
+  await page.waitForSelector(".mi-clcard");
+  await page.screenshot({ path: `${OUT}/07-checklists.png` });
+  await page.click(".mi-clcard:has-text('Biwak Übungsplatz')");
+  await page.waitForSelector(".mi-checklist");
+  check(await page.locator(".m-tag:has-text('Missing Last Time')").count() === 3, "missing last time hints");
+  check(await page.locator(".mi-checkrow:has-text('Feldflasche') .m-tag:has-text('Too Few')").count() === 1, "too few bottles");
+  const row = page.locator(".mi-checkrow", { hasText: "Isomatte" });
+  await row.click();
+  await page.waitForFunction(() => [...document.querySelectorAll(".mi-checkrow")].find((r) => r.textContent.includes("Isomatte"))?.getAttribute("aria-checked") === "true");
+  check(await page.evaluate(() => document.activeElement?.textContent.includes("Isomatte")), "ticking keeps the focus on the row");
+  await page.screenshot({ path: `${OUT}/08-checklist.png`, fullPage: true });
+  await page.emulateMedia({ media: "print" });
+  await page.screenshot({ path: `${OUT}/09-print.png`, fullPage: true });
+  await page.emulateMedia({ media: "screen" });
+
+  // new checklist from a template
+  await page.goto(fresh("mock=1", "#/checklists"));
+  await page.waitForSelector(".mi-clcard");
+  await page.click(".mi-addbtn");
+  await page.selectOption(".mi-dialog select", "tpl-abc");
+  await page.click(".mi-dialog button[type=submit]");
+  await page.waitForSelector(".mi-checklist");
+  await page.screenshot({ path: `${OUT}/09b-abc.png`, fullPage: true });
+  check(await page.locator(".mi-checkrow:has(.mi-postitle:text-is('Maskenfilter')) .m-tag:has-text('Deadline Passed')").count() === 1, "ABC checklist flags the expired filter");
+
+  // template editor
+  await page.goto(fresh("mock=1", "#/checklists/templates/tpl-biwak"));
+  await page.waitForSelector(".mi-tplrow");
+  await page.screenshot({ path: `${OUT}/10-template.png`, fullPage: true });
+  check(await page.locator(".mi-tplfit[data-zero]").count() >= 1, "template shows positions without stock");
+
+  // German
+  await page.evaluate(() => localStorage.setItem("np-lang", "de"));
+  await page.goto(fresh("mock=1", "#/equipment"));
+  await page.waitForSelector(".mi-irow:not(.mi-ihead)");
+  check((await page.innerText(".mi-header")).includes("Ausrüstung"), "German tab names");
+  await page.evaluate(() => localStorage.removeItem("np-lang"));
+
+  // phone, dark, offline
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const p2 = await phone.newPage();
+  p2.on("pageerror", (e) => errors.push(String(e)));
+  await p2.addInitScript(() => localStorage.setItem("theme-mode", "dark"));
+  await p2.goto(fresh("mock=1&state=offline", "#/checklists/c_demo2"));
+  await p2.waitForSelector(".mi-checklist");
+  await p2.locator(".mi-checkrow", { hasText: "Stirnlampe" }).click();
+  await p2.waitForFunction(() => document.querySelector(".mi-syncbtn")?.dataset.state === "off");
+  check((await p2.getAttribute(".mi-syncbtn", "aria-label")).includes("No connection"), "offline: ticking works and waits for the sync");
+  await p2.screenshot({ path: `${OUT}/11-phone-offline.png` });
+  await p2.goto(fresh("mock=1", "#/equipment"));
+  await p2.waitForSelector(".mi-irow:not(.mi-ihead)");
+  await p2.screenshot({ path: `${OUT}/12-phone-list.png` });
+  await p2.click(".mi-fab");
+  await p2.waitForSelector(".mi-sheetpanel");
+  await p2.screenshot({ path: `${OUT}/13-phone-item.png` });
+  check(errors.length === 0, `no JS errors (${errors.slice(0, 3).join(" | ")})`);
+} finally {
+  await browser.close();
+  server.close();
+}
+if (fails.length) { console.error(`${fails.length} failed`); process.exit(1); }
+console.log("all ok");
