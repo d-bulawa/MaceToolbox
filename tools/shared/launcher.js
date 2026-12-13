@@ -24,7 +24,7 @@ const OWN = [
   ["Status", "Status", "status", "status"],
 ];
 // tools whose card image is still an svg placeholder without the name baked in
-const SVG_TILES = new Set(["military"]);
+const SVG_TILES = new Set([]);
 const here = (p) => new URL(p, import.meta.url).href;
 
 function readApps() {

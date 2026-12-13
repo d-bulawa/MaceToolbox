@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.19.1 Karte Military: eigenes Kartenbild mit eingebautem Titel (military.webp)
   // 0.19.0 Neues Tool Mace Military (Karte Military in Lifestyle): Ausrüstung, Lagerorte mit Mace-Home-Pins, BAN-Import, Checklisten je Übung; Mace Home 0.19.0 mit wartenden Lager-Pins
   // 0.18.0 Karte Smart Home öffnet Mace Home (3D-Grundriss mit Home Assistant) und wandert nach Lifestyle; Mace Home in der Demo
   // 0.17.1 Neues Kartenbild für Guns
@@ -47,7 +48,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.19.0";
+  const VERSION = "0.19.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -131,7 +132,7 @@
       // "Smart Home Code": "vscode",
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
-    titledImages: ["Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status"],
+    titledImages: ["Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status"],
   };
   // ═══ SPRACHE ═══════════════════════════════════════════════════════════════
   // Quelle der Wahrheit ist Englisch: services.yaml / bookmarks.yaml / settings.yaml sind englisch.
