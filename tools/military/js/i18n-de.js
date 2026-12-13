@@ -85,4 +85,10 @@ export const DE = {
   "No token": "Kein Token",
   "Home Assistant rejected the token": "Home Assistant hat das Token abgelehnt",
   "The data was changed elsewhere several times": "Die Daten wurden mehrmals anderswo geändert",
+  // ui/filters.js
+  "Filter": "Filter",
+  "Filter ({n} active)": "Filter ({n} aktiv)",
+  "Remove filter {name}": "Filter {name} entfernen",
+  "Reset": "Zurücksetzen",
+  "Done": "Fertig",
 };

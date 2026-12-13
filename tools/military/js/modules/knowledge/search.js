@@ -6,6 +6,7 @@ import { live } from "../../model/kit.js";
 import { snippet } from "../../search/engine.js";
 import { t, tn, date } from "../../i18n.js";
 import { kb } from "./kb.js";
+import { searchBar, activeChips, openFilters, option } from "../../ui/filters.js";
 
 export const Q = { q: "", doc: "", tag: "", lang: "" };
 
@@ -31,11 +32,23 @@ function render(app, root, base, redraw) {
 
   const search = h("input", { class: "m-input mi-search mi-ksearch", type: "search", value: Q.q, placeholder: t("Search documents"),
     "aria-label": t("Search"), "data-fk": "ksearch", oninput: (e) => { Q.q = e.target.value; redraw(); } });
-  const docSel = h("select", { class: "m-select", "aria-label": t("Document"), "data-fk": "kdoc", onchange: (e) => { Q.doc = e.target.value; redraw(); } },
-    h("option", { value: "" }, t("All Documents")), docs.map((d) => h("option", { value: d.id, selected: Q.doc === d.id || null }, d.title)));
-  const tagSel = tags.length ? h("select", { class: "m-select", "aria-label": t("Tag"), "data-fk": "ktag", onchange: (e) => { Q.tag = e.target.value; redraw(); } },
-    h("option", { value: "" }, t("All Tags")), tags.map((x) => h("option", { value: x, selected: Q.tag === x || null }, x))) : null;
-  const langSeg = seg([["", t("All")], ["de", t("German")], ["en", t("English")]], Q.lang, (v) => { Q.lang = v; redraw(); }, t("Language"));
+  const options = () => [
+    option(t("Document"), h("select", { class: "m-select", "aria-label": t("Document"), onchange: (e) => { Q.doc = e.target.value; redraw(); } },
+      h("option", { value: "" }, t("All Documents")), docs.map((d) => h("option", { value: d.id, selected: Q.doc === d.id || null }, d.title)))),
+    tags.length ? option(t("Tag"), h("select", { class: "m-select", "aria-label": t("Tag"), onchange: (e) => { Q.tag = e.target.value; redraw(); } },
+      h("option", { value: "" }, t("All Tags")), tags.map((x) => h("option", { value: x, selected: Q.tag === x || null }, x)))) : null,
+    option(t("Language"), seg([["", t("All")], ["de", t("German")], ["en", t("English")]], Q.lang, (v) => { Q.lang = v; redraw(); }, t("Language"))),
+  ].filter(Boolean);
+  const active = [
+    Q.doc && byId.has(Q.doc) ? [byId.get(Q.doc).title, () => { Q.doc = ""; redraw(); }] : null,
+    Q.tag ? [Q.tag, () => { Q.tag = ""; redraw(); }] : null,
+    Q.lang ? [t(LANG[Q.lang]), () => { Q.lang = ""; redraw(); }] : null,
+  ];
+  const bar = searchBar({
+    search: h("div", { class: "mi-ksearchrow" }, h("span", { class: "mi-ksearchico", "aria-hidden": "true" }, icon("search", { cls: "" })), search),
+    count: docs.length ? active.filter(Boolean).length : 0,
+    open: () => openFilters({ title: t("Filter"), build: options, onReset: () => { Object.assign(Q, { doc: "", tag: "", lang: "" }); redraw(); } }),
+  });
 
   const status = st.building ? h("p", { class: "m-hint", role: "status" }, h("span", { class: "mi-spinner", "aria-hidden": "true" }), " ", t("Building the search index… {done} of {total}", { done: st.done, total: st.total }))
     : st.errors.size ? h("div", { class: "m-notice", "data-level": "warn" }, h("div", {}, tn(st.errors.size, "The text of {n} document could not be loaded (no connection?). It is left out of the search.", "The texts of {n} documents could not be loaded (no connection?). They are left out of the search."))) : null;
@@ -45,8 +58,7 @@ function render(app, root, base, redraw) {
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Knowledge")),
         h("span", { class: "mi-meta" }, tn(docs.length, "{n} document", "{n} documents"), " · ", tn(base.ix.size(), "{n} section", "{n} sections"))),
       h("div", { class: "mi-acts" }, btn(t("Add Documents"), () => app.go("knowledge/add"), { iconName: "plus", cls: "mi-addbtn" }))),
-    h("div", { class: "mi-ksearchrow" }, h("span", { class: "mi-ksearchico", "aria-hidden": "true" }, icon("search", { cls: "" })), search),
-    docs.length ? h("div", { class: "mi-filters" }, docSel, tagSel, langSeg) : null,
+    bar, activeChips(active),
     status,
     Q.q.trim() ? results(app, base, byId) : library(app, docs),
   ),

@@ -337,3 +337,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .mi-knowledge .mi-filters .m-select { flex: 1 1 calc(50% - var(--space-3)); min-width: 0; }
   .mi-knowledge .mi-filters .m-seg { height: 44px; }
 }
+/* Search row with one Filter button; active filters as chips under it */
+.mi-searchbar { display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
+.mi-searchbar > :first-child { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.mi-searchbar .mi-search:not(.mi-ksearch) { width: 100%; height: 48px; font-size: 15px; }
+.mi-filterbtn { position: relative; flex: none; height: 48px; }
+.mi-ksearchrow + .mi-filterbtn { height: 56px; }
+.mi-filterbtn[data-active] { color: var(--accent-text); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.mi-fchips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.mi-fchips .m-chip { height: 40px; }
+.mi-filtersheet { display: grid; gap: var(--space-4); }
+.mi-filtersheet .m-seg { width: 100%; height: 48px; }
+.mi-filtersheet .m-seg button { flex: 1; }
+.mi-filtersheet .m-select { width: 100%; height: 48px; }
+@media (max-width: 760px) {
+  .mi-filterbtn { width: 56px; height: 56px; padding: 0; justify-content: center; }
+  .mi-filterbtn .mi-filtertext { display: none; }
+  .mi-searchbar .mi-search:not(.mi-ksearch) { height: 56px; font-size: 16px; }
+}

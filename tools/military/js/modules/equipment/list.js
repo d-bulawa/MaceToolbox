@@ -7,6 +7,7 @@ import { t, tn, date } from "../../i18n.js";
 import { keepFocus } from "../../ui/forms.js";
 import { openItem } from "./item-form.js";
 import { openExercises } from "./exercises.js";
+import { searchBar, activeChips, openFilters, option } from "../../ui/filters.js";
 
 // filters survive switching tabs while the page is open
 const F = { q: "", origin: "all", cat: "", group: "category" };
@@ -30,8 +31,20 @@ function render(app, root, redraw) {
   const search = h("input", { class: "m-input mi-search", type: "search", value: F.q, placeholder: t("Search Name, Note, Place"), "aria-label": t("Search"), "data-fk": "search",
     oninput: (e) => { F.q = e.target.value; redraw(); } });
   const cats = app.categories().filter((c) => all.some((x) => x.category === c));
-  const catSel = h("select", { class: "m-select", "aria-label": t("Category"), "data-fk": "cat", onchange: (e) => { F.cat = e.target.value; redraw(); } },
-    h("option", { value: "" }, t("All Categories")), cats.map((c) => h("option", { value: c, selected: F.cat === c || null }, app.catName(c))));
+  const originName = (v) => t((ORIGINS.find(([o]) => o === v) || [v, v])[1]);
+  const options = () => [
+    option(t("Origin"), seg([["all", t("All")], ...ORIGINS.map(([v, l]) => [v, t(l)])], F.origin, (v) => { F.origin = v; redraw(); }, t("Origin"))),
+    option(t("Category"), h("select", { class: "m-select", "aria-label": t("Category"), onchange: (e) => { F.cat = e.target.value; redraw(); } },
+      h("option", { value: "" }, t("All Categories")), cats.map((c) => h("option", { value: c, selected: F.cat === c || null }, app.catName(c))))),
+    option(t("Group By"), seg([["category", t("Category")], ["place", t("Storage Place")]], F.group, (v) => { F.group = v; redraw(); }, t("Group By"))),
+  ];
+  const active = [
+    F.origin !== "all" ? [originName(F.origin), () => { F.origin = "all"; redraw(); }] : null,
+    F.cat ? [app.catName(F.cat), () => { F.cat = ""; redraw(); }] : null,
+    F.group !== "category" ? [t("By Place"), () => { F.group = "category"; redraw(); }] : null,
+  ];
+  const bar = searchBar({ search, count: active.filter(Boolean).length,
+    open: () => openFilters({ title: t("Filter and Group"), build: options, onReset: () => { Object.assign(F, { origin: "all", cat: "", group: "category" }); redraw(); } }) });
 
   clear(root, h("div", { class: "mi-page" },
     h("div", { class: "mi-pagehead" },
@@ -42,10 +55,7 @@ function render(app, root, redraw) {
         btn(t("Import BAN"), () => app.go("equipment/import"), { iconName: "import", variant: "ghost" }),
         btn(t("Add Item"), () => openItem(app, null), { iconName: "plus", cls: "mi-addbtn" }))),
     due.length ? dueNotice(app, due) : null,
-    h("div", { class: "mi-filters" }, search,
-      seg([["all", t("All")], ...ORIGINS.map(([v, l]) => [v, t(l)])], F.origin, (v) => { F.origin = v; redraw(); }, t("Origin")),
-      catSel,
-      seg([["category", t("By Category")], ["place", t("By Place")]], F.group, (v) => { F.group = v; redraw(); }, t("Group By"))),
+    bar, activeChips(active),
     items.length ? groups(app, items, today) : empty(app, all.length)),
   h("button", { type: "button", class: "mi-fab", onclick: () => openItem(app, null) }, icon("plus", { cls: "" }), h("span", {}, t("Add Item"))));
 }

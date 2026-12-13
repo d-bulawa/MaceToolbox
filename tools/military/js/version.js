@@ -13,4 +13,6 @@
 //        mandatory "contains no classified information"), text per page via pdf.js, full-text search in the
 //        browser (stems DE/EN, typos and swapped letters, abbreviations both ways), hits with marked text and
 //        page, viewer that opens the page. Komga, notes/bookmarks and offline copies of files come later.
-export const VERSION = "0.3.0";
+// 0.3.1  Filter and group options behind one Filter button next to the search (sheet; badge with the number of
+//        active filters, chips that clear with a tap), in Equipment and Knowledge: the phone list starts at once.
+export const VERSION = "0.3.1";

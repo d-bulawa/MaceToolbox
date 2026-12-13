@@ -196,6 +196,19 @@ try {
   check((await page.innerText(".mi-header")).includes("Ausrüstung"), "German tab names");
   await page.evaluate(() => localStorage.removeItem("np-lang"));
 
+  // filters live behind one button next to the search (sheet), active ones show as chips
+  await page.goto(fresh("mock=1", "#/equipment"));
+  await page.waitForSelector(".mi-irow:not(.mi-ihead)");
+  check((await page.locator(".mi-page .m-seg").count()) === 0, "no filter controls on the list itself");
+  await page.click(".mi-filterbtn");
+  await page.click('.mi-filtersheet .m-seg button[data-v="private"]');
+  await page.click(".mi-sheetbody .m-btn:has-text('Done')");
+  check((await page.locator(".mi-fchips .m-chip").count()) === 1 && (await page.innerText(".mi-filterbtn .m-badge")) === "1", "one active filter shows as chip and badge");
+  const origins = await page.evaluate(() => [...document.querySelectorAll(".mi-irow:not(.mi-ihead) .m-tag")].map((x) => x.textContent));
+  check(!origins.includes("Issued"), "only private items listed");
+  await page.click(".mi-fchips .m-chip");
+  check((await page.locator(".mi-fchips").count()) === 0, "a tap on the chip clears the filter");
+
   // knowledge: sample documents, search with typo and abbreviation, viewer, upload with quarantine
   await page.goto(fresh("mock=1", "#/knowledge"));
   await page.waitForSelector(".mi-doc");
