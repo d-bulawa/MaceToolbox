@@ -73,8 +73,8 @@ test("target vs. stock: ok, missing, short, expired, defective does not count", 
   const knee = positionStatus(k, P("Knieschützer", "protection", 1, ["knie"]), on);
   assert.ok(knee.missing, "defective knee pads are not counted");
   // explicit links win over the suggestion
-  const helm = live(k.items).find((x) => x.name === "Gefechtshelm");
-  assert.deepEqual(suggestItems(k, { ...P("Irgendwas", "other", 1, ["nichts"]), itemIds: [helm.id] }).map((x) => x.name), ["Gefechtshelm"]);
+  const helm = live(k.items).find((x) => x.name === "Gefechtshelm SK (M (55-56))");
+  assert.deepEqual(suggestItems(k, { ...P("Irgendwas", "other", 1, ["nichts"]), itemIds: [helm.id] }).map((x) => x.name), ["Gefechtshelm SK (M (55-56))"]);
   // without a match list the longer name words are used
   assert.deepEqual(suggestItems(k, { id: "p", name: "Gehörschutz", category: "protection", qty: 1, match: [], itemIds: [] }).map((x) => x.name), ["Gehörschutz"]);
 });
@@ -83,18 +83,18 @@ test("checklist from template: suggested items, ticks, progress, weights", () =>
   const k = kit();
   let cl = fromTemplate(k, k.templates["tpl-biwak"], { title: "Test", date: "2027-04-01" });
   const sack = cl.positions.find((p) => p.name === "Schlafsack");
-  assert.equal(sack.itemIds.length, 1);
+  assert.equal(sack.itemIds.length, 2, "Schlafsack and Schlafsacküberzug");
   assert.deepEqual(progress(cl), { done: 0, total: cl.positions.length, requiredOpen: cl.positions.filter((p) => p.required).length });
   cl = setCheck(cl, sack.id, true, 10);
   assert.equal(progress(cl).done, 1);
   const w = weights(k, cl);
-  assert.equal(w.checked, 1900);
-  assert.ok(w.total > 1900);
+  assert.equal(w.checked, 2100);
+  assert.ok(w.total > 2100);
   assert.ok(w.unknown > 0, "positions without stock have no weight");
   // two bottles needed, one in stock: weight counts what is there
   const bottle = cl.positions.find((p) => p.name === "Feldflasche");
   const c2 = setCheck({ ...cl, checks: {} }, bottle.id, true, 1);
-  assert.equal(weights(k, c2).checked, 250);
+  assert.equal(weights(k, c2).checked, 400);
 });
 
 test("missing last time: unticked positions of the previous checklist of the same template", () => {
@@ -108,7 +108,7 @@ test("missing last time: unticked positions of the previous checklist of the sam
 
 test("exercises of an item, add an item to a checklist once", () => {
   const k = kit();
-  const helm = live(k.items).find((x) => x.name === "Gefechtshelm");
+  const helm = live(k.items).find((x) => x.name === "Gefechtshelm SK (M (55-56))");
   assert.deepEqual(exercisesOf(k, helm.id).map((c) => c.id), ["c_demo3"]);
   const cl = addItemTo(k.checklists.c_demo2, helm);
   const added = cl.positions.at(-1);

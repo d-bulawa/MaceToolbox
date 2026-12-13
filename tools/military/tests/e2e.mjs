@@ -63,14 +63,14 @@ try {
   await page.fill(".mi-search", "");
 
   // exercises badge → add the helmet to the upcoming Biwak
-  const helmRow = page.locator(".mi-irow", { has: page.locator(".mi-namebtn", { hasText: "Gefechtshelm" }) });
+  const helmRow = page.locator(".mi-irow", { has: page.locator(".mi-namebtn", { hasText: "Gefechtshelm SK (M" }) });
   const before = Number(await helmRow.locator(".mi-exbtn").innerText());
   await helmRow.locator(".mi-exbtn").click();
   await page.waitForSelector(".mi-dialog .mi-addex");
   await page.screenshot({ path: `${OUT}/02-exercises.png` });
   await page.selectOption(".mi-addex select", { label: await page.locator(".mi-addex option", { hasText: "Biwak Übungsplatz" }).innerText() });
   await page.click(".mi-addex .m-btn");
-  await page.waitForFunction((n) => [...document.querySelectorAll(".mi-irow")].find((r) => r.textContent.includes("Gefechtshelm"))?.querySelector(".mi-exbtn")?.textContent === String(n + 1), before);
+  await page.waitForFunction((n) => [...document.querySelectorAll(".mi-irow")].find((r) => r.textContent.includes("Gefechtshelm SK (M"))?.querySelector(".mi-exbtn")?.textContent === String(n + 1), before);
   check(true, "exercise badge counts up after Add to Exercise");
 
   // add an item with a new storage place inside "Keller"

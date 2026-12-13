@@ -36,9 +36,9 @@ export function mountImport(app, root) {
   }
   function parse() {
     try {
-      const { rows, skipped } = parseBan(pages);
+      const { rows, skipped, label } = parseBan(pages);
       pages = null; // the text with the personal data is dropped right here
-      set({ step: "preview", proposal: proposeImport(live(app.kit.items), rows), skipped, confirmed: false });
+      set({ step: "preview", proposal: proposeImport(live(app.kit.items), rows), skipped, label, confirmed: false });
     } catch (err) {
       pages = null;
       set({ step: "error", error: err instanceof BanError ? (err.code === "unknown-layout"
@@ -48,7 +48,7 @@ export function mountImport(app, root) {
   }
   async function save() {
     if (!S.confirmed) return app.toast(t("Confirm that the document contains no classified information."), { error: true });
-    const list = applyImport(S.proposal, { makeId: () => newId("i"), hints: app.defaults.categoryHints || {} });
+    const list = applyImport(S.proposal, { makeId: () => newId("i"), hints: app.defaults.categoryHints || {}, label: S.label });
     if (!list.length) { app.toast(t("Nothing to import.")); return set({ step: "pick" }); }
     await app.act(async () => {
       await app.repo.change((k) => { for (const it of list) k.items[it.id] = it; return k; }, `BAN import: ${list.length} items`);
@@ -99,14 +99,16 @@ export function mountImport(app, root) {
     return h("section", { class: "mi-card mi-pane" },
       h("p", { class: "mi-meta" }, tn(P.length, "{n} row read", "{n} rows read"), " · ", tn(count("new"), "{n} new", "{n} new"), " · ", tn(count("same"), "{n} already there", "{n} already there"),
         count("changed") ? ` · ${tn(count("changed"), "{n} with another quantity", "{n} with another quantity")}` : "", count("similar") ? ` · ${tn(count("similar"), "{n} like your own items", "{n} like your own items")}` : ""),
+      P.some((p) => p.unsure) ? h("div", { class: "m-notice", "data-level": "warn" }, h("div", {}, tn(P.filter((p) => p.unsure).length, "The quantity of {n} row could not be read (scanned BAN). It is set to 1: please check it.", "The quantity of {n} rows could not be read (scanned BAN). They are set to 1: please check them."))) : null,
       S.skipped ? h("p", { class: "m-hint" }, tn(S.skipped, "{n} line in the table area was not an item row and was left out.", "{n} lines in the table area were not item rows and were left out.")) : null,
       h("div", { class: "mi-itable mi-ptable", role: "table", "aria-label": t("Preview") },
         h("div", { class: "mi-prow mi-ihead", role: "row" }, ["Name", "Quantity", "Status", "Action"].map((c) => h("span", { role: "columnheader" }, t(c)))),
         P.map((p, i) => h("div", { class: "mi-prow", role: "row", "data-skip": p.action === "skip" ? "" : null },
           h("span", { role: "cell" }, h("input", { class: "m-input", value: p.name, "aria-label": t("Name"), "data-fk": `pn-${i}`, oninput: (e) => { p.name = e.target.value; } }),
-            p.nsn || p.size ? h("span", { class: "mi-meta" }, [p.nsn ? `VersNr ${p.nsn}` : "", p.size ? `${t("Size")} ${p.size}` : ""].filter(Boolean).join(" · ")) : null),
+            p.nsn || p.size ? h("span", { class: "mi-meta" }, [p.nsn ? `${S.label || "VersNr"} ${p.nsn}` : "", p.size ? `${t("Size")} ${p.size}` : ""].filter(Boolean).join(" · ")) : null),
           h("span", { role: "cell" }, h("input", { class: "m-input mi-qtyin", type: "number", min: 1, value: p.qty, "aria-label": t("Quantity"), oninput: (e) => { p.qty = Math.max(1, Math.round(Number(e.target.value) || 1)); } }),
-            p.status === "changed" ? h("span", { class: "mi-meta" }, t("was {n}", { n: p.existing.qty })) : null),
+            p.status === "changed" ? h("span", { class: "mi-meta" }, t("was {n}", { n: p.existing.qty })) : null,
+            p.unsure ? h("span", { class: "mi-meta mi-unsure" }, t("Not readable, please check")) : null),
           h("span", { role: "cell" }, h("span", { class: "m-tag", "data-accent": p.status === "new" ? "" : null }, t(STATUS[p.status]))),
           h("span", { role: "cell" }, selectEl(ACTIONS[p.status].map(([v, l]) => [v, t(l)]), p.action, { "aria-label": t("Action"), onchange: (e) => { p.action = e.target.value; draw(); } }))))),
       h("label", { class: "mi-confirm", for: "mi-noclass" }, confirm, h("span", {}, h("b", {}, t("Contains no classified information")), h("span", { class: "m-hint" }, t("Required. I checked that this BAN carries no classification marking.")))),

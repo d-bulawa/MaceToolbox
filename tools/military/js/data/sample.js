@@ -1,7 +1,22 @@
-// Invented sample kit for ?mock=1 and the public Pages demo. Harmless, made-up items and places; no person,
-// unit, address or real exercise. Templates come from data/defaults.json, checklists are made from them.
+// Sample kit for ?mock=1 and the public Pages demo: the issued items are the standard set of a real BAN (ban-set.js,
+// item list only), places, private items and checklists are invented; no person, unit, address or real exercise.
+// Templates come from data/defaults.json, checklists are made from them.
 import { normalizeKit, normalizeTemplate } from "../model/kit.js";
 import { fromTemplate, setCheck } from "../model/checklist.js";
+import { guessCategory } from "../model/ban.js";
+import { BAN_SET } from "./ban-set.js";
+
+// rough weights in grams for the demo (invented, by Bezeichnung)
+const WEIGHT = {
+  "Feldjacke, 5fb-TD": 900, "Feldhose, 5fb-TD": 600, "Feldbluse, 5fb-TD": 450, "Überjacke, Nässeschutz tarndru": 700, "Überhose, Nässeschutz, tarnd": 500,
+  "Unterziehjacke, Kälteschutz": 650, "Kampfschuhe schwer, Männer, MEINDL": 1900, "Kampfschuhe schwer, Männer, HAIX": 1900, "Kampfschuhe, leicht, Männer, HAIX": 1300,
+  "Gefechtshelm SK": 1400, "Barett Heer, korallenrot": 80, "Schlafsack Allgemein II, komplett": 2100, "Schlafsacküberzug mit Zwangsöffnung": 600,
+  "Zeltbahn mit Zubehör, komplett": 1500, "Rucksack 110 Ltr SNIGEL": 2600, "Daypack z. Rucksack 110 Ltr SNIGEL": 700, "Mehrzweckunterlage pers. Ausrüstung": 450,
+  "Feldflasche m. Trinkbecher": 400, "Essgeschirr (Kochgeschirr)": 500, "Essbesteck, Feld": 120, "Taschenklappkocher, Trockenbrennstoff": 250,
+  "Klappspaten ohne Tragetasche": 1100, "Taschenmesser Einhandöffnung": 110, "Kampfhandschuh, Paar": 150, "Waschzeugbeutel schwarz": 150,
+  "Funktionssocken, schwer, lang": 90, "Funktionssocken, leicht, lang": 70, "Hüftgurt Trageausrüstung": 400, "Schultergurt Trageausrüstung": 350,
+  "Mehrzwecktasche Trageausrüstung": 200, "Feldflaschentasche Trageausrüstung": 150, "Klappspatentasche Trageausrüstung": 150,
+};
 
 const day = (now, n) => new Date(now + n * 864e5).toISOString().slice(0, 10);
 
@@ -16,30 +31,30 @@ export function sampleKit(now = Date.now(), defaults = {}) {
     P("pl_abc", "ABC-Tasche", "bag", "pl_kiste3"),
   ]);
   let n = 0;
-  const I = (name, category, qty, origin, placeId, weight, extra = {}) => { const id = `i_demo${++n}`; return [id, { id, name, category, qty, origin, placeId, weight, condition: "good", deadlines: [], notes: "", photo: "", tags: [], banKey: origin === "issued" ? `name:${name.toLowerCase()}|` : "", ...extra }]; };
+  const I = (name, category, qty, origin, placeId, weight, extra = {}) => { const id = `i_demo${++n}`; return [id, { id, name, category, qty, origin, placeId, weight, condition: "good", deadlines: [], notes: "", photo: "", tags: [], banKey: "", ...extra }]; };
+  // issued: the standard set from the BAN (category from the hints like the import does), stored where it fits
+  const hints = defaults.categoryHints || {};
+  const PLACE = { clothing: "pl_schrank", headgear: "pl_schrank", footwear: "pl_schrank", sleep: "pl_ruck", carry: "pl_ruck", food: "pl_kiste1", hygiene: "pl_kiste1", tools: "pl_kiste3" };
+  const issued = BAN_SET.map(([no, name, size, qty]) => {
+    const category = guessCategory(name, hints);
+    const placeId = /gefechtshelm|fixation/i.test(name) ? "pl_kiste1" : PLACE[category] || "pl_kiste1";
+    return I(size ? `${name} (${size})` : name, category, qty, "issued", placeId, WEIGHT[name] || 0, { banKey: `nsn:${no.toLowerCase()}`, notes: `ASD-Nr. ${no}` });
+  });
   const items = Object.fromEntries([
-    I("Feldanzug", "clothing", 2, "issued", "pl_schrank", 1300),
-    I("Kampfstiefel", "footwear", 1, "issued", "pl_schrank", 1800),
-    I("Gefechtshelm", "headgear", 1, "issued", "pl_kiste1", 1400),
-    I("Barett", "headgear", 1, "issued", "pl_schrank", 80),
-    I("Dienstanzug", "clothing", 1, "issued", "pl_schrank", 1500),
-    I("Schlafsack", "sleep", 1, "issued", "pl_ruck", 1900),
-    I("Isomatte", "sleep", 1, "private", "pl_ruck", 400),
-    I("Poncho", "clothing", 1, "issued", "pl_ruck", 700),
-    I("Feldflasche", "food", 1, "issued", "pl_ruck", 250),
-    I("Essbesteck", "food", 1, "issued", "pl_kiste1", 120),
-    I("Stirnlampe", "light", 1, "private", "pl_ruck", 90, { notes: "Rotlicht-Aufsatz liegt in der Deckeltasche." }),
-    I("Batterien AAA", "light", 4, "private", "pl_kiste1", 12, { deadlines: [{ id: "d1", label: "Haltbarkeit", due: day(now, 21) }] }),
-    I("ABC-Schutzmaske", "cbrn", 1, "issued", "pl_abc", 600),
+    ...issued,
+    // issued by the unit, not on the BAN
+    I("ABC-Schutzmaske", "cbrn", 1, "issued", "pl_abc", 600, { notes: "Ausgabe durch die Einheit, nicht auf der BAN." }),
     I("Maskenfilter", "cbrn", 1, "issued", "pl_abc", 250, { deadlines: [{ id: "d1", label: "Filter tauschen", due: day(now, -40) }] }),
     I("Maskentasche", "cbrn", 1, "issued", "pl_abc", 300),
+    I("Erste-Hilfe-Päckchen", "medical", 1, "issued", "pl_ruck", 100, { deadlines: [{ id: "d1", label: "Verfallsdatum", due: day(now, 400) }] }),
+    // private
+    I("Isomatte", "sleep", 1, "private", "pl_ruck", 400),
+    I("Poncho", "clothing", 1, "private", "pl_ruck", 700),
+    I("Stirnlampe", "light", 1, "private", "pl_ruck", 90, { notes: "Rotlicht-Aufsatz liegt in der Deckeltasche." }),
+    I("Batterien AAA", "light", 4, "private", "pl_kiste1", 12, { deadlines: [{ id: "d1", label: "Haltbarkeit", due: day(now, 21) }] }),
     I("Gehörschutz", "protection", 1, "private", "pl_kiste1", 250),
     I("Schutzbrille", "protection", 1, "private", "pl_kiste1", 60),
-    I("Handschuhe", "clothing", 1, "private", "pl_kiste1", 150),
-    I("Erste-Hilfe-Päckchen", "medical", 1, "issued", "pl_ruck", 100, { deadlines: [{ id: "d1", label: "Verfallsdatum", due: day(now, 400) }] }),
     I("Kompass", "navigation", 1, "private", "pl_kiste3", 80),
-    I("Socken", "clothing", 5, "private", "pl_schrank", 60),
-    I("Taschenmesser", "tools", 1, "private", "pl_kiste3", 110),
     I("Knieschützer", "protection", 1, "private", "pl_kiste3", 300, { condition: "defective", notes: "Klettverschluss gerissen." }),
   ]);
   const kit = normalizeKit({ schema: 1, items, places, templates: {}, checklists: {}, files: {} });

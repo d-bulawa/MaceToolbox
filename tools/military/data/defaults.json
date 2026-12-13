@@ -104,7 +104,8 @@
      "required": true,
      "match": [
       "isomatte",
-      "matte"
+      "matte",
+      "unterlage"
      ]
     },
     {
@@ -203,7 +204,8 @@
      "match": [
       "hygiene",
       "kulturbeutel",
-      "zahnbürste"
+      "zahnbürste",
+      "waschzeug"
      ]
     },
     {
@@ -276,7 +278,8 @@
      "qty": 1,
      "required": true,
      "match": [
-      "stiefel"
+      "stiefel",
+      "kampfschuh"
      ]
     },
     {
@@ -424,7 +427,8 @@
      "qty": 1,
      "required": true,
      "match": [
-      "stiefel"
+      "stiefel",
+      "kampfschuh"
      ]
     },
     {
@@ -471,7 +475,9 @@
      "qty": 1,
      "required": true,
      "match": [
-      "dienstanzug"
+      "dienstanzug",
+      "jacke, heer",
+      "hose, heer"
      ]
     },
     {
@@ -503,7 +509,8 @@
      "required": true,
      "match": [
       "schuhputz",
-      "schuhcreme"
+      "schuhcreme",
+      "putzzeug"
      ]
     },
     {
@@ -551,7 +558,8 @@
      "qty": 1,
      "required": true,
      "match": [
-      "stiefel"
+      "stiefel",
+      "kampfschuh"
      ]
     },
     {
@@ -666,7 +674,8 @@
      "qty": 1,
      "required": true,
      "match": [
-      "stiefel"
+      "stiefel",
+      "kampfschuh"
      ]
     },
     {
@@ -973,15 +982,21 @@
  "categoryHints": {
   "footwear": [
    "stiefel",
-   "schuh",
-   "sandale"
+   "schuhe",
+   "halbschuh",
+   "sportschuh",
+   "sandale",
+   "pantine"
   ],
   "headgear": [
    "helm",
    "barett",
    "mütze",
    "feldmütze",
-   "kopfbedeckung"
+   "kopfbedeckung",
+   "tropenhut",
+   "helmbezug",
+   "fixation"
   ],
   "protection": [
    "gehörschutz",
@@ -1004,14 +1019,24 @@
    "koppel",
    "tasche",
    "weste",
-   "packsack"
+   "packsack",
+   "flaschentasche",
+   "beutel",
+   "riemen",
+   "packliner",
+   "daypack",
+   "transportsack",
+   "gurt",
+   "spatentasche"
   ],
   "sleep": [
    "schlafsack",
    "isomatte",
    "biwak",
    "zelt",
-   "plane"
+   "plane",
+   "unterlage",
+   "schlafsacküberzug"
   ],
   "food": [
    "feldflasche",
@@ -1019,14 +1044,18 @@
    "besteck",
    "becher",
    "kocher",
-   "essgeschirr"
+   "essgeschirr",
+   "klappkocher"
   ],
   "hygiene": [
    "hygiene",
    "kulturbeutel",
    "handtuch",
    "schuhputz",
-   "tarnschminke"
+   "tarnschminke",
+   "taschentuch",
+   "waschzeug",
+   "putzzeug"
   ],
   "medical": [
    "verband",
@@ -1050,7 +1079,9 @@
    "messer",
    "werkzeug",
    "spaten",
-   "multitool"
+   "multitool",
+   "taschenmesser",
+   "klappspaten"
   ],
   "documents": [
    "ausweis",
@@ -1070,7 +1101,16 @@
    "poncho",
    "nässeschutz",
    "pullover",
-   "halstuch"
+   "halstuch",
+   "slip",
+   "trikot",
+   "binder",
+   "mantel",
+   "unterhemd",
+   "unterhose",
+   "schlafanzug",
+   "hosenträger",
+   "hosengürtel"
   ]
  }
 }

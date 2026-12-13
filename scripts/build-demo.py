@@ -22,7 +22,7 @@ SAMPLE = {
  ('Music Player','Playing'):'1', ('Music Player','Paused'):'0', ('Music Player','Players'):'6',
  ('Family Tree','People'):'148', ('Family Tree','Families'):'52', ('Family Tree','Files'):'311',
  ('Meals','Recipes'):'86', ('Meals','Planned'):'4', ('Meals','To buy'):'12',
- ('Military','Items'):'23', ('Military','Upcoming'):'2', ('Military','Due'):'2',
+ ('Military','Items'):'110', ('Military','Upcoming'):'2', ('Military','Due'):'2',
  ('Money','Accounts'):'3', ('Money','Bookings'):'1240', ('Money','Latest'):'Dec 5',
  ('Games','Titles'):'2061', ('Games','Hours'):'13780', ('Games','Free now'):'2', ('Games','New'):'1',
 }

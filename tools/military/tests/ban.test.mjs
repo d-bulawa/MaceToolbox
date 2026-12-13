@@ -76,3 +76,68 @@ test("key and category guess", () => {
   assert.equal(guessCategory("Schlafsack Winter", hints), "sleep");
   assert.equal(guessCategory("Etwas Unbekanntes", hints), "other");
 });
+
+// ---- the real BAN layout (synthetic copy, invented person data) ----
+import { synthRealBan, } from "./ban-synth.mjs";
+import { splitSize, fixItemNo } from "../js/model/ban.js";
+const REAL = [
+  { no: "00060B080", name: "Feldmütze, 5fbTD, 57", size: "57", qty: 1 },
+  { no: "03130A220", name: "Unterziehjacke, Kälteschutz, 7585-9500", size: "7585-9500", qty: 1 },
+  { no: "04840B040", name: "Feldhose, 5fb-TD, 7075-8590", size: "7075-8590", qty: 5, loss: "3 M" },
+  { no: "08070C210", name: "Feldbluse, 5fb-TD, 7585-9095", size: "7585-9095", qty: 3, loss: "1 Alex" },
+  { no: "01010A090", name: "Barett Heer, korallenrot, 58", size: "58", qty: null },
+  { no: "14080C200", name: "Kampfhandschuh, Paar, 9,5", size: "9,5", qty: 1 },
+  { no: "10030E100", name: "Badehose, Gr. 6", size: "GR. 6", qty: 1 },
+  { no: "16760E010", name: "Zeltbahn mit Zubehör,komplett, n.a.", size: "N.A.", qty: 1 },
+  { no: "09510A000", name: "Unterhemd, weiss, ärmellos, ALL SIZE", size: "ALL SIZE", qty: 3 },
+  { no: "48340E030", name: "Gefechtshelm SK, M (55-56)", size: "M (55-56)", qty: 1, barcode: "M-999999" },
+  { no: "48377A030", name: "Helmbezug Gefechtshelm SK 5fbTD, M", size: "M", qty: 1 },
+];
+
+test("real layout: ASD-Nr., Ausgabe as quantity, losses ignored, sizes split off", () => {
+  const { rows, label } = parseBan(synthRealBan({ rows: REAL, perPage: 6 }));
+  assert.equal(label, "ASD-Nr.");
+  assert.equal(rows.length, REAL.length);
+  const by = Object.fromEntries(rows.map((r) => [r.nsn, r]));
+  assert.deepEqual(by["04840B040"], { name: "Feldhose, 5fb-TD", size: "7075-8590", qty: 5, nsn: "04840B040" });
+  assert.equal(by["08070C210"].qty, 3);
+  assert.deepEqual(by["01010A090"], { name: "Barett Heer, korallenrot", size: "58", qty: 1, nsn: "01010A090", unsure: true });
+  assert.equal(by["14080C200"].size, "9,5");
+  assert.deepEqual([by["10030E100"].name, by["10030E100"].size], ["Badehose", "Gr. 6"]);
+  assert.deepEqual([by["16760E010"].name, by["16760E010"].size], ["Zeltbahn mit Zubehör,komplett", ""]);
+  assert.deepEqual([by["09510A000"].name, by["09510A000"].size], ["Unterhemd, weiss, ärmellos", ""]);
+  assert.deepEqual([by["48340E030"].name, by["48340E030"].size], ["Gefechtshelm SK", "M (55-56)"]);
+  const all = JSON.stringify(rows);
+  for (const bad of ["MUSTERMANN", "010101X99999", "Musterkaserne", "M-999999", "III", "bestätige", "Servicestation", "Alex"]) assert.ok(!all.includes(bad), bad);
+});
+
+test("real layout: the proposal carries the unsure quantity, a re-import changes nothing", () => {
+  const { rows, label } = parseBan(synthRealBan({ rows: REAL }));
+  let n = 0;
+  const prop = proposeImport([], rows);
+  assert.ok(prop.find((p) => p.nsn === "01010A090").unsure);
+  const items = applyImport(prop, { makeId: () => `i${++n}`, hints, label });
+  assert.equal(items.find((i) => i.banKey === "nsn:01010a090").notes, "ASD-Nr. 01010A090");
+  assert.ok(proposeImport(items, rows).every((p) => p.status === "same" && p.action === "skip"));
+});
+
+test("splitSize: doubled size cell, OCR dots, no-size words", () => {
+  assert.deepEqual(splitSize("Unterhemd braun kzA 2-Schicht, 52/46 52/46", ""), { name: "Unterhemd braun kzA 2-Schicht", size: "52/46" });
+  assert.deepEqual(splitSize("Jacke, Heer. 182-100", "182-100"), { name: "Jacke, Heer", size: "182-100" });
+  assert.deepEqual(splitSize("Schlafanzug (Hose). ALL SIZE", ""), { name: "Schlafanzug (Hose)", size: "" });
+  assert.deepEqual(splitSize("Feldflasche", "N.A."), { name: "Feldflasche", size: "" });
+});
+
+test("OCR item numbers: a digit in the letter place is read back as the letter", () => {
+  assert.equal(fixItemNo("050308430"), "05030B430");
+  assert.equal(fixItemNo("092600000"), "09260D000");
+  assert.equal(fixItemNo("00060B080"), "00060B080");
+  assert.equal(fixItemNo("8415-12-000-0001"), "8415-12-000-0001");
+});
+
+test("an unreadable quantity does not overwrite the stored one", () => {
+  const rows = [{ name: "Taschentuch", qty: 1, nsn: "10260A000", size: "", unsure: true }];
+  const items = [{ id: "i1", name: "Taschentuch", qty: 8, banKey: "nsn:10260a000" }];
+  const [p] = proposeImport(items, rows);
+  assert.equal(p.status, "changed"); assert.equal(p.action, "skip");
+});

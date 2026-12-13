@@ -5,4 +5,6 @@
 //        Mace Home storage pins, deadlines, photos, BAN import with preview and quarantine of classified
 //        documents), module Checklists (templates per exercise as data, target vs. stock, ticking, weight,
 //        "missing last time", print).
-export const VERSION = "0.1.0";
+// 0.2.0  BAN import for the real layout (ASD-Nr., Ausgabe, losses ignored, sizes taken off the names, OCR fixes,
+//        unreadable quantities kept as 1 to check); category guess by the longest hint; demo with the real item list.
+export const VERSION = "0.2.0";

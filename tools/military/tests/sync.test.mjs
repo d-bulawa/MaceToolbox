@@ -114,7 +114,7 @@ test("repo: remove with Undo, tombstones reach the server", async () => {
   assert.ok(server.peek().kit.items.i_demo2.deleted);
   await repo.restore(removed, "Undo");
   await repo.sync();
-  assert.equal(server.peek().kit.items.i_demo2.name, "Kampfstiefel");
+  assert.equal(server.peek().kit.items.i_demo2.name, "Feldmütze, 5fbTD (57)");
 });
 
 test("repo: starting templates only after a successful sync of an empty kit", async () => {
