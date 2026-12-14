@@ -93,7 +93,7 @@ export function mountOverview(app, root) {
       let content;
       if (!catsTop.length) content = h("p", { class: "m-hint mn-pad" }, t("No expenses in this period."));
       else if (mode.cats === "table") {
-        content = table([t("Category"), t("Amount"), t("Share")], catsAll.map((c) => [name(c.cat), money(c.total, cur), pct(c.share)]), [1, 2]);
+        content = table([t("Category"), t("Amount"), t("Share %")], catsAll.map((c) => [name(c.cat), money(c.total, cur), pct(c.share)]), [1, 2]);
       } else {
         const cls = catsTop.map((c, i) => (c.cat === "__rest" ? "mn-cother" : CLASSES[i]));
         const ring = donut(catsTop, cls, { describe: t("Spending by category, {n} categories. Use the table view for the values.", { n: catsAll.length }), centerTop: money(total, cur), centerBottom: t("Spent") });
