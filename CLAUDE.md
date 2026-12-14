@@ -55,11 +55,11 @@ Every own tool, its state and what it offers to the others. **Exists** = code on
 | Mace Family | `family` | Family Tree · Lifestyle | 0.19.2 | full tool, local mode (IndexedDB) | `family-api` | KPIs `/api/summary`; the `family-api` server itself (collections meals, home, military) | Immich (photos), HA token |
 | Mace Meals | `meals` | Meals · Lifestyle | 0.5.1 | full tool, local mode | `meals-api` | KPIs `/api/summary` | recipe import proxy in `meals-api` |
 | Mace Home | `home` | Smart Home · Lifestyle | 0.19.0 | sample house, mock HA | `home-api` (floor plan sensitive) | **Storage pins** with stable ids (`house.storage`), `house.storagePending` for pins created elsewhere (Military); item search per pin | Home Assistant WebSocket |
-| Mace Military | `military` | Military · Lifestyle | 0.3.1 | sample kit | `military-api` | — | Home storage pins (`storageRef {kind:"home-pin", id}`, `js/home/link.js`); planned: Komga (Library) as Knowledge source, Mace PDF for form filling |
+| Mace Military | `military` | Military · Lifestyle | 0.3.2 | sample kit | `military-api` | — | Home storage pins (`storageRef {kind:"home-pin", id}`, `js/home/link.js`); planned: Komga (Library) as Knowledge source, Mace PDF for form filling |
 | Mace Music | `music-player` | Music Player · Media | 0.8.0 | sample library | `music-api` (profile `music`) | — | Music Assistant (`/ma`), `music-api` (ID3, BPM, AI Sync), HA ratings |
 | Mace Library | `library` | Library · Media | 0.2.1 | mock Komga | none (Komga, profile `komga`) | Komga access pattern; deep links `#/series/<id>`, `#/read/<id>` | Komga |
 | Mace PDF | `pdf-editor` | PDF Editor · Media | 0.2.1 | **fully working** (all in the browser; only Stirling off) | optional Stirling-PDF (profile `pdf`) | Fill and place AcroForm fields, text/image/signature/stamp, combine, page ops, Office→PDF and certificate signing via Stirling; pure modules (`js/model/forms.js`, `js/pdf/*`) and the vendored pdf.js/pdf-lib (copied into Money and Military). No hand-over of a file from another tool yet | Stirling-PDF |
-| Mace Money | `money` | Money · Lifestyle | 0.7.2 | sample data | `money-api` | KPIs `/api/summary` | Paperless-ngx, PayPal/Amazon exports (unverified) |
+| Mace Money | `money` | Money · Lifestyle | 0.7.3 | sample data | `money-api` | KPIs `/api/summary` | Paperless-ngx, PayPal/Amazon exports (unverified) |
 | Mace Guns | `guns` | Guns · Lifestyle (hidden) | 0.6.0 | sample data | `guns-api` | — | — |
 | Mace Health | `health` | Health · Lifestyle | 0.4.1 | mock | planned `health-api` (not built) | .ics export of the coach plan | Garmin (unverified) |
 | Mace Status | `status` | Status · Network & Security | 0.2.2 | mock | none | — | Uptime Kuma, Speedtest Tracker, WUD, AdGuard (unverified) |
