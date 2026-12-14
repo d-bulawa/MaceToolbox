@@ -15,4 +15,8 @@
 //        page, viewer that opens the page. Komga, notes/bookmarks and offline copies of files come later.
 // 0.3.1  Filter and group options behind one Filter button next to the search (sheet; badge with the number of
 //        active filters, chips that clear with a tap), in Equipment and Knowledge: the phone list starts at once.
-export const VERSION = "0.3.1";
+// 0.3.2  Notion tasks: typing in the search no longer runs backwards (keepFocus keeps the caret); in light mode
+//        search fields and notices on the page get the card surface; equipment groups collapse one by one or all
+//        at once (stored per device, a search opens all); sheets keep their button footer visible while only the
+//        content scrolls (also fixes the knowledge Edit sheet, which did not open).
+export const VERSION = "0.3.2";

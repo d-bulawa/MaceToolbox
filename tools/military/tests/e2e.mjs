@@ -82,7 +82,7 @@ try {
   await page.waitForSelector(".mi-dialog .mi-addex");
   await page.screenshot({ path: `${OUT}/02-exercises.png` });
   await page.selectOption(".mi-addex select", { label: await page.locator(".mi-addex option", { hasText: "Biwak Übungsplatz" }).innerText() });
-  await page.click(".mi-addex .m-btn");
+  await page.click(".mi-sheetfoot .m-btn");
   await page.waitForFunction((n) => [...document.querySelectorAll(".mi-irow")].find((r) => r.textContent.includes("Gefechtshelm SK (M"))?.querySelector(".mi-exbtn")?.textContent === String(n + 1), before);
   check(true, "exercise badge counts up after Add to Exercise");
 
@@ -202,12 +202,36 @@ try {
   check((await page.locator(".mi-page .m-seg").count()) === 0, "no filter controls on the list itself");
   await page.click(".mi-filterbtn");
   await page.click('.mi-filtersheet .m-seg button[data-v="private"]');
-  await page.click(".mi-sheetbody .m-btn:has-text('Done')");
+  await page.click(".mi-sheetfoot .m-btn:has-text('Done')");
   check((await page.locator(".mi-fchips .m-chip").count()) === 1 && (await page.innerText(".mi-filterbtn .m-badge")) === "1", "one active filter shows as chip and badge");
   const origins = await page.evaluate(() => [...document.querySelectorAll(".mi-irow:not(.mi-ihead) .m-tag")].map((x) => x.textContent));
   check(!origins.includes("Issued"), "only private items listed");
   await page.click(".mi-fchips .m-chip");
   check((await page.locator(".mi-fchips").count()) === 0, "a tap on the chip clears the filter");
+
+  // typing keeps the caret at the end (Notion bug: "hose" became "esoh")
+  await page.click(".mi-searchbar .mi-search");
+  await page.keyboard.type("hose", { delay: 30 });
+  check((await page.inputValue(".mi-searchbar .mi-search")) === "hose", "typing in the search runs forwards");
+  check((await page.locator(".mi-irow:not(.mi-ihead)").count()) > 0, "typed search finds items");
+  await page.fill(".mi-searchbar .mi-search", "");
+  // groups collapse one by one and all at once; the state survives a reload
+  const groupsN = await page.locator(".mi-group").count();
+  await page.locator(".mi-grouptoggle").first().click();
+  check((await page.locator('.mi-group[data-open="false"]').count()) === 1, "one group collapses");
+  await page.click(".mi-allbtn");
+  check((await page.locator('.mi-group[data-open="false"]').count()) === groupsN, "Collapse All closes every group");
+  await page.reload();
+  await page.waitForSelector(".mi-group");
+  check((await page.locator('.mi-group[data-open="false"]').count()) === groupsN, "collapsed groups survive a reload");
+  await page.click(".mi-allbtn");
+  check((await page.locator('.mi-group[data-open="true"]').count()) === groupsN, "Expand All opens every group");
+  // item sheet: the button footer stays visible, only the content scrolls
+  await page.locator(".mi-namebtn").first().click();
+  await page.waitForSelector(".mi-sheetfoot button[type=submit]");
+  const footIn = await page.evaluate(() => { const f = document.querySelector(".mi-sheetfoot").getBoundingClientRect(); return f.bottom <= innerHeight + 1 && f.top > 0; });
+  check(footIn, "Save stays in view in the item sheet");
+  await page.keyboard.press("Escape");
 
   // knowledge: sample documents, search with typo and abbreviation, viewer, upload with quarantine
   await page.goto(fresh("mock=1", "#/knowledge"));

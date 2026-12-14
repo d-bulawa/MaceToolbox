@@ -139,6 +139,8 @@ export const DE = {
   "All": "Alle",
   "By Place": "Nach Lagerort",
   "Filter and Group": "Filtern und Gruppieren",
+  "Collapse All": "Alle einklappen",
+  "Expand All": "Alle ausklappen",
   "Group By": "Gruppieren nach",
   "passed on {date}": "abgelaufen am {date}",
   "due on {date}": "fällig am {date}",

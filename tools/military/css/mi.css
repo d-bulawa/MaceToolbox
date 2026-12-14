@@ -355,3 +355,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .mi-filterbtn .mi-filtertext { display: none; }
   .mi-searchbar .mi-search:not(.mi-ksearch) { height: 56px; font-size: 16px; }
 }
+/* Light mode: --surface-2 is almost the page colour, so fields and notices that sit right on the page (search,
+   deadline and status notices) vanished (Notion task "Field Fill Color"). There they get the card surface and a
+   hairline; inside cards, sheets and dialogs they keep --surface-2. Dark mode is unchanged. */
+html:not(.dark) :is(.m-input, .m-select, .m-textarea, .m-notice):not(:is(.mi-card, .mi-hit, .mi-doc, .mi-sheetpanel, .m-dialog, .m-sheet) *) {
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-soft);
+}
+html:not(.dark) :is(.m-input, .m-select, .m-textarea):not(:is(.mi-card, .mi-hit, .mi-doc, .mi-sheetpanel, .m-dialog, .m-sheet) *):focus {
+  box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-soft);
+}
+/* Collapsible groups: the whole title row is the toggle (48 px, gloves); "Collapse All / Expand All" above */
+.mi-grouptools { display: flex; justify-content: flex-end; margin-bottom: calc(-1 * var(--space-2)); }
+.mi-allbtn svg, .mi-chev { transition: transform .15s ease; }
+.mi-allbtn.mi-up svg { transform: rotate(180deg); }
+.mi-grouptitle { margin: 0; }
+.mi-grouptoggle { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.mi-grouptoggle:disabled { cursor: default; }
+.mi-grouptoggle .mi-gname { flex: 1; }
+.mi-chev { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mi-group[data-open="false"] .mi-chev { transform: rotate(-90deg); }
+.mi-group[data-open="true"] .mi-grouptitle { margin-bottom: 4px; }
+.mi-grouptoggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-sm); }
+/* Sheets and dialogs: header and button footer stay, only the content between them scrolls */
+.mi-sheetbody { flex: 1 1 auto; min-height: 0; }
+.mi-sheetfoot { flex: none; padding: var(--space-3) var(--space-6) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+.mi-sheetfoot .mi-endrow { padding: 0; }
+.mi-sheetpanel .mi-sheetfoot { padding: var(--space-3) var(--space-5) var(--space-4); border-radius: 0; }
+.mi-sheetpanel .mi-sheetbody, .mi-dialog .mi-sheetbody { padding-bottom: var(--space-4); }

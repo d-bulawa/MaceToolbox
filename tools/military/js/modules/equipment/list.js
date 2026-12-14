@@ -8,6 +8,11 @@ import { keepFocus } from "../../ui/forms.js";
 import { openItem } from "./item-form.js";
 import { openExercises } from "./exercises.js";
 import { searchBar, activeChips, openFilters, option } from "../../ui/filters.js";
+import * as settings from "../../settings.js";
+
+// collapsed groups (Notion task "Collapsible Categories"), per device: "category:<id>" / "place:<id>"
+const collapsed = new Set((() => { try { return JSON.parse(settings.get("collapsed", "[]")); } catch { return []; } })());
+const saveCollapsed = () => settings.set("collapsed", collapsed.size ? JSON.stringify([...collapsed]) : "");
 
 // filters survive switching tabs while the page is open
 const F = { q: "", origin: "all", cat: "", group: "category" };
@@ -56,7 +61,7 @@ function render(app, root, redraw) {
         btn(t("Add Item"), () => openItem(app, null), { iconName: "plus", cls: "mi-addbtn" }))),
     due.length ? dueNotice(app, due) : null,
     bar, activeChips(active),
-    items.length ? groups(app, items, today) : empty(app, all.length)),
+    items.length ? groups(app, items, today, redraw) : empty(app, all.length)),
   h("button", { type: "button", class: "mi-fab", onclick: () => openItem(app, null) }, icon("plus", { cls: "" }), h("span", {}, t("Add Item"))));
 }
 
@@ -69,7 +74,7 @@ function dueNotice(app, due) {
       h("ul", { class: "mi-duelist" }, due.slice(0, 4).map(line)), due.length > 4 ? h("span", { class: "mi-meta" }, tn(due.length - 4, "and {n} more", "and {n} more")) : null));
 }
 
-function groups(app, items, today) {
+function groups(app, items, today, redraw) {
   const kit = app.kit;
   const map = new Map();
   for (const it of items) {
@@ -78,15 +83,27 @@ function groups(app, items, today) {
     map.get(key).push(it);
   }
   const order = F.group === "place" ? [...map.keys()].sort((a, b) => (a ? kit.places[a].name : "~").localeCompare(b ? kit.places[b].name : "~")) : app.categories().filter((c) => map.has(c)).concat([...map.keys()].filter((c) => !app.categories().includes(c)));
-  return h("div", { class: "mi-groups" }, order.map((key) => {
-    const list = map.get(key).sort((a, b) => a.name.localeCompare(b.name));
-    const title = F.group === "place" ? (key ? kit.places[key].name : t("No Storage Place")) : app.catName(key);
-    return h("section", { class: "mi-card mi-group" },
-      h("h3", { class: "m-section-title mi-grouptitle" }, title, h("span", { class: "mi-count" }, String(list.length))),
-      h("div", { class: "mi-itable", role: "table", "aria-label": title },
-        h("div", { class: "mi-irow mi-ihead", role: "row" }, ["Name", "Quantity", "Storage", "Exercises"].map((c) => h("span", { role: "columnheader" }, t(c)))),
-        list.map((it) => row(app, it, today))));
-  }));
+  // a search shows every hit, so it opens all groups without changing what is stored
+  const searching = !!F.q.trim();
+  const ck = (key) => `${F.group}:${key}`;
+  const allClosed = order.every((key) => collapsed.has(ck(key)));
+  const toggleAll = () => { for (const key of order) allClosed ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
+  return h("div", { class: "mi-groups" },
+    searching ? null : h("div", { class: "mi-grouptools" },
+      btn(allClosed ? t("Expand All") : t("Collapse All"), toggleAll, { iconName: "down", variant: "ghost", cls: `mi-small mi-allbtn${allClosed ? "" : " mi-up"}` })),
+    order.map((key) => {
+      const list = map.get(key).sort((a, b) => a.name.localeCompare(b.name));
+      const title = F.group === "place" ? (key ? kit.places[key].name : t("No Storage Place")) : app.catName(key);
+      const open = searching || !collapsed.has(ck(key));
+      const toggle = () => { collapsed.has(ck(key)) ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
+      return h("section", { class: "mi-card mi-group", "data-open": open ? "true" : "false" },
+        h("h3", { class: "m-section-title mi-grouptitle" },
+          h("button", { type: "button", class: "mi-grouptoggle", "aria-expanded": String(open), "data-fk": `grp-${ck(key)}`, disabled: searching || null, onclick: toggle },
+            icon("down", { cls: "mi-chev" }), h("span", { class: "mi-gname" }, title), h("span", { class: "mi-count" }, String(list.length)))),
+        open ? h("div", { class: "mi-itable", role: "table", "aria-label": title },
+          h("div", { class: "mi-irow mi-ihead", role: "row" }, ["Name", "Quantity", "Storage", "Exercises"].map((c) => h("span", { role: "columnheader" }, t(c)))),
+          list.map((it) => row(app, it, today))) : null);
+    }));
 }
 
 function row(app, it, today) {

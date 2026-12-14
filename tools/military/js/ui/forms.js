@@ -32,9 +32,17 @@ export function armedButton(label, armedLabel, onConfirm, { cls = "" } = {}) {
   return b;
 }
 
-/** Keep the focused control (data-fk) focused across a re-render of root. */
+/** Keep the focused control (data-fk) focused across a re-render of root, with its caret and selection (without
+ *  them the new input starts with the caret at the front and every key lands left: "hose" became "esoh"). */
 export function keepFocus(root, render) {
-  const key = document.activeElement?.closest?.("[data-fk]")?.dataset.fk;
+  const el = document.activeElement?.closest?.("[data-fk]");
+  const key = el?.dataset.fk;
+  let sel = null;
+  try { if (el && typeof el.selectionStart === "number") sel = [el.selectionStart, el.selectionEnd, el.selectionDirection]; } catch { /* no selection on this type */ }
   render();
-  if (key) root.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  if (!key) return;
+  const next = root.querySelector(`[data-fk="${CSS.escape(key)}"]`);
+  if (!next) return;
+  next.focus({ preventScroll: true });
+  try { if (sel && typeof next.setSelectionRange === "function") next.setSelectionRange(...sel); } catch { /* type without selection */ }
 }
