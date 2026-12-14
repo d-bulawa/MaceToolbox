@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Guns (tools/guns)
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Sport shooting tool: inventory (guns, accessories, ammunition with bookings), sessions, statistics and target evaluation. Card "Guns" in group Lifestyle, **hidden by default** (`CONFIG.defaultHidden`, applied once per browser via `np-hidden-seen`), in the public Pages demo **only with invented sample data** (Dennis allowed it 2026-12-10: `tools-pages.yml` writes `config.json` `{"demo": true}`, which switches `main.js` to the MockBackend like `?mock=1`; `build-demo.py` links the card and empties `defaultHidden` there; not in `OWN` of `shared/launcher.js`). Real data never leaves `guns-api`. Backend: `guns-api/CLAUDE.md`. Title "Mace Guns" is a literal, never `t()`.
 
 ## Privacy rules (Dennis, 2026-12-10)

@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Library
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/library/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, `node scripts/check-tools.mjs` before pushing) are in the root `CLAUDE.md`. Class prefix `lb-`, version in `js/version.js` (bump with `?v=` in `index.html`).
 
 Comic and ebook reader as a pure browser client for **Komga**. Komga is the only data source and the only store (catalog, covers, pages, EPUB resources, read progress); no own database, no own server container. On the NAS Komga runs separately (later DS225+); the optional compose profile `komga` is only for testing.

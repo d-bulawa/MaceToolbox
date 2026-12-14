@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Health
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/health/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, `node scripts/check-tools.mjs health` before pushing) are in the root `CLAUDE.md`. Class prefix `hl-`, version in `js/version.js` (bump with `?v=` in `index.html`; shown bottom right as `.hl-verbadge`, hidden on phones). The title "Mace Health" is a literal English string, never `t()`.
 
 Fitness and health tracker over Garmin Connect data. Three tabs (URL hash `#overview`, `#coach`, `#achievements`):
