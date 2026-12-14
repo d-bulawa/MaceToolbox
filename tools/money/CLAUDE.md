@@ -1,5 +1,7 @@
 # CLAUDE.md · tools/money (Mace Money)
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/money/`. Finance overview: read bank statements of several accounts, categorise, analyse, flag anomalies. Backend and rights: `money-api/CLAUDE.md`. Card "Money" (German "Finanzen") in group Lifestyle, KPIs from `money-api` `/api/summary`, `/tools/money/index.html`. Title "Mace Money" is a literal English string (never `t()`). Class prefix `mn-`, localStorage prefix `mn-` (`mn-api-url`, `mn-ha-token`, `mn-user`).
 
 ## Privacy rules (priority over everything)

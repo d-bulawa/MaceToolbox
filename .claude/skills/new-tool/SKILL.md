@@ -9,7 +9,7 @@ Goal: a tool that looks and behaves like the others and costs little context. Do
 wholesale: copy the skeleton of the smallest one and read only the files named below.
 
 ## 1. Read (only this)
-- Root `CLAUDE.md` bullets "Own tools" and "Design system"; the design system artifact `project/README.md` for component classes (`m-*`).
+- Root `CLAUDE.md` section "Tool registry" (which tools exist and what they offer: reuse them, e.g. Mace Home storage pins or Mace PDF form filling, instead of rebuilding), bullets "Own tools" and "Design system"; the design system artifact `project/README.md` for component classes (`m-*`).
 - `tools/music-player/index.html` and `tools/shared/*.js` as the skeleton (`dom.js`, `prefs.js`, `popover.js`, `profile.js`, `net.js`).
 - Nothing from `tools/family` or `tools/meals` unless the new tool reuses their data model or backend.
 
@@ -35,4 +35,4 @@ NODE_PATH=$(npm root -g) node scripts/check-tools.mjs <slug> --shots /tmp/shots 
 Look at the screenshots. A shared module change needs `node scripts/check-tools.mjs` for all tools.
 
 ## 5. Finish
-Update the tool's `CLAUDE.md`, add one line to the root `CLAUDE.md` index of tool files, bump the Toolbox version (a new card/tool is a feature: `node scripts/bump-version.mjs minor "New tool <Name>"` before committing; the pre-commit hook would otherwise only add a patch) and push to `main`.
+Update the tool's `CLAUDE.md`, add one line to the root `CLAUDE.md` index of tool files and a row to its "Tool registry" (start the tool's `CLAUDE.md` with the registry pointer the other tools carry; `check-tools.mjs` checks both), bump the Toolbox version (a new card/tool is a feature: `node scripts/bump-version.mjs minor "New tool <Name>"` before committing; the pre-commit hook would otherwise only add a patch) and push to `main`.

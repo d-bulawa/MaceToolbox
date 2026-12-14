@@ -1,5 +1,7 @@
 # CLAUDE.md · PDF Editor
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/pdf-editor/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, tool title "Mace PDF" as a literal, relative paths, `node scripts/check-tools.mjs` before pushing) are in the root `CLAUDE.md`.
 
 Browser PDF editor, class prefix `pe-`, localStorage prefix `pe-`. Everything runs in the browser with pdf-lib (write) and pdf.js (render, read text); files never leave the device. Only Office/ODF → PDF and certificate signatures go to an **optional** Stirling-PDF backend. Dashboard card "PDF Editor" (group Media, name kept so favorites survive), `href: /tools/pdf-editor/index.html`.
