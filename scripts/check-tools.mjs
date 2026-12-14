@@ -104,6 +104,22 @@ for (const tool of tools) {
   }
 }
 
+// Tool-Register in der Root-CLAUDE.md: jedes Tool hat eine Zeile mit der aktuellen Version, und seine
+// CLAUDE.md verweist darauf (sonst behauptet ein Tool-Thread, ein anderes Tool gäbe es nicht)
+{
+  const md = fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf8");
+  const rows = new Map();
+  for (const m of md.matchAll(/^\| [^|]+\| `([a-z0-9-]+)` \|[^|]*\| ([0-9]+\.[0-9]+\.[0-9]+) \|/gm)) rows.set(m[1], m[2]);
+  for (const tool of tools) {
+    const vf = path.join(TOOLS_DIR, tool, "js", "version.js");
+    const v = fs.existsSync(vf) ? (fs.readFileSync(vf, "utf8").match(/VERSION\s*=\s*["']([0-9.]+)["']/) || [])[1] : null;
+    if (!rows.has(tool)) err(tool, "fehlt im Tool-Register (Root-CLAUDE.md, Abschnitt \"Tool registry\")");
+    else if (v && rows.get(tool) !== v) err(tool, `Tool-Register nennt ${rows.get(tool)}, js/version.js ${v}: Zeile in der Root-CLAUDE.md anpassen`);
+    const cm = path.join(TOOLS_DIR, tool, "CLAUDE.md");
+    if (fs.existsSync(cm) && !fs.readFileSync(cm, "utf8").includes("Tool registry")) err(tool, "CLAUDE.md verweist nicht auf das Tool-Register der Root-CLAUDE.md");
+  }
+}
+
 // ── 3. Browser-Rauchtest ─────────────────────────────────────────────────────
 async function smoke() {
   let chromium;

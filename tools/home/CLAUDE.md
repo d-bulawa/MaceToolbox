@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Home
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/home/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, `node scripts/check-tools.mjs home` before pushing) are in the root `CLAUDE.md`. Class prefix `hm-`, version in `js/version.js` (bump with `?v=` in `index.html`). The title "Mace Home" is a literal English string, never `t()`. Settings keys in `localStorage` start with `hm-`.
 
 The home as a 3D model of the floor plan, with device buttons where the devices physically are (Home Assistant). Built in stages; **stages 1–5 are done** (viewer, editor (reduced to device placement in 0.7.0), HA devices, control, rooms); optional later work is listed at the end:

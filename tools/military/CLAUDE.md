@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Military
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/military/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, `node scripts/check-tools.mjs military` before pushing) are in the root `CLAUDE.md`. Class prefix `mi-`, version in `js/version.js` (bump with `?v=` in `index.html`). The title "Mace Military" is a literal English string, never `t()`. Settings keys in `localStorage` start with `mi-`. Card "Military" in group Lifestyle, visible, in the Pages demo with sample data only (issued items from `js/data/ban-set.js`, no person data).
 
 Reservist toolbox for Dennis (single user, sign-in with his Home Assistant token like `family-api`). A frame with modules (tabs). The full spec has four stages; **stage 1 is built** (frame, Equipment, Checklists). Stages 2–4 are planned below; build them each in its own session.
@@ -82,7 +84,7 @@ Dennis chose "uploads and search first" (2026-12-13). **Built**: own uploads (PD
 
 2b. **Knowledge, rest**: see the open list above.
 3. **AI summary with sources**: only from search hits, every statement with doc+page, unsupported statements hidden, no answer without hits. Providers behind an interface with order and health check: PC with RTX 4080 Super (Ollama/llama.cpp, not always on), small CPU model on the NAS (measure, write the numbers here), online service only with opt-in per document. Show who answered; propose (not silently build) a queue for later answers.
-4. **Further modules** (each its own session): Forms (master data only in the backend, templates with field mapping, text sheet export until Mace PDF can fill forms), Pocket Cards (offline, printable double-sided), Address Book and organigram (sparse personal data).
+4. **Further modules** (each its own session): Forms (master data only in the backend, templates with field mapping, text sheet export first; Mace PDF already fills and places AcroForm fields (`tools/pdf-editor`, Pages demo works), so stage 4 reuses its modules (`js/model/forms.js`, `js/pdf/*`) or adds a hand-over of the filled data to it instead of building its own PDF filler; it is only not live on the NAS yet), Pocket Cards (offline, printable double-sided), Address Book and organigram (sparse personal data).
 
 ## Tests
 

@@ -34,4 +34,6 @@
 // 0.7.1  Tool overview links always open in the same window
 //
 // 0.7.2  Area under the balance line is a gradient (opaque top, transparent bottom).
-export const VERSION = "0.7.2";
+// 0.7.3  German: "Share" button and dialog say "Teilen"/"teilen" (was "Anteil"/"freigeben"); the
+//        category table column keeps "Anteil" via its own key "Share %".
+export const VERSION = "0.7.3";

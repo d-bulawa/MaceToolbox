@@ -1,5 +1,7 @@
 # CLAUDE.md · Mace Status
 
+> **Other Mace tools:** which tools exist, their state (Pages demo vs. NAS live, nothing is NAS live yet) and what they offer each other (Mace Home storage pins, Mace PDF form filling, Komga via Library, …) is in the root `CLAUDE.md`, section "Tool registry". Check it before planning an integration or saying a tool does not exist; when this tool's version or integrations change, update its row there.
+
 Loaded when you work in `tools/status/`. Repo-wide rules (tokens only from `tools/design`, UI text English + German dictionary, `node scripts/check-tools.mjs status` before pushing) are in the root `CLAUDE.md`. Class prefix `st-`, version in `js/version.js` (bump with `?v=` in `index.html`). The title "Mace Status" is a literal English string, never `t()`.
 
 One page with four tiles over the monitoring tools of the NAS: **Uptime Kuma** (services up/down, 40-beat bars, uptime), **Speedtest Tracker** (latest down/up/ping and a history chart), **What's Up Docker** (containers with updates) and **AdGuard Home** (queries, blocked share, top lists). Pure browser client, no backend, no own container. Header summary pill: all fine / n need attention.
