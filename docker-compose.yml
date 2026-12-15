@@ -63,6 +63,7 @@ services:
       - GUNS_API_UPSTREAM=${GUNS_API_UPSTREAM:-guns-api:8791}
       - HOME_API_UPSTREAM=${HOME_API_UPSTREAM:-home-api:8792}
       - MILITARY_API_UPSTREAM=${MILITARY_API_UPSTREAM:-military-api:8793}
+      - ABS_UPSTREAM=${ABS_UPSTREAM:-audiobookshelf:80}
     ports:
       - "${GATEWAY_PORT:-3080}:80"
     volumes:
@@ -372,6 +373,30 @@ services:
     volumes:
       - ./komga-config:/config
       - ./library-sample:/data:ro
+    restart: unless-stopped
+
+  # ── Optional: Audiobookshelf als Backend von Mace Audiobooks (tools/audiobooks) ─────────
+  # Standardmäßig aus; starten mit:  docker compose --profile audiobooks up -d audiobookshelf
+  # Bibliothek, Fortschritts-Sync und die Handy-Apps kommen von Audiobookshelf; Mace Audiobooks ist die
+  # Oberfläche im Dashboard und spricht die API über das Gateway an (/audiobookshelf, gleicher Ursprung,
+  # kein CORS nötig). Audiobookshelf erwartet selbst den Pfad /audiobookshelf (ROUTER_BASE_PATH, Standard
+  # seit 2.13), daher leitet das Gateway ohne Pfad-Kürzung weiter. API am 2026-12-15 gegen 2.39.0 geprüft
+  # (tools/audiobooks/CLAUDE.md). Hörbücher aus AUDIOBOOKS_SHARE (schreibbar: Upload und m4b-Zusammenführen
+  # schreiben dorthin), Datenbank in ./abs-config, Cover/Cache/Backups in ./abs-metadata (beide gitignored).
+  audiobookshelf:
+    image: advplyr/audiobookshelf:${ABS_VERSION:-2.39.0}
+    container_name: audiobookshelf
+    profiles: ["audiobooks"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+    ports:
+      # direkter Zugang für die Audiobookshelf-Apps (iPhone/Android) und die eigene Weboberfläche
+      - "${ABS_PORT:-13378}:80"
+    volumes:
+      - ./abs-config:/config
+      - ./abs-metadata:/metadata
+      - ${AUDIOBOOKS_SHARE:-./audiobooks-sample}:/audiobooks
     restart: unless-stopped
 
   # ── Optional: Stirling-PDF als Backend des Mace PDFs (tools/pdf-editor) ──
