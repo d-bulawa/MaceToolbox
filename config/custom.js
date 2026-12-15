@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.20.1 Kartenbild Audiobooks (Foto von Dennis), Verlauf Gold
   // 0.20.0 Neues Tool Mace Audiobooks (Hörbücher auf Audiobookshelf), Karte Audiobooks ersetzt den Platzhalter Audiobookshelf
   // 0.19.1 Karte Military: eigenes Kartenbild mit eingebautem Titel (military.webp)
   // 0.19.0 Neues Tool Mace Military (Karte Military in Lifestyle): Ausrüstung, Lagerorte mit Mace-Home-Pins, BAN-Import, Checklisten je Übung; Mace Home 0.19.0 mit wartenden Lager-Pins
@@ -49,7 +50,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.20.0";
+  const VERSION = "0.20.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -107,7 +108,7 @@
       "Plex":                  ["#F0B21A", "#9A5B00"],
       "Immich":                ["#5B6BE0", "#262F8A"],
       "Library":               ["#8CC63F", "#3F6B12"],
-      "Audiobooks":            ["#7C72FF", "#2B2470"],
+      "Audiobooks":            ["#F2C230", "#5C3F0A"],
       "PDF Editor":            ["#B56BE0", "#5A2A85"],
       "Smart Home Code":       ["#2F8FF2", "#0F4C99"],
       "Remote Access":         ["#46557A", "#1A2238"],
