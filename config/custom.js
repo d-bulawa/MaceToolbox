@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.20.2 Wort des Tages als Karte ganz oben über den Favoriten
   // 0.20.1 Kartenbild Audiobooks (Foto von Dennis), Verlauf Gold
   // 0.20.0 Neues Tool Mace Audiobooks (Hörbücher auf Audiobookshelf), Karte Audiobooks ersetzt den Platzhalter Audiobookshelf
   // 0.19.1 Karte Military: eigenes Kartenbild mit eingebautem Titel (military.webp)
@@ -50,7 +51,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.20.1";
+  const VERSION = "0.20.2";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -1158,8 +1159,9 @@
       ]);
       initDragAndDrop(sec.querySelector(".np-fav-grid"));
     }
-    // Direkt unter den Info-Widgets halten (falls React neu rendert)
-    if (anchor.nextSibling !== sec) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    // Direkt unter den Info-Widgets bzw. dem Wort des Tages halten (falls React neu rendert)
+    const after = $("#np-vocab") && $("#np-vocab").parentNode === anchor.parentNode ? $("#np-vocab") : anchor;
+    if (after.nextSibling !== sec) anchor.parentNode.insertBefore(sec, after.nextSibling);
     return sec;
   }
 
@@ -1254,7 +1256,7 @@
     setText(v, `v${VERSION}`);
   }
 
-  // ── Wort des Tages (dezente Fußzeile) ─────────────────────────────────────────
+  // ── Wort des Tages (Karte ganz oben, über den Favoriten) ──────────────────────
   // Jeden Tag ein neuer Eintrag aus CONFIG.vocabUrl; die deutsche Übersetzung erscheint erst auf Klick.
   let vocabList = null, vocabLoading = false, vocabShown = false, vocabDay = "";
   const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${n.getMonth() + 1}-${n.getDate()}`; };
@@ -1271,17 +1273,18 @@
     vocabLoading = true;
     fetch(CONFIG.vocabUrl).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((list) => { if (Array.isArray(list)) vocabList = list; refresh(true); })
-      .catch(() => { /* Wortschatz nicht erreichbar: Fußzeile bleibt einfach weg */ });
+      .catch(() => { /* Wortschatz nicht erreichbar: die Karte bleibt einfach weg */ });
   }
   function ensureVocab() {
-    const wrap = $("#inner_wrapper") || document.body;
+    const anchor = $("#information-widgets");
+    if (!anchor || !anchor.parentNode) return;
     const entry = vocabEntry();
     if (!entry) { loadVocab(); return; }
     let box = $("#np-vocab");
     if (!box) {
       const btn = el("button", { type: "button", class: "np-vocab-btn", "aria-expanded": "false" });
       btn.addEventListener("click", () => { vocabShown = !vocabShown; renderVocab(); });
-      box = el("footer", { id: "np-vocab", class: "np-vocab" }, [
+      box = el("section", { id: "np-vocab", class: "np-vocab" }, [
         el("span", { class: "np-vocab-label" }),
         el("span", { class: "np-vocab-word" }),
         el("span", { class: "np-vocab-pos" }),
@@ -1290,7 +1293,9 @@
         el("span", { class: "np-vocab-de", "aria-live": "polite", hidden: "" }),
       ]);
     }
-    if (box.parentNode !== wrap || wrap.lastElementChild !== box) wrap.appendChild(box);   // immer ganz unten
+    if (anchor.nextSibling !== box) anchor.parentNode.insertBefore(box, anchor.nextSibling);   // ganz oben, vor den Favoriten
+    const fav = $("#np-favorites");
+    if (fav && fav.parentNode === box.parentNode && box.nextSibling !== fav) box.parentNode.insertBefore(fav, box.nextSibling);
     if (vocabDay !== todayKey()) { vocabDay = todayKey(); vocabShown = false; }
     renderVocab();
   }

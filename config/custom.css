@@ -706,10 +706,12 @@ body.np-drag-active * { cursor: grabbing !important; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231B1209' stroke='%231B1209' stroke-width='2' stroke-linejoin='round' d='M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.9l-5.2 2.9 1-5.9-4.3-4.2 5.9-.8z'/%3E%3C/svg%3E");
 }
 
-/* ── 8b. Wort des Tages (custom.js): dezente Fußzeile unter dem Dashboard ───── */
+/* ── 8b. Wort des Tages (custom.js): Karte ganz oben über den Favoriten, gestylt wie die Service-Cards ── */
 #np-vocab {
-  margin: 36px calc(16px + var(--np-fav-dr, 0px)) 0 calc(16px + var(--np-fav-dl, 0px));
-  padding: 14px 4px 8px; border-top: 1px solid var(--line);
+  margin: 16px calc(20px + var(--np-fav-dr, 0px)) 0 calc(20px + var(--np-fav-dl, 0px));
+  padding: 14px 18px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-card); box-shadow: var(--shadow-soft);
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
   font: 400 13px/1.5 "Inter", sans-serif; color: var(--text-2);
 }
@@ -742,7 +744,7 @@ body.np-drag-active * { cursor: grabbing !important; }
 /* ── 10. Responsive ───────────────────────────────────────────────────────── */
 @media (min-width: 640px) {
   #np-favorites { margin: 20px calc(32px + var(--np-fav-dr, 0px)) 0 calc(32px + var(--np-fav-dl, 0px)); }
-  #np-vocab { margin-left: calc(32px + var(--np-fav-dl, 0px)); margin-right: calc(32px + var(--np-fav-dr, 0px)); }
+  #np-vocab { margin: 20px calc(36px + var(--np-fav-dr, 0px)) 0 calc(36px + var(--np-fav-dl, 0px)); }
 }
 @media (max-width: 640px) {
   :root { --r-card: 24px; --r-inner: 18px; }
