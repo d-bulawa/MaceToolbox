@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.20.0 Neues Tool Mace Audiobooks (Hörbücher auf Audiobookshelf), Karte Audiobooks ersetzt den Platzhalter Audiobookshelf
   // 0.19.1 Karte Military: eigenes Kartenbild mit eingebautem Titel (military.webp)
   // 0.19.0 Neues Tool Mace Military (Karte Military in Lifestyle): Ausrüstung, Lagerorte mit Mace-Home-Pins, BAN-Import, Checklisten je Übung; Mace Home 0.19.0 mit wartenden Lager-Pins
   // 0.18.0 Karte Smart Home öffnet Mace Home (3D-Grundriss mit Home Assistant) und wandert nach Lifestyle; Mace Home in der Demo
@@ -48,7 +49,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.19.1";
+  const VERSION = "0.20.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -82,7 +83,8 @@
     monitorOnly: ["FRITZ!Repeater 3000 AX"],
     // Alte Kartennamen → neue; gespeicherte Favoriten werden beim Laden übernommen.
     renamedServices: { "Mace Family": "Family Tree", "Home Assistant": "Smart Home", "FRITZ!Box 7690": "Internet",
-      "Tailscale": "Remote Access", "Studio Code Server": "Smart Home Code", "Reader": "Library", "Komga": "Library" },
+      "Tailscale": "Remote Access", "Studio Code Server": "Smart Home Code", "Reader": "Library", "Komga": "Library",
+      "Audiobookshelf": "Audiobooks" },
     // Auf iPhone/iPad öffnen diese Karten eine App statt der Web-Seite: { "Karte": { ios: "<URL-Schema>" } }.
     // Nur das Schema (z. B. "meineapp" → meineapp://), keine Serveradresse. Leer = Web-Seite.
     // Schemata nicht raten: nur eintragen, was die App dokumentiert (siehe README „Mace Library“).
@@ -105,6 +107,7 @@
       "Plex":                  ["#F0B21A", "#9A5B00"],
       "Immich":                ["#5B6BE0", "#262F8A"],
       "Library":               ["#8CC63F", "#3F6B12"],
+      "Audiobooks":            ["#7C72FF", "#2B2470"],
       "PDF Editor":            ["#B56BE0", "#5A2A85"],
       "Smart Home Code":       ["#2F8FF2", "#0F4C99"],
       "Remote Access":         ["#46557A", "#1A2238"],
@@ -132,7 +135,7 @@
       // "Smart Home Code": "vscode",
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
-    titledImages: ["Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status"],
+    titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status"],
   };
   // ═══ SPRACHE ═══════════════════════════════════════════════════════════════
   // Quelle der Wahrheit ist Englisch: services.yaml / bookmarks.yaml / settings.yaml sind englisch.
@@ -142,7 +145,7 @@
   const I18N = {
     de: {
       "Media": "Medien", "Network & Security": "Netzwerk & Sicherheit", "Automation & Dev": "Automation & Entwicklung",
-      "Listen to audiobooks and podcasts with synced progress.": "Hörbücher und Podcasts mit synchronisiertem Fortschritt hören.",
+      "Listen to audiobooks with chapters, sleep timer and synced progress.": "Hörbücher mit Kapiteln, Sleep-Timer und abgeglichenem Fortschritt hören.",
       "Open-source media server for movies, shows and music.": "Open-Source-Medienserver für Filme, Serien und Musik.",
       "Services, internet speed, updates and DNS at a glance.": "Dienste, Internetgeschwindigkeit, Updates und DNS auf einen Blick.",
       "Block ads and trackers for the whole network.": "Werbung und Tracker im ganzen Netzwerk blockieren.",
@@ -163,7 +166,7 @@
       "Your home as a 3D floor plan, with every device where it is": "Dein Zuhause als 3D-Grundriss, jedes Gerät dort, wo es steht.",
             "Browse the library, build playlists and control playback.": "Bibliothek durchsuchen, Playlists bauen und Wiedergabe steuern.",
       "Family tree with photos, documents and dates.": "Stammbaum mit Fotos, Dokumenten und Daten.",
-      "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen", "Military": "Militär",
+      "Audiobooks": "Hörbücher", "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen", "Military": "Militär",
       "Workouts, trained muscle zones and a training coach.": "Trainings, trainierte Muskelzonen und ein Trainingscoach.",
       "Sport shooting: inventory, ammunition, sessions and targets.": "Sportschießen: Bestand, Munition, Termine und Scheiben.",
       "Family recipes with scaling, search and photos.": "Familienrezepte mit Umrechnen, Suche und Fotos.",

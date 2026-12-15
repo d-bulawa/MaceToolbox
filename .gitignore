@@ -33,3 +33,8 @@ home-data/
 military-data/
 tools/military/config.json
 tools/home/config.json
+# Mace Audiobooks: Daten von Audiobookshelf (Datenbank, Metadaten, Hörbuch-Beispiele) und lokale Tool-Konfiguration, nie einchecken
+abs-config/
+abs-metadata/
+audiobooks-sample/
+tools/audiobooks/config.json

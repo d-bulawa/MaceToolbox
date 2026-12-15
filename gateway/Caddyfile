@@ -13,6 +13,9 @@
 #            Geräte-Platzierungen); Anmeldung macht home-api selbst (HA-Token), der Proxy fügt nichts hinzu
 #   /military-api/… → Backend von Mace Military (MILITARY_API_UPSTREAM, Standard military-api:8793; Ausrüstung,
 #            Checklisten); Anmeldung macht military-api selbst (HA-Token), der Proxy fügt nichts hinzu
+#   /audiobookshelf/… → Audiobookshelf (ABS_UPSTREAM, Standard audiobookshelf:80; Compose-Profil
+#            "audiobooks"), Backend von Mace Audiobooks. Pfad bleibt erhalten (ABS lauscht selbst unter
+#            /audiobookshelf), WebSocket inklusive; läuft der Container nicht, antwortet der Pfad mit 502
 #   sonst  → Homepage (homepage:3000)
 # Music Assistant verlangt weiterhin sein Token; der Proxy fügt keine Zugangsdaten hinzu.
 {
@@ -47,6 +50,10 @@
 	handle_path /military-api/* {
 		# Host bleibt der des Browsers: military-api erkennt daran Anfragen vom selben Ursprung
 		reverse_proxy {$MILITARY_API_UPSTREAM}
+	}
+	handle /audiobookshelf* {
+		# Hörbücher hochladen kann groß sein: keine Begrenzung hier
+		reverse_proxy {$ABS_UPSTREAM}
 	}
 	handle {
 		reverse_proxy homepage:3000

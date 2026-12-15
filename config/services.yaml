@@ -163,17 +163,20 @@
               value: "{attributes.installed_version}"
 
 - Media:
-    # Audiobookshelf, Immich, Jellyfin und Plex sind Platzhalter: ohne "href" zeigt custom.js einen
+    # Immich, Jellyfin und Plex sind Platzhalter: ohne "href" zeigt custom.js einen
     # Platzhalter-Marker. Sobald der Dienst läuft (NAS), die auskommentierte href-Zeile aktivieren.
     # Plex und Jellyfin erfüllen denselben Zweck: einen davon behalten, den anderen ausblenden
     # (Bearbeiten-Modus, Auge) oder löschen.
     # Karten je Gruppe alphabetisch sortieren (Reihenfolge hier = Reihenfolge im Dashboard).
     # Für Live-KPIs später ein "widget:" ergänzen, siehe README.
 
-    - Audiobookshelf:
+    # Eigenes Tool Mace Audiobooks (tools/audiobooks) als Oberfläche für Audiobookshelf (Compose-Profil
+    # "audiobooks", über das Gateway unter /audiobookshelf). Ersetzt die frühere Platzhalter-Karte
+    # "Audiobookshelf" (custom.js renamedServices übernimmt gespeicherte Favoriten).
+    - Audiobooks:
         icon: audiobookshelf.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:13378"
-        description: Listen to audiobooks and podcasts with synced progress.
+        href: /tools/audiobooks/index.html
+        description: Listen to audiobooks with chapters, sleep timer and synced progress.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
         #   type: audiobookshelf

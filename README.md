@@ -134,7 +134,7 @@ Container starten, Homepage neu laden, und die Karte erscheint. Das Bild dazu le
   | Gruppe | Karten | Notion-Kategorien |
   |---|---|---|
   | Lifestyle | Family Tree, Guns, Health, Meals, Money, Paperless-ngx, Smart Home (Mace Home) | Haushalt, Dokumente, Automation (HA) |
-  | Media | Audiobookshelf, Games, Immich, Jellyfin, Library, Music Player, PDF Editor, Plex | Medien, Dokumente |
+  | Media | Audiobooks (Audiobookshelf), Games, Immich, Jellyfin, Library, Music Player, PDF Editor, Plex | Medien, Dokumente |
   | Network & Security | AdGuard Home, Dozzle, Grafana, Internet (FRITZ!Box), Nginx Proxy Manager, Remote Access (Tailscale), Smart Home Code, Speedtest Tracker, Status, TAK / Meshtastic Node, Uptime Kuma, Vaultwarden, What's Up Docker (FRITZ!Repeater nur als Überwachung) | Netzwerk & Sicherheit, Kommunikation, Monitoring, Automation (HA) |
   | Automation & Dev | Forgejo, n8n, Node-RED | Automation, Entwicklung |
   | NAS & Docker | Portainer, Syncthing, Synology DS225+ | Management, Backup & Sync |
@@ -311,6 +311,26 @@ Rezeptdatenbank der Familie im Look des Dashboards: Übersicht mit Suche, Filter
 - **Rezepte aus Körbchen übernehmen** (Körbchen exportiert nur mit Pro-Account): `tools/meals/import/koerbchen-export.js` auf https://web.koerbchen.app im angemeldeten Browser in die Konsole (F12) einfügen. Das Skript liest nur die eigenen Rezepte (dieselbe Abfrage wie die App) und das erste Foto je Rezept (mittig 2:1) und lädt `koerbchen-export-<datum>.json` herunter; es sendet nichts woandershin, Zugangsdaten bleiben im Browser. In Meals: Menü „…“ → „Archiv importieren“ → Datei wählen. Gleiche Datei erneut importieren findet die Rezepte unverändert. Fotos, deren Webseite das Laden aus dem Browser nicht erlaubt (z. B. Chefkoch), fehlen. Nur mit einem Haushalt geteilte Rezepte sind nicht dabei; ändert Körbchen seine App, kann das Skript brechen.
 - **Ohne Installation per URL:** der Pages-Workflow (siehe Mace Family) veröffentlicht Meals mit; dort lokaler Modus, kein Web-Import.
 - **Design:** neue Bausteine (Rezeptkarte, Stepper, Zutatenliste, Schritte, Zutat-Hinweis, Vorschläge; Phase 2: Zähler-Badge, Tab-Leiste, Checkliste, Wochentag, Kochmodus, Timer) stehen in `tools/design/bundle.css` und im Design System.
+
+## Mace Audiobooks (`tools/audiobooks/`, Hörbücher aus Audiobookshelf)
+
+Hörbuch-Player im Look des Dashboards als reiner Browser-Client für [Audiobookshelf](https://www.audiobookshelf.org). Audiobookshelf ist Datenquelle und Speicher (Bibliothek, Cover, Kapitel, Fortschritt, Tags) und bringt die Apps für iPhone und Android mit; das Tool hat keine eigene Datenbank. Reines HTML/CSS/JS, kein Build.
+
+- **Aufruf:** Karte „Audiobooks“ in der Gruppe Media (ersetzt die Platzhalter-Karte „Audiobookshelf“, gespeicherte Favoriten wandern mit), Adresse `/tools/audiobooks/index.html`.
+- **Funktionen:** Bibliothek mit Weiterhören, Suche, Sortieren, Status- und Tag-Filtern; Buchseite mit Kapiteln, Tags und „Als gehört markieren“; Mini-Player unten und Vollbild-Player (Kapitel-Regler, 15 s zurück, 30 s vor, Kapitel springen, Tempo 0,75–2×, Kapitelliste, Sperrbildschirm-Steuerung). Der Fortschritt geht alle 15 s, bei Pause und beim Schließen an Audiobookshelf und gilt damit auch in den Apps.
+- **Sleep-Timer:** 5–90 Minuten, Ende des Kapitels oder Ende des Buchs, mit Ausblenden in den letzten 10 Sekunden (auf dem iPhone ohne Ausblenden, Safari erlaubt keine Lautstärke) und „+5 Min.“.
+- **Import:** Hörbücher in den Bibliotheksordner auf dem NAS legen (Autor/Reihe/Titel) und „Bibliothek scannen“, oder Dateien und ganze Ordner hochladen (Ziehen und Ablegen; das Tool erkennt Autor, Reihe und Titel aus den Ordnern und aus „Autor - Titel.m4b“). Hörbücher aus vielen mp3-Dateien lassen sich gesammelt zu je einer m4b mit Kapiteln zusammenführen (macht Audiobookshelf auf dem NAS, eins nach dem anderen; die Originale liegen danach im Cache-Ordner von Audiobookshelf). Kopiergeschützte Dateien (Audible aax/aaxc, Apple m4p) werden abgelehnt: den Schutz zu entfernen ist in Deutschland nicht erlaubt (§ 95a UrhG). Audible dient nur als Quelle für Metadaten („Metadaten holen“), Spotify-Hörbücher lassen sich nicht exportieren.
+- **Kategorien:** Tag-Vorschläge (Kinder, Hörspiel, Krimi, Fantasy, Sachbuch …) aus Genre, Ordner, Titel, Reihe, Verlag und Beschreibung; übernehmen unter Import › Kategorisieren oder auf der Buchseite, auf Wunsch automatisch für neue Hörbücher; eigene Regeln je Browser. Die Tags stehen in Audiobookshelf.
+- **Kindermodus** (Profil): zeigt in diesem Browser nur Hörbücher mit dem Tag „Kinder“ und blendet den Import aus. Echte Grenze: eigener Audiobookshelf-Benutzer für das Kind mit Tag-Zugriff.
+- **HomePod:** Music Assistant hat einen Audiobookshelf-Anbieter (Fortschritt in beide Richtungen); so laufen dieselben Hörbücher auch auf den HomePods. Dafür in Music Assistant einen eigenen API-Schlüssel eintragen.
+- **Ohne Server testen:** `/tools/audiobooks/index.html?mock=1` (erfundene Beispielbibliothek, stummer Player; `&state=empty|loading|offline|auth`). Auf GitHub Pages läuft genau diese Demo.
+- **Einrichten:**
+  1. In `.env` `AUDIOBOOKS_SHARE` auf den Hörbuch-Ordner setzen (NAS z. B. `/volume1/audiobooks`, für Upload und Zusammenführen schreibbar für `PUID`), dann `docker compose --profile audiobooks up -d audiobookshelf`. Datenbank und Cache liegen in `./abs-config` und `./abs-metadata` (gitignored).
+  2. Audiobookshelf öffnen (`http://<NAS>:13378` oder über das Gateway `http://<NAS>:3080/audiobookshelf`), Root-Benutzer anlegen, Bibliothek vom Typ **Bücher** mit dem Ordner `/audiobooks` anlegen (Metadaten-Anbieter z. B. Audible.de).
+  3. Unter Einstellungen › **API-Schlüssel** einen Schlüssel für den Benutzer erzeugen, der im Dashboard hören soll.
+  4. Im Tool: Avatar › **Verbindung** → Adresse `../../audiobookshelf` (über das Gateway, gleicher Ursprung, kein CORS nötig) und API-Schlüssel → „Speichern und verbinden“. Das liegt nur im localStorage dieses Browsers (`ab-*`), **nie in `config.json`**.
+  5. Handy: Audiobookshelf-App, Serveradresse wie unter Profil › Handy-Apps angezeigt, gleicher Benutzer.
+- **Tests:** `node --test "tools/audiobooks/tests/*.test.mjs"`. Details und die gegen Audiobookshelf 2.39.0 geprüften Endpunkte: `tools/audiobooks/CLAUDE.md`.
 
 ## Mace Library (`tools/library/`, Comics und Ebooks aus Komga)
 
