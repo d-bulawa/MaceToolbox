@@ -1,0 +1,6 @@
+{
+  "dashboardUrl": "/",
+  "serverUrl": "/travel-api",
+  "immichUrl": "http://192.168.178.20:2283",
+  "people": ["First Person", "Second Person"]
+}

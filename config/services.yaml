@@ -162,6 +162,30 @@
               label: Core
               value: "{attributes.installed_version}"
 
+    # Eigenes Tool Mace Travel (tools/travel + Container travel-api): Rubbel-Weltkarte mit einer Ebene je
+    # Person, Besuche von Hand oder aus Immich-Fotos (Orte, Alben), Statistik. KPIs aus travel-api
+    # (/api/summary, nur Anzahlen), Token wie bei Family Tree.
+    - Travel:
+        icon: mdi-earth
+        href: /tools/travel/index.html
+        description: Scratch map of the places you have been, one layer per person.
+        widget:
+          type: customapi
+          url: "{{HOMEPAGE_VAR_TRAVEL_API}}/api/summary"
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_HA_TOKEN}}"
+          refreshInterval: 300000
+          mappings:
+            - field: countries
+              label: Countries
+              format: number
+            - field: visits
+              label: Visits
+              format: number
+            - field: people
+              label: People
+              format: number
+
 - Media:
     # Immich, Jellyfin und Plex sind Platzhalter: ohne "href" zeigt custom.js einen
     # Platzhalter-Marker. Sobald der Dienst läuft (NAS), die auskommentierte href-Zeile aktivieren.

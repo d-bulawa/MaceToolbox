@@ -21,7 +21,7 @@ const OWN = [
   ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"], ["Military", "Militär", "military", "military"],
   ["Money", "Finanzen", "money", "money"], ["Music Player", "Music Player", "music-player", "music-player"],
   ["PDF Editor", "PDF Editor", "pdf-editor", "pdf-editor"], ["Smart Home", "Smart Home", "home", "smart-home"],
-  ["Status", "Status", "status", "status"],
+  ["Status", "Status", "status", "status"], ["Travel", "Reisen", "travel", "travel"],
 ];
 // tools whose card image is still an svg placeholder without the name baked in
 const SVG_TILES = new Set([]);

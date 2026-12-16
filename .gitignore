@@ -38,3 +38,6 @@ abs-config/
 abs-metadata/
 audiobooks-sample/
 tools/audiobooks/config.json
+# Mace Travel: Reisen und Personen (verrät Abwesenheiten) und lokale Tool-Konfiguration, nie einchecken
+travel-data/
+tools/travel/config.json

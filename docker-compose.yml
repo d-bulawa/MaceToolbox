@@ -35,6 +35,7 @@ services:
       - HOMEPAGE_VAR_MEALS_API=${HOMEPAGE_VAR_MEALS_API:-http://meals-api:8788}
       - HOMEPAGE_VAR_MILITARY_API=${HOMEPAGE_VAR_MILITARY_API:-http://military-api:8793}
       - HOMEPAGE_VAR_MONEY_API=${HOMEPAGE_VAR_MONEY_API:-http://money-api:8789}
+      - HOMEPAGE_VAR_TRAVEL_API=${HOMEPAGE_VAR_TRAVEL_API:-http://travel-api:8794}
     ports:
       - "${HOMEPAGE_PORT:-3000}:3000"
     volumes:
@@ -47,7 +48,7 @@ services:
   # Gateway (Caddy): ein Port für Dashboard und Music Assistant. /ma/… geht an
   # MA_UPSTREAM (Music Assistant, auch WebSocket), /pdf/… an STIRLING_UPSTREAM (PDF-Backend
   # des PDF Editors, nur wenn das Profil "pdf" läuft), /music-api/… an das Datei-Backend von Mace
-  # Music (Profil "music"), /guns-api/… an das Backend von Mace Guns, /home-api/… an das von Mace Home, /military-api/… an das von Mace Military,
+  # Music (Profil "music"), /guns-api/… an das Backend von Mace Guns, /home-api/… an das von Mace Home, /military-api/… an das von Mace Military, /travel-api/… an das von Mace Travel,
   # alles andere an Homepage. Damit reicht
   # für HTTPS ein einziges `tailscale serve` auf GATEWAY_PORT, und der Music Player nimmt
   # als Adresse einfach "/ma", der PDF Editor "/pdf". Nur im LAN/VPN; Music Assistant verlangt weiter sein Token.
@@ -63,6 +64,7 @@ services:
       - GUNS_API_UPSTREAM=${GUNS_API_UPSTREAM:-guns-api:8791}
       - HOME_API_UPSTREAM=${HOME_API_UPSTREAM:-home-api:8792}
       - MILITARY_API_UPSTREAM=${MILITARY_API_UPSTREAM:-military-api:8793}
+      - TRAVEL_API_UPSTREAM=${TRAVEL_API_UPSTREAM:-travel-api:8794}
       - ABS_UPSTREAM=${ABS_UPSTREAM:-audiobookshelf:80}
     ports:
       - "${GATEWAY_PORT:-3080}:80"
@@ -260,6 +262,45 @@ services:
     volumes:
       - ./family-api:/app:ro
       - ./military-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:          # nur für den Start: Datenordner übernehmen, dann Rechte abgeben
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Mace Travel: Backend der Rubbel-Weltkarte (tools/travel/). Dasselbe server.mjs wie family-api mit
+  # MACE_COLLECTION=travel, eigener Port und Datenordner ./travel-data (travel.json mit Personen und Besuchen,
+  # backups/, changes.jsonl ohne Inhalte). Leitet wie family-api nur lesende Immich-Aufrufe weiter (Foto-Orte
+  # der verknüpften Personen, Alben); TRAVEL_IMMICH_URL legt den Immich-Server fest. Nur im LAN/VPN; das Tool
+  # erreicht es über den Gateway-Pfad /travel-api.
+  travel-api:
+    image: node:22-alpine
+    container_name: travel-api
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - MACE_COLLECTION=travel
+      - TRAVEL_UID=${PUID:-1000}
+      - TRAVEL_GID=${PGID:-1000}
+      - TRAVEL_PORT=8794
+      - TRAVEL_DATA_DIR=/data
+      - TRAVEL_ALLOWED_ORIGINS=${TRAVEL_ALLOWED_ORIGINS:-http://localhost:3000}
+      - TRAVEL_AUTH=${TRAVEL_AUTH:-homeassistant}
+      - TRAVEL_PASSWORD=${TRAVEL_PASSWORD:-}
+      - TRAVEL_HA_URL=${TRAVEL_HA_URL:-}
+      - TRAVEL_HA_USERS=${TRAVEL_HA_USERS:-}
+      - TRAVEL_IMMICH_URL=${TRAVEL_IMMICH_URL:-}
+    ports:
+      - "${TRAVEL_API_PORT:-8794}:8794"
+    volumes:
+      - ./family-api:/app:ro
+      - ./travel-data:/data
     read_only: true
     cap_drop:
       - ALL

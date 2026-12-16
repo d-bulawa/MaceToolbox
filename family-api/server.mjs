@@ -9,6 +9,8 @@
 //                                     (images only: plan pictures; no Immich, no web import)
 //   MACE_COLLECTION=military          Mace Military: the kit (equipment, storage places, checklist
 //                                     templates, checklists) at /api/kit, MILITARY_* settings (images only)
+//   MACE_COLLECTION=travel            Mace Travel: the scratch map (people, visits) at /api/travel, TRAVEL_*
+//                                     settings, with the Immich proxy (photo places, albums)
 //
 //   GET  /api/health                     no auth; { ok, auth, version, immich, emergency }
 //   GET  /api/whoami                     { name }
@@ -20,7 +22,7 @@
 //   GET  /api/backups                    [{ id, at, size, people }]         (meals: recipes)
 //   POST /api/backups/:id/restore        snapshots the current state first
 //   GET  /api/changes?limit=             newest first
-//   GET|POST /api/immich/…               read-only allowlist, forwarded to Immich (family only)
+//   GET|POST /api/immich/…               read-only allowlist, forwarded to Immich (family and travel)
 //   POST /api/import                     meals only: { url, kind: "page" | "image" } → the public web page
 //                                        as { url, html }, or the image itself; never LAN addresses
 //
@@ -44,24 +46,25 @@ import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import net from "node:net";
 
-const COLLECTION = ["meals", "home", "military"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
+const COLLECTION = ["meals", "home", "military", "travel"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
 const MEALS = COLLECTION === "meals";
 const HOME = COLLECTION === "home";
 const MILITARY = COLLECTION === "military";
+const TRAVEL = COLLECTION === "travel";
 const FAMILY = COLLECTION === "family";
 const PREFIX = COLLECTION.toUpperCase();
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith(`${PREFIX}_`)).map(([k, v]) => [`FAMILY_${k.slice(PREFIX.length + 1)}`, v]));
 const NAME = `${COLLECTION}-api`;
-const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792, military: 8793 }[COLLECTION]);
+const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792, military: 8793, travel: 8794 }[COLLECTION]);
 const DATA = path.resolve(env.FAMILY_DATA_DIR || `./${COLLECTION}-data`);
 const ORIGINS = String(env.FAMILY_ALLOWED_ORIGINS || "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
 const AUTH = ["none", "password", "homeassistant"].includes(env.FAMILY_AUTH) ? env.FAMILY_AUTH : "homeassistant";
 const PASSWORD = env.FAMILY_PASSWORD || "";
 const HA_URL = String(env.FAMILY_HA_URL || "").replace(/\/+$/, "");
 const HA_USERS = String(env.FAMILY_HA_USERS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-const IMMICH_URL = !FAMILY ? "" : String(env.FAMILY_IMMICH_URL || "").replace(/\/+$/, "");
+const IMMICH_URL = !(FAMILY || TRAVEL) ? "" : String(env.FAMILY_IMMICH_URL || "").replace(/\/+$/, "");
 const MAX_FILE = Number(env.FAMILY_MAX_FILE_MB || 20) * 1024 * 1024;
-const MAX_TREE = ({ family: 16, meals: 32, home: 8, military: 8 })[COLLECTION] * 1024 * 1024;
+const MAX_TREE = ({ family: 16, meals: 32, home: 8, military: 8, travel: 16 })[COLLECTION] * 1024 * 1024;
 const WEB_IMPORT = MEALS && String(env.FAMILY_WEB_IMPORT || "on").toLowerCase() !== "off";
 const VERSION = "1";
 // What differs per collection: the document's route, key in the JSON bodies, file, check and count.
@@ -70,6 +73,7 @@ const DOC = {
   meals: { route: "/api/recipes", key: "book", file: "recipes.json", user: "x-meals-user", fallbackUser: "meals", what: "the recipes", count: "recipes" },
   home: { route: "/api/house", key: "house", file: "house.json", user: "x-home-user", fallbackUser: "home", what: "the house plan", count: "floors" },
   military: { route: "/api/kit", key: "kit", file: "kit.json", user: "x-military-user", fallbackUser: "military", what: "the kit", count: "items" },
+  travel: { route: "/api/travel", key: "travel", file: "travel.json", user: "x-travel-user", fallbackUser: "travel", what: "the travel map", count: "visits" },
 }[COLLECTION];
 
 // Started as root with FAMILY_UID (the compose file does this): make the data folder ours,
@@ -137,6 +141,7 @@ const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {})
 const emptyTree = () => MEALS ? { schema: 1, recipes: {}, files: {} }
   : HOME ? { schema: 1, v: 1, name: "Home", floors: [], devices: [], files: {} }
   : MILITARY ? { schema: 1, items: {}, places: {}, templates: {}, checklists: {}, docs: {}, files: {} }
+  : TRAVEL ? { schema: 1, people: {}, visits: {}, meta: {}, dismissed: {} }
   : { schema: 1, meta: { homeId: null }, people: {}, unions: {}, files: {} };
 
 // The stored state keeps the document under "tree" for the family, "book" for meals and "house" for home.
@@ -153,6 +158,7 @@ function checkTree(t) {
   if (MEALS) return checkBook(t, obj);
   if (HOME) return checkHouse(t, obj);
   if (MILITARY) return checkKit(t, obj);
+  if (TRAVEL) return checkTravel(t, obj);
   if (!obj(t) || t.schema !== 1 || !obj(t.people) || !obj(t.unions) || !obj(t.files) || !obj(t.meta)) throw new HttpError(400, "Not a family tree");
   for (const [id, p] of Object.entries(t.people)) if (!obj(p) || p.id !== id) throw new HttpError(400, "Broken person entry");
   for (const [id, u] of Object.entries(t.unions)) if (!obj(u) || u.id !== id || !Array.isArray(u.partners) || !Array.isArray(u.children)) throw new HttpError(400, "Broken relationship entry");
@@ -196,6 +202,15 @@ function checkKit(k, obj) {
     for (const [id, x] of Object.entries(k[key])) if (!obj(x) || x.id !== id) throw new HttpError(400, `Broken ${key} entry`);
   }
   for (const [id] of Object.entries(k.files)) if (!/^[a-f0-9]{32}$/.test(id)) throw new HttpError(400, "Broken file entry");
+}
+
+function checkTravel(m, obj) {
+  if (!obj(m) || m.schema !== 1) throw new HttpError(400, "Not a travel map");
+  for (const key of ["people", "visits", "meta", "dismissed"]) {
+    if (!obj(m[key])) throw new HttpError(400, `Broken ${key}`);
+    if (Object.keys(m[key]).length > 50000) throw new HttpError(400, `Too many ${key}`);
+    for (const [id, x] of Object.entries(m[key])) if (!obj(x) || x.id !== id) throw new HttpError(400, `Broken ${key} entry`);
+  }
 }
 
 /** A change log entry from the client: English summary plus a message code and its values (for translation). */
@@ -349,6 +364,7 @@ const IMMICH_ROUTES = [
   ["GET", /^\/api\/people\/[\w-]{1,64}\/thumbnail$/],
   ["GET", /^\/api\/assets\/[\w-]{1,64}\/thumbnail$/],
   ["POST", /^\/api\/search\/metadata$/],
+  ["GET", /^\/api\/albums$/],                      // travel: albums (?assetId= finds the albums holding a photo)
 ];
 
 function privateIp(ip) {
@@ -487,7 +503,7 @@ async function importRoute(req, res, user) {
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
-  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME || MILITARY ? { collection: COLLECTION } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
+  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME || MILITARY ? { collection: COLLECTION } : TRAVEL ? { collection: COLLECTION, immich: !!IMMICH_URL } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
   if (!p.startsWith("/api/")) throw new HttpError(404, "Not found");
   const user = await authenticate(req);
 
@@ -505,6 +521,12 @@ async function handle(req, res) {
       const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
       const due = live(t.items).reduce((s, it) => s + (Array.isArray(it.deadlines) ? it.deadlines.filter((d) => d?.due && String(d.due) <= soon).length : 0), 0);
       return send(res, 200, { items: live(t.items).length, upcoming: live(t.checklists).filter((c) => String(c.date || "") >= today).length, due });
+    }
+    if (TRAVEL) {
+      // counts only: countries scratched, visits, people (live entries)
+      const live = (o) => Object.values(o || {}).filter((x) => x && !x.deleted);
+      const visits = live(t.visits);
+      return send(res, 200, { countries: new Set(visits.map((v) => v.place?.country).filter(Boolean)).size, visits: visits.length, people: live(t.people).length });
     }
     if (HOME) {
       const floors = Array.isArray(t.floors) ? t.floors : [];
@@ -604,7 +626,7 @@ async function handle(req, res) {
   }
 
   if (MEALS && p === "/api/import" && req.method === "POST") return importRoute(req, res, user);
-  if (FAMILY && p.startsWith("/api/immich/")) return immichProxy(req, res, p.slice("/api/immich".length), url.search);
+  if ((FAMILY || TRAVEL) && p.startsWith("/api/immich/")) return immichProxy(req, res, p.slice("/api/immich".length), url.search);
 
   throw new HttpError(404, "Not found");
 }
