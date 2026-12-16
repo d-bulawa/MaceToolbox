@@ -37,6 +37,9 @@ Over the visible people only. Journeys = visits sharing a person within two days
 
 `localStorage` `tv-server` (default `config.serverUrl` or `/travel-api`), `tv-token` (own HA long-lived token), `tv-immich-url`, `tv-immich-key`, `tv-immich-auto`, `tv-hidden`, `tv-level`. `config.json` (gitignored, template `config.example.json`): `dashboardUrl`, `serverUrl`, `immichUrl`, `people`, `demo`. Without a server the map works only on this device (IndexedDB).
 
+## Phone dialogs
+The add/edit sheet must never scroll sideways (Dennis, 0.1.1): `overflow-x: hidden` plus `touch-action: pan-y` on the sheet, inputs 16px under 760px (iOS zooms into smaller inputs and then pans), date inputs `appearance: none` with `min-width: 0`, long names wrap (`overflow-wrap: anywhere`), From/To stacked. Keep that when adding fields.
+
 ## Tests
 
 `node --test tools/travel/tests/*.test.mjs` (model, Immich import, sync merge). `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs travel --shots /tmp/shots`. Manual: `index.html?mock=1` (`&state=empty|loading|offline|auth`, `&immich=off`, `&view=map|trips|stats`); `window.tvApp` exposes the app.

@@ -4,4 +4,4 @@
 //
 // 0.1.0  First version: scratch map (country, region, city) with one layer per person, visits by hand,
 //        Immich import (photo places of tagged people, linked albums), trips list, fun facts.
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
