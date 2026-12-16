@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.21.1 Travel: neues Kachelbild und lila Kartenfarben
   // 0.21.0 Neues Tool Mace Travel (Karte Travel in Lifestyle): Rubbel-Weltkarte mit Ebenen je Person, Besuche von Hand oder aus Immich-Fotos, Statistik
   // 0.20.2 Wort des Tages als Karte ganz oben über den Favoriten
   // 0.20.1 Kartenbild Audiobooks (Foto von Dennis), Verlauf Gold
@@ -52,7 +53,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.21.0";
+  const VERSION = "0.21.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -106,7 +107,7 @@
       "Family Tree":           ["#D9A05B", "#7A4B1E"],
       "Meals":                 ["#F4A259", "#7C3A12"],
       "Military":              ["#8A9A4B", "#34431A"],
-      "Travel":                ["#E3BF5C", "#1F6672"],
+      "Travel":                ["#A855F7", "#3B1466"],
       "Music Player":          ["#FF9F1C", "#6B2A5C"],
       "Plex":                  ["#F0B21A", "#9A5B00"],
       "Immich":                ["#5B6BE0", "#262F8A"],
