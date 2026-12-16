@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.21.0 Neues Tool Mace Travel (Karte Travel in Lifestyle): Rubbel-Weltkarte mit Ebenen je Person, Besuche von Hand oder aus Immich-Fotos, Statistik
   // 0.20.2 Wort des Tages als Karte ganz oben über den Favoriten
   // 0.20.1 Kartenbild Audiobooks (Foto von Dennis), Verlauf Gold
   // 0.20.0 Neues Tool Mace Audiobooks (Hörbücher auf Audiobookshelf), Karte Audiobooks ersetzt den Platzhalter Audiobookshelf
@@ -51,7 +52,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.20.2";
+  const VERSION = "0.21.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -105,6 +106,7 @@
       "Family Tree":           ["#D9A05B", "#7A4B1E"],
       "Meals":                 ["#F4A259", "#7C3A12"],
       "Military":              ["#8A9A4B", "#34431A"],
+      "Travel":                ["#E3BF5C", "#1F6672"],
       "Music Player":          ["#FF9F1C", "#6B2A5C"],
       "Plex":                  ["#F0B21A", "#9A5B00"],
       "Immich":                ["#5B6BE0", "#262F8A"],
@@ -137,7 +139,7 @@
       // "Smart Home Code": "vscode",
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
-    titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status"],
+    titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
   };
   // ═══ SPRACHE ═══════════════════════════════════════════════════════════════
   // Quelle der Wahrheit ist Englisch: services.yaml / bookmarks.yaml / settings.yaml sind englisch.
@@ -168,11 +170,12 @@
       "Your home as a 3D floor plan, with every device where it is": "Dein Zuhause als 3D-Grundriss, jedes Gerät dort, wo es steht.",
             "Browse the library, build playlists and control playback.": "Bibliothek durchsuchen, Playlists bauen und Wiedergabe steuern.",
       "Family tree with photos, documents and dates.": "Stammbaum mit Fotos, Dokumenten und Daten.",
-      "Audiobooks": "Hörbücher", "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen", "Military": "Militär",
+      "Audiobooks": "Hörbücher", "Family Tree": "Stammbaum", "Meals": "Rezepte", "Health": "Gesundheit", "Money": "Finanzen", "Guns": "Waffen", "Military": "Militär", "Travel": "Reisen",
       "Workouts, trained muscle zones and a training coach.": "Trainings, trainierte Muskelzonen und ein Trainingscoach.",
       "Sport shooting: inventory, ammunition, sessions and targets.": "Sportschießen: Bestand, Munition, Termine und Scheiben.",
       "Family recipes with scaling, search and photos.": "Familienrezepte mit Umrechnen, Suche und Fotos.",
       "Reservist kit, storage places and checklists per exercise.": "Reservistenausrüstung, Lagerorte und Checklisten je Übung.",
+      "Scratch map of the places you have been, one layer per person.": "Rubbel-Weltkarte der bereisten Orte, eine Ebene je Person.",
       "Statements, spending and recurring costs at a glance.": "Kontoauszüge, Ausgaben und laufende Kosten im Blick.",
       "Edit your HA configuration and dashboards right in the browser.": "HA-Konfiguration und Dashboards direkt im Browser bearbeiten.",
       "Stream movies, shows and videos on any device.": "Filme, Serien und Videos auf jedem Gerät streamen.",
@@ -188,7 +191,7 @@
       "Home": "Zuhause", "Lights on": "Lichter an", "Playing": "Spielt", "Players": "Player",
       "Titles": "Spiele", "Hours": "Stunden", "Free now": "Gratis jetzt",
       "Paused": "Pausiert", "People": "Personen", "Families": "Familien", "Files": "Dateien",
-      "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen", "Items": "Gegenstände", "Upcoming": "Anstehend", "Due": "Fällig",
+      "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen", "Items": "Gegenstände", "Upcoming": "Anstehend", "Due": "Fällig", "Countries": "Länder", "Visits": "Besuche", "People": "Personen",
       "Latest": "Zuletzt", "Version": "Version", "Update": "Update",
       "Yes": "Ja", "No": "Nein",
       // Wetterlagen des Wetter-Widgets (Open-Meteo, Texte aus Homepages englischer Übersetzung)

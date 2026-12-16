@@ -58,6 +58,9 @@
   --plan-sky-golden: #f2dcc4;
   --plan-sky-blue: #aebbd8;
   --plan-sky-night: #283049;
+  --scratch-foil: #d6c79c;
+  --scratch-foil-hi: #f1e9cf;
+  --scratch-foil-lo: #b3a273;
 
   --space-1: 4px; --space-2: 8px; --space-3: 10px; --space-4: 12px; --space-5: 16px; --space-6: 20px; --space-7: 22px; --space-8: 32px;
   --radius-sm: 9px; --radius-md: 14px; --radius-lg: 20px; --radius-tile: 22px; --radius-xl: 28px; --radius-pill: 999px; --radius-round: 50%;
@@ -105,6 +108,9 @@
   --plan-sky-golden: #3b2f27;
   --plan-sky-blue: #1c2538;
   --plan-sky-night: #11151f;
+  --scratch-foil: #7d7459;
+  --scratch-foil-hi: #a59c7d;
+  --scratch-foil-lo: #5d5642;
 
   --shadow-soft: 0 6px 22px rgba(0, 0, 0, 0.22);
   --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.42);

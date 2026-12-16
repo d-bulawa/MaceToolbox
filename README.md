@@ -470,6 +470,21 @@ Ausrüstung, Lagerorte und Packlisten für Übungen. **Stand: Stufe 1 und 2a fer
 - **Ohne Backend testen:** `/tools/military/index.html?mock=1` (`&state=empty|loading|offline|auth`).
 - **Tests:** `node --test tools/military/tests/*.test.mjs`, `NODE_PATH=$(npm root -g) node tools/military/tests/e2e.mjs`, `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs military`.
 
+## Mace Travel (`tools/travel/` + `travel-api`, Rubbel-Weltkarte)
+
+Eine Weltkarte zum Freirubbeln: Unbereistes ist Goldfolie, bereiste Orte erscheinen in der Farbe der Person, die dort war (mehrere Personen: Streifen in ihren Farben).
+
+- **Aufruf:** Karte „Travel“ in der Gruppe Lifestyle (`/tools/travel/index.html`). In der öffentlichen Demo nur mit erfundenen Personen und Reisen.
+- **Ebenen je Person:** Chips über der Karte blenden Personen ein und aus (Standard: alle an, gemerkt je Browser). Personen legt man unter Profil › Personen, Zuhause und Immich an (Name, Farbe, verknüpfte Immich-Person). Beim ersten Start sind keine Personen eingebaut (Namen stehen nicht im Repo); entweder dort anlegen oder in `tools/travel/config.json` `"people": ["…", "…"]` eintragen, dann werden sie einmal angelegt.
+- **Freirubbeln nach:** Stadt (Kreis um den Ort), Region (Bundesland, Provinz, Kanton) oder Land. Klick auf einen Ort zeigt, wer dort war, die Besuche und „Besuch hier hinzufügen“. Neue Orte werden mit einer kleinen Rubbel-Animation frei.
+- **Besuche von Hand:** Ort suchen (Städte, Regionen, Länder, offline), wer dabei war, von/bis, Anreise (automatisch, Flug, Auto, Zug, Schiff), Notiz, Immich-Alben verknüpfen.
+- **Immich:** Für jede mit Immich verknüpfte Person liest das Tool die GPS-Orte ihrer Fotos (nur lesend, über `travel-api`, Immich hat kein CORS). Fotos am selben Ort im Abstand von höchstens 3 Tagen werden zu einem Besuch (ab 2 Fotos), gleichzeitige Besuche mehrerer Personen werden zusammengelegt, Fotos im Umkreis von zu Hause zählen nicht. Die Alben mit dem ersten Foto werden verknüpft. Gelöschte Vorschläge kommen nicht wieder. Läuft einmal am Tag beim Öffnen oder über „Jetzt synchronisieren“. Immich-Adresse und API-Schlüssel (Leserechte für Personen, Fotos, Alben) nur im Browser (`tv-*`). **Noch nicht gegen ein echtes Immich geprüft.**
+- **Reisen und Statistik:** Reisen nach Jahr; Fun Facts wie Länder (von 195) und Anteil an der Landfläche, Kontinente, meistbesuchtes Land, Lieblingskontinent, geflogene Kilometer und Meilen (× um die Erde, Anteil des Wegs zum Mond), gehörte Sprachen, Währungen, weitester Ort, Himmelsrichtungen, Halbkugeln, längste Reise, wer am meisten reist, Reisen pro Jahr. Alles nur für die eingeblendeten Personen.
+- **Backend `travel-api`:** gleiches Skript wie Family (`family-api/server.mjs` mit `MACE_COLLECTION=travel`), Port 8794, über das Gateway unter `/travel-api`, Anmeldung mit dem HA-Token. **Einrichtung:** Block „Mace Travel“ in `.env` (`TRAVEL_*`, siehe `.env.example`), `docker compose up -d travel-api gateway`. Im Tool unter Profil › Personen, Zuhause und Immich: Server, eigenen HA-Token, Immich-Adresse und API-Schlüssel eintragen. Ohne Server bleibt alles nur auf dem Gerät (IndexedDB).
+- **Kartendaten:** Natural Earth (gemeinfrei), Länderfakten mledoze/countries (ODbL); neu bauen mit `scripts/build-travel-geo.mjs` (Anleitung im Skript).
+- **Ohne Backend testen:** `/tools/travel/index.html?mock=1` (`&state=empty|loading|offline|auth`, `&immich=off`).
+- **Tests:** `node --test tools/travel/tests/*.test.mjs`, `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs travel`.
+
 ## Entwicklung mit Claude Code (kleiner Kontext, einheitlicher Stil)
 
 - **Kontext:** Die Wurzel-`CLAUDE.md` ist kurz. Details stehen in `tools/<name>/CLAUDE.md` und `family-api/CLAUDE.md` und werden nur geladen, wenn dort gearbeitet wird. Pro Tool oder Aufgabe eine eigene Session starten; das Wissen steckt in diesen Dateien, nicht im Chat. Sie sind keine Geheimnisse, werden aber nicht auf die öffentliche Pages-Seite kopiert.
