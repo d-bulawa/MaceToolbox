@@ -181,6 +181,20 @@ async function start() {
     clear(summaryEl, h("span", { class: "m-chip tv-sumchip" }, h("b", {}, label), lv === "country" ? ` · ${t("{p} of the world", { p: pct(un / 195) })}` : ""));
   }
 
+  // The map fills what is left of the viewport below it (iPad/iPhone: 100vh is taller than the visible area).
+  function fitMap() {
+    const host = viewEl.querySelector(".tv-maphost");
+    if (!host) return;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    const r = host.getBoundingClientRect();
+    const top = r.top + window.scrollY;
+    const below = document.documentElement.scrollHeight - (r.bottom + window.scrollY);   // padding under the map
+    const phone = window.matchMedia("(max-width: 760px)").matches;
+    document.documentElement.style.setProperty("--tv-map-h", Math.round(Math.max(phone ? 260 : 360, vh - top - Math.max(12, below))) + "px");
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitMap));
+  window.visualViewport?.addEventListener("resize", () => requestAnimationFrame(fitMap));
+
   function renderView() {
     const v = state.get().view;
     clear(toolbarEl, toolbar(app, { level: v === "map" }));
@@ -190,8 +204,10 @@ async function start() {
       const host = h("div", { class: "tv-maphost" });
       const panel = h("aside", { class: "m-panel tv-panel", "aria-label": t("Place Details"), hidden: true });
       summaryEl = h("div", { class: "tv-summary" });
-      const card = h("section", { class: "m-card tv-mapcard", "aria-label": t("Scratch Map") }, host, summaryEl, panel);
+      const scrim = h("div", { class: "tv-panelscrim", hidden: true, onclick: () => app.select(null) });
+      const card = h("section", { class: "m-card tv-mapcard", "aria-label": t("Scratch Map") }, host, summaryEl, scrim, panel);
       clear(viewEl, card);
+      fitMap(); requestAnimationFrame(fitMap);
       app.mapView = mountMap(app, host);
       renderPanel(app, panel);
       drawSummary();

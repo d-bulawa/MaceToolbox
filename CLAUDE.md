@@ -63,7 +63,7 @@ Every own tool, its state and what it offers to the others. **Exists** = code on
 | Mace Money | `money` | Money · Lifestyle | 0.7.3 | sample data | `money-api` | KPIs `/api/summary` | Paperless-ngx, PayPal/Amazon exports (unverified) |
 | Mace Guns | `guns` | Guns · Lifestyle (hidden) | 0.6.0 | sample data | `guns-api` | — | — |
 | Mace Health | `health` | Health · Lifestyle | 0.4.1 | mock | planned `health-api` (not built) | .ics export of the coach plan | Garmin (unverified) |
-| Mace Travel | `travel` | Travel · Lifestyle | 0.1.1 | invented people and trips, sample Immich | `travel-api` | KPIs `/api/summary` (countries, visits, people) | Immich (photo places of linked people, albums; via the server proxy) |
+| Mace Travel | `travel` | Travel · Lifestyle | 0.1.2 | invented people and trips, sample Immich | `travel-api` | KPIs `/api/summary` (countries, visits, people) | Immich (photo places of linked people, albums; via the server proxy) |
 | Mace Status | `status` | Status · Network & Security | 0.2.2 | mock | none | — | Uptime Kuma, Speedtest Tracker, WUD, AdGuard (unverified) |
 
 Shared by all: `tools/shared/*` (launcher, prefs, profile, net, chart), `tools/design/*`, the tool list `np-apps` in `localStorage`. Cross-tool links use relative paths (`../home/index.html`) and the same origin, so tools share `localStorage` and the HA token.

@@ -37,6 +37,9 @@ Over the visible people only. Journeys = visits sharing a person within two days
 
 `localStorage` `tv-server` (default `config.serverUrl` or `/travel-api`), `tv-token` (own HA long-lived token), `tv-immich-url`, `tv-immich-key`, `tv-immich-auto`, `tv-hidden`, `tv-level`. `config.json` (gitignored, template `config.example.json`): `dashboardUrl`, `serverUrl`, `immichUrl`, `people`, `demo`. Without a server the map works only on this device (IndexedDB).
 
+## Map height and place panel (0.1.2)
+The map never makes the page taller than the screen: `fitMap()` in `main.js` sets `--tv-map-h` to the visible viewport height (`visualViewport`) minus the map's top and the padding below it, on render and resize (`100vh` on iPad/iPhone is taller than the visible area). The place panel is only as tall as its content (`max-height`, body scrolls): on desktop/iPad a floating panel top right (the zoom buttons move left only when it reaches down to them, `data-tv-panelfull`), on phones a bottom sheet with scrim that slides in (`.tv-panelscrim`, tap closes). Between 761 and 1000 px the header tabs sit below the header (`.tv-phonetabs`) so they never overlap the brand or the add button.
+
 ## Phone dialogs
 The add/edit sheet must never scroll sideways (Dennis, 0.1.1): `overflow-x: hidden` plus `touch-action: pan-y` on the sheet, inputs 16px under 760px (iOS zooms into smaller inputs and then pans), date inputs `appearance: none` with `min-width: 0`, long names wrap (`overflow-wrap: anywhere`), From/To stacked. Keep that when adding fields.
 

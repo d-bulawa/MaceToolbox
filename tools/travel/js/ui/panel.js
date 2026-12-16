@@ -28,7 +28,9 @@ export function visitRow(app, v, { showCountry = true } = {}) {
 export function renderPanel(app, host) {
   const sel = app.state.get().selected;
   host.hidden = !sel;
-  if (!sel) { host.replaceChildren(); return; }
+  const scrim = host.parentElement?.querySelector(".tv-panelscrim");
+  if (scrim) scrim.hidden = !sel;
+  if (!sel) { host.replaceChildren(); host.closest(".tv-mapcard")?.removeAttribute("data-tv-panelfull"); return; }
   const lang = getLang();
   const { countries } = app.geo;
   const idx = scratchIndex(app.visits());
@@ -73,4 +75,9 @@ export function renderPanel(app, host) {
     h("div", { class: "tv-panelbar" },
       h("button", { type: "button", class: "m-btn", onclick: () => app.editVisit(null, { place }) }, icon("plus", { cls: "" }), t("Add Visit Here")),
       place?.lat != null ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.mapView?.focusOn(place, sel.kind === "country" ? 2.5 : 6) }, icon("target", { cls: "" }), t("Zoom")) : null));
+  // the zoom buttons only move left when the (content-sized) panel reaches down to them
+  requestAnimationFrame(() => {
+    const card = host.closest(".tv-mapcard"), zoom = card?.querySelector(".tv-zoom");
+    if (card && zoom) card.toggleAttribute("data-tv-panelfull", host.getBoundingClientRect().bottom > zoom.getBoundingClientRect().top - 8);
+  });
 }
