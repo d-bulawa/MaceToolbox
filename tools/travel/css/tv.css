@@ -301,3 +301,18 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
   .tv-prow .tv-immichlink { grid-column: 2 / -1; grid-row: 2; }
   .tv-layer { padding: 0; align-items: flex-end; }
 }
+
+/* Phone dialogs: never scroll sideways. iOS zooms into inputs under 16px (then the page pans),
+   date inputs keep an intrinsic width, long names must wrap. */
+.tv-sheetpanel, .tv-sheetpanel .tv-sheetbody, .tv-dialog .tv-sheetbody { overflow-x: hidden; }
+.tv-form, .tv-form > *, .tv-field, .tv-two > * { min-width: 0; max-width: 100%; }
+.tv-form input, .tv-form select, .tv-form textarea { min-width: 0; max-width: 100%; }
+.tv-form input[type="date"] { -webkit-appearance: none; appearance: none; display: block; }
+.tv-form input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.tv-resulttext b, .tv-resulttext span, .tv-album, .tv-placetext, .tv-lchip { overflow-wrap: anywhere; }
+.tv-album { height: auto; min-height: 34px; max-width: 100%; }
+@media (max-width: 760px) {
+  .tv-sheetpanel { touch-action: pan-y; }
+  .tv-sheetpanel .m-input, .tv-sheetpanel .m-select, .tv-sheetpanel .m-textarea { font-size: 16px; }
+  .tv-sheetpanel .tv-two { grid-template-columns: minmax(0, 1fr); }
+}
