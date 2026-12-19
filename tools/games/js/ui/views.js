@@ -189,14 +189,14 @@ export function freeView(app, host) {
   const notices = (f?.errors || []).map((e) => h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } },
     h("span", { text: t("One source could not be read: {msg}", { msg: String(e.title || "").replace(/^get_(\w+) failed: /, "") }) })));
   if (!groups.length) {
-    return clear(host, ...notices, emptyState("gift", t("No Free Games Right Now"), t("PS Plus, Epic and Steam are checked every few hours.")));
+    return clear(host, ...notices, emptyState("gift", t("No Free Games Right Now"), t("PS Plus, Epic, Steam and Amazon Luna are checked every few hours.")));
   }
   return clear(host, ...notices, h("div", { class: "gm-free" }, groups.map(([store, items]) => h("section", { class: "gm-freegroup" },
     h("h2", { class: "m-heading gm-freehead", text: store }),
     h("div", { class: "gm-freelist" }, items.map((it) => h("article", { class: "gm-freeitem", dataset: it.isNew ? { new: "" } : {} },
       h("div", { class: "gm-freetext" },
         h("div", { class: "gm-freetitle" }, h("b", { text: it.title }), it.isNew ? h("span", { class: "gm-newpill", text: t("New") }) : null),
-        h("div", { class: "gm-freemeta", text: [it.systems, it.type === "subscription_game" ? t("With PS Plus") : t("Free to Keep"), it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability].filter(Boolean).join(" · ") })),
+        h("div", { class: "gm-freemeta", text: [it.systems, it.type === "subscription_game" ? t("With PS Plus") : it.type === "prime_game" ? t("With Prime") : t("Free to Keep"), it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability].filter(Boolean).join(" · ") })),
       /^https:\/\//.test(it.url || "") ? h("a", { class: "m-circle gm-freeopen", href: it.url, target: "_blank", rel: "noopener noreferrer", "aria-label": t("Open in Store"), title: t("Open in Store") }, icon("external", { cls: "" })) : null)))))));
 }
 
