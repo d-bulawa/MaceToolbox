@@ -38,6 +38,10 @@ abs-config/
 abs-metadata/
 audiobooks-sample/
 tools/audiobooks/config.json
+# Mace Games: games.db (mit Handkorrekturen), Exporte, Tokens und lokale Tool-Konfiguration, nie einchecken
+games-data/
+tools/games/config.json
+__pycache__/
 # Mace Travel: Reisen und Personen (verrät Abwesenheiten) und lokale Tool-Konfiguration, nie einchecken
 travel-data/
 tools/travel/config.json

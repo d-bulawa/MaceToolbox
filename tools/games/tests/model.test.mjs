@@ -1,0 +1,72 @@
+// node --test tools/games/tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  matches, comparator, visibleGames, genreCounts, coverUrl, platformKind, playtimeShort, hoursParts,
+  isFavorite, toggleFavorite, groupFree, releaseKey, presentPlatforms,
+} from "../js/model/library.js";
+
+const G = [
+  { title: "Injustice 2", platform: "Multiple", platforms: ["PS4", "Steam"], categories: ["Console", "PC"], playtime_hours: 950, last_played: "2019-02-17T00:00:00Z", age_rating: 16, rating: 8.1, genres: "Fighting", release_date: "16/05/2017", steam_appid: "627270",
+    entries: [{ title: "Injustice 2", platform: "PS4" }, { title: "Injustice™ 2", platform: "Steam" }] },
+  { title: "Half-Life", platform: "Steam", platforms: ["Steam"], category: "PC", playtime_hours: 12, last_played: "2024-01-02T10:00:00Z", age_rating: 18, genres: "Shooter", cover_image_id: "co1abc" },
+  { title: "Celeste", platform: "Epic", category: "PC", playtime_hours: 0, last_played: null, genres: "Platform, Indie", image_url: "https://cdn/x.jpg" },
+];
+
+test("search matches any store title of a merged game", () => {
+  assert.ok(matches(G[0], { q: "injustice™" }));
+  assert.ok(!matches(G[1], { q: "injustice" }));
+});
+
+test("platform, category and age filters", () => {
+  assert.ok(matches(G[0], { filters: new Set(["PS4"]) }));
+  assert.ok(matches(G[0], { filters: new Set(["PC"]) }));
+  assert.ok(!matches(G[2], { filters: new Set(["Console"]) }));
+  assert.ok(matches(G[1], { filters: new Set(["usk:18", "Steam"]) }));
+  assert.ok(!matches(G[1], { filters: new Set(["usk:12"]) }));
+  assert.ok(matches(G[2], { genres: new Set(["Indie"]) }));
+});
+
+test("sorting keeps empty values last", () => {
+  const byLast = [...G].sort(comparator("last_played|desc")).map((g) => g.title);
+  assert.deepEqual(byLast, ["Half-Life", "Injustice 2", "Celeste"]);
+  const asc = [...G].sort(comparator("last_played|asc")).map((g) => g.title);
+  assert.equal(asc.at(-1), "Celeste");
+  assert.deepEqual(visibleGames(G, {}, "title|asc").map((g) => g.title), ["Celeste", "Half-Life", "Injustice 2"]);
+  assert.equal([...G].sort(comparator("release|desc"))[0].title, "Injustice 2");
+});
+
+test("covers: IGDB first, then store art, then Steam", () => {
+  assert.match(coverUrl(G[1]), /images\.igdb\.com.*t_cover_big\/co1abc\.jpg$/);
+  assert.equal(coverUrl(G[2]), "https://cdn/x.jpg");
+  assert.match(coverUrl(G[0]), /steam\/apps\/627270\//);
+});
+
+test("formats and helpers", () => {
+  assert.equal(playtimeShort(0), "");
+  assert.equal(playtimeShort(0.2), "<1h");
+  assert.equal(playtimeShort(950), "1mo 1w");
+  assert.deepEqual(hoursParts(1500), { value: 1.5, digits: 1, k: true });
+  assert.equal(platformKind("PSVITA"), "ps");
+  assert.equal(platformKind("Multiple"), "multi");
+  assert.equal(releaseKey(G[0]), "2017-05-16");
+  assert.deepEqual(genreCounts(G), [["Fighting", 1], ["Indie", 1], ["Platform", 1], ["Shooter", 1]]);
+  assert.ok(presentPlatforms(G).has("Epic"));
+});
+
+test("favorites: any store title counts, unstar removes all", () => {
+  let f = new Set(["Injustice™ 2"]);
+  assert.ok(isFavorite(f, G[0]));
+  f = toggleFavorite(f, G[0]);
+  assert.equal(f.size, 0);
+  f = toggleFavorite(f, G[1]);
+  assert.deepEqual([...f], ["Half-Life"]);
+});
+
+test("free games grouped by store, new first", () => {
+  const items = [{ id: "a", store: "Epic", title: "B" }, { id: "b", store: "Epic", title: "A" }, { id: "c", store: "Steam", title: "C" }];
+  const g = groupFree(items, [{ id: "a" }]);
+  assert.equal(g[0][0], "Epic");
+  assert.equal(g[0][1][0].title, "B");
+  assert.ok(g[0][1][0].isNew);
+});

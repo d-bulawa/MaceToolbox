@@ -32,6 +32,7 @@ services:
       - PGID=${PGID:-1000}
       # Backends der eigenen Tools im Compose-Netz (KPIs der Karten über /api/summary)
       - HOMEPAGE_VAR_FAMILY_API=${HOMEPAGE_VAR_FAMILY_API:-http://family-api:8787}
+      - HOMEPAGE_VAR_GAMES_API=${HOMEPAGE_VAR_GAMES_API:-http://games-api:8795}
       - HOMEPAGE_VAR_MEALS_API=${HOMEPAGE_VAR_MEALS_API:-http://meals-api:8788}
       - HOMEPAGE_VAR_MILITARY_API=${HOMEPAGE_VAR_MILITARY_API:-http://military-api:8793}
       - HOMEPAGE_VAR_MONEY_API=${HOMEPAGE_VAR_MONEY_API:-http://money-api:8789}
@@ -49,6 +50,7 @@ services:
   # MA_UPSTREAM (Music Assistant, auch WebSocket), /pdf/… an STIRLING_UPSTREAM (PDF-Backend
   # des PDF Editors, nur wenn das Profil "pdf" läuft), /music-api/… an das Datei-Backend von Mace
   # Music (Profil "music"), /guns-api/… an das Backend von Mace Guns, /home-api/… an das von Mace Home, /military-api/… an das von Mace Military, /travel-api/… an das von Mace Travel,
+  # /games-api/… an das von Mace Games,
   # alles andere an Homepage. Damit reicht
   # für HTTPS ein einziges `tailscale serve` auf GATEWAY_PORT, und der Music Player nimmt
   # als Adresse einfach "/ma", der PDF Editor "/pdf". Nur im LAN/VPN; Music Assistant verlangt weiter sein Token.
@@ -65,6 +67,7 @@ services:
       - HOME_API_UPSTREAM=${HOME_API_UPSTREAM:-home-api:8792}
       - MILITARY_API_UPSTREAM=${MILITARY_API_UPSTREAM:-military-api:8793}
       - TRAVEL_API_UPSTREAM=${TRAVEL_API_UPSTREAM:-travel-api:8794}
+      - GAMES_API_UPSTREAM=${GAMES_API_UPSTREAM:-games-api:8795}
       - ABS_UPSTREAM=${ABS_UPSTREAM:-audiobookshelf:80}
     ports:
       - "${GATEWAY_PORT:-3080}:80"
@@ -302,6 +305,54 @@ services:
       - ./family-api:/app:ro
       - ./travel-data:/data
     read_only: true
+    cap_drop:
+      - ALL
+    cap_add:          # nur für den Start: Datenordner übernehmen, dann Rechte abgeben
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Mace Games: Backend der Spielebibliothek (tools/games/), aus Home Assistant herausgelöst (2026-12-19).
+  # Python (games-api/server.py + die Pipeline gaming_*.py), eigenes kleines Image nur für die Pakete
+  # (requests, PyYAML, psnawp-api); der Code ist read-only eingehängt. Liest alle GAMES_SYNC_HOURS Stunden
+  # Steam, PlayStation und den Heroic-Export (Epic, GOG, Amazon; lädt der Windows-PC per POST /api/heroic hoch),
+  # ergänzt Metadaten aus IGDB und prüft alle GAMES_FREE_HOURS Stunden Gratis-Spiele (PS Plus, Epic, Steam).
+  # Daten in ./games-data (games.db mit Handkorrekturen, overrides.yaml, Exporte), gitignored. Anmeldung mit
+  # dem eigenen HA-Token; das Tool erreicht es über den Gateway-Pfad /games-api.
+  #   docker compose up -d --build games-api
+  games-api:
+    build: ./games-api
+    image: mace-games-api:local
+    container_name: games-api
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - GAMES_UID=${PUID:-1000}
+      - GAMES_GID=${PGID:-1000}
+      - GAMES_PORT=8795
+      - GAMES_DATA_DIR=/data
+      - GAMES_ALLOWED_ORIGINS=${GAMES_ALLOWED_ORIGINS:-http://localhost:3000}
+      - GAMES_AUTH=${GAMES_AUTH:-homeassistant}
+      - GAMES_HA_URL=${GAMES_HA_URL:-}
+      - GAMES_UPLOAD_TOKEN=${GAMES_UPLOAD_TOKEN:-}
+      - GAMES_SYNC_HOURS=${GAMES_SYNC_HOURS:-2}
+      - GAMES_FREE_HOURS=${GAMES_FREE_HOURS:-6}
+      - GAMES_IGDB_BUDGET=${GAMES_IGDB_BUDGET:-600}
+      - GAMES_STEAM_API_KEY=${GAMES_STEAM_API_KEY:-}
+      - GAMES_STEAM_ID=${GAMES_STEAM_ID:-}
+      - GAMES_PSN_NPSSO=${GAMES_PSN_NPSSO:-}
+      - GAMES_IGDB_CLIENT_ID=${GAMES_IGDB_CLIENT_ID:-}
+      - GAMES_IGDB_CLIENT_SECRET=${GAMES_IGDB_CLIENT_SECRET:-}
+    ports:
+      - "${GAMES_API_PORT:-8795}:8795"
+    volumes:
+      - ./games-api:/app:ro
+      - ./games-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
     cap_drop:
       - ALL
     cap_add:          # nur für den Start: Datenordner übernehmen, dann Rechte abgeben
