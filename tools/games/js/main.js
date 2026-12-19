@@ -1,0 +1,131 @@
+// Entry point: picks the transport (games-api, or the sample data with ?mock=1 / config "demo"), loads the
+// library and the free games, mounts the header and redraws the current library when the state changes.
+
+import { initLang, initTheme, applyTheme, t } from "./i18n.js";
+import * as S from "./settings.js";
+import { createStore } from "./store.js";
+import { VERSION } from "./version.js";
+import { httpTransport } from "./data/api.js";
+import { mockTransport } from "./data/mock.js";
+import { DEFAULT_SORT, SORTS, toggleFavorite } from "./model/library.js";
+import { h, clear } from "./ui/dom.js";
+import { closePopover } from "./ui/popover.js";
+import { mountHeader } from "./ui/header.js";
+import { openProfile, errorText } from "./ui/profile.js";
+import { openDetail, closeDetail } from "./ui/detail.js";
+import { filterPanel, gamesView, freeView, assetsView, emptyState, loadingState } from "./ui/views.js";
+
+const params = new URLSearchParams(location.search);
+const MOCK_PARAM = params.get("mock") === "1";
+const RELOAD_MS = 10 * 60 * 1000;
+
+async function loadConfig() {
+  if (MOCK_PARAM) return {};
+  try {
+    const res = await fetch("./config.json", { cache: "no-store" });
+    return res.ok ? await res.json() : {};
+  } catch { return {}; }
+}
+
+const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
+
+async function start() {
+  initLang();
+  initTheme();
+  document.body.append(h("div", { class: "gm-verbadge", "aria-hidden": "true", title: `Mace Games ${VERSION}` }, `v${VERSION}`));
+  const config = await loadConfig();
+  const mock = MOCK_PARAM || config.demo === true;
+  const makeTransport = () => (mock ? mockTransport({ state: params.get("state") || "" })
+    : httpTransport({ base: S.get("server") || config.serverUrl || "/games-api", token: S.get("token") || "" }));
+
+  const store = createStore({
+    lib: pick(S.get("lib"), ["games", "free", "assets"], "games"),
+    view: pick(S.get("view"), ["grid", "list"], "grid"),
+    sort: pick(S.get("sort"), SORTS.map((x) => x[0]), DEFAULT_SORT),
+    q: "", filters: new Set(), genres: new Set(), favOnly: false, filtersOpen: false,
+    favs: new Set(S.getJson("favorites", []) || []),
+    data: null, free: null, phase: "loading", error: null, visibleGames: null, visibleAssets: null,
+  });
+  const root = document.getElementById("app");
+  let headerRef = null, unsubRender = null, etag = "";
+
+  const app = {
+    store, config, mock, transport: makeTransport(),
+    remount: () => mount(),
+    reconnect() { app.transport = makeTransport(); etag = ""; store.set({ data: null, free: null, phase: "loading", error: null }); app.reload(); },
+    openDetail: (g) => openDetail(app, g),
+    toggleFav(g) {
+      const favs = toggleFavorite(store.get().favs, g);
+      S.setJson("favorites", [...favs]);
+      store.set({ favs });
+    },
+    async reload() {
+      const tr = app.transport;
+      const [lib, free] = await Promise.allSettled([tr.library(etag), tr.free()]);
+      if (tr !== app.transport) return;            // reconnected meanwhile
+      const patch = {};
+      if (lib.status === "fulfilled") {
+        if (!lib.value.notModified) { patch.data = lib.value.data; etag = lib.value.etag; }
+        patch.phase = "ready"; patch.error = null;
+      } else if (!store.get().data) { patch.phase = "error"; patch.error = lib.reason; }
+      if (free.status === "fulfilled") patch.free = free.value;
+      store.set(patch);
+    },
+  };
+
+  function mount() {
+    closePopover({ restoreFocus: false });
+    closeDetail();
+    headerRef?.destroy();
+    unsubRender?.();
+    document.title = "Mace Games";
+    const header = h("header", { class: "m-header gm-header" });
+    const filters = h("div", { class: "gm-filterhost" });
+    const main = h("main", { class: "gm-main", tabindex: "-1" });
+    clear(root, header, h("div", { class: "gm-body" }, filters, main));
+    headerRef = mountHeader(app, header);
+
+    const VIEW_KEYS = ["lib", "view", "sort", "q", "filters", "genres", "favOnly", "favs", "data", "free", "phase", "error"];
+    const FILTER_KEYS = ["lib", "filters", "genres", "favOnly", "filtersOpen", "data"];
+    function renderFilters() {
+      const s = store.get();
+      if (s.lib !== "games" || !s.filtersOpen || !s.data) { clear(filters); return; }
+      clear(filters, filterPanel(app));
+    }
+    function render() {
+      const s = store.get();
+      if (s.lib === "free") {
+        if (s.free) return freeView(app, main);
+        return clear(main, s.phase === "error" ? errorScreen(app, s.error) : loadingState());
+      }
+      if (!s.data) return clear(main, s.phase === "error" ? errorScreen(app, s.error) : loadingState());
+      return s.lib === "assets" ? assetsView(app, main) : gamesView(app, main);
+    }
+    unsubRender = store.subscribe((changed) => {
+      if (FILTER_KEYS.some((k) => changed.has(k))) renderFilters();
+      // a star toggled in the grid redraws only when the favorites filter depends on it
+      if (changed.size === 1 && changed.has("favs") && !store.get().favOnly) return;
+      if (VIEW_KEYS.some((k) => changed.has(k))) render();
+    });
+    renderFilters();
+    render();
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "theme-mode") applyTheme(e.newValue === "dark" ? "dark" : "light");
+    if (e.key === "np-lang") { initLang(); mount(); }
+  });
+  setInterval(() => { if (!document.hidden) app.reload(); }, RELOAD_MS);
+  mount();
+  app.reload();
+}
+
+function errorScreen(app, e) {
+  const kind = e?.kind;
+  if (kind === "empty") return emptyState("refresh", t("No Library Yet"), t("games-api has not finished its first sync. Steam, PlayStation and the Heroic export are read every two hours."));
+  const settings = h("button", { type: "button", class: "m-btn", text: t("Open Settings"), onclick: (ev) => openProfile(app, document.querySelector(".m-avatar") || ev.currentTarget) });
+  const title = kind === "auth" ? t("Not Signed In") : kind === "offline" ? t("Server Not Reachable") : kind === "unconfigured" ? t("Not Connected") : t("Could Not Load the Library");
+  return emptyState("gamepad", title, errorText(e), settings);
+}
+
+start();

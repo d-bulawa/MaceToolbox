@@ -1,0 +1,4 @@
+# Mace Games pipeline (installed into the image; the code itself is mounted read-only)
+requests>=2.31
+PyYAML>=6.0
+psnawp-api>=2.1

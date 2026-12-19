@@ -208,27 +208,34 @@
         #   key: "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}"
         #   fields: ["podcasts", "podcastsDuration", "books", "booksDuration"]
 
+    # Eigenes Tool Mace Games (tools/games), aus Home Assistant herausgelöst (2026-12-19; vorher HA-Dashboard
+    # games-db mit sensor.games_summary / sensor.free_games_tracker). KPIs aus games-api (/api/summary, nur
+    # Zahlen), Token = HA-Token wie bei Family Tree.
     - Games:
         icon: mdi-gamepad-variant-outline
-        href: "{{HOMEPAGE_VAR_HA_LINK}}/games-db/0?kiosk"
+        href: /tools/games/index.html
         description: Game library with playtime, genres and free games.
         widget:
-          type: homeassistant
-          url: "{{HOMEPAGE_VAR_HA_URL}}"
-          key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
-          custom:
-            # sensor.games_summary / sensor.free_games_tracker stammen aus configuration.yaml
-            - template: "{{ states('sensor.games_summary') | int(0) }}"
+          type: customapi
+          url: "{{HOMEPAGE_VAR_GAMES_API}}/api/summary"
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_HA_TOKEN}}"
+          refreshInterval: 300000
+          mappings:
+            - field: total_games
               label: Titles
-            - template: "{{ state_attr('sensor.games_summary','total_hours') | float(0) | round(0) | int }}"
+              format: number
+            - field: total_hours
               label: Hours
-            # Free now = aktuell gratis verfügbare Spiele (Zustand des Sensors).
-            # New = new_count; die Box ist versteckt und färbt "Free now" orange, sobald > 0
-            # (siehe CONFIG.kpiFlags in custom.js). Muss deshalb als Label "New" stehen bleiben.
-            - template: "{{ states('sensor.free_games_tracker') | int(0) }}"
+              format: number
+            # Free now = aktuell gratis verfügbare Spiele. New = neu seit dem letzten Lauf; die Box ist versteckt
+            # und färbt "Free now" orange, sobald > 0 (CONFIG.kpiFlags in custom.js). Label "New" muss so bleiben.
+            - field: free_now
               label: Free now
-            - template: "{{ state_attr('sensor.free_games_tracker','new_count') | int(0) }}"
+              format: number
+            - field: free_new
               label: New
+              format: number
 
     - Immich:
         icon: immich.png
