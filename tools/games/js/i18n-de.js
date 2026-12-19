@@ -79,7 +79,8 @@ export const DE = {
   "Limited Time": "Für kurze Zeit",
   "Open in Store": "Im Store öffnen",
   "No Free Games Right Now": "Gerade keine Gratis-Spiele",
-  "PS Plus, Epic and Steam are checked every few hours.": "PS Plus, Epic und Steam werden alle paar Stunden geprüft.",
+  "PS Plus, Epic, Steam and Amazon Luna are checked every few hours.": "PS Plus, Epic, Steam und Amazon Luna werden alle paar Stunden geprüft.",
+  "With Prime": "Mit Prime",
   "One source could not be read: {msg}": "Eine Quelle konnte nicht gelesen werden: {msg}",
 
   // assets

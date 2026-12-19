@@ -5,6 +5,9 @@ Track free / subscription games across PS Plus, Epic Games Store, and Steam.
 PS Plus: PlayStation Blog RSS feed (public, no auth required).
 Epic:    Official promotions API.
 Steam:   Steam store API — games with 100% discount.
+Luna:    Amazon Luna claims (Prime). The claims page is a JavaScript app behind bot
+         protection, so it is read from a public JSON feed that renders it in headless
+         Chromium (GAMES_LUNA_FEED, "off" disables the source).
 
 Output: <data>/free_games.json (served as GET /api/free)
 """
@@ -13,13 +16,22 @@ import json
 import os
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
 from gaming_utils import write_json, FREE_GAMES_FILE
 
 OUT     = FREE_GAMES_FILE
+
+LUNA_FEED_DEFAULT = "https://cpatelclt.github.io/luna-free-games-feed/games.json"
+LUNA_FEED  = (os.environ.get("GAMES_LUNA_FEED") or LUNA_FEED_DEFAULT).strip()
+# Claim links point at luna.amazon.com; rewritten to this host (empty = keep as is)
+LUNA_HOST  = os.environ.get("GAMES_LUNA_HOST", "luna.amazon.de").strip()
+LUNA_STALE = timedelta(days=2)    # feed not updated for this long = treated as an error
+LUNA_STORES = {"epic": "Epic", "gog": "GOG", "aga": "Amazon Games", "amazon": "Amazon Games",
+               "legacy": "Amazon Games", "ubisoft": "Ubisoft", "ea": "EA app", "xbox": "Xbox"}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -271,6 +283,66 @@ def get_steam() -> list[dict]:
     return items
 
 
+# ── Amazon Luna (Prime claims) — via public JSON feed ─────────────────────────
+
+def luna_enabled() -> bool:
+    return LUNA_FEED.lower() not in ("off", "0", "false", "")
+
+
+def _luna_url(url: str) -> str:
+    """Only https claim links on a luna.amazon.* host; others fall back to the claims page."""
+    host = LUNA_HOST or "luna.amazon.com"
+    try:
+        parts = urlsplit(url or "")
+    except ValueError:
+        parts = None
+    if (not parts or parts.scheme != "https" or not re.fullmatch(r"luna\.amazon\.[a-z.]{2,6}", parts.hostname or "")
+            or not parts.path.startswith("/claims/")):
+        return f"https://{host}/claims/home"
+    return urlunsplit(("https", LUNA_HOST or parts.netloc, parts.path, parts.query, ""))
+
+
+def parse_luna(data: dict, now: datetime | None = None) -> list[dict]:
+    if not isinstance(data, dict) or not isinstance(data.get("games"), list):
+        raise ValueError("unexpected feed format")
+    now = now or datetime.now(timezone.utc)
+    try:
+        updated = datetime.fromisoformat(str(data.get("updated", "")).replace("Z", "+00:00"))
+        if updated.tzinfo is None:
+            updated = updated.replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise ValueError("feed has no valid 'updated' time")
+    if now - updated > LUNA_STALE:
+        raise ValueError(f"feed not updated since {updated.date().isoformat()}")
+
+    items = []
+    for g in data["games"][:200]:
+        if not isinstance(g, dict):
+            continue
+        title = str(g.get("title") or "").strip()[:200]
+        if not title:
+            continue
+        plat = str(g.get("platform") or "").strip().lower()[:20]
+        store = LUNA_STORES.get(plat) or plat.upper()
+        items.append({
+            "id":           f"luna:{plat}:{title.lower()}",
+            "platform":     "pc",
+            "store":        "Amazon Luna",
+            "title":        title,
+            "systems":      f"PC ({store})" if store else "PC",
+            "type":         "prime_game",
+            "url":          _luna_url(str(g.get("url") or "")),
+            "availability": "",
+        })
+    return items
+
+
+def get_luna() -> list[dict]:
+    r = requests.get(LUNA_FEED, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    return parse_luna(r.json())
+
+
 # ── Orchestration ─────────────────────────────────────────────────────────────
 
 def main() -> None:
@@ -278,7 +350,8 @@ def main() -> None:
     old_seen = set(old.get("seen_ids", []))
 
     raw_items: list[dict] = []
-    for getter in (get_ps_plus, get_epic, get_steam):
+    getters = [get_ps_plus, get_epic, get_steam] + ([get_luna] if luna_enabled() else [])
+    for getter in getters:
         try:
             fetched = getter()
             raw_items.extend(fetched)

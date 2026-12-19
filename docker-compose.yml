@@ -319,7 +319,7 @@ services:
   # Python (games-api/server.py + die Pipeline gaming_*.py), eigenes kleines Image nur für die Pakete
   # (requests, PyYAML, psnawp-api); der Code ist read-only eingehängt. Liest alle GAMES_SYNC_HOURS Stunden
   # Steam, PlayStation und den Heroic-Export (Epic, GOG, Amazon; lädt der Windows-PC per POST /api/heroic hoch),
-  # ergänzt Metadaten aus IGDB und prüft alle GAMES_FREE_HOURS Stunden Gratis-Spiele (PS Plus, Epic, Steam).
+  # ergänzt Metadaten aus IGDB und prüft alle GAMES_FREE_HOURS Stunden Gratis-Spiele (PS Plus, Epic, Steam, Amazon Luna).
   # Daten in ./games-data (games.db mit Handkorrekturen, overrides.yaml, Exporte), gitignored. Anmeldung mit
   # dem eigenen HA-Token; das Tool erreicht es über den Gateway-Pfad /games-api.
   #   docker compose up -d --build games-api
@@ -340,6 +340,8 @@ services:
       - GAMES_SYNC_HOURS=${GAMES_SYNC_HOURS:-2}
       - GAMES_FREE_HOURS=${GAMES_FREE_HOURS:-6}
       - GAMES_IGDB_BUDGET=${GAMES_IGDB_BUDGET:-600}
+      - GAMES_LUNA_FEED=${GAMES_LUNA_FEED:-}
+      - GAMES_LUNA_HOST=${GAMES_LUNA_HOST:-luna.amazon.de}
       - GAMES_STEAM_API_KEY=${GAMES_STEAM_API_KEY:-}
       - GAMES_STEAM_ID=${GAMES_STEAM_ID:-}
       - GAMES_PSN_NPSSO=${GAMES_PSN_NPSSO:-}

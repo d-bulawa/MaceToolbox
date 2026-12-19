@@ -102,6 +102,8 @@ function buildFree(now = Date.now()) {
     { id: "epic:sample quest", store: "Epic Games Store", title: "Sample Quest", systems: "PC", type: "free_to_keep", url: "https://store.epicgames.com/", availability: `${d(-2)} → ${d(5)}` },
     { id: "epic:demo racer", store: "Epic Games Store", title: "Demo Racer", systems: "PC", type: "free_to_keep", url: "https://store.epicgames.com/", availability: `${d(-2)} → ${d(5)}` },
     { id: "playstation:example odyssey", store: "PS Plus", title: "Example Odyssey", systems: "PS5, PS4", type: "subscription_game", url: "https://blog.playstation.com/", availability: "This Month" },
+    { id: "luna:epic:sample harbor", store: "Amazon Luna", title: "Sample Harbor", systems: "PC (Epic)", type: "prime_game", url: "https://luna.amazon.de/claims/home", availability: "" },
+    { id: "luna:aga:mock garden", store: "Amazon Luna", title: "Mock Garden", systems: "PC (Amazon Games)", type: "prime_game", url: "https://luna.amazon.de/claims/home", availability: "" },
     { id: "steam:placeholder tactics", store: "Steam", title: "Placeholder Tactics", systems: "PC", type: "free_to_keep", url: "https://store.steampowered.com/", availability: "Limited time — check store page" },
   ];
   return { updated: new Date(now - 2 * 3600000).toISOString(), count: items.length, new_count: 1, items, new_items: [items[0]], errors: [] };
@@ -112,7 +114,7 @@ export function mockTransport({ state = "" } = {}) {
   const lib = buildLibrary();
   const status = {
     sync: { running: false, last: { status: "ok", updated: lib.updated, total: 62, igdb_checked: 3, igdb_pending: 0, skipped: [] }, next: new Date(Date.now() + 73 * 60000).toISOString() },
-    free: { running: false, last: { status: "ok", updated: new Date(Date.now() - 2 * 3600000).toISOString(), count: 4, new_count: 1 }, next: new Date(Date.now() + 4 * 3600000).toISOString() },
+    free: { running: false, last: { status: "ok", updated: new Date(Date.now() - 2 * 3600000).toISOString(), count: 6, new_count: 1 }, next: new Date(Date.now() + 4 * 3600000).toISOString() },
     sources: { steam: true, psn: true, igdb: true, heroic_upload: true, heroic_file: true },
   };
   async function gate() {
