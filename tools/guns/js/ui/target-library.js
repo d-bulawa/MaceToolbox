@@ -1,0 +1,108 @@
+// Target library (Targets → Library): browse every target type of targets/*.json as a vector face with its BDS
+// code, distance, scoring, sizes and sources; a type page lists the disciplines that use it (disciplines/bds.json,
+// tap opens the discipline sheet) and your evaluated targets of that type. Static rule data, no personal data.
+import { h, icon, btn, seg, select } from "./dom.js";
+import { faceSvg, targetSvg } from "./target-svg.js";
+import { loadDisciplines, openDiscipline } from "./disciplines.js";
+import * as S from "../settings.js";
+import { bdsCode, family, scoringKind, sizes, sortTypes, filterTypes, disciplinesFor, targetsOfType, distanceKey } from "../model/target-library.js";
+import { scoreAll } from "../model/target.js";
+import * as F from "./fmt.js";
+import { t, tn } from "../i18n.js";
+
+let filter = { fam: "", dist: "", q: "" };      // kept while the page is open
+const SCORING = { rings: "Rings with Tenths", zones: "Scoring Zones", hit: "Hit or Miss" };
+const DISTS = [["10", "10 m"], ["25", "25 m"], ["50", "50 m"], ["100", "100 m"], ["300", "300 m"], ["other", "Other"]];
+const mm = (v) => (v == null ? "–" : `${F.dec(v, v % 1 ? 1 : 0)} mm`);
+
+/** Library grid. */
+export function libraryPage(app, types, redraw) {
+  const all = sortTypes([...types.values()]);
+  const rows = filterTypes(all, filter);
+  const set = (k) => (v) => { filter[k] = v; redraw(); };
+  const search = h("input", { class: "m-input gn-dsearch gn-lsearch", type: "search", value: filter.q, placeholder: t("Search name, code or distance"), "aria-label": t("Search Targets"), autocomplete: "off" });
+  search.addEventListener("input", () => { filter.q = search.value; const pos = search.selectionStart; redraw(); const s2 = document.querySelector(".gn-lsearch"); s2?.focus(); s2?.setSelectionRange(pos, pos); });
+  const dists = DISTS.filter(([k]) => all.some((x) => distanceKey(x) === k));
+  return h("div", { class: "gn-lib" },
+    h("div", { class: "gn-filters" },
+      seg([["", t("All")], ["bds", "BDS"], ["issf", "ISSF"]], filter.fam, set("fam"), t("Rulebook")),
+      h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Distance")), select([["", t("Any Distance")], ...dists.map(([k, l]) => [k, k === "other" ? t(l) : l])], filter.dist, set("dist"), t("Distance"))),
+      search),
+    h("p", { class: "gn-meta" }, t("{n} of {m} target types", { n: rows.length, m: all.length })),
+    rows.length ? h("div", { class: "gn-libgrid" }, rows.map((x) => typeCard(app, x)))
+      : h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("Nothing found")), h("p", {}, t("Try another search or filter."))),
+    h("p", { class: "m-hint" }, t("Vector faces drawn from the sizes in the rulebooks. \"Unverified\" means a size is assumed or measured from a drawing; the rulebook decides.")));
+}
+
+function typeCard(app, type) {
+  const code = bdsCode(type);
+  const n = targetsOfType(app.book, type.id).length;
+  return h("button", { type: "button", class: "gn-card gn-libcard", onclick: () => app.open("targets", `type:${type.id}`) },
+    h("span", { class: "gn-libface", "aria-hidden": "true" }, faceSvg(type)),
+    h("span", { class: "gn-libtext" },
+      h("span", { class: "gn-chips" },
+        code ? h("span", { class: "m-tag gn-ztag" }, h("b", {}, code)) : null,
+        family(type) === "issf" ? h("span", { class: "m-tag" }, "ISSF") : null,
+        type.verified ? null : h("span", { class: "m-tag gn-unver" }, t("unverified"))),
+      h("b", {}, type.name.replace(/^BDS Z ?\d+ · /, "")),
+      h("span", { class: "gn-meta" }, [type.distance, t(SCORING[scoringKind(type)])].filter(Boolean).join(" · ")),
+      n ? h("span", { class: "gn-libmine" }, icon("check", { cls: "gn-ico gn-inline" }), tn(n, "{n} evaluated", "{n} evaluated")) : null));
+}
+
+/** One target type in detail. */
+export function typePage(app, types, type) {
+  const back = h("div", { class: "gn-back" }, btn(t("Target Library"), () => app.open("targets", "library"), { iconName: "left", variant: "ghost", cls: "gn-small" }));
+  const code = bdsCode(type);
+  const z = sizes(type);
+  const kind = scoringKind(type);
+  const mine = targetsOfType(app.book, type.id).sort((a, b) => b.date.localeCompare(a.date));
+  const discBox = h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Used in Disciplines")), h("p", { class: "gn-meta" }, t("Loading…")));
+  loadDisciplines().then((data) => {
+    const list = disciplinesFor(data, type.id);
+    const training = (data.training || []).filter((x) => code && new RegExp(`\\b${code.replace(" ", "\\s?")}\\b`).test(x.text));
+    discBox.replaceChildren(h("h3", { class: "m-section-title" }, t("Used in Disciplines"), h("span", { class: "gn-meta" }, String(list.length))),
+      list.length ? h("ul", { class: "gn-list" }, list.map((d) => h("li", { class: "gn-li" },
+        h("button", { type: "button", class: "gn-lirow gn-drow", onclick: () => openDiscipline(app, data, d, types) },
+          h("span", { class: "gn-litext" }, h("span", { class: "gn-dcode" }, d.code), h("b", {}, d.cls), h("span", { class: "gn-meta" }, `${d.discipline} · ${d.distance}`)),
+          icon("right", { cls: "gn-ico gn-chev" }))))) : h("p", { class: "gn-meta" }, t("No BDS discipline names this target.")),
+      training.length ? h("ul", { class: "gn-dlist gn-meta" }, training.map((x) => h("li", {}, x.text))) : null);
+  }, () => discBox.replaceChildren(h("h3", { class: "m-section-title" }, t("Used in Disciplines")), h("p", { class: "gn-meta" }, t("Disciplines could not be loaded"))));
+
+  const facts = [
+    [t("Distance"), type.distance || "–"],
+    code ? [t("BDS Code"), code] : null,
+    [t("Scoring"), t(SCORING[kind])],
+    kind !== "hit" ? [t("Zones"), F.int(z.count)] : null,
+    z.best != null && kind !== "hit" ? [t("Best Zone"), `${z.bestValue} · Ø ${mm(z.best)}`] : null,
+    z.innerTen ? [t("Inner Ten"), `Ø ${mm(z.innerTen)}`] : null,
+    z.black ? [t("Black"), `Ø ${mm(z.black)}${type.black?.inner ? ` · ${t("paper inside {mm}", { mm: mm(type.black.inner) })}` : ""}`] : null,
+    z.outer != null ? [t("Outer Ring"), `Ø ${mm(z.outer)}`] : null,
+    z.sheet ? [t("Sheet"), `${F.int(z.sheet.w)} × ${F.int(z.sheet.h)} mm`] : null,
+    [t("Status"), type.verified ? t("Verified from the rulebook") : t("Unverified")],
+  ].filter(Boolean);
+  const start = () => { S.set("last-type", type.id); app.open("targets", "new"); };
+  return h("div", { class: "gn-page gn-detail" }, back,
+    h("div", { class: "gn-pagehead" },
+      h("div", { class: "gn-titleblock" },
+        h("span", { class: "gn-caliber" }, [code, family(type) === "issf" ? "ISSF" : ""].filter(Boolean).join(" · ")),
+        h("h2", { class: "gn-h1" }, type.name.replace(/^BDS Z ?\d+ · /, "")),
+        h("span", { class: "gn-meta" }, type.distance)),
+      app.writable ? h("div", { class: "gn-acts" }, btn(t("Evaluate with this Target"), start, { iconName: "camera", variant: "ghost", cls: "gn-small" })) : null),
+    h("div", { class: "gn-targetlayout" },
+      h("section", { class: "gn-card gn-pane gn-targetfig gn-libbig" }, faceSvg(type, { label: type.name }),
+        type.sheetNote || type.sheet?.note ? h("p", { class: "m-hint" }, type.sheetNote || type.sheet.note) : null),
+      h("div", { class: "gn-targetside" },
+        h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Facts")),
+          h("dl", { class: "m-facts gn-facts" }, facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
+        mine.length ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Your Targets"), h("span", { class: "gn-meta" }, String(mine.length))),
+          h("div", { class: "gn-thumbrow" }, mine.slice(0, 8).map((tg) => { const sc = scoreAll(type, tg.hits, tg.caliber);
+            return h("button", { type: "button", class: "gn-sthumb", "aria-label": `${F.date(tg.date)} ${F.int(sc.rings)}`, onclick: () => app.open("targets", tg.id) },
+              targetSvg(type, { hits: tg.hits, gauge: tg.caliber, numbers: false, series: false }), h("span", {}, `${F.date(tg.date)} · ${F.int(sc.rings)}`)); }))) : null)),
+    discBox,
+    kind !== "hit" ? h("details", { class: "gn-card gn-pane gn-table" }, h("summary", {}, t("All Zones")),
+      h("table", { class: "m-table" },
+        h("thead", {}, h("tr", {}, [t("Value"), t("Diameter")].map((x) => h("th", { scope: "col" }, x)))),
+        h("tbody", {}, [...type.rings].sort((a, b) => b.value - a.value || a.d - b.d).map((r) => h("tr", {}, h("td", {}, String(r.value)), h("td", {}, `Ø ${mm(r.d)}`)))))) : null,
+    h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Sources")),
+      h("ul", { class: "gn-dlist" }, [type.source, type.scoringSource, type.gaugeSource, type.bds].filter(Boolean).map((x) => h("li", {}, x)))));
+}

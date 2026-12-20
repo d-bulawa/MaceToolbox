@@ -1,0 +1,1067 @@
+{
+ "$comment": "Drills for Mace Guns: well-known practice drills described in our own words (no copied text). Names and authors are given for reference. Add a drill = add an entry; tests/drills.test.mjs checks the fields. 'type' links a target type of targets/index.json; 'par' is seconds or null; start = ready|holster|table.",
+ "categories": [
+  {
+   "id": "fundamentals",
+   "name": "Fundamentals"
+  },
+  {
+   "id": "accuracy",
+   "name": "Accuracy"
+  },
+  {
+   "id": "speed",
+   "name": "Speed"
+  },
+  {
+   "id": "transitions",
+   "name": "Transitions"
+  },
+  {
+   "id": "reloads",
+   "name": "Reloads and Malfunctions"
+  },
+  {
+   "id": "positions",
+   "name": "Positions and One Hand"
+  },
+  {
+   "id": "zero",
+   "name": "Zero and Groups"
+  },
+  {
+   "id": "standards",
+   "name": "Standards and Tests"
+  },
+  {
+   "id": "dry",
+   "name": "Dry Fire"
+  }
+ ],
+ "drills": [
+  {
+   "id": "wall-drill",
+   "name": "Wall Drill",
+   "nameDe": "Wand-Übung",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common dry-fire practice",
+   "distance": "–",
+   "rounds": 0,
+   "start": "ready",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Dry fire close to a blank wall: no target, so all attention goes to the front sight and a clean press.",
+    "target": "A blank wall, no target",
+    "steps": [
+     "Check twice that the gun and the magazines are empty; no live ammunition in the room.",
+     "Stand about 30 cm in front of a blank wall and aim at it.",
+     "Focus only on the front sight (or the red dot) and press the trigger slowly.",
+     "Watch the sight: it must not move when the shot breaks. Reset and repeat."
+    ],
+    "standard": "10 presses in a row without the sight moving.",
+    "tips": [
+     "A coin or empty case balanced on the slide or barrel shows movement.",
+     "5–10 minutes a day beat one long session."
+    ]
+   },
+   "de": {
+    "summary": "Trockentraining dicht vor einer leeren Wand: kein Ziel, die ganze Aufmerksamkeit liegt auf Korn und sauberem Abzug.",
+    "target": "Leere Wand, keine Scheibe",
+    "steps": [
+     "Zweimal prüfen, dass Waffe und Magazine leer sind; keine scharfe Munition im Raum.",
+     "Etwa 30 cm vor einer leeren Wand stehen und auf sie zielen.",
+     "Nur auf das Korn (oder den Leuchtpunkt) achten und langsam abziehen.",
+     "Das Visier beobachten: Es darf sich beim Brechen des Schusses nicht bewegen. Abzug zurücklassen und wiederholen."
+    ],
+    "standard": "10 Abzüge in Folge ohne Bewegung des Visiers.",
+    "tips": [
+     "Eine Münze oder leere Hülse auf Verschluss oder Lauf zeigt jede Bewegung.",
+     "Täglich 5–10 Minuten bringen mehr als eine lange Einheit."
+    ]
+   }
+  },
+  {
+   "id": "dry-reload",
+   "name": "Dry Reloads",
+   "nameDe": "Trockene Magazinwechsel",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common dry-fire practice",
+   "distance": "–",
+   "rounds": 0,
+   "start": "ready",
+   "par": 2,
+   "live": false,
+   "en": {
+    "summary": "Magazine changes with empty magazines (or dummy rounds), timed from aim to aim.",
+    "target": "Any aiming point",
+    "steps": [
+     "Gun and magazines empty, dummy rounds only.",
+     "Aim, then on the beep drop the magazine and seat a fresh one from the belt or table.",
+     "Bring the gun back to the target and get a sight picture; that is the end of the time.",
+     "Repeat 10–20 times, then the same with the slide or bolt locked back."
+    ],
+    "standard": "Pistol: under 2.0 s from the belt; rifle: under 3.0 s.",
+    "tips": [
+     "Eyes stay on the target, the magazine comes up to the gun in your field of view.",
+     "Use the par timer with a random start."
+    ]
+   },
+   "de": {
+    "summary": "Magazinwechsel mit leeren Magazinen (oder Pufferpatronen), gestoppt von Anschlag zu Anschlag.",
+    "target": "Beliebiger Zielpunkt",
+    "steps": [
+     "Waffe und Magazine leer, nur Pufferpatronen.",
+     "Anschlag, beim Piepton Magazin auswerfen und ein neues vom Gürtel oder Tisch einführen.",
+     "Waffe zurück ins Ziel und Visierbild aufnehmen: Ende der Zeit.",
+     "10–20 Mal wiederholen, dann mit offenem Verschluss."
+    ],
+    "standard": "Kurzwaffe: unter 2,0 s vom Gürtel; Langwaffe: unter 3,0 s.",
+    "tips": [
+     "Blick bleibt im Ziel, das Magazin kommt im Blickfeld zur Waffe.",
+     "Den Par-Timer mit zufälligem Start nutzen."
+    ]
+   }
+  },
+  {
+   "id": "ball-and-dummy",
+   "name": "Ball and Dummy",
+   "nameDe": "Ball and Dummy (Pufferpatronen)",
+   "cat": "fundamentals",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Classic flinch test",
+   "distance": "10 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "A partner loads the magazine with live rounds and dummy rounds in an unknown order. Every dummy shows whether you push the gun before the shot.",
+    "target": "BDS Z 9 or any precision target",
+    "steps": [
+     "A partner loads 5 live rounds and 2–3 dummy rounds in a random order (you do not watch).",
+     "Shoot slow aimed shots at the target.",
+     "On a dummy, the gun goes click: watch the front sight. A dip forward or down is a flinch.",
+     "Clear the dummy (tap, rack) and continue."
+    ],
+    "standard": "The sight stays still on every dummy.",
+    "tips": [
+     "With a revolver, load only some chambers and let the partner spin the cylinder.",
+     "Check the range rules: dummy rounds must be clearly marked."
+    ]
+   },
+   "de": {
+    "summary": "Ein Partner lädt scharfe Patronen und Pufferpatronen in unbekannter Reihenfolge. Jede Pufferpatrone zeigt, ob du die Waffe vor dem Schuss drückst.",
+    "target": "BDS Z 9 oder eine andere Präzisionsscheibe",
+    "steps": [
+     "Ein Partner lädt 5 scharfe und 2–3 Pufferpatronen in zufälliger Reihenfolge (du schaust nicht zu).",
+     "Langsame, gezielte Schüsse auf die Scheibe.",
+     "Bei einer Pufferpatrone klickt es nur: auf das Korn achten. Ein Nicken nach vorn oder unten ist ein Mucken.",
+     "Pufferpatrone entfernen (Klopfen, Durchladen) und weiter."
+    ],
+    "standard": "Das Visier bleibt bei jeder Pufferpatrone ruhig.",
+    "tips": [
+     "Beim Revolver nur einige Kammern laden und die Trommel vom Partner drehen lassen.",
+     "Standordnung prüfen: Pufferpatronen müssen eindeutig gekennzeichnet sein."
+    ]
+   },
+   "type": "bds-25m-precision"
+  },
+  {
+   "id": "slow-fire-group",
+   "name": "Slow Fire Groups",
+   "nameDe": "Langsame Gruppen",
+   "cat": "accuracy",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Basic marksmanship",
+   "distance": "Pistol 10–25 m, rifle 50–100 m",
+   "rounds": 25,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Five groups of five shots with no time limit. The group, not the score, is the result; evaluate it in Targets to see size and centre.",
+    "target": "BDS Z 9 (pistol) or Z 1 / Z 2 (rifle)",
+    "steps": [
+     "One target per group, or paste over the holes between groups.",
+     "Five shots, each one fully aimed and pressed; rest the gun between shots if needed.",
+     "Evaluate the target with the camera in Targets: group size and centre offset.",
+     "Move the distance up when the group is smaller than the 9 ring."
+    ],
+    "standard": "All five shots inside the 9 ring of the target.",
+    "tips": [
+     "The heat-map overlay in Targets shows a trend over many groups.",
+     "A group that wanders with the series is usually fatigue: shorter series, more breaks."
+    ]
+   },
+   "de": {
+    "summary": "Fünf Gruppen à fünf Schuss ohne Zeitlimit. Ergebnis ist die Gruppe, nicht die Ringzahl; in Scheiben auswerten für Streukreis und Lage.",
+    "target": "BDS Z 9 (Kurzwaffe) oder Z 1 / Z 2 (Langwaffe)",
+    "steps": [
+     "Eine Scheibe pro Gruppe oder die Löcher zwischen den Gruppen abkleben.",
+     "Fünf Schuss, jeder voll gezielt und abgezogen; zwischen den Schüssen ruhig absetzen.",
+     "Die Scheibe unter Scheiben mit der Kamera auswerten: Streukreis und Abweichung der Mitte.",
+     "Die Entfernung erhöhen, wenn die Gruppe kleiner als die 9 ist."
+    ],
+    "standard": "Alle fünf Schuss in der 9 der Scheibe.",
+    "tips": [
+     "Die Heatmap unter Scheiben zeigt den Verlauf über viele Gruppen.",
+     "Wandert die Gruppe mit der Serie, ist es meist Ermüdung: kürzere Serien, mehr Pausen."
+    ]
+   },
+   "type": "bds-25m-precision"
+  },
+  {
+   "id": "dot-torture",
+   "name": "Dot Torture",
+   "nameDe": "Dot Torture",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "David Blinder (pistol-training.com)",
+   "distance": "3 yd (about 3 m), further when clean",
+   "rounds": 50,
+   "start": "holster",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Fifty rounds on ten small dots that test aimed fire, draws, transitions, one-handed shooting and reloads. No time limit: only clean hits count.",
+    "target": "Dot Torture sheet: 10 dots of 2 inch (5 cm), numbered 1–10",
+    "steps": [
+     "Dot 1: 5 slow aimed shots.",
+     "Dot 2: draw and fire 1 shot, 5 times.",
+     "Dots 3 and 4: draw, 1 shot on 3, 1 shot on 4; 4 times.",
+     "Dot 5: 5 shots strong hand only.",
+     "Dots 6 and 7: draw, 2 shots on 6, 2 shots on 7; 4 times.",
+     "Dot 8: 5 shots weak hand only.",
+     "Dots 9 and 10: draw, 1 shot on 9, reload, 1 shot on 10; 3 times."
+    ],
+    "standard": "50 of 50 inside the dots; then move one step back.",
+    "tips": [
+     "Where drawing from the holster is not allowed, start every string from the ready position.",
+     "Print the sheet yourself: ten 5 cm circles on A4."
+    ]
+   },
+   "de": {
+    "summary": "Fünfzig Schuss auf zehn kleine Punkte: gezielter Schuss, Ziehen, Zielwechsel, einhändiges Schießen und Magazinwechsel. Ohne Zeitlimit, nur saubere Treffer zählen.",
+    "target": "Dot-Torture-Blatt: 10 Punkte à 2 Zoll (5 cm), nummeriert 1–10",
+    "steps": [
+     "Punkt 1: 5 langsame, gezielte Schuss.",
+     "Punkt 2: Ziehen und 1 Schuss, 5 Mal.",
+     "Punkte 3 und 4: Ziehen, 1 Schuss auf 3, 1 Schuss auf 4; 4 Mal.",
+     "Punkt 5: 5 Schuss nur mit der starken Hand.",
+     "Punkte 6 und 7: Ziehen, 2 Schuss auf 6, 2 Schuss auf 7; 4 Mal.",
+     "Punkt 8: 5 Schuss nur mit der schwachen Hand.",
+     "Punkte 9 und 10: Ziehen, 1 Schuss auf 9, Magazinwechsel, 1 Schuss auf 10; 3 Mal."
+    ],
+    "standard": "50 von 50 in den Punkten; dann einen Schritt zurück.",
+    "tips": [
+     "Wo Ziehen aus dem Holster nicht erlaubt ist, jede Serie aus dem Bereithalten beginnen.",
+     "Das Blatt selbst drucken: zehn Kreise mit 5 cm auf A4."
+    ]
+   }
+  },
+  {
+   "id": "five-five-five",
+   "name": "5 × 5 × 5",
+   "nameDe": "5 × 5 × 5",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common standard (often credited to Gabe Suarez)",
+   "distance": "5 yd (about 4.5 m)",
+   "rounds": 5,
+   "start": "ready",
+   "par": 5,
+   "live": true,
+   "en": {
+    "summary": "Five shots into a 5 inch circle at 5 yards in 5 seconds. A quick check of speed with accuracy.",
+    "target": "Circle of 5 inch (13 cm)",
+    "steps": [
+     "Start from the ready position (or the holster where allowed).",
+     "On the beep fire 5 shots into the circle.",
+     "Any hit outside the circle or over 5 seconds is a fail."
+    ],
+    "standard": "5 hits in the circle in 5.0 s; good shooters stay under 3 s.",
+    "tips": [
+     "Shoot it cold, as the first string of the day."
+    ]
+   },
+   "de": {
+    "summary": "Fünf Schuss in einen 5-Zoll-Kreis auf 5 Yards in 5 Sekunden. Kurzer Test für Tempo mit Präzision.",
+    "target": "Kreis mit 5 Zoll (13 cm)",
+    "steps": [
+     "Start aus dem Bereithalten (oder aus dem Holster, wo erlaubt).",
+     "Beim Piepton 5 Schuss in den Kreis.",
+     "Ein Treffer außerhalb oder mehr als 5 Sekunden = nicht bestanden."
+    ],
+    "standard": "5 Treffer im Kreis in 5,0 s; gute Schützen bleiben unter 3 s.",
+    "tips": [
+     "Kalt schießen, als erste Serie des Tages."
+    ]
+   }
+  },
+  {
+   "id": "bill-drill",
+   "name": "Bill Drill",
+   "nameDe": "Bill Drill",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Bill Wilson",
+   "distance": "7 yd (about 6.4 m)",
+   "rounds": 6,
+   "start": "holster",
+   "par": 2.5,
+   "live": true,
+   "en": {
+    "summary": "Six fast shots into the A zone (or a 15 cm circle). Trains recoil control and a fast but accepted sight picture.",
+    "target": "IPSC target A zone, or a 15 cm circle",
+    "steps": [
+     "Start with the gun in the holster (or at the ready where drawing is not allowed).",
+     "On the beep draw and fire 6 shots.",
+     "All shots must be in the A zone; note the time of the last shot."
+    ],
+    "standard": "Under 2.5 s with 6 A hits is good; under 2.0 s is very good.",
+    "tips": [
+     "Watch the split times: they should be even. A long first split means a slow draw.",
+     "Rifle version: from the low ready at the same distance."
+    ]
+   },
+   "de": {
+    "summary": "Sechs schnelle Schuss in die A-Zone (oder einen 15-cm-Kreis). Trainiert Rückstoßkontrolle und ein schnelles, ausreichendes Visierbild.",
+    "target": "IPSC-Scheibe A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start mit der Waffe im Holster (oder im Bereithalten, wo Ziehen nicht erlaubt ist).",
+     "Beim Piepton ziehen und 6 Schuss abgeben.",
+     "Alle Treffer müssen in der A-Zone liegen; Zeit des letzten Schusses notieren."
+    ],
+    "standard": "Unter 2,5 s mit 6 A-Treffern ist gut; unter 2,0 s sehr gut.",
+    "tips": [
+     "Auf die Split-Zeiten achten: Sie sollten gleichmäßig sein. Ein langer erster Split bedeutet langsames Ziehen.",
+     "Langwaffe: aus dem tiefen Anschlag auf gleiche Entfernung."
+    ]
+   }
+  },
+  {
+   "id": "controlled-pairs",
+   "name": "Controlled Pairs",
+   "nameDe": "Kontrollierte Doubletten",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Classic practical shooting",
+   "distance": "7–15 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 1.5,
+   "live": true,
+   "en": {
+    "summary": "Two aimed shots per beep, with a new sight picture for the second shot. Five repetitions.",
+    "target": "15 cm circle or the 8 of BDS Z 9",
+    "steps": [
+     "From the ready position, on the beep fire 2 shots.",
+     "Second shot only after the sight is back on the target.",
+     "Five repetitions; write down the first shot time and the split."
+    ],
+    "standard": "At 7 m: 1.5 s for both shots, splits around 0.25 s, all in the circle.",
+    "tips": [
+     "Move back 3 m when 10 of 10 are in the circle."
+    ]
+   },
+   "de": {
+    "summary": "Zwei gezielte Schuss pro Piepton, mit neuem Visierbild für den zweiten. Fünf Wiederholungen.",
+    "target": "Kreis 15 cm oder die 8 der BDS Z 9",
+    "steps": [
+     "Aus dem Bereithalten beim Piepton 2 Schuss.",
+     "Zweiter Schuss erst, wenn das Visier wieder im Ziel ist.",
+     "Fünf Wiederholungen; Zeit des ersten Schusses und Split notieren."
+    ],
+    "standard": "Auf 7 m: 1,5 s für beide Schuss, Splits um 0,25 s, alle im Kreis.",
+    "tips": [
+     "3 m zurück, wenn 10 von 10 im Kreis sind."
+    ]
+   }
+  },
+  {
+   "id": "first-shot",
+   "name": "First Shot from Ready",
+   "nameDe": "Erster Schuss aus dem Bereithalten",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7–25 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 1.2,
+   "live": true,
+   "en": {
+    "summary": "One aimed shot from the ready position on a random beep. Builds a fast presentation without rushing the press.",
+    "target": "BDS Z 9 or a 10 cm circle",
+    "steps": [
+     "Gun pointed at the berm below the target, finger off the trigger.",
+     "On the beep bring the gun up and fire one aimed shot.",
+     "Ten repetitions; note the times."
+    ],
+    "standard": "At 7 m: 1.2 s inside the 9 ring; at 25 m: 2.0 s inside the 8 ring.",
+    "tips": [
+     "Also works dry with the par timer."
+    ]
+   },
+   "de": {
+    "summary": "Ein gezielter Schuss aus dem Bereithalten auf einen zufälligen Piepton. Übt schnelles Anschlagen ohne hastigen Abzug.",
+    "target": "BDS Z 9 oder ein Kreis 10 cm",
+    "steps": [
+     "Waffe zeigt auf den Kugelfang unter der Scheibe, Finger weg vom Abzug.",
+     "Beim Piepton in den Anschlag und einen gezielten Schuss.",
+     "Zehn Wiederholungen; Zeiten notieren."
+    ],
+    "standard": "Auf 7 m: 1,2 s in der 9; auf 25 m: 2,0 s in der 8.",
+    "tips": [
+     "Geht auch trocken mit dem Par-Timer."
+    ]
+   },
+   "type": "bds-25m-precision"
+  },
+  {
+   "id": "accelerator",
+   "name": "Distance Ladder",
+   "nameDe": "Entfernungsleiter",
+   "cat": "speed",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "5, 10, 15, 25 m",
+   "rounds": 16,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "The same four shots at four distances. Shows how much slower you must get to stay in the zone as the target gets smaller.",
+    "target": "15 cm circle or the 8 of BDS Z 9",
+    "steps": [
+     "At 5 m: 4 shots as fast as you can keep them in the circle; note the time.",
+     "Repeat at 10 m, 15 m and 25 m.",
+     "Compare: the time should grow, the hits should not drop."
+    ],
+    "standard": "All 16 in the circle; times roughly 1.5 / 2.0 / 2.8 / 4.0 s.",
+    "tips": [
+     "If hits drop with distance, slow down more at that step next time."
+    ]
+   },
+   "de": {
+    "summary": "Die gleichen vier Schuss auf vier Entfernungen. Zeigt, wie viel langsamer du werden musst, um im Ziel zu bleiben.",
+    "target": "Kreis 15 cm oder die 8 der BDS Z 9",
+    "steps": [
+     "Auf 5 m: 4 Schuss so schnell, wie sie im Kreis bleiben; Zeit notieren.",
+     "Auf 10 m, 15 m und 25 m wiederholen.",
+     "Vergleichen: Die Zeit darf wachsen, die Treffer dürfen nicht sinken."
+    ],
+    "standard": "Alle 16 im Kreis; Zeiten etwa 1,5 / 2,0 / 2,8 / 4,0 s.",
+    "tips": [
+     "Sinken die Treffer mit der Entfernung, auf dieser Stufe beim nächsten Mal langsamer."
+    ]
+   }
+  },
+  {
+   "id": "el-presidente",
+   "name": "El Presidente",
+   "nameDe": "El Presidente",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Jeff Cooper",
+   "distance": "10 yd (about 9 m)",
+   "rounds": 12,
+   "start": "holster",
+   "par": 10,
+   "live": true,
+   "en": {
+    "summary": "Three targets 1 m apart, start facing away. Turn, two shots on each target, reload, two shots on each again.",
+    "target": "3 targets, A zone or 15 cm circles",
+    "steps": [
+     "Three targets 1 m apart. The original starts with your back to the targets and the hands at shoulder height; where turning is not allowed, start facing the targets from the ready position.",
+     "On the beep (turn,) draw and fire 2 shots on each target.",
+     "Reload and fire 2 more shots on each target.",
+     "Score: time plus penalties, or hit factor (points / time)."
+    ],
+    "standard": "10 s with all hits in the A zone is the classic standard.",
+    "tips": [
+     "Turning and drawing only where the range rules allow it; times from the ready position are not comparable with the original.",
+     "BDS: compare with the speed disciplines (Z 10)."
+    ]
+   },
+   "de": {
+    "summary": "Drei Scheiben im Abstand von 1 m, Start mit dem Rücken zum Ziel. Umdrehen, je zwei Schuss, Magazinwechsel, noch einmal je zwei.",
+    "target": "3 Scheiben, A-Zone oder Kreise 15 cm",
+    "steps": [
+     "Drei Scheiben mit 1 m Abstand. Im Original startet man mit dem Rücken zu den Scheiben, Hände auf Schulterhöhe; wo Drehen nicht erlaubt ist, zum Ziel gewandt aus dem Bereithalten starten.",
+     "Beim Piepton (umdrehen,) ziehen und je 2 Schuss auf jede Scheibe.",
+     "Magazinwechsel und noch einmal je 2 Schuss.",
+     "Wertung: Zeit plus Strafen oder Hit-Factor (Punkte / Zeit)."
+    ],
+    "standard": "10 s mit allen Treffern in der A-Zone ist der klassische Maßstab.",
+    "tips": [
+     "Drehen und Ziehen nur, wo die Standordnung es erlaubt; Zeiten aus dem Bereithalten sind nicht mit dem Original vergleichbar.",
+     "BDS: Vergleich mit den Speed-Disziplinen (Z 10)."
+    ]
+   }
+  },
+  {
+   "id": "transitions-3",
+   "name": "Three Target Transitions",
+   "nameDe": "Zielwechsel auf drei Scheiben",
+   "cat": "transitions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7–10 m",
+   "rounds": 12,
+   "start": "ready",
+   "par": 3,
+   "live": true,
+   "en": {
+    "summary": "One or two shots on each of three targets, left to right, then right to left. The eyes lead, the gun follows.",
+    "target": "3 targets or plates, 1–2 m apart",
+    "steps": [
+     "Three targets 1–2 m apart.",
+     "On the beep 1 shot on each target from left to right.",
+     "Next string right to left; then 2 shots per target.",
+     "Note the time per string."
+    ],
+    "standard": "1 shot each at 7 m: under 2.0 s with all hits.",
+    "tips": [
+     "Look at the next target before the gun moves.",
+     "On plates (BDS Z 12) a falling plate is the hit."
+    ]
+   },
+   "de": {
+    "summary": "Ein oder zwei Schuss auf drei Scheiben, links nach rechts, dann rechts nach links. Die Augen führen, die Waffe folgt.",
+    "target": "3 Scheiben oder Fallscheiben, 1–2 m Abstand",
+    "steps": [
+     "Drei Scheiben mit 1–2 m Abstand.",
+     "Beim Piepton je 1 Schuss von links nach rechts.",
+     "Nächste Serie von rechts nach links; dann je 2 Schuss.",
+     "Zeit je Serie notieren."
+    ],
+    "standard": "Je 1 Schuss auf 7 m: unter 2,0 s mit allen Treffern.",
+    "tips": [
+     "Zuerst auf das nächste Ziel schauen, dann bewegt sich die Waffe.",
+     "Bei Fallscheiben (BDS Z 12) ist die gefallene Platte der Treffer."
+    ]
+   },
+   "type": "bds-z12-plate-200"
+  },
+  {
+   "id": "plate-rack",
+   "name": "Plate Rack",
+   "nameDe": "Fallscheiben-Reihe",
+   "cat": "transitions",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Classic plate shooting",
+   "distance": "10–25 m",
+   "rounds": 6,
+   "start": "ready",
+   "par": 6,
+   "live": true,
+   "en": {
+    "summary": "Six falling plates in a row; one shot each, misses cost time. The clean run is the goal.",
+    "target": "BDS Z 12 falling plates (200 or 150 mm)",
+    "steps": [
+     "Six plates in a row (or six 15 cm circles on paper).",
+     "On the beep shoot them from one end to the other.",
+     "Note the time and the misses."
+    ],
+    "standard": "At 10 m: 6 plates under 6 s without a miss.",
+    "tips": [
+     "Rhythm is faster than speed: same pace for every plate.",
+     "BDS Fallscheibe disciplines use the same plates."
+    ]
+   },
+   "de": {
+    "summary": "Sechs Fallscheiben in einer Reihe; je ein Schuss, Fehler kosten Zeit. Ziel ist der saubere Durchgang.",
+    "target": "BDS Z 12 Fallscheiben (200 oder 150 mm)",
+    "steps": [
+     "Sechs Platten in einer Reihe (oder sechs Kreise 15 cm auf Papier).",
+     "Beim Piepton von einem Ende zum anderen.",
+     "Zeit und Fehler notieren."
+    ],
+    "standard": "Auf 10 m: 6 Platten unter 6 s ohne Fehler.",
+    "tips": [
+     "Rhythmus schlägt Tempo: gleiches Tempo für jede Platte.",
+     "Die BDS-Fallscheiben-Disziplinen nutzen dieselben Platten."
+    ]
+   },
+   "type": "bds-z12-plate-150"
+  },
+  {
+   "id": "one-reload-one",
+   "name": "1 – Reload – 1",
+   "nameDe": "1 – Wechsel – 1",
+   "cat": "reloads",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 3,
+   "live": true,
+   "en": {
+    "summary": "One shot, reload, one shot. The magazine in the gun holds a single round so the reload is real.",
+    "target": "15 cm circle or the 8 of BDS Z 9",
+    "steps": [
+     "Load a magazine with one round; a full magazine on the belt or table.",
+     "On the beep 1 shot, the slide locks back, reload, 1 more shot.",
+     "Five repetitions; note the time from shot to shot."
+    ],
+    "standard": "Pistol: under 3.0 s total, under 2.0 s between the shots is very good.",
+    "tips": [
+     "Practise the same move dry first (Dry Reloads)."
+    ]
+   },
+   "de": {
+    "summary": "Ein Schuss, Magazinwechsel, ein Schuss. Das Magazin in der Waffe hat nur eine Patrone, der Wechsel ist echt.",
+    "target": "Kreis 15 cm oder die 8 der BDS Z 9",
+    "steps": [
+     "Ein Magazin mit einer Patrone laden; ein volles Magazin am Gürtel oder Tisch.",
+     "Beim Piepton 1 Schuss, Verschluss bleibt offen, Wechsel, 1 weiterer Schuss.",
+     "Fünf Wiederholungen; Zeit von Schuss zu Schuss notieren."
+    ],
+    "standard": "Kurzwaffe: unter 3,0 s gesamt; unter 2,0 s zwischen den Schuss ist sehr gut.",
+    "tips": [
+     "Den gleichen Ablauf zuerst trocken üben (Trockene Magazinwechsel)."
+    ]
+   }
+  },
+  {
+   "id": "fast",
+   "name": "F.A.S.T.",
+   "nameDe": "F.A.S.T.",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Todd Green (pistol-training.com)",
+   "distance": "7 yd (about 6.4 m)",
+   "rounds": 6,
+   "start": "holster",
+   "par": 10,
+   "live": true,
+   "en": {
+    "summary": "Fundamentals, Accuracy and Speed Test: two shots into a small box, slide-lock reload, four shots into a larger circle.",
+    "target": "3 × 5 inch box (8 × 13 cm) above an 8 inch circle (20 cm)",
+    "steps": [
+     "Magazine in the gun with 2 rounds, a full magazine on the belt.",
+     "On the beep draw and fire 2 shots into the box.",
+     "The slide locks back: reload and fire 4 shots into the circle.",
+     "Each miss adds 2 s."
+    ],
+    "standard": "Under 10 s is a solid level, under 7 s advanced, under 5 s expert.",
+    "tips": [
+     "Start from the ready position where drawing is not allowed; the times then are not comparable with the original standard."
+    ]
+   },
+   "de": {
+    "summary": "Fundamentals, Accuracy and Speed Test: zwei Schuss in ein kleines Rechteck, Wechsel bei offenem Verschluss, vier Schuss in einen größeren Kreis.",
+    "target": "Rechteck 3 × 5 Zoll (8 × 13 cm) über einem Kreis 8 Zoll (20 cm)",
+    "steps": [
+     "Im Magazin der Waffe 2 Patronen, ein volles Magazin am Gürtel.",
+     "Beim Piepton ziehen und 2 Schuss in das Rechteck.",
+     "Der Verschluss bleibt offen: Wechsel und 4 Schuss in den Kreis.",
+     "Jeder Fehlschuss zählt 2 s dazu."
+    ],
+    "standard": "Unter 10 s ist ein solides Niveau, unter 7 s fortgeschritten, unter 5 s Experte.",
+    "tips": [
+     "Wo Ziehen nicht erlaubt ist, aus dem Bereithalten starten; die Zeiten sind dann nicht mit dem Original vergleichbar."
+    ]
+   }
+  },
+  {
+   "id": "malfunction",
+   "name": "Malfunction Clearing",
+   "nameDe": "Störungsbeseitigung",
+   "cat": "reloads",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 3,
+   "live": true,
+   "en": {
+    "summary": "Dummy rounds mixed into the magazine cause a stoppage you did not expect. Clear it (tap, rack) and continue.",
+    "target": "Any target",
+    "steps": [
+     "A partner mixes 1–2 dummy rounds into each magazine.",
+     "Shoot pairs on the beep.",
+     "At the click: tap the magazine, rack the slide or bolt, aim again and fire.",
+     "Note the time from click to the next shot."
+    ],
+    "standard": "Under 2.0 s from the click to the next aimed shot.",
+    "tips": [
+     "Keep the finger off the trigger while clearing.",
+     "A double feed needs the magazine out first: practise it dry."
+    ]
+   },
+   "de": {
+    "summary": "Pufferpatronen im Magazin erzeugen eine unerwartete Störung. Beseitigen (Klopfen, Durchladen) und weiter.",
+    "target": "Beliebige Scheibe",
+    "steps": [
+     "Ein Partner mischt 1–2 Pufferpatronen in jedes Magazin.",
+     "Doubletten auf den Piepton.",
+     "Beim Klick: Magazin festklopfen, durchladen, neu zielen und schießen.",
+     "Zeit vom Klick bis zum nächsten Schuss notieren."
+    ],
+    "standard": "Unter 2,0 s vom Klick bis zum nächsten gezielten Schuss.",
+    "tips": [
+     "Finger beim Beseitigen weg vom Abzug.",
+     "Ein Doppelzuführer braucht zuerst das Magazin heraus: trocken üben."
+    ]
+   }
+  },
+  {
+   "id": "one-hand",
+   "name": "Strong Hand / Weak Hand",
+   "nameDe": "Starke Hand / schwache Hand",
+   "cat": "positions",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "5–10 m",
+   "rounds": 20,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Aimed shots with one hand only, first the strong hand, then the weak hand. Shows grip and trigger faults that two hands hide.",
+    "target": "BDS Z 9 or a 15 cm circle",
+    "steps": [
+     "5 slow shots strong hand only.",
+     "5 slow shots weak hand only.",
+     "Then pairs on the beep, 5 per hand."
+    ],
+    "standard": "All hits in the 8 ring at 7 m.",
+    "tips": [
+     "Tilt the gun slightly inward with the weak hand if it feels better.",
+     "Some BDS disciplines require one-handed strings: see Disciplines."
+    ]
+   },
+   "de": {
+    "summary": "Gezielte Schuss nur mit einer Hand, erst stark, dann schwach. Zeigt Griff- und Abzugsfehler, die zwei Hände verdecken.",
+    "target": "BDS Z 9 oder Kreis 15 cm",
+    "steps": [
+     "5 langsame Schuss nur starke Hand.",
+     "5 langsame Schuss nur schwache Hand.",
+     "Dann Doubletten auf den Piepton, 5 pro Hand."
+    ],
+    "standard": "Alle Treffer in der 8 auf 7 m.",
+    "tips": [
+     "Mit der schwachen Hand die Waffe leicht nach innen kippen, wenn es besser liegt.",
+     "Einige BDS-Disziplinen verlangen einhändige Serien: siehe Disziplinen."
+    ]
+   },
+   "type": "bds-25m-precision"
+  },
+  {
+   "id": "positions-rifle",
+   "name": "Position Changes",
+   "nameDe": "Anschlagwechsel",
+   "cat": "positions",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "50–100 m",
+   "rounds": 12,
+   "start": "ready",
+   "par": 30,
+   "live": true,
+   "en": {
+    "summary": "Standing, kneeling and prone in one string: 4 shots per position, changing positions under time.",
+    "target": "BDS Z 1 or Z 5",
+    "steps": [
+     "4 shots standing.",
+     "Change to kneeling, 4 shots.",
+     "Change to prone, 4 shots.",
+     "Note the time and evaluate the target per position (series 1–3)."
+    ],
+    "standard": "At 100 m: 30 s with all hits in the black.",
+    "tips": [
+     "Use series in Targets for the positions to compare them.",
+     "Positions only as the range rules and the discipline allow."
+    ]
+   },
+   "de": {
+    "summary": "Stehend, kniend und liegend in einer Serie: 4 Schuss je Anschlag, Wechsel unter Zeit.",
+    "target": "BDS Z 1 oder Z 5",
+    "steps": [
+     "4 Schuss stehend.",
+     "Wechsel kniend, 4 Schuss.",
+     "Wechsel liegend, 4 Schuss.",
+     "Zeit notieren und die Scheibe je Anschlag auswerten (Serie 1–3)."
+    ],
+    "standard": "Auf 100 m: 30 s mit allen Treffern im Schwarzen.",
+    "tips": [
+     "In Scheiben je Anschlag eine Serie nutzen, um sie zu vergleichen.",
+     "Anschlagarten nur, wie Standordnung und Disziplin es erlauben."
+    ]
+   },
+   "type": "bds-z1-100m"
+  },
+  {
+   "id": "zero-confirm",
+   "name": "Zero Confirmation",
+   "nameDe": "Einschießen prüfen",
+   "cat": "zero",
+   "guns": [
+    "rifle",
+    "pistol"
+   ],
+   "origin": "Basic marksmanship",
+   "distance": "Rifle 50 or 100 m, pistol 25 m",
+   "rounds": 15,
+   "start": "table",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Three groups of five from a rest. The group centre shows whether the sight needs a correction; the tool gives the direction.",
+    "target": "BDS Z 2 (50 m) or Z 4 (100 m) scope target",
+    "steps": [
+     "Rest the gun on a bag or bipod, same ammunition as in competition.",
+     "Fire 5 slow shots.",
+     "Evaluate the target in Targets: the hint says which way to move the point of impact.",
+     "Correct the sight only after two groups agree; fire a third group to check."
+    ],
+    "standard": "Group centre within a few millimetres of the middle; group size fits the discipline.",
+    "tips": [
+     "Note the ammunition lot: a new lot can move the zero.",
+     "Cold bore: the first shot of the day may land elsewhere; note it separately."
+    ]
+   },
+   "de": {
+    "summary": "Drei Gruppen à fünf Schuss aufgelegt. Die Gruppenmitte zeigt, ob das Visier korrigiert werden muss; das Tool zeigt die Richtung.",
+    "target": "BDS Z 2 (50 m) oder Z 4 (100 m) ZF-Scheibe",
+    "steps": [
+     "Waffe auf Sandsack oder Zweibein auflegen, gleiche Munition wie im Wettkampf.",
+     "5 langsame Schuss.",
+     "Die Scheibe unter Scheiben auswerten: Der Hinweis sagt, wohin der Treffpunkt muss.",
+     "Erst korrigieren, wenn zwei Gruppen übereinstimmen; mit einer dritten Gruppe prüfen."
+    ],
+    "standard": "Gruppenmitte wenige Millimeter vom Zentrum; Gruppengröße passt zur Disziplin.",
+    "tips": [
+     "Munitionslos notieren: Ein neues Los kann den Treffpunkt verschieben.",
+     "Kalter Lauf: Der erste Schuss des Tages kann woanders liegen; getrennt notieren."
+    ]
+   },
+   "type": "bds-z4-100m-scope"
+  },
+  {
+   "id": "cold-bore",
+   "name": "Cold Bore Shot",
+   "nameDe": "Erster Schuss (kalter Lauf)",
+   "cat": "zero",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common precision practice",
+   "distance": "100 m",
+   "rounds": 1,
+   "start": "table",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "The very first shot of the day, from a clean and cold barrel, on its own target. Over many days the hits show where your first shot really goes.",
+    "target": "BDS Z 4 or Z 1",
+    "steps": [
+     "First shot of the day, before any warm-up.",
+     "One aimed shot on a fresh target.",
+     "Evaluate it in Targets with the same target type every time; the overlay shows the spread over days."
+    ],
+    "standard": "Inside the 10 ring of the group you shoot later that day.",
+    "tips": [
+     "Use the heat-map overlay filtered by gun to see the cold-bore group."
+    ]
+   },
+   "de": {
+    "summary": "Der allererste Schuss des Tages aus kaltem, sauberem Lauf, auf eine eigene Scheibe. Über viele Tage zeigen die Treffer, wohin der erste Schuss wirklich geht.",
+    "target": "BDS Z 4 oder Z 1",
+    "steps": [
+     "Erster Schuss des Tages, vor jedem Einschießen.",
+     "Ein gezielter Schuss auf eine frische Scheibe.",
+     "Jedes Mal mit dem gleichen Scheibentyp unter Scheiben auswerten; die Überlagerung zeigt die Streuung über die Tage."
+    ],
+    "standard": "In der 10 der Gruppe, die du später am Tag schießt.",
+    "tips": [
+     "Die Heatmap nach Waffe filtern, um die Kalt-Lauf-Gruppe zu sehen."
+    ]
+   },
+   "type": "bds-z4-100m-scope"
+  },
+  {
+   "id": "npa-check",
+   "name": "Natural Point of Aim",
+   "nameDe": "Natürlicher Zielpunkt",
+   "cat": "fundamentals",
+   "guns": [
+    "rifle",
+    "pistol"
+   ],
+   "origin": "Classic marksmanship",
+   "distance": "Any",
+   "rounds": 0,
+   "start": "table",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Close the eyes in position, breathe, open them: where the sight rests is your natural point of aim. Move the body, not the arms, until it is on the target.",
+    "target": "Any target",
+    "steps": [
+     "Take your position and aim.",
+     "Close the eyes, take two calm breaths, open them.",
+     "If the sight is off the middle, shift your feet or body (not the arms) and repeat.",
+     "Fire (or dry fire) only when the sight opens on the middle."
+    ],
+    "standard": "Three times in a row the sight opens on the middle.",
+    "tips": [
+     "Works dry at home and before every live series."
+    ]
+   },
+   "de": {
+    "summary": "Im Anschlag die Augen schließen, atmen, öffnen: Wo das Visier steht, ist dein natürlicher Zielpunkt. Den Körper verschieben, nicht die Arme, bis er im Ziel liegt.",
+    "target": "Beliebige Scheibe",
+    "steps": [
+     "Anschlag einnehmen und zielen.",
+     "Augen schließen, zwei ruhige Atemzüge, öffnen.",
+     "Steht das Visier neben der Mitte, Füße oder Körper verschieben (nicht die Arme) und wiederholen.",
+     "Erst schießen (oder trocken abziehen), wenn das Visier beim Öffnen in der Mitte steht."
+    ],
+    "standard": "Dreimal in Folge steht das Visier beim Öffnen in der Mitte.",
+    "tips": [
+     "Geht trocken zu Hause und vor jeder scharfen Serie."
+    ]
+   }
+  },
+  {
+   "id": "rifle-ready-up",
+   "name": "Ready Up",
+   "nameDe": "Anschlag aus der Bereitschaft",
+   "cat": "speed",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "25–50 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 1.5,
+   "live": true,
+   "en": {
+    "summary": "From the low ready to one aimed shot on a random beep. The rifle version of the first shot.",
+    "target": "BDS Z 21 or Z 17",
+    "steps": [
+     "Rifle shouldered, muzzle low on the berm, safety on.",
+     "On the beep raise, safety off, one aimed shot.",
+     "Ten repetitions."
+    ],
+    "standard": "At 25 m: 1.5 s inside the 9 ring.",
+    "tips": [
+     "Same move dry at home with the par timer."
+    ]
+   },
+   "de": {
+    "summary": "Aus dem tiefen Anschlag auf zufälligen Piepton zu einem gezielten Schuss. Die Langwaffen-Version des ersten Schusses.",
+    "target": "BDS Z 21 oder Z 17",
+    "steps": [
+     "Gewehr eingezogen, Mündung tief auf den Kugelfang, gesichert.",
+     "Beim Piepton anheben, entsichern, ein gezielter Schuss.",
+     "Zehn Wiederholungen."
+    ],
+    "standard": "Auf 25 m: 1,5 s in der 9.",
+    "tips": [
+     "Den gleichen Ablauf trocken zu Hause mit dem Par-Timer."
+    ]
+   },
+   "type": "bds-z21-25m-precision-rifle"
+  },
+  {
+   "id": "dry-press",
+   "name": "Dry Fire Trigger Press",
+   "nameDe": "Trockener Abzug",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common dry-fire practice",
+   "distance": "Any",
+   "rounds": 0,
+   "start": "table",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Aim at a small target on the wall and press slowly; call where the sight was at the click. The base of every other drill.",
+    "target": "Small target at home (e.g. a reduced Z 9)",
+    "steps": [
+     "Check twice that gun and magazines are empty; no live ammunition in the room.",
+     "Aim at the small target and press the trigger slowly until the click.",
+     "Call the shot: where was the sight at the click? Say it out loud.",
+     "20–30 presses; take a break when the sight starts to shake."
+    ],
+    "standard": "The called shot is always the middle.",
+    "tips": [
+     "Use snap caps if the maker recommends them for dry fire (e.g. rimfire)."
+    ]
+   },
+   "de": {
+    "summary": "Auf ein kleines Ziel an der Wand zielen und langsam abziehen; ansagen, wo das Visier beim Klick stand. Grundlage jeder anderen Übung.",
+    "target": "Kleines Ziel zu Hause (z. B. verkleinerte Z 9)",
+    "steps": [
+     "Zweimal prüfen, dass Waffe und Magazine leer sind; keine scharfe Munition im Raum.",
+     "Auf das kleine Ziel zielen und langsam bis zum Klick abziehen.",
+     "Schuss ansagen: Wo stand das Visier beim Klick? Laut aussprechen.",
+     "20–30 Abzüge; Pause, wenn das Visier zu zittern beginnt."
+    ],
+    "standard": "Der angesagte Schuss ist immer die Mitte.",
+    "tips": [
+     "Pufferpatronen verwenden, wenn der Hersteller sie zum Trockentraining empfiehlt (z. B. Randfeuer)."
+    ]
+   }
+  }
+ ]
+}

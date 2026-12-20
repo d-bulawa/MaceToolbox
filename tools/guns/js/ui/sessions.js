@@ -104,11 +104,11 @@ function detail(app, s) {
     sessionTargets(app, s.id));
 }
 
-/** The form, also used from a gun's page (gunId preset). */
-export function sessionForm(app, s, { gunId } = {}) {
+/** The form, also used from a gun's page (gunId preset) and from a drill (discipline and shots preset). */
+export function sessionForm(app, s, { gunId, discipline: disc0, shots: shots0 } = {}) {
   const book = app.book;
   const isNew = !s;
-  const d = isNew ? lastDefaults(book, gunId) : s;
+  const d = isNew ? { ...lastDefaults(book, gunId), ...(disc0 ? { discipline: disc0 } : {}), ...(shots0 ? { shots: shots0 } : {}) } : s;
   let kind = s?.kind || "training";
   const date = input(s?.date || todayIso(), { type: "date", max: todayIso() });
   const venue = input(d.venue || "", { maxlength: 80, list: "gn-venues" });

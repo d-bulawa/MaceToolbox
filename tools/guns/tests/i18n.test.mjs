@@ -20,6 +20,9 @@ const EXTRA = [
   "Muzzle Loader / Other", "Other Action", "Green WBK", "Yellow WBK", "Green or Yellow WBK",
   "Gun type does not fit", "Check the caliber", "Check the bore", "Check the case length (47 mm limit)", "Gun has no action entered",    // fit reasons (WHY)
   "Service gun rules: check the model", "Historic design: check the model and year", "Check the barrel length", "Single action only: check the gun", "Muzzle loader: check the gun",
+  "Drills", "Fundamentals", "Accuracy", "Speed", "Transitions", "Reloads and Malfunctions", "Positions and One Hand", "Zero and Groups",   // drills: tab, categories
+  "Standards and Tests", "Dry Fire", "From Ready", "From the Holster", "From the Bench",                                                     // drill start positions
+  "Rings with Tenths", "Scoring Zones", "Hit or Miss", "Other",                                                                              // target library: scoring, distance
 ];
 
 test("every UI string has a German entry", () => {
