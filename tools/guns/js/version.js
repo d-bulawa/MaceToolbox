@@ -46,4 +46,9 @@
 //        references (part, section, page); a sheet per discipline (course of fire in own words, class rules, allowed
 //        cartridges, target faces, references); group by programme/distance/part/gun type/WBK, filters; fit uses
 //        cartridge lists and the 47 mm case limit. New vector target types Z6, Z10, Z11, Z12 (150/200), Z15.
-export const VERSION = "0.6.0";
+//
+// 0.7.0  Target library: browse all target types (BDS/ISSF filter, distance, search) as vector faces; a type page
+//        with sizes, zones, sources, the disciplines that use it and your evaluated targets. New tab Drills:
+//        23 well-known drills in 9 categories (own-word summaries, English and German), filters for your guns,
+//        live/dry fire; drill sheet with course, standard, tips, target, par timer and "Log as Session".
+export const VERSION = "0.7.0";

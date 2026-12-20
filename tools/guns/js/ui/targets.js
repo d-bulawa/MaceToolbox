@@ -6,6 +6,7 @@ import { targetSvg, viewHalf } from "./target-svg.js";
 import { openEditor } from "./target-editor.js";
 import { gunName } from "./guns.js";
 import { loadTypes } from "../data/target-types.js";
+import { libraryPage, typePage } from "./target-library.js";
 import { scoreAll, scoreHit, groupStats, seriesSums, heatGrid, outerRadius } from "../model/target.js";
 import { todayIso, addDays } from "../model/dates.js";
 import * as F from "./fmt.js";
@@ -26,6 +27,13 @@ export function mountTargets(app, root) {
       const sessionId = v.startsWith("new:") ? v.slice(4) : "";
       if (!app.writable || (id && !s.book.targets[id])) { app.open("targets", null); return; }
       editor = openEditor(app, root, types, { target: id ? s.book.targets[id] : null, sessionId, onDone: (savedId) => { editor = null; app.open("targets", savedId || null); draw(); } });
+      return;
+    }
+    if (v === "library") { clear(root, libraryWrap(app, types, draw)); return; }
+    if (typeof v === "string" && v.startsWith("type:")) {
+      const type = types.get(v.slice(5));
+      if (!type) { app.open("targets", "library"); return; }
+      clear(root, typePage(app, types, type));
       return;
     }
     const tg = v && s.book.targets[v];
@@ -57,6 +65,19 @@ export function correctionText(g) {
   return t("Move the point of impact {dirs} (hint, check with a further group).", { dirs });
 }
 
+/** Switch between your evaluated targets and the library of target types. */
+function modeSeg(app, mode) {
+  const el = seg([["mine", t("Evaluated")], ["library", t("Library")]], mode, (v) => app.open("targets", v === "library" ? "library" : null), t("Show"));
+  el.classList.add("gn-modeseg");
+  return el;
+}
+function libraryWrap(app, types, redraw) {
+  return h("div", { class: "gn-page" },
+    h("div", { class: "gn-pagehead" }, h("h2", { class: "gn-h2" }, t("Targets"), h("span", { class: "gn-count" }, F.int(types.size)))),
+    modeSeg(app, "library"),
+    libraryPage(app, types, redraw));
+}
+
 function sessionOf(app, tg) { return tg.sessionId ? app.book.sessions[tg.sessionId] : null; }
 
 function list(app, types, redraw) {
@@ -67,11 +88,13 @@ function list(app, types, redraw) {
     h("div", { class: "gn-pagehead" },
       h("h2", { class: "gn-h2" }, t("Targets"), h("span", { class: "gn-count" }, F.int(all.length))),
       app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera", cls: "gn-addbtn" }) : null),
+    modeSeg(app, "mine"),
     h("p", { class: "gn-meta gn-privacy" }, icon("lock", { cls: "gn-ico gn-inline" }), t("Photos are evaluated on this device and never saved or uploaded; only the hits are stored.")));
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("No targets yet")),
       h("p", {}, t("Take a photo of a target after shooting: mark it, check the hits, and see score and group.")),
-      app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera" }) : null));
+      app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera" }) : null,
+      btn(t("Browse the Target Library"), () => app.open("targets", "library"), { iconName: "list", variant: "ghost" })));
     return wrap;
   }
   wrap.append(overlayCard(app, types, all, redraw));

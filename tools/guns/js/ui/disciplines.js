@@ -13,7 +13,7 @@ import { gunsFor, groupKey, gunGroup, searchText, inList } from "../model/discip
 import { t, tn } from "../i18n.js";
 
 let cache = null;
-function loadDisciplines() {
+export function loadDisciplines() {
   if (!cache) cache = fetch("./disciplines/bds.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("load"); return r.json(); }).catch((e) => { cache = null; throw e; });
   return cache;
 }

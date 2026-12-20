@@ -215,6 +215,32 @@ try {
   await shot(page, "desktop-dark-target");
   await ctx.close();
   assert.deepEqual(errors, []);
+  // ── phone, writer: target library and drills ──
+  ({ ctx, page } = await run({ width: 390, height: 844 }, "phone-lib", "&tab=targets"));
+  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await page.getByText(/24 of 24 target types/).waitFor();
+  await page.getByRole("button", { name: "ISSF", exact: true }).click();
+  assert.equal(await page.locator(".gn-libcard").count(), 6);
+  await page.locator(".gn-libcard", { hasText: "Precision Pistol" }).click();
+  await page.getByText("Used in Disciplines").first().waitFor();
+  await shot(page, "phone-target-type");
+  await page.locator(".gn-tabbar").getByRole("button", { name: "Drills" }).click();
+  await page.getByRole("heading", { name: "Drills" }).waitFor();
+  await page.getByLabel("Category").selectOption("dry");
+  assert.ok((await page.locator(".gn-drow").count()) >= 3);
+  await page.getByLabel("Category").selectOption("");
+  await page.getByRole("button", { name: /^Bill Drill/ }).click();
+  const dr = page.getByRole("dialog", { name: "Bill Drill" });
+  await dr.getByRole("button", { name: "Start", exact: true }).click();
+  await dr.getByText("Go", { exact: true }).waitFor({ timeout: 6000 });
+  await dr.getByRole("button", { name: "Stop", exact: true }).click();
+  await dr.getByText(/Stopped at/).waitFor();
+  await shot(page, "phone-drill");
+  await dr.getByRole("button", { name: "Log as Session" }).click();
+  const ls = page.getByRole("dialog", { name: "Add Session" });
+  assert.equal(await ls.getByLabel("Discipline").inputValue(), "Bill Drill");
+  await ctx.close();
+
   console.log(`ok: e2e (${OUT})`);
 } finally {
   await browser.close();
