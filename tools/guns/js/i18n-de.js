@@ -361,5 +361,7 @@ export const DE = {
   "Nothing logged yet": "Noch nichts protokolliert", "Gun acquired": "Waffe erworben", "Add to the Log": "Ins Protokoll eintragen", "Which Ammunition?": "Welche Munition?",
   "Training or competition": "Training oder Wettkampf", "Cleaning of a gun": "Reinigung einer Waffe", "Service, parts replaced": "Wartung, Teile getauscht",
   "Ammunition Purchase": "Munitionskauf", "Rounds bought": "Gekaufte Patronen",
+  "Existing": "Vorhanden", "New": "Neu", "Accessory": "Zubehör", "Accessory linked": "Zubehör zugeordnet",
+  "An accessory belongs to one gun or is general gear: picking it moves it to this gun.": "Ein Zubehörteil gehört zu einer Waffe oder ist allgemeine Ausrüstung: die Auswahl ordnet es dieser Waffe zu.",
   "{n} accessory": "{n} Zubehörteil", "{n} accessories": "{n} Zubehörteile", "{n} ammunition type": "{n} Munitionssorte", "{n} ammunition types": "{n} Munitionssorten",
 };
