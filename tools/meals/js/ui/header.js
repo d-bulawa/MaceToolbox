@@ -79,7 +79,7 @@ export function mountHeader(app, root) {
   const viewLink = (href, ic, label, cls) => h("a", { class: `m-circle ml-viewbtn ${cls}`, "data-size": "sm", href, "aria-label": label, title: label }, icon(ic, { cls: "" }));
   const planBtn = viewLink("#/plan", "calendar", t("Week Plan"), "ml-planbtn");
   const shopBtn = viewLink("#/shopping", "basket", t("Shopping List"), "ml-shopbtn");
-  const moreBtn = iconButton("more", t("More: Import, Changes, Backups, Export"), (e) => openMore(e.currentTarget), { size: "sm", haspopup: "menu", expanded: false });
+  const moreBtn = iconButton("more", t("More: Import Recipe"), (e) => openMore(e.currentTarget), { size: "sm", haspopup: "menu", expanded: false });
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
 
   clear(root,
@@ -145,17 +145,16 @@ export function mountHeader(app, root) {
       const item = (ic, text, fn) => h("button", { type: "button", role: "menuitem", class: "m-item ml-menuitem", onclick: () => { close(); fn(); } }, icon(ic), h("span", { class: "m-item-name" }, text));
       const m = h("div", { role: "none" },
         window.matchMedia("(max-width: 900px)").matches && store.get().canRedo ? item("redo", t("Redo"), () => app.redo()) : null,
-        item("globe", t("Import Recipe"), () => app.openImport()),
-        item("history", t("Changes and Backups"), () => app.openHistory()),
-        item("download", t("Export Archive"), () => app.exportArchive()),
-        item("upload", t("Import Archive"), () => app.importArchive()));
+        item("globe", t("Import Recipe"), () => app.openImport()));
       menuKeys(m);
       return m;
     } });
   }
 
   function openProfile(anchor) {
-    openPopover({ id: "profile", anchor, label: t("Profile: Dark Mode, Language, Units and Connection"), width: 340, content: () => {
+    openPopover({ id: "profile", anchor, label: t("Profile: Dark Mode, Language, Units and Connection"), width: 340, content: (close) => {
+      const ready = ["ready", "empty"].includes(store.get().status);
+      const item = (ic, text, fn) => h("button", { type: "button", class: "m-menu-item ml-menuitem", onclick: () => { close(); fn(); } }, h("span", { class: "ml-mi" }, icon(ic), h("span", {}, text)));
       const units = h("div", { class: "m-seg", role: "group", "aria-label": t("Units") },
         [["metric", "Metric"], ["us", "US"]].map(([k, label]) => h("button", { type: "button", "aria-pressed": String(store.get().units === k),
           onclick: (e) => { for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); store.set({ units: k }); } }, t(label))));
@@ -165,6 +164,11 @@ export function mountHeader(app, root) {
         user: u?.name && !app.local ? u : null, via: "Home Assistant",
         onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
         settings: [
+          ready ? h("div", { class: "m-menu" },
+            item("history", t("Changes and Backups"), () => app.openHistory()),
+            item("download", t("Export Archive"), () => app.exportArchive()),
+            item("upload", t("Import Archive"), () => app.importArchive())) : null,
+          ready ? h("div", { class: "m-sep" }) : null,
           h("div", { class: "m-row" }, h("span", {}, t("Units")), units),
           h("p", { class: "m-hint ml-pophint" }, t("Amounts and oven temperatures; cups stay cups. Recipes keep what was written; tap an amount to see it.")),
           app.mock ? null : h("div", { class: "m-sep" }),
@@ -229,7 +233,7 @@ export function mountViewTabs(app, root) {
   return { destroy: unsub, render };
 }
 
-/** Local mode: your name for the change log, export/import, delete everything. */
+/** Local mode: your name for the change log, last export, delete everything (Export/Import are menu entries above). */
 function deviceSection(app) {
   const id = nextId("ml-f");
   const name = h("input", { id, class: "m-input", type: "text", value: app.localName, autocomplete: "name", placeholder: t("e.g. Jonas") });
@@ -245,9 +249,6 @@ function deviceSection(app) {
     h("div", { class: "m-field" }, h("label", { class: "m-label", for: id }, t("Your Name")), name, h("span", { class: "m-hint" }, t("Shown in the change log."))),
     h("p", { class: "m-hint" }, t("The recipes are stored only in this browser on this device. Nothing is sent anywhere.")),
     h("p", { class: "m-hint" }, last ? t("Last Export: {date}", { date: formatStamp(last) }) : t("Not exported yet.")),
-    h("div", { class: "ml-btnrow" },
-      h("button", { type: "button", class: "m-btn", onclick: () => { closePopover({ restoreFocus: false }); app.exportArchive(); } }, icon("download"), t("Export Archive")),
-      h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => { closePopover({ restoreFocus: false }); app.importArchive(); } }, icon("upload"), t("Import Archive"))),
     h("div", { class: "m-sep" }),
     wipe);
 }

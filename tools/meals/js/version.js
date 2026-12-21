@@ -29,4 +29,5 @@
 // 0.5.1  Tool overview links always open in the same window
 // 0.5.2  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
 // 0.6.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
-export const VERSION = "0.6.0";
+// 0.6.1 Changes and Backups, Export Archive and Import Archive moved from the "…" menu into the profile menu as entries; the big Export/Import buttons under "This Device" are gone (no duplicates).
+export const VERSION = "0.6.1";
