@@ -344,5 +344,35 @@ export function accForm(app, a, gunId) {
       close(); app.toast(t(isNew ? "Accessory added" : "Saved"));
     });
   });
-  const { close } = openSheet({ title: t(isNew ? "Add Accessory" : "Edit Accessory"), body: () => form });
+  // adding to a gun: choose between a new accessory and one that already exists (same kind list)
+  const others = isNew && gunId ? Object.values(app.book.accessories).filter((x) => x.gunId !== gunId) : [];
+  let close;
+  if (!others.length) { ({ close } = openSheet({ title: t(isNew ? "Add Accessory" : "Edit Accessory"), body: () => form })); return; }
+  const holder = h("div", {});
+  const pick = existingPicker(app, others, gunId, kind, () => close());
+  const show = (mode) => holder.replaceChildren(mode === "existing" ? pick : form);
+  const body = h("div", { class: "gn-form" }, seg([["existing", t("Existing")], ["new", t("New")]], "existing", show, t("Accessory")), holder);
+  show("existing");
+  ({ close } = openSheet({ title: t("Add Accessory"), body: () => body }));
+}
+
+/** Pick an accessory that already exists (filtered by kind) and tie it to the gun. */
+function existingPicker(app, list, gunId, kind0, done) {
+  const kinds = ACC_KINDS.filter(([k]) => list.some((a) => a.kind === k));
+  let kind = kinds.some(([k]) => k === kind0) ? kind0 : kinds[0][0];
+  const rows = h("div", { class: "gn-pickrows", role: "list" });
+  const owner = (a) => (a.gunId ? gunName(app.book.guns[a.gunId] || {}) : t("General Gear"));
+  const draw = () => rows.replaceChildren(...list.filter((a) => a.kind === kind).sort((x, y) => (x.name || "").localeCompare(y.name || "")).map((a) =>
+    h("button", { type: "button", class: "gn-addchoice", role: "listitem", onclick: () => link(a) },
+      icon(ACC_ICON[a.kind] || "tag"),
+      h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, owner(a))))));
+  const link = (a) => app.act(async () => {
+    await app.update((d) => { d.accessories[a.id].gunId = gunId; }, "Accessory linked");
+    done(); app.toast(t("Accessory linked"));
+  });
+  draw();
+  return h("div", { class: "gn-form" },
+    field(t("Kind"), select(kinds.map(([k, l]) => [k, t(l)]), kind, (v) => { kind = v; draw(); }, t("Kind"))),
+    rows,
+    h("p", { class: "m-hint" }, t("An accessory belongs to one gun or is general gear: picking it moves it to this gun.")));
 }

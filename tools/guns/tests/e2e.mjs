@@ -97,6 +97,14 @@ try {
   await page.getByRole("button", { name: "Show Serial Number" }).click();
   await page.getByText("XX000000").waitFor();
   await shot(page, "phone-gun-detail");
+  // link an existing accessory (the rifle scope) to this gun
+  await page.getByRole("heading", { name: "Accessories" }).getByRole("button", { name: "Add" }).click();
+  const acc = page.getByRole("dialog", { name: "Add Accessory" });
+  await acc.getByLabel("Kind").selectOption("optic");
+  await shot(page, "phone-accessory-existing");
+  await acc.getByRole("listitem").filter({ hasText: "Vortex Viper" }).click();
+  await page.getByText("Accessory linked").waitFor();
+  await page.getByRole("button", { name: /Edit Vortex Viper/ }).waitFor();
   await page.getByRole("button", { name: "All Guns" }).click();
   await page.getByRole("button", { name: "Add Gun" }).last().click();
   const sheet = page.getByRole("dialog", { name: "Add Gun" });

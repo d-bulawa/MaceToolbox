@@ -70,4 +70,6 @@
 //        look like the Home focus switch and sit centred in the title row, add buttons on its right.
 // 0.9.2  Graph zoom: one continuous glide (ease in and out, zoom on a log scale, target followed live) instead
 //        of two glides that restarted each other.
-export const VERSION = "0.9.2";
+// 0.9.3  Adding an accessory to a gun offers "Existing | New": pick an existing accessory by kind (it moves to
+//        this gun, since an accessory belongs to one gun or is general gear).
+export const VERSION = "0.9.3";
