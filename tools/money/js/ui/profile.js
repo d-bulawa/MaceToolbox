@@ -3,7 +3,7 @@
 
 import { h } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -11,14 +11,16 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile and Settings"), width: 380,
-    content: () => h("div", { class: "mn-profile" },
-      app.user ? h("p", { class: "mn-pnote" }, t("Signed in as {name}", { name: app.user.name })) : null,
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
-      app.mock ? h("p", { class: "mn-pnote", text: t("Sample mode: invented accounts, nothing is saved.") }) : connectionForm(app),
+    content: () => profileMenu({
+      tool: "Mace Money", version: VERSION, demo: !!(app.mock || app.demo),
+      user: app.user, via: "Home Assistant",
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "mn-profile" },
+      app.mock ? null : connectionForm(app),
       app.mock ? null : h("div", { class: "m-sep" }),
-      app.mock ? null : paperlessForm(app),
-      h("p", { class: "mn-version", text: `Mace Money ${VERSION}` })),
+      app.mock ? null : paperlessForm(app)),
+      notes: [app.mock ? t("Sample mode: invented accounts, nothing is saved.") : null],
+    }),
   });
 }
 

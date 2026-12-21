@@ -32,6 +32,7 @@ export function createStore(initial = {}) {
     user: null,              // { name, picture }
     tree: null,
     rev: 0,                  // bumps on every tree change
+    q: "",                   // header search text (filters the list view)
     selected: null,          // person id
     panel: false,            // detail panel open
     panelMode: "view",       // view | edit

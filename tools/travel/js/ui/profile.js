@@ -4,7 +4,7 @@
 import { h, clear, icon, iconButton, personDot } from "./dom.js";
 import { openPopover, closePopover, toast } from "./popover.js";
 import { openSheet, field, input } from "./sheet.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import { placeSearch } from "./place-search.js";
 import { peopleOf, metaOf, newId, normPerson, freeColor, COLORS } from "../model/travel.js";
 import { countryName } from "../model/geo.js";
@@ -17,16 +17,18 @@ export function openProfile(app, anchor) {
   const meta = metaOf(app.repo.map);
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Connections"), width: 340,
-    content: (close) => h("div", { class: "tv-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
+    content: (close) => profileMenu({
+      tool: "Mace Travel", version: VERSION, demo: app.mock,
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "tv-profile" },
       h("div", { class: "m-row" }, h("span", {}, t("Data")), h("span", { class: "tv-pstate", "data-state": st.sync }, app.mock ? t("Sample data (demo)") : syncText(st))),
       app.immich ? h("div", { class: "m-row" }, h("span", {}, "Immich"), h("span", { class: "tv-pstate" }, meta.lastImmichSync ? t("Synced {when}", { when: ago(meta.lastImmichSync) }) : t("Not synced yet"))) : null,
       h("div", { class: "tv-pbtns" },
         h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => { close(); app.openSettings(); } }, icon("people", { cls: "" }), t("People, Home and Immich")),
         !app.mock && st.sync !== "unconfigured" ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => { app.repo.sync(); close(); } }, icon("sync", { cls: "" }), t("Sync Now")) : null),
-      h("p", { class: "tv-pnote" }, t("Map data: Natural Earth. Country facts: mledoze/countries (ODbL).")),
-      h("p", { class: "tv-version" }, `Mace Travel ${VERSION}`)),
+      ),
+      notes: [t("Map data: Natural Earth. Country facts: mledoze/countries (ODbL).")],
+    }),
   });
 }
 

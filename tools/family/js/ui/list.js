@@ -1,4 +1,4 @@
-// List view: the accessible outline of the tree, with a filter. Grouped by generation,
+// List view: the accessible outline of the tree, filtered by the header search (store.q). Grouped by generation,
 // surname, family (surname and birth name: a person can stand in both groups) or decade of birth.
 // Up/down move between people, Enter opens details. Same focus rules as the tree.
 
@@ -16,7 +16,6 @@ import { input } from "./forms.js";
 
 export function mountList(app, root) {
   const { store } = app;
-  const filter = input("", { type: "search", placeholder: t("Filter by Name, Place or Occupation"), "aria-label": t("Filter the List") });
   const list = h("div", { class: "fam-outline" });
   const status = h("p", { class: "m-hint fam-liststatus", "aria-live": "polite" });
   const GROUPS = [["gen", "Generation"], ["surname", "Surname"], ["family", "Family|origin"], ["born", "Born"]];
@@ -28,7 +27,7 @@ export function mountList(app, root) {
     LAYOUTS.map(([k, ic, label]) => h("button", { type: "button", "data-value": k, title: t(label), "aria-label": t(label), onclick: () => store.set({ listLayout: k }) }, icon(ic))));
   const scroller = h("div", { class: "fam-listscroll" }, list);
   clear(root, h("section", { class: "m-card fam-listcard", "aria-label": t("People as a List") },
-    h("div", { class: "fam-listtop" }, h("div", { class: "fam-filter" }, icon("search"), filter), seg, layoutSeg, status), scroller));
+    h("div", { class: "fam-listtop" }, seg, layoutSeg, status), scroller));
   let sortCol = null, sortDir = 1; // table: column key and direction, null = group order
 
   function render() {
@@ -38,7 +37,7 @@ export function mountList(app, root) {
     const center = s.focusId && tree.people[s.focusId] ? s.focusId : tree.meta.homeId;
     const focus = focusSet(app.ctl.ix, center, { scope: s.scope, ext: s.ext, family: s.family });
     const L = layoutTree(tree, { visible: s.others === "hide" ? focus : null, homeId: tree.meta.homeId });
-    const q = filter.value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    const q = (s.q || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     const words = q.split(/\s+/).filter(Boolean);
     const match = (id) => !words.length || words.every((w) => searchText(tree.people[id]).includes(w));
     const mode = GROUPS.some(([k]) => k === s.listGroup) ? s.listGroup : "gen";
@@ -182,8 +181,7 @@ export function mountList(app, root) {
     e.preventDefault();
     rows[i].tabIndex = -1; rows[k].tabIndex = 0; rows[k].focus();
   });
-  filter.addEventListener("input", render);
-  const unsub = store.subscribe((c) => { if (["rev", "selected", "scope", "ext", "others", "focusId", "listGroup", "listLayout"].some((k) => c.has(k))) render(); });
+  const unsub = store.subscribe((c) => { if (["rev", "selected", "scope", "ext", "others", "focusId", "listGroup", "listLayout", "q"].some((k) => c.has(k))) render(); });
   render();
   return { destroy: unsub, focusRow: (id) => list.querySelector(`.fam-row[data-id="${CSS.escape(id)}"]`)?.focus() };
 }

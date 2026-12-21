@@ -1,4 +1,4 @@
-// Library view: Continue Listening row, toolbar (search, sort, status, tag and genre chips) and the
+// Library view: Continue Listening row, toolbar (sort; the search sits in the header, status, tag and genre chips) and the
 // cover grid. Kids mode (profile) limits everything to books with the kids tag.
 
 import { h, icon, clear, cover } from "./dom.js";
@@ -10,8 +10,6 @@ import { SORT_LABEL, STATUS_LABEL } from "./labels.js";
 
 export function mountLibrary(app, root) {
   const { store } = app;
-  const search = h("input", { class: "ab-searchinput", type: "search", placeholder: t("Search title, author, narrator, series"), "aria-label": t("Search"), value: app.view().q });
-  search.addEventListener("input", () => app.setView({ q: search.value }));
   const sortBtn = h("button", { type: "button", class: "m-pill ab-toolpill", "aria-haspopup": "menu", "aria-expanded": "false" });
   sortBtn.addEventListener("click", () => openSort(app, sortBtn));
   const statusRow = h("div", { class: "ab-chips", role: "group", "aria-label": t("Status") });
@@ -24,7 +22,6 @@ export function mountLibrary(app, root) {
   clear(root, h("div", { class: "ab-lib" },
     contHost,
     h("div", { class: "m-toolbar ab-toolbar" },
-      h("label", { class: "ab-search" }, icon("search"), search),
       sortBtn),
     statusRow, tagRow, countEl, state, grid));
 

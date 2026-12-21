@@ -4,8 +4,10 @@
 
 import { h, clear, icon, iconButton } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openPopover, closePopover, menuKeys } from "./popover.js";
 import { openProfile } from "./profile.js";
+import { headerSearch } from "../../../shared/search.js";
 import { SORTS } from "../model/library.js";
 import * as S from "../settings.js";
 import { t, num, tn, ago } from "../i18n.js";
@@ -23,18 +25,8 @@ export function mountHeader(app, root) {
   icon(ic, { cls: "gm-tabico" }), h("span", { class: "gm-tablabel", text: t(label) }), h("span", { class: "gm-tabcount" })));
   const tabbar = h("nav", { class: "m-tabs gm-tabs", "aria-label": t("Library") }, tabs);
 
-  // search: a pill with icon, input and clear button
-  const input = h("input", { type: "search", class: "gm-searchinput", autocomplete: "off", spellcheck: "false", "aria-label": t("Search") });
-  const clearBtn = h("button", { type: "button", class: "gm-searchclear", "aria-label": t("Clear Search"), title: t("Clear Search"), hidden: true,
-    onclick: () => { input.value = ""; clearBtn.hidden = true; store.set({ q: "" }); input.focus(); } }, icon("close", { cls: "" }));
-  let timer = null;
-  input.addEventListener("input", () => {
-    clearBtn.hidden = !input.value;
-    clearTimeout(timer);
-    timer = setTimeout(() => store.set({ q: input.value.trim() }), 120);
-  });
-  input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { e.stopPropagation(); clearBtn.click(); } });
-  const search = h("label", { class: "gm-search" }, icon("search", { cls: "gm-searchico" }), input, clearBtn);
+  // search: the shared header search (round button expanding into a pill, like the dashboard); filters live
+  const search = headerSearch({ label: t("Search Games"), clearLabel: t("Clear Search"), onQuery: (q) => store.set({ q }) });
 
   const badge = h("span", { class: "m-badge", hidden: true });
   const filterBtn = iconButton("filter", t("Filters"), () => {
@@ -49,7 +41,8 @@ export function mountHeader(app, root) {
     store.set({ view: v });
   });
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Connection"), title: t("Profile: Settings and Connection"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
-  const tools = h("div", { class: "gm-tools" }, search, filterBtn, sortBtn, viewBtn);
+  paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
+  const tools = h("div", { class: "gm-tools" }, search.el, filterBtn, sortBtn, viewBtn);
 
   clear(root,
     h("div", { class: "m-brand gm-brand" },
@@ -72,8 +65,8 @@ export function mountHeader(app, root) {
     sortBtn.hidden = !games;
     viewBtn.hidden = !games;
     search.hidden = s.lib === "free";
-    input.placeholder = s.lib === "assets" ? t("Search Assets") : t("Search Games");
-    if (input.value.trim() !== s.q) { input.value = s.q; clearBtn.hidden = !s.q; }
+    search.setLabel(s.lib === "assets" ? t("Search Assets") : t("Search Games"));
+    search.setValue(s.q);
     const n = s.filters.size + s.genres.size + (s.favOnly ? 1 : 0);
     badge.hidden = !n;
     badge.textContent = n ? String(n) : "";

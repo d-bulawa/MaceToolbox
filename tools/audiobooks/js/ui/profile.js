@@ -3,23 +3,26 @@
 
 import { h, icon, seg, switchRow } from "./dom.js";
 import { openPopover, closePopover, toast } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
 
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Connection"), width: 360,
-    content: () => h("div", { class: "ab-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
-      kidsRows(app),
-      libraryRow(app),
-      h("div", { class: "m-sep" }),
-      appsRows(app),
-      app.mock ? null : h("div", { class: "m-sep" }),
-      app.mock ? null : connectionForm(app),
-      h("p", { class: "ab-version", text: `Mace Audiobooks ${VERSION}` })),
+    content: () => profileMenu({
+      tool: "Mace Audiobooks", version: VERSION, demo: app.mock,
+      user: app.store.get().user?.name ? { name: app.store.get().user.name } : null, via: "Audiobookshelf",
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "ab-profile" },
+        kidsRows(app),
+        libraryRow(app),
+        h("div", { class: "m-sep" }),
+        appsRows(app),
+        app.mock ? null : h("div", { class: "m-sep" }),
+        app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Demo: sample library, silent player.") : t("Address and key are stored only in this browser.")],
+    }),
   });
 }
 

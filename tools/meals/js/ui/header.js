@@ -8,13 +8,15 @@
 
 import { h, icon, iconButton, clear, nextId } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openPopover, closePopover, menuKeys } from "./popover.js";
 import { confirmInline } from "./dialogs.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
+import { headerSearch } from "../../../shared/search.js";
+import { VERSION } from "../version.js";
 import { t, tn, formatStamp } from "../i18n.js";
 import { openCount } from "../model/shopping.js";
 
-const initialsOf = (name) => (name || "").trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || "").toUpperCase()).join("");
 
 export function mountHeader(app, root) {
   const { store } = app;
@@ -64,19 +66,10 @@ export function mountHeader(app, root) {
     } });
   }
 
-  // ── search ──
-  const input = h("input", { type: "search", class: "m-input ml-search-input", placeholder: t("Search Recipes and Ingredients"), "aria-label": t("Search Recipes and Ingredients"), autocomplete: "off", spellcheck: "false" });
-  const searchBtn = iconButton("search", t("Search"), () => openSearch(), { cls: "ml-searchbtn" });
-  const search = h("div", { class: "ml-search", role: "search" }, searchBtn, h("div", { class: "ml-searchbox" }, icon("search"), input,
-    h("button", { type: "button", class: "ml-searchclose", "aria-label": t("Close Search"), onclick: () => closeSearch(true) }, icon("x"))));
-  function openSearch() { search.classList.add("is-open"); input.focus(); }
-  function closeSearch(focusBtn) { search.classList.remove("is-open"); if (input.value) { input.value = ""; app.setQuery(""); } if (focusBtn) searchBtn.focus(); }
-  input.addEventListener("input", () => app.setQuery(input.value));
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); closeSearch(true); }
-    else if (e.key === "Enter") { e.preventDefault(); document.querySelector(".ml-groups .ml-cardlink")?.focus(); }
-  });
-  input.addEventListener("blur", () => setTimeout(() => { if (!input.value && !search.contains(document.activeElement)) search.classList.remove("is-open"); }, 150));
+  // ── search: the shared header search; filters the overview live (Enter jumps to the first recipe) ──
+  const search = headerSearch({ label: t("Search Recipes and Ingredients"), clearLabel: t("Close Search"), onQuery: (q) => app.setQuery(q) });
+  search.input.addEventListener("keydown", (e) => { if (e.key === "Enter") setTimeout(() => document.querySelector(".ml-groups .ml-cardlink")?.focus(), 0); });
+  const openSearch = () => search.open();
 
   // ── edit state ──
   const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { size: "sm", cls: "ml-undo" });
@@ -95,7 +88,7 @@ export function mountHeader(app, root) {
       h("div", { class: "ml-brandtext" }, h("h1", { class: "m-title" }, h("b", {}, "Mace"), " Meals"), subtitle)),
     center,
     h("div", { class: "m-actions" },
-      search,
+      search.el,
       h("div", { class: "ml-editgroup" }, undoBtn, redoBtn, save),
       addBtn, planBtn, shopBtn, moreBtn,
       avatar));
@@ -131,8 +124,7 @@ export function mountHeader(app, root) {
     const ready = s.status === "ready" || s.status === "empty";
     for (const el of [undoBtn, redoBtn, save, addBtn, moreBtn, planBtn, shopBtn]) el.hidden = !ready;
     renderViews();
-    searchBtn.hidden = s.status !== "ready";
-    if (s.status !== "ready") search.classList.remove("is-open");
+    search.hidden = s.status !== "ready";
   }
   function renderViews() {
     const page = store.get().route.page;
@@ -142,7 +134,7 @@ export function mountHeader(app, root) {
   }
   function renderAvatar() {
     const u = store.get().user;
-    clear(avatar, initialsOf(u?.name) || icon("user", { cls: "" }));
+    paintAvatar(avatar, currentUser({ demo: !!app.mock || (app.local && !!app.config?.demo), user: !app.local ? u : null }), icon("user", { cls: "" }));
     const base = t("Profile: Dark Mode, Language, Units and Connection");
     avatar.setAttribute("aria-label", u?.name ? `${base} (${u.name})` : base);
     avatar.title = base;
@@ -167,14 +159,19 @@ export function mountHeader(app, root) {
       const units = h("div", { class: "m-seg", role: "group", "aria-label": t("Units") },
         [["metric", "Metric"], ["us", "US"]].map(([k, label]) => h("button", { type: "button", "aria-pressed": String(store.get().units === k),
           onclick: (e) => { for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); store.set({ units: k }); } }, t(label))));
-      return h("div", {},
-        profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-        h("div", { class: "m-row" }, h("span", {}, t("Units")), units),
-        h("p", { class: "m-hint ml-pophint" }, t("Amounts and oven temperatures; cups stay cups. Recipes keep what was written; tap an amount to see it.")),
-        store.get().user?.name && !app.local ? h("p", { class: "m-hint ml-pophint" }, t("Signed In as {name}", { name: store.get().user.name })) : null,
-        h("div", { class: "m-sep" }),
-        h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
-        app.local ? deviceSection(app) : app.mock ? h("p", { class: "m-pop-empty" }, t("Sample data: nothing is saved and nothing leaves this page.")) : connectionForm(app, () => closePopover({ restoreFocus: false })));
+      const u = store.get().user;
+      return profileMenu({
+        tool: "Mace Meals", version: VERSION, demo: !!app.mock || (app.local && !!app.config?.demo),
+        user: u?.name && !app.local ? u : null, via: "Home Assistant",
+        onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+        settings: [
+          h("div", { class: "m-row" }, h("span", {}, t("Units")), units),
+          h("p", { class: "m-hint ml-pophint" }, t("Amounts and oven temperatures; cups stay cups. Recipes keep what was written; tap an amount to see it.")),
+          app.mock ? null : h("div", { class: "m-sep" }),
+          app.mock ? null : h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
+          app.local ? deviceSection(app) : app.mock ? null : connectionForm(app, () => closePopover({ restoreFocus: false }))],
+        notes: [app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
+      });
     } });
   }
 
@@ -189,7 +186,7 @@ export function mountHeader(app, root) {
     destroy: unsub,
     openProfile: () => openProfile(avatar),
     openSearch,
-    setSearch(v) { input.value = v; if (!v) search.classList.remove("is-open"); else search.classList.add("is-open"); },
+    setSearch(v) { search.setValue(v); },
     setSections(list) { sections = list; if (!list.some((s) => s.id === current)) current = list[0]?.id || null; renderTabs(); },
     setCurrentSection(id) {
       if (id === current) return;

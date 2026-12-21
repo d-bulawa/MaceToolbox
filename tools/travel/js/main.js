@@ -29,6 +29,9 @@ import { openVisitDialog } from "./ui/visit-dialog.js";
 import { openSettings } from "./ui/profile.js";
 import { pct, num } from "./i18n.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";

@@ -29,15 +29,6 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-save { border: 0; background: none; padding: 0 8px; cursor: pointer; white-space: nowrap; }
 .ml-save[data-state=""] { cursor: default; }
 .ml-addbtn { height: 40px; }
-.ml-search { position: relative; display: flex; align-items: center; }
-.ml-searchbox { display: none; align-items: center; gap: 6px; width: 300px; height: 40px; padding: 0 6px 0 14px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-soft); color: var(--text-2); }
-.ml-searchbox > svg { width: 17px; height: 17px; flex: none; }
-.ml-search-input { flex: 1; min-width: 0; height: 36px; padding: 0 4px; background: transparent; box-shadow: none; }
-.ml-search-input:focus { box-shadow: none; }
-.ml-searchclose { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
-.ml-searchclose svg { width: 16px; height: 16px; }
-.ml-search.is-open .ml-searchbtn { display: none; }
-.ml-search.is-open .ml-searchbox { display: flex; }
 .ml-menuitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; color: var(--text); }
 .ml-menuitem:hover, .ml-menuitem:focus-visible, .ml-menuitem[aria-selected="true"] { background: var(--surface-2); }
 .ml-menuitem[aria-current="true"] { color: var(--accent-text); }
@@ -331,8 +322,6 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .ml-center { display: none; }
   .ml-addbtn, .ml-header .m-actions > a.ml-home, .ml-redo { display: none; }
   .ml-header .m-avatar { width: 40px; height: 40px; }
-  .ml-search.is-open { position: fixed; left: 8px; right: 8px; top: 12px; z-index: 40; }
-  .ml-search.is-open .ml-searchbox { width: 100%; }
   .ml-stage { padding: 0 12px 150px; }
   #ml-toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
   body[data-page="recipe"] #ml-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }

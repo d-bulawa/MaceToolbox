@@ -62,8 +62,6 @@ button:disabled { cursor: default; opacity: .45; }
 .mp-libhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .mp-tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .mp-tabs::-webkit-scrollbar { display: none; }
-.mp-search { display: flex; }
-.mp-searchfield { width: min(300px, 38vw); }
 .mp-filterbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 30px; }
 .mp-pills { display: flex; gap: 6px; flex-wrap: wrap; }
 .mp-filterpill { gap: 4px; }
@@ -223,7 +221,7 @@ button:disabled { cursor: default; opacity: .45; }
 /* ── quiz tab (js/ui/quiz.js) and leaderboard ── */
 .mp-quizhost { display: none; }
 .mp-lib[data-tab="quiz"] .mp-quizhost { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.mp-lib[data-tab="quiz"] :is(.mp-filterbar, .mp-listwrap, .mp-search, .mp-libhead .m-circle) { display: none !important; }
+.mp-lib[data-tab="quiz"] :is(.mp-filterbar, .mp-listwrap, .mp-libhead .m-circle) { display: none !important; }
 .mp-left:has(.mp-lib[data-tab="quiz"]) .mp-lib { flex: 1 1 auto; }
 body.mp-quizzing .mp-queuewrap { display: none !important; }
 .mp-quiz { display: flex; flex-direction: column; gap: 14px; padding: 6px 4px 12px; font-family: var(--font-sans); }
@@ -476,8 +474,6 @@ body.mp-fs .mp-fshint { display: block; position: relative; z-index: 2; margin: 
   .mp-libhead { gap: 6px; }
   .mp-tabs { flex: 1 1 auto; }
   .mp-tab { padding: 9px 12px; font-size: 12px; }
-  .mp-search:has(input) { position: absolute; z-index: 5; left: 10px; right: 10px; top: 10px; }
-  .mp-searchfield { width: 100%; box-shadow: var(--shadow-pop); background: var(--surface); }
   .mp-left { position: relative; }
   .mp-row { height: 56px; }
   .mp-trackrow .mp-xs { width: 36px; height: 36px; }

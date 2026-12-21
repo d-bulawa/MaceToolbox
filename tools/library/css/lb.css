@@ -35,10 +35,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .lb-main { padding: 0 var(--space-8) 48px; outline: none; }
 .lb-lib { display: flex; flex-direction: column; gap: var(--space-4); }
 .lb-toolbar { gap: 8px 10px; }
-.lb-search { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
-.lb-search:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
-.lb-searchinput { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--text); font: 500 13px/1 var(--font-sans); outline: none; padding: 0; }
-.lb-searchinput::placeholder { color: var(--muted); }
 .lb-toolpills { display: flex; gap: 8px; flex-wrap: wrap; }
 .lb-toolpill { gap: 6px; height: 36px; }
 .lb-toolpill svg { width: 16px; height: 16px; }
@@ -231,7 +227,6 @@ img { transition: opacity .2s ease; }
   .lb-tabs { width: 100%; }
   .lb-tabs .m-tab { flex: 1; }
   .lb-bannerhost, .lb-main { padding-left: 12px; padding-right: 12px; }
-  .lb-search { flex-basis: 100%; max-width: none; }
   .lb-toolpill { height: 34px; padding: 0 11px; }
   .lb-contcard { width: 240px; }
   .lb-skelgrid { grid-template-columns: repeat(3, 1fr); gap: 10px; }

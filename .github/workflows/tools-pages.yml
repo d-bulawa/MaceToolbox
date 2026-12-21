@@ -72,7 +72,7 @@ jobs:
           # lokale Konfiguration (config.json ist im Repo gitignored, hier nur der Speichermodus)
           for t in family meals; do
             rm -f "_site/tools/$t/config.json" "_site/tools/$t/config.example.json"
-            printf '{ "storage": "local", "dashboardUrl": "../../" }\n' > "_site/tools/$t/config.json"
+            printf '{ "storage": "local", "demo": true, "dashboardUrl": "../../" }\n' > "_site/tools/$t/config.json"
           done
           # Music Player: nur Demo mit Beispiel-Bibliothek (Music Assistant liegt im Heimnetz, nie von hier erreichbar)
           rm -f _site/tools/music-player/config.json _site/tools/music-player/config.example.json

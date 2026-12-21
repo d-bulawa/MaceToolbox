@@ -3,12 +3,13 @@
 
 import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
+import { headerSearch } from "../../../shared/search.js";
 import { VERSION } from "../version.js";
 import { t, tn, getLang, setLang, setTheme } from "../i18n.js";
 
-const initials = (name) => (name || "").trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || "").toUpperCase()).join("");
 
 export function mountHeader(app, root) {
   const { store } = app;
@@ -22,21 +23,20 @@ export function mountHeader(app, root) {
   // Avatar: picture of the Home Assistant person, else initials, else a person icon.
   function renderAvatar() {
     const u = store.get().user;
-    const ini = initials(u?.name);
-    const fallback = () => clear(avatar, ini || icon("user", { cls: "" }));
-    if (u?.picture) {
-      const img = h("img", { src: u.picture, alt: "", referrerpolicy: "no-referrer" });
-      img.addEventListener("error", fallback);
-      clear(avatar, img);
-    } else fallback();
+    paintAvatar(avatar, currentUser({ demo: !!app.mock, user: u }), icon("user", { cls: "" }));
     avatar.setAttribute("aria-label", u?.name ? `${t("Profile: dark mode and language")} (${u.name})` : t("Profile: dark mode and language"));
   }
+  // header search (shared): filters the library live
+  const search = headerSearch({ label: t("Search title, artist, album"), clearLabel: t("Close search"), onQuery: (q) => store.set({ search: q }) });
+  search.setValue(store.get().search || "");
+
   clear(root,
     h("div", { class: "m-brand" },
       launcherLogo(logo, { current: "Music Player", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "mp-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Music"), subtitle)),
     h("div", { class: "m-center" }),
     h("div", { class: "m-actions" },
+      search.el,
       avatar));
 
   function renderSubtitle() {
@@ -83,13 +83,13 @@ export function mountHeader(app, root) {
           const clean = (v) => v.value.trim().replace(/\/+$/, "");
           app.saveConnection({ url: clean(url), token: token.value.trim(), haUrl: clean(haUrl), haToken: haToken.value.trim() });
         });
-        return h("div", {},
-          profileRows({ darkLabel: t("Dark mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-          app.mock ? null : h("div", { class: "m-sep" }),
-          app.mock ? null : h("div", { class: "m-pop-title", text: t("Connection") }),
-          app.mock ? null : form,
-          h("div", { class: "m-sep" }),
-          h("p", { class: "mp-note mp-version", text: t("Music Player · version {v}", { v: VERSION }) }));
+        return profileMenu({
+          tool: "Mace Music", version: VERSION, demo: !!app.mock,
+          user: store.get().user?.name ? store.get().user : null, via: "Home Assistant",
+          onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+          settings: app.mock ? null : h("div", {}, h("div", { class: "m-pop-title", text: t("Connection") }), form),
+          notes: [app.mock ? t("Sample library (mock)") : null],
+        });
       },
     });
   }
@@ -97,6 +97,7 @@ export function mountHeader(app, root) {
   const unsub = store.subscribe((changed) => {
     if (changed.has("conn") || changed.has("trackCount")) renderSubtitle();
     if (changed.has("user")) renderAvatar();
+    if (changed.has("search")) search.setValue(store.get().search || "");
   });
   renderSubtitle();
   renderAvatar();

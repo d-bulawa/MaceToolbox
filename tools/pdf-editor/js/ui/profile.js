@@ -3,7 +3,7 @@
 
 import { h } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -11,13 +11,13 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Backend"), width: 380,
-    content: () => h("div", { class: "pe-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
-      app.mock ? h("p", { class: "pe-pnote", text: t("Sample mode: the backend is simulated.") })
-        : app.demo ? h("p", { class: "pe-pnote", text: t("Online demo: Office to PDF and certificate signatures need the backend in the home network and are off here.") })
-        : backendForm(app),
-      h("p", { class: "pe-version", text: `Mace PDF ${VERSION}` })),
+    content: () => profileMenu({
+      tool: "Mace PDF", version: VERSION, demo: !!(app.mock || app.demo),
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "pe-profile" },
+      app.mock || app.demo ? null : backendForm(app)),
+      notes: [app.mock ? t("Sample mode: the backend is simulated.") : app.demo ? t("Online demo: Office to PDF and certificate signatures need the backend in the home network and are off here.") : null],
+    }),
   });
 }
 
