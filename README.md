@@ -283,10 +283,10 @@ Unten rechts steht klein die Version der Toolbox-Seite (`VERSION` oben in `confi
 
 ## Wort des Tages (Englisch lernen)
 
-Ganz oben, über den Favoriten, steht eine Karte im Stil der Service-Cards mit einem neuen US-Vokabelwort pro Tag: Wort, Wortart, kurze englische Erklärung und ein kleiner Button **Show German** (auf Deutsch: „Deutsch anzeigen“), der die deutsche(n) Übersetzung(en) aufklappt. Jeden Tag beginnt sie wieder eingeklappt.
+Ganz oben, über den Favoriten, steht eine Karte im Stil der Service-Cards mit einem neuen, anspruchsvollen englischen Wort pro Tag: Wort, Wortart, kurze englische Erklärung und ein kleiner Button **Show German** (auf Deutsch: „Deutsch anzeigen“), der die deutsche(n) Übersetzung(en) aufklappt. Jeden Tag beginnt sie wieder eingeklappt.
 
-- **Wortschatz:** `images/vocab/words.json` mit 366 Einträgen, je `["Wort", "Wortart", "englische Erklärung", "deutsche Übersetzung(en)"]`. Gemischt aus anspruchsvollen Adjektiven, Verben, Nomen, US-Begriffen (sidewalk, faucet, zip code …), Redewendungen und Phrasal Verbs.
-- **Ablauf:** Der Eintrag richtet sich nach dem Datum (`vocabStart` im `CONFIG`-Block, Standard 1. Januar 2026): jeden Tag der nächste, nach 366 Tagen beginnt die Liste von vorn. Alle Geräte zeigen am selben Tag dasselbe Wort.
+- **Wortschatz:** `images/vocab/words.json` mit 514 Einträgen, je `["Wort", "Wortart", "englische Erklärung", "deutsche Übersetzung(en)"]`. Nur seltene, gehobene Wörter auf C1/C2-Niveau (z. B. *perspicacious*, *obfuscate*, *sangfroid*, *petrichor*), gemischt aus Adjektiven, Verben und Nomen, ohne Alltagsvokabeln, Redewendungen oder Phrasal Verbs (seit Toolbox 0.23.1).
+- **Ablauf:** Der Eintrag richtet sich nach dem Datum (`vocabStart` im `CONFIG`-Block, Standard 1. Januar 2026): jeden Tag der nächste, nach dem letzten Eintrag beginnt die Liste von vorn. Alle Geräte zeigen am selben Tag dasselbe Wort.
 - **Erweitern:** Einträge am Ende anhängen (oder die Datei durch eine längere Liste ersetzen). Neue Einträge am Ende verschieben die bisherige Reihenfolge nicht.
 - **Sprache:** Beschriftung und Button folgen dem EN/DE-Schalter, die Erklärung bleibt immer englisch.
 
