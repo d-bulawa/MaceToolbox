@@ -334,4 +334,17 @@ export const DE = {
   "Rings with Tenths": "Ringe mit Zehnteln",
   "Scoring Zones": "Wertungszonen",
   "Hit or Miss": "Treffer oder Fehler",
+  // 0.8.0: reference faces, Bundeswehr exercises
+  "BDS": "BDS", "ISSF": "ISSF", "IPSC": "IPSC", "USPSA": "USPSA", "IDPA": "IDPA", "Bundeswehr": "Bundeswehr", "Service": "Dienstwaffe",
+  "All Rulebooks": "Alle Regelwerke", "Reference": "Referenz", "Zone": "Zone",
+  "Targets showing a person (USPSA, IDPA, Bundeswehr figures) are for reference only: German civilian sport shooting does not allow them (§ 7 AWaffV).": "Scheiben mit Personendarstellung (USPSA, IDPA, Bundeswehr-Figuren) dienen nur als Referenz: Im zivilen Sportschießen in Deutschland sind sie nicht erlaubt (§ 7 AWaffV).",
+  "Reference only: this face cannot be evaluated.": "Nur Referenz: Diese Scheibe lässt sich nicht auswerten.",
+  "Bundeswehr Exercises": "Bundeswehr-Schießübungen", "No exercise names this target.": "Keine Übung nennt diese Scheibe.",
+  "Qualification": "Wertungsübung", "Preliminary": "Vorübung", "Guard Duty": "Wachschießen", "Bronze": "Bronze", "Silver/Gold": "Silber/Gold",
+  "Search code, position or condition": "Code, Anschlag oder Bedingung suchen", "Search Exercises": "Übungen durchsuchen", "{n} of {m} exercises": "{n} von {m} Übungen",
+  "Exercise Type": "Übungsart", "Weapon": "Waffe", "All Weapons": "Alle Waffen", "Condition": "Bedingung", "Checked on {date}": "Geprüft am {date}",
+  "Shooting exercises of the Bundeswehr for reservists and soldiers. \"Qualification\" marks the Wertungsübungen for the Schützenschnur. Only for service shooting; the current regulation and the range officer decide.": "Schießübungen der Bundeswehr für Reservisten und Soldaten. „Wertungsübung“ markiert die Übungen für die Schützenschnur. Nur für das dienstliche Schießen; es entscheiden die gültige Vorschrift und der Leitende.",
+  "Schützenschnur (Marksmanship Lanyard)": "Schützenschnur", "Type": "Art", "Position": "Anschlag", "Fire Mode": "Feuerart",
+  "Counts as Wertungsübung for the Schützenschnur: {levels}": "Zählt als Wertungsübung für die Schützenschnur: {levels}",
+  "Short summary of the Zentralrichtlinie A2-222/0-0-4750 (2015). Newer rules (nSAK) are not public; the current regulation decides.": "Kurzfassung der Zentralrichtlinie A2-222/0-0-4750 (2015). Neuere Regelungen (nSAK) sind nicht öffentlich; es entscheidet die gültige Vorschrift.",
 };

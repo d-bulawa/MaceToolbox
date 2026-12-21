@@ -3,12 +3,14 @@
 // active guns probably fits (model/disciplines.js), "All" shows every one; group by programme, distance, part,
 // gun type or WBK, filter by part, gun type and WBK, search. A tap opens the discipline sheet (openSheet): course
 // of fire, class rules, cartridge list, targets as vector faces, references. Static rule data, no personal data.
+// The rulebook switch BDS | Bundeswehr shows the Bundeswehr shooting exercises instead (ui/bundeswehr.js).
 import { h, icon, clear, seg, select } from "./dom.js";
 import { gunName } from "./guns.js";
 import { openSheet } from "./sheet.js";
 import { faceSvg } from "./target-svg.js";
 import { typeName } from "./targets.js";
-import { loadTypes } from "../data/target-types.js";
+import { loadTypes, loadRefTypes } from "../data/target-types.js";
+import { bwPage, loadBundeswehr } from "./bundeswehr.js";
 import { gunsFor, groupKey, gunGroup, searchText, inList } from "../model/disciplines.js";
 import { t, tn } from "../i18n.js";
 
@@ -19,17 +21,29 @@ export function loadDisciplines() {
 }
 
 // kept while the page is open
-let filter = { mode: "mine", q: "", by: "programme", part: "", gun: "", wbk: "" };
+let filter = { book: "bds", mode: "mine", q: "", by: "programme", part: "", gun: "", wbk: "" };
 
 export function mountDisciplines(app, root) {
   const { store } = app;
-  let data = null, failed = false, types = null;
+  let data = null, bw = null, failed = false, bwFailed = false, types = null, refs = null;
+  const wait = (bad) => h("div", { class: "gn-empty" }, bad ? icon("warn", { cls: "gn-emptyico" }) : h("span", { class: "gn-spinner", "aria-hidden": "true" }), bad ? h("b", {}, t("Disciplines could not be loaded")) : t("Loading…"));
+  const allTypes = () => (types && refs ? new Map([...types, ...refs]) : types);
+  const pick = (v) => { filter.book = v; draw(); };
+  const head = (meta) => h("div", { class: "gn-pagehead" },
+    h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h1" }, t("Disciplines")), h("span", { class: "gn-meta" }, meta)),
+    h("div", { class: "gn-acts" }, seg([["bds", "BDS"], ["bw", t("Bundeswehr")]], filter.book, pick, t("Rulebook"))));
   const draw = () => {
-    if (!data) { clear(root, failed ? h("div", { class: "gn-empty" }, icon("warn", { cls: "gn-emptyico" }), h("b", {}, t("Disciplines could not be loaded"))) : h("div", { class: "gn-empty" }, h("span", { class: "gn-spinner", "aria-hidden": "true" }), t("Loading…"))); return; }
-    clear(root, page(app, data, draw, () => types));
+    if (filter.book === "bw") {
+      if (!bw) { clear(root, h("div", { class: "gn-page gn-disc" }, head(""), wait(bwFailed))); if (!bwFailed) loadBundeswehr().then((d) => { bw = d; draw(); }, () => { bwFailed = true; draw(); }); return; }
+      clear(root, bwPage(app, bw, draw, allTypes, head));
+      return;
+    }
+    if (!data) { clear(root, h("div", { class: "gn-page gn-disc" }, head(""), wait(failed))); return; }
+    clear(root, page(app, data, draw, () => types, head));
   };
   loadDisciplines().then((d) => { data = d; draw(); }, () => { failed = true; draw(); });
   loadTypes().then((m) => { types = m; }, () => {});
+  loadRefTypes().then((m) => { refs = m; }, () => { refs = new Map(); });
   draw();
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("role")) draw(); });
   return { destroy: unsub };
@@ -81,7 +95,7 @@ function groupOrder(by, data) {
   return DIST_ORDER;
 }
 
-function page(app, data, redraw, types) {
+function page(app, data, redraw, types, head) {
   const guns = Object.values(app.book.guns).filter((g) => !g.archived);
   const carts = data.cartridges;
   const q = filter.q.trim().toLowerCase();
@@ -106,9 +120,7 @@ function page(app, data, redraw, types) {
   const total = data.disciplines.length;
   const otherDisc = filter.mode === "all" && !filter.part && !filter.gun && !q;
   return h("div", { class: "gn-page gn-disc" },
-    h("div", { class: "gn-pagehead" },
-      h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h1" }, t("Disciplines")),
-        h("span", { class: "gn-meta" }, filter.mode === "all" ? t("{n} of {m} disciplines", { n: rows.length, m: total }) : t("{n} of {m} fit your guns", { n: rows.length, m: total })))),
+    head(filter.mode === "all" ? t("{n} of {m} disciplines", { n: rows.length, m: total }) : t("{n} of {m} fit your guns", { n: rows.length, m: total })),
     h("div", { class: "gn-filters" },
       seg([["mine", t("With My Guns")], ["all", t("All")]], filter.mode, set("mode"), t("Show")),
       search),

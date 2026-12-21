@@ -1062,6 +1062,1913 @@
      "Pufferpatronen verwenden, wenn der Hersteller sie zum Trockentraining empfiehlt (z. B. Randfeuer)."
     ]
    }
+  },
+  {
+   "id": "ten-ten-ten",
+   "name": "10-10-10",
+   "nameDe": "10-10-10",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Ken Hackathorn (common variant)",
+   "distance": "10 m",
+   "rounds": 10,
+   "start": "holster",
+   "par": 10,
+   "live": true,
+   "type": "bds-25m-precision",
+   "en": {
+    "summary": "Ten shots at ten metres in ten seconds, all in the black. A classic check of accuracy under a little time pressure.",
+    "target": "Black of a precision target (Z 9 / ISSF 25 m) or a 20 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep fire 10 shots at your own pace.",
+     "Score: every shot must be in the black (rings 7–10)."
+    ],
+    "standard": "10 hits in the black within 10 s passes; a 95+ score is very good.",
+    "tips": [
+     "Slow down if you drop shots: the time is generous.",
+     "Repeat at 15 m once it is easy."
+    ]
+   },
+   "de": {
+    "summary": "Zehn Schuss auf zehn Meter in zehn Sekunden, alle im Schwarzen. Ein klassischer Test für Präzision unter etwas Zeitdruck.",
+    "target": "Spiegel einer Präzisionsscheibe (Z 9 / ISSF 25 m) oder Kreis 20 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 10 Schuss im eigenen Rhythmus abgeben.",
+     "Wertung: Jeder Treffer muss im Schwarzen liegen (Ringe 7–10)."
+    ],
+    "standard": "10 Treffer im Schwarzen in 10 s bestanden; 95 Ringe und mehr sehr gut.",
+    "tips": [
+     "Langsamer werden, wenn Treffer fehlen: Die Zeit ist großzügig.",
+     "Auf 15 m wiederholen, sobald es leicht fällt."
+    ]
+   }
+  },
+  {
+   "id": "four-five-six-seven",
+   "name": "4-5-6-7 Drill",
+   "nameDe": "4-5-6-7-Drill",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice (Gabe White style)",
+   "distance": "7 m",
+   "rounds": 20,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Four strings on a 15 cm circle: draw and 4 shots, 5 shots with a reload, 6 shots alternating hands, 7 shots strong hand only. Tests many skills in one run.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "String 1: on the beep draw and fire 4 shots.",
+     "String 2: 2 shots, reload, 3 shots.",
+     "String 3: 3 shots strong hand, 3 shots weak hand.",
+     "String 4: 7 shots strong hand only. Add up the times."
+    ],
+    "standard": "Commonly quoted: about 22 s total for beginners, 18 s intermediate, 14 s advanced; misses add 1 s each.",
+    "tips": [
+     "Do each string on its own beep and write the times down.",
+     "Keep the reload outside of the shooting rhythm: eyes stay on the target."
+    ]
+   },
+   "de": {
+    "summary": "Vier Serien auf einen 15-cm-Kreis: Ziehen und 4 Schuss, 5 Schuss mit Magazinwechsel, 6 Schuss mit Handwechsel, 7 Schuss starke Hand. Prüft viele Fertigkeiten in einem Durchgang.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Serie 1: Beim Piepton ziehen und 4 Schuss.",
+     "Serie 2: 2 Schuss, Magazinwechsel, 3 Schuss.",
+     "Serie 3: 3 Schuss starke Hand, 3 Schuss schwache Hand.",
+     "Serie 4: 7 Schuss nur starke Hand. Zeiten addieren."
+    ],
+    "standard": "Üblich genannt: etwa 22 s gesamt für Einsteiger, 18 s Fortgeschrittene, 14 s sehr gut; jeder Fehlschuss +1 s.",
+    "tips": [
+     "Jede Serie auf eigenen Piepton schießen und Zeiten notieren.",
+     "Der Magazinwechsel gehört nicht in den Schussrhythmus: Blick bleibt am Ziel."
+    ]
+   }
+  },
+  {
+   "id": "five-in-five-at-five",
+   "name": "5 in 5 at 5",
+   "nameDe": "5 in 5 auf 5",
+   "cat": "speed",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m",
+   "rounds": 5,
+   "start": "holster",
+   "par": 5,
+   "live": true,
+   "en": {
+    "summary": "Five shots in five seconds at five metres into a small card. Good warm-up that rewards a clean draw and calm trigger.",
+    "target": "Index card (8 × 13 cm) or an 8 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep fire 5 shots into the card.",
+     "Shrink the card or move back once it is easy."
+    ],
+    "standard": "5 hits in the card in 5 s; later try 3 s.",
+    "tips": [
+     "Do not rush the first shot."
+    ]
+   },
+   "de": {
+    "summary": "Fünf Schuss in fünf Sekunden auf fünf Meter in eine kleine Karte. Gutes Aufwärmen, belohnt sauberes Ziehen und ruhigen Abzug.",
+    "target": "Karteikarte (8 × 13 cm) oder Kreis 8 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 5 Schuss auf die Karte.",
+     "Karte verkleinern oder zurückgehen, sobald es leicht ist."
+    ],
+    "standard": "5 Treffer auf der Karte in 5 s; später 3 s versuchen.",
+    "tips": [
+     "Den ersten Schuss nicht hetzen."
+    ]
+   }
+  },
+  {
+   "id": "five-by-five-test",
+   "name": "5×5 Skill Test",
+   "nameDe": "5×5-Leistungstest",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice (Gabe White style variant)",
+   "distance": "10 m",
+   "rounds": 25,
+   "start": "holster",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Five strings of five shots at 10 m into an A zone; add up the times. A simple number that shows progress over months.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "String 1: 5 shots. String 2: 5 shots strong hand. String 3: 5 shots weak hand. String 4: 1 shot, reload, 4 shots. String 5: 5 shots.",
+     "Add up the five times; every miss adds 1 s."
+    ],
+    "standard": "Commonly quoted: under 25 s total good, under 20 s very good, under 15 s excellent.",
+    "tips": [
+     "Log the total as a session and compare."
+    ]
+   },
+   "de": {
+    "summary": "Fünf Serien zu fünf Schuss auf 10 m in eine A-Zone; Zeiten addieren. Eine einfache Zahl, die den Fortschritt über Monate zeigt.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Serie 1: 5 Schuss. Serie 2: 5 Schuss starke Hand. Serie 3: 5 Schuss schwache Hand. Serie 4: 1 Schuss, Magazinwechsel, 4 Schuss. Serie 5: 5 Schuss.",
+     "Die fünf Zeiten addieren; jeder Fehlschuss +1 s."
+    ],
+    "standard": "Üblich genannt: unter 25 s gesamt gut, unter 20 s sehr gut, unter 15 s hervorragend.",
+    "tips": [
+     "Die Summe als Einheit speichern und vergleichen."
+    ]
+   }
+  },
+  {
+   "id": "triple-six",
+   "name": "Triple Six",
+   "nameDe": "Dreifach Sechs",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "6, 12 and 18 m",
+   "rounds": 18,
+   "start": "holster",
+   "par": 9,
+   "live": true,
+   "en": {
+    "summary": "Six shots each from three distances into an A zone. Shows how your speed changes with distance.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "Fire 6 shots at 6 m, then 6 at 12 m, then 6 at 18 m, each on its own beep.",
+     "Add up the three times; count misses."
+    ],
+    "standard": "All 18 hits with a total under 9 s is a commonly quoted goal (yards in the original).",
+    "tips": [
+     "At the longer distances slow down for a clear sight picture."
+    ]
+   },
+   "de": {
+    "summary": "Je sechs Schuss aus drei Entfernungen in eine A-Zone. Zeigt, wie sich das Tempo mit der Entfernung ändert.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "6 Schuss auf 6 m, dann 6 auf 12 m, dann 6 auf 18 m, jeweils auf eigenen Piepton.",
+     "Die drei Zeiten addieren; Fehlschüsse zählen."
+    ],
+    "standard": "Alle 18 Treffer in zusammen unter 9 s ist ein oft genanntes Ziel (Original in Yards).",
+    "tips": [
+     "Auf größere Entfernung langsamer für ein klares Visierbild."
+    ]
+   }
+  },
+  {
+   "id": "hateful-eight",
+   "name": "Hateful 8",
+   "nameDe": "Hateful 8",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "8 m",
+   "rounds": 8,
+   "start": "holster",
+   "par": 8,
+   "live": true,
+   "type": "bds-25m-precision",
+   "en": {
+    "summary": "Eight shots at eight metres in eight seconds, scored on a ring target. Points matter more than speed.",
+    "target": "Precision target (Z 9 / ISSF 25 m)",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep fire 8 shots within 8 s.",
+     "Count the rings; shots after the time count as misses."
+    ],
+    "standard": "Aim for 76 rings or more (out of 80).",
+    "tips": [
+     "Call every shot: you should know where it went before you look."
+    ]
+   },
+   "de": {
+    "summary": "Acht Schuss auf acht Meter in acht Sekunden, auf eine Ringscheibe gewertet. Ringe zählen mehr als Tempo.",
+    "target": "Präzisionsscheibe (Z 9 / ISSF 25 m)",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 8 Schuss in 8 s.",
+     "Ringe zählen; Schüsse nach Ablauf zählen als Fehler."
+    ],
+    "standard": "Ziel: 76 Ringe oder mehr (von 80).",
+    "tips": [
+     "Jeden Schuss ansagen: Du solltest wissen, wo er sitzt, bevor du schaust."
+    ]
+   }
+  },
+  {
+   "id": "par-five-25",
+   "name": "Par 5 at 25 m",
+   "nameDe": "Par 5 auf 25 m",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "25 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 5,
+   "live": true,
+   "type": "bds-25m-precision",
+   "en": {
+    "summary": "Two strings of five shots at 25 m, five seconds each. Bridges slow precision and the interval program.",
+    "target": "Precision target (Z 9 / ISSF 25 m)",
+    "steps": [
+     "Start at the low ready, gun pointed at the berm below the target.",
+     "On the beep raise and fire 5 shots within 5 s; repeat once.",
+     "Count the rings."
+    ],
+    "standard": "No misses; 85 rings or more is good.",
+    "tips": [
+     "Same rhythm as the BDS/ISSF interval series: raise, settle, press."
+    ]
+   },
+   "de": {
+    "summary": "Zwei Serien zu fünf Schuss auf 25 m, je fünf Sekunden. Brücke zwischen langsamer Präzision und Intervall-Programm.",
+    "target": "Präzisionsscheibe (Z 9 / ISSF 25 m)",
+    "steps": [
+     "Start im tiefen Bereithalten, Mündung auf den Kugelfang unter der Scheibe.",
+     "Beim Piepton anheben und 5 Schuss in 5 s; einmal wiederholen.",
+     "Ringe zählen."
+    ],
+    "standard": "Keine Fehlschüsse; 85 Ringe und mehr gut.",
+    "tips": [
+     "Gleicher Rhythmus wie die Intervallserie im BDS/ISSF: anheben, beruhigen, abziehen."
+    ]
+   }
+  },
+  {
+   "id": "slow-aimed-25",
+   "name": "Slow Aimed Fire 25 m",
+   "nameDe": "Langsames Zielfeuer 25 m",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "25 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "type": "bds-25m-precision",
+   "en": {
+    "summary": "Ten shots at 25 m with all the time you need. The base line of your precision: compare it with your fast series.",
+    "target": "Precision target (Z 9 / ISSF 25 m)",
+    "steps": [
+     "Fire 10 shots, one at a time, resting the arm between shots if needed.",
+     "Count the rings and note the group size."
+    ],
+    "standard": "90 rings and more is good, 95 and more very good.",
+    "tips": [
+     "Do it before speed work, not after: fatigue hides your real level."
+    ]
+   },
+   "de": {
+    "summary": "Zehn Schuss auf 25 m ohne Zeitlimit. Die Grundlinie deiner Präzision: Vergleiche sie mit deinen schnellen Serien.",
+    "target": "Präzisionsscheibe (Z 9 / ISSF 25 m)",
+    "steps": [
+     "10 Schuss einzeln abgeben, zwischendurch den Arm ablegen, wenn nötig.",
+     "Ringe zählen und Streukreis notieren."
+    ],
+    "standard": "90 Ringe und mehr gut, 95 und mehr sehr gut.",
+    "tips": [
+     "Vor dem Tempotraining schießen, nicht danach: Müdigkeit verdeckt das echte Niveau."
+    ]
+   }
+  },
+  {
+   "id": "diminishing-dots",
+   "name": "Diminishing Dots",
+   "nameDe": "Kleiner werdende Punkte",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "3–7 m",
+   "rounds": 30,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "A row of dots that get smaller. Shoot each until you hit it, then move to the next: shows where your accuracy ends.",
+    "target": "Sheet with circles of 5, 4, 3, 2 and 1 cm",
+    "steps": [
+     "Start at 3 m. Fire up to 3 shots per dot, largest first.",
+     "Move to the next dot after a hit; note the smallest dot you hit.",
+     "Move back once you clear all dots."
+    ],
+    "standard": "Clear every dot at 5 m with one shot each.",
+    "tips": [
+     "Use a slow, surprise press; no time limit."
+    ]
+   },
+   "de": {
+    "summary": "Eine Reihe immer kleinerer Punkte. Jeden beschießen, bis er getroffen ist, dann zum nächsten: zeigt, wo deine Genauigkeit endet.",
+    "target": "Blatt mit Kreisen 5, 4, 3, 2 und 1 cm",
+    "steps": [
+     "Start auf 3 m. Bis zu 3 Schuss pro Punkt, vom größten an.",
+     "Nach einem Treffer zum nächsten Punkt; kleinsten getroffenen Punkt notieren.",
+     "Zurückgehen, wenn alle Punkte sitzen."
+    ],
+    "standard": "Auf 5 m jeden Punkt mit je einem Schuss.",
+    "tips": [
+     "Langsamer, überraschender Abzug; kein Zeitlimit."
+    ]
+   }
+  },
+  {
+   "id": "ragged-hole",
+   "name": "Ragged Hole",
+   "nameDe": "Ein Loch",
+   "cat": "zero",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "3 m (pistol), 5 m (rifle)",
+   "rounds": 5,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Fire all shots through one hole. Any spread shows grip or trigger errors, not the gun.",
+    "target": "Small dot (1–2 cm)",
+    "steps": [
+     "Fire 5 slow shots at the same dot.",
+     "Measure the group; move back 2 m once it is one ragged hole."
+    ],
+    "standard": "One ragged hole at 5 m (pistol) or 25 m (rifle).",
+    "tips": [
+     "Reset the grip only when needed; keep everything the same."
+    ]
+   },
+   "de": {
+    "summary": "Alle Schuss durch ein Loch. Jede Streuung zeigt Griff- oder Abzugsfehler, nicht die Waffe.",
+    "target": "Kleiner Punkt (1–2 cm)",
+    "steps": [
+     "5 langsame Schuss auf denselben Punkt.",
+     "Streukreis messen; 2 m zurück, sobald es ein ausgefranstes Loch ist."
+    ],
+    "standard": "Ein Loch auf 5 m (Kurzwaffe) oder 25 m (Langwaffe).",
+    "tips": [
+     "Griff nur nachsetzen, wenn nötig; alles gleich halten."
+    ]
+   }
+  },
+  {
+   "id": "cloverleaf",
+   "name": "Cloverleaf",
+   "nameDe": "Kleeblatt",
+   "cat": "accuracy",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "3 m and back",
+   "rounds": 3,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Three shots that should touch each other like a cloverleaf. Then move back until they no longer touch.",
+    "target": "Any small mark",
+    "steps": [
+     "Fire 3 slow shots at 3 m.",
+     "If they touch, move back 2 m and repeat."
+    ],
+    "standard": "The longest distance where the 3 holes still touch is your number.",
+    "tips": [
+     "Same aim point every time; do not chase the holes."
+    ]
+   },
+   "de": {
+    "summary": "Drei Schuss, die sich wie ein Kleeblatt berühren. Dann zurückgehen, bis sie sich nicht mehr berühren.",
+    "target": "Beliebige kleine Marke",
+    "steps": [
+     "3 langsame Schuss auf 3 m.",
+     "Berühren sie sich, 2 m zurück und wiederholen."
+    ],
+    "standard": "Die größte Entfernung, auf der sich die 3 Löcher noch berühren, ist deine Zahl.",
+    "tips": [
+     "Immer derselbe Haltepunkt; nicht den Löchern hinterherzielen."
+    ]
+   }
+  },
+  {
+   "id": "walkback",
+   "name": "Walkback",
+   "nameDe": "Zurückgehen",
+   "cat": "accuracy",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m and back",
+   "rounds": 10,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Start close and move back after every hit. Shows the distance where your accuracy breaks down.",
+    "target": "15 cm circle or steel plate",
+    "steps": [
+     "Fire 2 shots at 5 m.",
+     "After 2 hits move back 5 m (pistol) or 25 m (rifle); stop at the first miss."
+    ],
+    "standard": "Pistol: 2 hits at 25 m is good.",
+    "tips": [
+     "Do it with a set time per pair (e.g. 3 s) to make it harder."
+    ]
+   },
+   "de": {
+    "summary": "Nah beginnen und nach jedem Treffer zurückgehen. Zeigt die Entfernung, an der die Genauigkeit zusammenbricht.",
+    "target": "Kreis 15 cm oder Stahlplatte",
+    "steps": [
+     "2 Schuss auf 5 m.",
+     "Nach 2 Treffern 5 m (Kurzwaffe) oder 25 m (Langwaffe) zurück; beim ersten Fehlschuss Schluss."
+    ],
+    "standard": "Kurzwaffe: 2 Treffer auf 25 m ist gut.",
+    "tips": [
+     "Mit fester Zeit je Paar (z. B. 3 s) wird es schwerer."
+    ]
+   }
+  },
+  {
+   "id": "throttle-control",
+   "name": "Throttle Control",
+   "nameDe": "Tempo-Steuerung",
+   "cat": "speed",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m",
+   "rounds": 15,
+   "start": "holster",
+   "par": 7,
+   "live": true,
+   "en": {
+    "summary": "Fast on a big target, slow on a small one. Trains changing speed to the target, the core of practical shooting.",
+    "target": "A4 sheet with a 5 cm circle in a corner",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep fire 5 fast shots on the sheet, 2 careful shots in the small circle; repeat with 3 + 5.",
+     "Every shot outside its target is a miss."
+    ],
+    "standard": "All hits in under 7 s total for both strings.",
+    "tips": [
+     "Let the sight picture decide the speed, not your nerves."
+    ]
+   },
+   "de": {
+    "summary": "Schnell auf ein großes Ziel, langsam auf ein kleines. Trainiert Tempowechsel nach Ziel, den Kern des praktischen Schießens.",
+    "target": "A4-Blatt mit einem 5-cm-Kreis in einer Ecke",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 5 schnelle Schuss auf das Blatt, 2 sorgfältige in den kleinen Kreis; dann 3 + 5.",
+     "Jeder Schuss außerhalb seines Ziels ist ein Fehler."
+    ],
+    "standard": "Alle Treffer in zusammen unter 7 s.",
+    "tips": [
+     "Das Visierbild bestimmt das Tempo, nicht die Nerven."
+    ]
+   }
+  },
+  {
+   "id": "changing-gears",
+   "name": "Changing Gears",
+   "nameDe": "Gangwechsel",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m (pistol), 10 m (rifle)",
+   "rounds": 6,
+   "start": "holster",
+   "par": 4,
+   "live": true,
+   "en": {
+    "summary": "Two shots on a 20 cm circle, two on a card, two on the circle. Fast, slow, fast.",
+    "target": "20 cm circle and an index card next to it",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep: 2 shots on the circle, 2 on the card, 2 on the circle.",
+     "Note the time and every miss."
+    ],
+    "standard": "Clean in 3–4 s.",
+    "tips": [
+     "Feel the gear change: the trigger press on the card is slower and cleaner."
+    ]
+   },
+   "de": {
+    "summary": "Zwei Schuss auf einen 20-cm-Kreis, zwei auf eine Karte, zwei auf den Kreis. Schnell, langsam, schnell.",
+    "target": "Kreis 20 cm und daneben eine Karteikarte",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton: 2 auf den Kreis, 2 auf die Karte, 2 auf den Kreis.",
+     "Zeit und Fehlschüsse notieren."
+    ],
+    "standard": "Fehlerfrei in 3–4 s.",
+    "tips": [
+     "Den Gangwechsel spüren: Auf der Karte ist der Abzug langsamer und sauberer."
+    ]
+   }
+  },
+  {
+   "id": "gas-pedal",
+   "name": "Gas Pedal",
+   "nameDe": "Gaspedal",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "5–20 m",
+   "rounds": 12,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Targets at different distances: fast on close ones, slower on far ones. Find the speed each target allows.",
+    "target": "Three 15 cm circles at 5, 10 and 20 m (or steel)",
+    "steps": [
+     "Start at the ready.",
+     "On the beep 2 shots on each target, near to far, then far to near.",
+     "Note time and misses; aim for zero misses at the best time."
+    ],
+    "standard": "No fixed standard: compare your own times.",
+    "tips": [
+     "A miss on the far target means you did not shift down."
+    ]
+   },
+   "de": {
+    "summary": "Ziele auf verschiedenen Entfernungen: schnell auf nahe, langsamer auf ferne. Finde das Tempo, das jedes Ziel erlaubt.",
+    "target": "Drei Kreise 15 cm auf 5, 10 und 20 m (oder Stahl)",
+    "steps": [
+     "Start im Bereithalten.",
+     "Beim Piepton je 2 Schuss pro Ziel, von nah nach fern, dann von fern nach nah.",
+     "Zeit und Fehler notieren; Ziel: keine Fehler bei bester Zeit."
+    ],
+    "standard": "Kein fester Standard: eigene Zeiten vergleichen.",
+    "tips": [
+     "Ein Fehlschuss auf dem fernen Ziel heißt: nicht heruntergeschaltet."
+    ]
+   }
+  },
+  {
+   "id": "one-to-five",
+   "name": "1 to 5",
+   "nameDe": "1 bis 5",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "VTAC (common variant)",
+   "distance": "5 m",
+   "rounds": 15,
+   "start": "ready",
+   "par": 5,
+   "live": true,
+   "en": {
+    "summary": "Strings of 1, 2, 3, 4 and 5 shots on one target. Every string is a fresh start, so you train many first shots.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start at the ready.",
+     "On the beep fire 1 shot; next beep 2 shots; up to 5 shots.",
+     "Add up the five times."
+    ],
+    "standard": "Total under 5 s with all hits is a commonly quoted goal.",
+    "tips": [
+     "Return to the ready after each string."
+    ]
+   },
+   "de": {
+    "summary": "Serien mit 1, 2, 3, 4 und 5 Schuss auf ein Ziel. Jede Serie ist ein neuer Start, also viele erste Schüsse.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Bereithalten.",
+     "Beim Piepton 1 Schuss; nächster Piepton 2 Schuss; bis 5 Schuss.",
+     "Die fünf Zeiten addieren."
+    ],
+    "standard": "Unter 5 s gesamt mit allen Treffern ist ein oft genanntes Ziel.",
+    "tips": [
+     "Nach jeder Serie zurück ins Bereithalten."
+    ]
+   }
+  },
+  {
+   "id": "wizard",
+   "name": "Wizard Drill",
+   "nameDe": "Wizard-Drill",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "3, 5, 7, 10 and 15 m",
+   "rounds": 15,
+   "start": "holster",
+   "par": 2.5,
+   "live": true,
+   "en": {
+    "summary": "Five strings from different distances, each with a fixed short time. Pass or fail per string.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "Fire 3 shots at 3 m, 5 m, 7 m, 10 m and 15 m, each in its own string.",
+     "Each string within 2.5 s and all A hits passes."
+    ],
+    "standard": "All five strings pass.",
+    "tips": [
+     "At 15 m the time is tight: use a fast first shot and steady splits."
+    ]
+   },
+   "de": {
+    "summary": "Fünf Serien aus verschiedenen Entfernungen, jede mit fester kurzer Zeit. Bestanden oder nicht je Serie.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Je 3 Schuss auf 3 m, 5 m, 7 m, 10 m und 15 m, jeweils eigene Serie.",
+     "Jede Serie in 2,5 s mit allen Treffern in der A-Zone ist bestanden."
+    ],
+    "standard": "Alle fünf Serien bestanden.",
+    "tips": [
+     "Auf 15 m wird es knapp: schneller erster Schuss, gleichmäßige Splits."
+    ]
+   }
+  },
+  {
+   "id": "nine-second-standards",
+   "name": "9-Second Standards",
+   "nameDe": "9-Sekunden-Standards",
+   "cat": "standards",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Jeff Langdon (common variant)",
+   "distance": "7–15 m",
+   "rounds": 36,
+   "start": "holster",
+   "par": 9,
+   "live": true,
+   "en": {
+    "summary": "Several short courses that each must be done in 9 s: draw and shots, reload, one-handed. A broad test with one par time.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "Each string 9 s: e.g. 6 shots at 15 m; 3 shots, reload, 3 shots at 10 m; 6 shots strong hand at 7 m; 6 shots weak hand at 7 m.",
+     "Every string within 9 s and all hits passes."
+    ],
+    "standard": "Pass all strings.",
+    "tips": [
+     "Make up your own strings with the same par time to vary it."
+    ]
+   },
+   "de": {
+    "summary": "Mehrere kurze Übungen, die je in 9 s geschafft werden müssen: Ziehen und Schuss, Magazinwechsel, einhändig. Ein breiter Test mit einer Zeit.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Je Serie 9 s: z. B. 6 Schuss auf 15 m; 3 Schuss, Wechsel, 3 Schuss auf 10 m; 6 Schuss starke Hand auf 7 m; 6 Schuss schwache Hand auf 7 m.",
+     "Jede Serie in 9 s mit allen Treffern ist bestanden."
+    ],
+    "standard": "Alle Serien bestanden.",
+    "tips": [
+     "Eigene Serien mit derselben Zeit bauen, um zu variieren."
+    ]
+   }
+  },
+  {
+   "id": "fifteen-in-ten",
+   "name": "15 in 10",
+   "nameDe": "15 in 10",
+   "cat": "speed",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 15,
+   "start": "holster",
+   "par": 10,
+   "live": true,
+   "en": {
+    "summary": "Fifteen shots in ten seconds with one reload, all in the A zone.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep fire 8 shots, reload, 7 shots (adjust to your magazines).",
+     "All 15 in the A zone within 10 s."
+    ],
+    "standard": "Pass: 15 A hits in 10 s.",
+    "tips": [
+     "A smooth reload saves more time than fast splits."
+    ]
+   },
+   "de": {
+    "summary": "Fünfzehn Schuss in zehn Sekunden mit einem Magazinwechsel, alle in der A-Zone.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 8 Schuss, Wechsel, 7 Schuss (nach Magazingröße anpassen).",
+     "Alle 15 in der A-Zone in 10 s."
+    ],
+    "standard": "Bestanden: 15 A-Treffer in 10 s.",
+    "tips": [
+     "Ein ruhiger Magazinwechsel spart mehr Zeit als schnelle Splits."
+    ]
+   }
+  },
+  {
+   "id": "one-reload-two",
+   "name": "1-Reload-2",
+   "nameDe": "1-Wechsel-2",
+   "cat": "reloads",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m (pistol), 10 m (rifle)",
+   "rounds": 3,
+   "start": "holster",
+   "par": 3,
+   "live": true,
+   "en": {
+    "summary": "One shot, reload, two shots. Short and repeatable: puts the reload between two sight pictures.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Load the gun with one round only (pistol: magazine with 1 round).",
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep 1 shot, slide lock reload, 2 shots."
+    ],
+    "standard": "Pistol under 3 s, rifle under 4 s.",
+    "tips": [
+     "Look at the target during the reload, not at the gun."
+    ]
+   },
+   "de": {
+    "summary": "Ein Schuss, Magazinwechsel, zwei Schuss. Kurz und wiederholbar: Der Wechsel liegt zwischen zwei Visierbildern.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Waffe mit nur einer Patrone laden (Kurzwaffe: Magazin mit 1 Patrone).",
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 1 Schuss, Wechsel aus dem offenen Verschluss, 2 Schuss."
+    ],
+    "standard": "Kurzwaffe unter 3 s, Langwaffe unter 4 s.",
+    "tips": [
+     "Beim Wechsel auf das Ziel schauen, nicht auf die Waffe."
+    ]
+   }
+  },
+  {
+   "id": "two-reload-two",
+   "name": "2-Reload-2",
+   "nameDe": "2-Wechsel-2",
+   "cat": "reloads",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m (pistol), 15 m (rifle)",
+   "rounds": 4,
+   "start": "holster",
+   "par": 4,
+   "live": true,
+   "en": {
+    "summary": "Two shots, reload, two shots. Shows if the reload stays fast when you also have to shoot well.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Load two rounds in the first magazine.",
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep 2 shots, reload, 2 shots."
+    ],
+    "standard": "Pistol under 4 s with 4 A hits.",
+    "tips": [
+     "Count your shots in practice so you are not surprised by slide lock."
+    ]
+   },
+   "de": {
+    "summary": "Zwei Schuss, Magazinwechsel, zwei Schuss. Zeigt, ob der Wechsel schnell bleibt, wenn auch gut getroffen werden muss.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Erstes Magazin mit zwei Patronen laden.",
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton 2 Schuss, Wechsel, 2 Schuss."
+    ],
+    "standard": "Kurzwaffe unter 4 s mit 4 A-Treffern.",
+    "tips": [
+     "Im Training Schüsse mitzählen, damit der offene Verschluss nicht überrascht."
+    ]
+   }
+  },
+  {
+   "id": "emergency-reload",
+   "name": "Emergency Reload",
+   "nameDe": "Notfall-Magazinwechsel",
+   "cat": "reloads",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m (pistol), 10 m (rifle)",
+   "rounds": 15,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Load magazines with random counts so the empty gun comes as a surprise. Trains seeing and fixing an empty gun.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Have a partner load magazines with 1–5 rounds each (or mix them yourself face down).",
+     "Shoot pairs until the gun runs empty, reload, continue.",
+     "Note how long the pause at the empty gun was."
+    ],
+    "standard": "Recognise the empty gun at once and reload within 2–3 s.",
+    "tips": [
+     "Count dummy rounds in too to mix in malfunctions."
+    ]
+   },
+   "de": {
+    "summary": "Magazine mit zufälliger Patronenzahl laden, damit die leere Waffe überrascht. Trainiert Erkennen und Beheben einer leeren Waffe.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Partner lädt Magazine mit je 1–5 Patronen (oder selbst verdeckt mischen).",
+     "Paare schießen, bis die Waffe leer ist, wechseln, weiter.",
+     "Notieren, wie lange die Pause an der leeren Waffe war."
+    ],
+    "standard": "Leere Waffe sofort erkennen und in 2–3 s wechseln.",
+    "tips": [
+     "Mit Pufferpatronen auch Störungen einmischen."
+    ]
+   }
+  },
+  {
+   "id": "tap-rack",
+   "name": "Tap, Rack, Fire",
+   "nameDe": "Klopfen, Repetieren, Schießen",
+   "cat": "reloads",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m",
+   "rounds": 6,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Clear a failure to fire with dummy rounds mixed into the magazine: tap the magazine, rack the slide, shoot.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Mix 2–3 dummy rounds into the magazines, ideally loaded by a partner.",
+     "Shoot pairs; at a click tap the magazine base, rack the slide, take the next shot."
+    ],
+    "standard": "Clear the stoppage in under 2 s without looking at the gun.",
+    "tips": [
+     "Use only inert dummy rounds made for training."
+    ]
+   },
+   "de": {
+    "summary": "Zündversager mit Pufferpatronen im Magazin beheben: Magazinboden anschlagen, durchladen, schießen.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "2–3 Pufferpatronen in die Magazine mischen, am besten lädt ein Partner.",
+     "Paare schießen; beim Klick Magazinboden anschlagen, durchladen, nächster Schuss."
+    ],
+    "standard": "Störung in unter 2 s beheben, ohne auf die Waffe zu sehen.",
+    "tips": [
+     "Nur inerte Übungspatronen verwenden."
+    ]
+   }
+  },
+  {
+   "id": "strong-weak",
+   "name": "Strong Hand, Weak Hand",
+   "nameDe": "Starke Hand, schwache Hand",
+   "cat": "positions",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 24,
+   "start": "ready",
+   "par": 3.5,
+   "live": true,
+   "en": {
+    "summary": "Strings with the strong hand only and the weak hand only. Builds a grip that works without the support hand.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Strong hand: from the low ready 3 shots; four strings.",
+     "Weak hand: transfer the gun at the ready, 3 shots; four strings."
+    ],
+    "standard": "3 hits in 3.5 s per string, both hands.",
+    "tips": [
+     "Cant the gun slightly inwards with the weak hand if that helps."
+    ]
+   },
+   "de": {
+    "summary": "Serien nur mit starker und nur mit schwacher Hand. Baut einen Griff, der ohne Stützhand funktioniert.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Starke Hand: aus dem tiefen Bereithalten 3 Schuss; vier Serien.",
+     "Schwache Hand: Waffe im Bereithalten übergeben, 3 Schuss; vier Serien."
+    ],
+    "standard": "3 Treffer in 3,5 s je Serie, beide Hände.",
+    "tips": [
+     "Mit der schwachen Hand die Waffe leicht nach innen kanten, wenn es hilft."
+    ]
+   }
+  },
+  {
+   "id": "switch-hitting",
+   "name": "Switch Hitting",
+   "nameDe": "Handwechsel",
+   "cat": "positions",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "3 m",
+   "rounds": 9,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Change hands between shots on two cards. Trains a clean hand transfer at the ready.",
+    "target": "Two index cards",
+    "steps": [
+     "3 shots strong hand on card 1.",
+     "Transfer the gun to the weak hand at the ready, 3 shots on card 2.",
+     "Back to both hands, 3 shots on card 1."
+    ],
+    "standard": "All 9 on the cards; then add a par time.",
+    "tips": [
+     "The muzzle stays in a safe direction during the transfer."
+    ]
+   },
+   "de": {
+    "summary": "Handwechsel zwischen den Schüssen auf zwei Karten. Trainiert eine saubere Übergabe im Bereithalten.",
+    "target": "Zwei Karteikarten",
+    "steps": [
+     "3 Schuss starke Hand auf Karte 1.",
+     "Waffe im Bereithalten in die schwache Hand übergeben, 3 Schuss auf Karte 2.",
+     "Wieder beidhändig, 3 Schuss auf Karte 1."
+    ],
+    "standard": "Alle 9 auf den Karten; dann eine Zeit setzen.",
+    "tips": [
+     "Die Mündung bleibt bei der Übergabe in sicherer Richtung."
+    ]
+   }
+  },
+  {
+   "id": "barricade",
+   "name": "Barricade",
+   "nameDe": "Barrikade",
+   "cat": "positions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "15 m (pistol), 25 m (rifle)",
+   "rounds": 12,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Shoot from both sides of a barricade or wall, standing and kneeling. Trains stable positions with support.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "Stand behind a barricade (where the range provides one).",
+     "3 shots right side standing, 3 left side standing, 3 right kneeling, 3 left kneeling."
+    ],
+    "standard": "12 hits; then set a par time.",
+    "tips": [
+     "Do not rest the barrel on the barricade; rest the hand."
+    ]
+   },
+   "de": {
+    "summary": "Von beiden Seiten einer Barrikade schießen, stehend und kniend. Trainiert stabile Anschläge mit Auflage.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Hinter eine Barrikade stellen (wo der Stand eine hat).",
+     "3 Schuss rechts stehend, 3 links stehend, 3 rechts kniend, 3 links kniend."
+    ],
+    "standard": "12 Treffer; dann eine Zeit setzen.",
+    "tips": [
+     "Nicht den Lauf auflegen, sondern die Hand."
+    ]
+   }
+  },
+  {
+   "id": "prone-pistol",
+   "name": "Prone at Distance",
+   "nameDe": "Liegend auf Distanz",
+   "cat": "positions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "25 m (pistol), 100 m (rifle)",
+   "rounds": 6,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Get down into prone and fire precise shots at a far target.",
+    "target": "Precision target or 15 cm circle",
+    "steps": [
+     "Start standing.",
+     "On the beep go prone and fire 6 shots."
+    ],
+    "standard": "6 hits; note the time to the first shot.",
+    "tips": [
+     "Only where the range allows prone shooting."
+    ]
+   },
+   "de": {
+    "summary": "In den Liegendanschlag gehen und präzise auf ein fernes Ziel schießen.",
+    "target": "Präzisionsscheibe oder Kreis 15 cm",
+    "steps": [
+     "Start stehend.",
+     "Beim Piepton hinlegen und 6 Schuss."
+    ],
+    "standard": "6 Treffer; Zeit bis zum ersten Schuss notieren.",
+    "tips": [
+     "Nur wo der Stand liegend schießen erlaubt."
+    ]
+   }
+  },
+  {
+   "id": "circle-drill",
+   "name": "Circle Drill",
+   "nameDe": "Kreis-Drill",
+   "cat": "accuracy",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 18,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Shots on the edge of a 20 cm circle at different points of the clock. Trains exact aiming points rather than centre mass.",
+    "target": "20 cm circle with clock marks",
+    "steps": [
+     "Fire 1 shot at 12, 3, 6 and 9 o'clock on the circle edge.",
+     "Repeat at 1, 4, 7, 10 o'clock, then free points."
+    ],
+    "standard": "Most shots on or touching the line.",
+    "tips": [
+     "Pick a precise point, not the circle."
+    ]
+   },
+   "de": {
+    "summary": "Schüsse auf den Rand eines 20-cm-Kreises an verschiedenen Uhrzeiten. Trainiert genaue Haltepunkte statt Zielmitte.",
+    "target": "Kreis 20 cm mit Uhrzeit-Marken",
+    "steps": [
+     "Je 1 Schuss auf 12, 3, 6 und 9 Uhr am Kreisrand.",
+     "Wiederholen auf 1, 4, 7, 10 Uhr, dann freie Punkte."
+    ],
+    "standard": "Die meisten Treffer auf oder an der Linie.",
+    "tips": [
+     "Einen genauen Punkt wählen, nicht den Kreis."
+    ]
+   }
+  },
+  {
+   "id": "pyramid",
+   "name": "Pyramid",
+   "nameDe": "Pyramide",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "3 m and back",
+   "rounds": 15,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "1, 2, 3, 4 and 5 shots on five shrinking targets. Shows how many shots you can keep in a small area.",
+    "target": "Five circles of 10, 8, 6, 4 and 2 cm",
+    "steps": [
+     "1 shot on the largest, 2 on the next, up to 5 on the smallest.",
+     "Move back once all are clean."
+    ],
+    "standard": "All 15 clean at 5 m.",
+    "tips": [
+     "Reset fully between targets."
+    ]
+   },
+   "de": {
+    "summary": "1, 2, 3, 4 und 5 Schuss auf fünf kleiner werdende Ziele. Zeigt, wie viele Schuss du auf kleiner Fläche hältst.",
+    "target": "Fünf Kreise 10, 8, 6, 4 und 2 cm",
+    "steps": [
+     "1 Schuss auf den größten, 2 auf den nächsten, bis 5 auf den kleinsten.",
+     "Zurückgehen, wenn alle sauber sind."
+    ],
+    "standard": "Alle 15 sauber auf 5 m.",
+    "tips": [
+     "Zwischen den Zielen vollständig neu ansetzen."
+    ]
+   }
+  },
+  {
+   "id": "dot-six",
+   "name": "Six Dots",
+   "nameDe": "Sechs Punkte",
+   "cat": "accuracy",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Frank Garcia (common variant)",
+   "distance": "7 m",
+   "rounds": 36,
+   "start": "ready",
+   "par": 5,
+   "live": true,
+   "en": {
+    "summary": "Six 5 cm dots, several strings with different tasks per dot. Precision with a time limit.",
+    "target": "Six 5 cm circles",
+    "steps": [
+     "String per dot, each 5 s: dot 1 one shot, dot 2 two shots, dot 3 one shot with weak hand … (make your own six tasks).",
+     "Count the hits per dot."
+    ],
+    "standard": "All hits in the dots, each string in 5 s.",
+    "tips": [
+     "Write the six tasks on the sheet before you start."
+    ]
+   },
+   "de": {
+    "summary": "Sechs 5-cm-Punkte, mehrere Serien mit unterschiedlichen Aufgaben je Punkt. Präzision mit Zeitlimit.",
+    "target": "Sechs Kreise 5 cm",
+    "steps": [
+     "Serie je Punkt, jeweils 5 s: Punkt 1 ein Schuss, Punkt 2 zwei Schuss, Punkt 3 ein Schuss schwache Hand … (sechs eigene Aufgaben).",
+     "Treffer je Punkt zählen."
+    ],
+    "standard": "Alle Treffer in den Punkten, jede Serie in 5 s.",
+    "tips": [
+     "Die sechs Aufgaben vor dem Start auf das Blatt schreiben."
+    ]
+   }
+  },
+  {
+   "id": "four-plates",
+   "name": "4 × 20 Transitions",
+   "nameDe": "4 × 20 Wechsel",
+   "cat": "transitions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "10 m",
+   "rounds": 4,
+   "start": "holster",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Four plates or circles 1 m apart. One shot each, left to right and back: trains eyes leading the gun.",
+    "target": "Four steel plates or four 20 cm circles",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "On the beep one shot per target left to right; next string right to left."
+    ],
+    "standard": "4 hits under 3 s (pistol from the holster).",
+    "tips": [
+     "The eyes move to the next target before the gun."
+    ]
+   },
+   "de": {
+    "summary": "Vier Platten oder Kreise mit 1 m Abstand. Je ein Schuss, links nach rechts und zurück: Augen führen die Waffe.",
+    "target": "Vier Stahlplatten oder vier Kreise 20 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Beim Piepton je ein Schuss von links nach rechts; nächste Serie von rechts nach links."
+    ],
+    "standard": "4 Treffer unter 3 s (Kurzwaffe aus dem Holster).",
+    "tips": [
+     "Die Augen springen vor der Waffe zum nächsten Ziel."
+    ]
+   }
+  },
+  {
+   "id": "three-targets-static",
+   "name": "Three-Target Transition",
+   "nameDe": "Drei-Ziel-Wechsel",
+   "cat": "transitions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m (pistol), 10 m (rifle)",
+   "rounds": 9,
+   "start": "holster",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Three targets 1 m apart, three shots each. Compare times when you start from the middle or the outside.",
+    "target": "Three IPSC A zones or 15 cm circles",
+    "steps": [
+     "Start in the holster where the range rules allow it, otherwise at the low ready.",
+     "3 shots per target, left to right.",
+     "Repeat right to left and starting in the middle."
+    ],
+    "standard": "All A hits; note your best and worst order.",
+    "tips": [
+     "Stop the gun on each target: no shots while still moving."
+    ]
+   },
+   "de": {
+    "summary": "Drei Ziele 1 m auseinander, je drei Schuss. Vergleiche Zeiten beim Start in der Mitte oder außen.",
+    "target": "Drei IPSC-A-Zonen oder Kreise 15 cm",
+    "steps": [
+     "Start im Holster, wo die Standordnung es erlaubt, sonst im tiefen Bereithalten.",
+     "Je 3 Schuss pro Ziel, links nach rechts.",
+     "Wiederholen rechts nach links und mit Start in der Mitte."
+    ],
+    "standard": "Alle Treffer in der A-Zone; beste und schlechteste Reihenfolge notieren.",
+    "tips": [
+     "Die Waffe auf jedem Ziel anhalten: keine Schüsse in der Bewegung."
+    ]
+   }
+  },
+  {
+   "id": "six-plate-alternating",
+   "name": "Six-Plate Alternating",
+   "nameDe": "Sechs Platten im Wechsel",
+   "cat": "transitions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m (pistol), 10 m (rifle)",
+   "rounds": 6,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Hit a row of six plates in an unusual order (1-3-5-2-4-6). Makes you look and plan before you shoot.",
+    "target": "Plate rack or six 10 cm circles",
+    "steps": [
+     "Start at the ready.",
+     "On the beep shoot the targets 1-3-5-2-4-6."
+    ],
+    "standard": "6 hits in under 5 s.",
+    "tips": [
+     "Say the order out loud once before the start."
+    ]
+   },
+   "de": {
+    "summary": "Eine Reihe von sechs Platten in ungewohnter Reihenfolge treffen (1-3-5-2-4-6). Zwingt zum Hinsehen und Planen.",
+    "target": "Plattenständer oder sechs Kreise 10 cm",
+    "steps": [
+     "Start im Bereithalten.",
+     "Beim Piepton die Ziele in der Reihenfolge 1-3-5-2-4-6."
+    ],
+    "standard": "6 Treffer in unter 5 s.",
+    "tips": [
+     "Die Reihenfolge vor dem Start einmal laut sagen."
+    ]
+   }
+  },
+  {
+   "id": "figure-eight",
+   "name": "Figure Eight",
+   "nameDe": "Acht",
+   "cat": "fundamentals",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "3–7 m",
+   "rounds": 6,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Move the muzzle in a figure eight across the target, press only when the sight crosses the centre. Trains timing the press.",
+    "target": "Any target",
+    "steps": [
+     "Trace a slow figure eight around the centre.",
+     "Press as the sights pass the centre; 6 shots."
+    ],
+    "standard": "A tight group despite the motion.",
+    "tips": [
+     "Keep the motion slow and smooth."
+    ]
+   },
+   "de": {
+    "summary": "Die Mündung in einer Acht über das Ziel führen und nur abziehen, wenn das Visier die Mitte kreuzt. Trainiert das Timing des Abzugs.",
+    "target": "Beliebiges Ziel",
+    "steps": [
+     "Langsame Acht um die Mitte zeichnen.",
+     "Abziehen, wenn das Visier die Mitte quert; 6 Schuss."
+    ],
+    "standard": "Enge Gruppe trotz Bewegung.",
+    "tips": [
+     "Die Bewegung langsam und gleichmäßig halten."
+    ]
+   }
+  },
+  {
+   "id": "trigger-reset",
+   "name": "Trigger Reset",
+   "nameDe": "Abzugsrückstellung",
+   "cat": "fundamentals",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Fire a shot, keep the trigger back, let it out only to the reset, fire again. Shortens the trigger travel for fast follow-ups.",
+    "target": "Small dot (2–3 cm)",
+    "steps": [
+     "Fire 1 shot and hold the trigger to the rear.",
+     "Let it forward only until the click, then press again; 5 pairs."
+    ],
+    "standard": "Pairs touch each other.",
+    "tips": [
+     "Some prefer to ride the reset, others to release fully: test both."
+    ]
+   },
+   "de": {
+    "summary": "Schuss abgeben, Abzug hinten halten, nur bis zum Rückstellpunkt nachlassen, erneut abziehen. Verkürzt den Abzugsweg für schnelle Folgeschüsse.",
+    "target": "Kleiner Punkt (2–3 cm)",
+    "steps": [
+     "1 Schuss und Abzug hinten halten.",
+     "Nur bis zum Klick nachlassen, dann wieder abziehen; 5 Paare."
+    ],
+    "standard": "Die Paare berühren sich.",
+    "tips": [
+     "Manche lassen nur bis zum Klick, andere ganz los: beides testen."
+    ]
+   }
+  },
+  {
+   "id": "isolation-press",
+   "name": "Trigger Finger Isolation",
+   "nameDe": "Abzugsfinger isolieren",
+   "cat": "fundamentals",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "3 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Press the trigger very slowly with only the finger moving while the sights stay still. Uncovers anticipation.",
+    "target": "2.5 cm square",
+    "steps": [
+     "Fire 10 slow shots; the shot should surprise you every time.",
+     "Watch the front sight through the shot."
+    ],
+    "standard": "10 shots in the square.",
+    "tips": [
+     "If shots go low-left (right-hander), you are pushing before the shot."
+    ]
+   },
+   "de": {
+    "summary": "Den Abzug sehr langsam drücken, nur der Finger bewegt sich, das Visier bleibt ruhig. Deckt Mucken auf.",
+    "target": "Quadrat 2,5 cm",
+    "steps": [
+     "10 langsame Schuss; jeder Schuss soll überraschen.",
+     "Durch den Schuss hindurch auf das Korn schauen."
+    ],
+    "standard": "10 Schuss im Quadrat.",
+    "tips": [
+     "Gehen die Schüsse tief links (Rechtshänder), wird vor dem Schuss gedrückt."
+    ]
+   }
+  },
+  {
+   "id": "consistency",
+   "name": "Consistency Drill",
+   "nameDe": "Gleichmäßigkeit",
+   "cat": "fundamentals",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "5 m",
+   "rounds": 15,
+   "start": "ready",
+   "par": 8,
+   "live": true,
+   "en": {
+    "summary": "Three circles of 2, 4 and 6 cm with 5 shots each. Trains the same quality shot after shot.",
+    "target": "Circles of 2, 4 and 6 cm",
+    "steps": [
+     "5 shots on the 6 cm circle, 5 on the 4 cm, 5 on the 2 cm.",
+     "Each set within 8 s."
+    ],
+    "standard": "All in their circles.",
+    "tips": [
+     "Accept the sight picture each circle needs: perfect on the small one."
+    ]
+   },
+   "de": {
+    "summary": "Drei Kreise mit 2, 4 und 6 cm und je 5 Schuss. Trainiert gleiche Qualität Schuss für Schuss.",
+    "target": "Kreise 2, 4 und 6 cm",
+    "steps": [
+     "5 Schuss auf den 6-cm-Kreis, 5 auf den 4-cm-, 5 auf den 2-cm-Kreis.",
+     "Jeder Satz in 8 s."
+    ],
+    "standard": "Alle in ihren Kreisen.",
+    "tips": [
+     "Das Visierbild an den Kreis anpassen: auf dem kleinen perfekt."
+    ]
+   }
+  },
+  {
+   "id": "first-shot-ready",
+   "name": "Ready-Up",
+   "nameDe": "Aus dem Bereithalten",
+   "cat": "speed",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 10,
+   "start": "ready",
+   "par": 1.5,
+   "live": true,
+   "en": {
+    "summary": "One shot from the low ready, ten times. The first shot from the ready is the base of every course.",
+    "target": "IPSC A zone or a 15 cm circle",
+    "steps": [
+     "From the low ready, on the beep raise and fire 1 shot.",
+     "Ten repetitions; note the average time."
+    ],
+    "standard": "Pistol under 1.2 s, rifle under 1.5 s with an A hit.",
+    "tips": [
+     "Raise in a straight line to the eye, the sights come to you."
+    ]
+   },
+   "de": {
+    "summary": "Ein Schuss aus dem tiefen Bereithalten, zehnmal. Der erste Schuss aus dem Bereithalten ist die Basis jeder Übung.",
+    "target": "IPSC-A-Zone oder Kreis 15 cm",
+    "steps": [
+     "Aus dem tiefen Bereithalten beim Piepton anheben und 1 Schuss.",
+     "Zehn Wiederholungen; Durchschnittszeit notieren."
+    ],
+    "standard": "Kurzwaffe unter 1,2 s, Langwaffe unter 1,5 s mit A-Treffer.",
+    "tips": [
+     "Gerade zum Auge anheben, das Visier kommt zu dir."
+    ]
+   }
+  },
+  {
+   "id": "doubles",
+   "name": "Pairs on Two Targets",
+   "nameDe": "Paare auf zwei Ziele",
+   "cat": "transitions",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "7 m",
+   "rounds": 8,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Two shots on target 1, two on target 2, repeat. Combines splits and transitions.",
+    "target": "Two IPSC A zones or 15 cm circles, 1 m apart",
+    "steps": [
+     "From the ready 2 shots on target 1, 2 on target 2.",
+     "Four strings, change the starting target each time."
+    ],
+    "standard": "All A hits; transition no slower than your split.",
+    "tips": [
+     "Measure split and transition with the timer's review."
+    ]
+   },
+   "de": {
+    "summary": "Zwei Schuss auf Ziel 1, zwei auf Ziel 2, wiederholen. Verbindet Splits und Zielwechsel.",
+    "target": "Zwei IPSC-A-Zonen oder Kreise 15 cm, 1 m auseinander",
+    "steps": [
+     "Aus dem Bereithalten 2 Schuss auf Ziel 1, 2 auf Ziel 2.",
+     "Vier Serien, jedes Mal mit anderem Startziel."
+    ],
+    "standard": "Alle A-Treffer; Wechsel nicht langsamer als der Split.",
+    "tips": [
+     "Split und Wechsel mit der Timer-Auswertung messen."
+    ]
+   }
+  },
+  {
+   "id": "rifle-transitions-distance",
+   "name": "Rifle Near-Far",
+   "nameDe": "Langwaffe nah-fern",
+   "cat": "transitions",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "25 and 100 m",
+   "rounds": 6,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Alternate between a near and a far target. Trains holdover and changing speed with the rifle.",
+    "target": "15 cm circle at 25 m and a 20 cm circle at 100 m",
+    "steps": [
+     "From the ready 2 shots near, 2 far, 2 near.",
+     "Note time and misses."
+    ],
+    "standard": "All hits; far shots under 3 s each.",
+    "tips": [
+     "Know your holdover at 25 m with your zero."
+    ]
+   },
+   "de": {
+    "summary": "Wechsel zwischen nahem und fernem Ziel. Trainiert Haltepunkt und Tempowechsel mit der Langwaffe.",
+    "target": "Kreis 15 cm auf 25 m und Kreis 20 cm auf 100 m",
+    "steps": [
+     "Aus dem Bereithalten 2 Schuss nah, 2 fern, 2 nah.",
+     "Zeit und Fehler notieren."
+    ],
+    "standard": "Alle Treffer; ferne Schüsse je unter 3 s.",
+    "tips": [
+     "Den Haltepunkt auf 25 m mit deiner Einschießentfernung kennen."
+    ]
+   }
+  },
+  {
+   "id": "rifle-positions-timed",
+   "name": "Positions Ladder",
+   "nameDe": "Anschlagsleiter",
+   "cat": "positions",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "100 m",
+   "rounds": 12,
+   "start": "ready",
+   "par": null,
+   "live": true,
+   "en": {
+    "summary": "Three shots each standing, kneeling, sitting and prone. Shows how much each position costs you.",
+    "target": "20 cm circle or precision target",
+    "steps": [
+     "3 shots standing, 3 kneeling, 3 sitting, 3 prone, each position its own string.",
+     "Note group size and time per position."
+    ],
+    "standard": "All hits; time per position falling as you get lower.",
+    "tips": [
+     "Use a sling if you have one: it helps in every position."
+    ]
+   },
+   "de": {
+    "summary": "Je drei Schuss stehend, kniend, sitzend und liegend. Zeigt, was dich jeder Anschlag kostet.",
+    "target": "Kreis 20 cm oder Präzisionsscheibe",
+    "steps": [
+     "3 Schuss stehend, 3 kniend, 3 sitzend, 3 liegend, jeder Anschlag eigene Serie.",
+     "Streukreis und Zeit je Anschlag notieren."
+    ],
+    "standard": "Alle Treffer; je tiefer, desto schneller.",
+    "tips": [
+     "Wenn vorhanden einen Riemen nutzen: Er hilft in jedem Anschlag."
+    ]
+   }
+  },
+  {
+   "id": "rifle-cold-group",
+   "name": "Five-Shot Group 100 m",
+   "nameDe": "Fünf-Schuss-Gruppe 100 m",
+   "cat": "zero",
+   "guns": [
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "100 m",
+   "rounds": 15,
+   "start": "table",
+   "par": null,
+   "live": true,
+   "type": "bds-z4-100m-scope",
+   "en": {
+    "summary": "Three five-shot groups from the rest. Measures what you and the rifle can do together.",
+    "target": "Scope target (Z 1 / Z 4)",
+    "steps": [
+     "Shoot 3 groups of 5 from the bench with a rest.",
+     "Measure each group centre to centre; average the three."
+    ],
+    "standard": "Depends on rifle and ammunition: note it to compare loads.",
+    "tips": [
+     "Let the barrel cool between groups."
+    ]
+   },
+   "de": {
+    "summary": "Drei Fünf-Schuss-Gruppen aufgelegt. Misst, was du und die Waffe zusammen können.",
+    "target": "Zielfernrohrscheibe (Z 1 / Z 4)",
+    "steps": [
+     "3 Gruppen zu 5 vom Tisch mit Auflage.",
+     "Jede Gruppe Mitte zu Mitte messen; den Mittelwert bilden."
+    ],
+    "standard": "Hängt von Waffe und Munition ab: zum Munitionsvergleich notieren.",
+    "tips": [
+     "Den Lauf zwischen den Gruppen abkühlen lassen."
+    ]
+   }
+  },
+  {
+   "id": "dry-reload-slide",
+   "name": "Dry Reload Reps",
+   "nameDe": "Trockene Magazinwechsel",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "at home",
+   "rounds": 0,
+   "start": "ready",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Reloads with empty magazines at home: fifty clean repetitions build the movement.",
+    "target": "A small mark on the wall",
+    "steps": [
+     "Unload, check twice, no ammunition in the room.",
+     "From the aim: drop the magazine, insert a new one, back on the mark; 50 times."
+    ],
+    "standard": "Pistol under 2 s per reload with a clean look at the mark.",
+    "tips": [
+     "Slow and clean first, speed comes by itself."
+    ]
+   },
+   "de": {
+    "summary": "Magazinwechsel mit leeren Magazinen zu Hause: fünfzig saubere Wiederholungen bauen die Bewegung.",
+    "target": "Kleine Marke an der Wand",
+    "steps": [
+     "Entladen, zweimal prüfen, keine Munition im Raum.",
+     "Aus dem Anschlag: Magazin auswerfen, neues einführen, zurück auf die Marke; 50-mal."
+    ],
+    "standard": "Kurzwaffe unter 2 s je Wechsel mit sauberem Blick auf die Marke.",
+    "tips": [
+     "Erst langsam und sauber, das Tempo kommt von allein."
+    ]
+   }
+  },
+  {
+   "id": "dry-transitions",
+   "name": "Dry Transitions",
+   "nameDe": "Trockene Zielwechsel",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "at home",
+   "rounds": 0,
+   "start": "ready",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Three small marks on the wall; press the trigger on each in turn. Eyes lead, gun follows.",
+    "target": "Three small marks 1 m apart",
+    "steps": [
+     "Unload, check twice, no ammunition in the room.",
+     "Press once on each mark, left to right and back, 20 rounds."
+    ],
+    "standard": "A clean sight picture on each mark before the press.",
+    "tips": [
+     "Use a timer with random start for the first move."
+    ]
+   },
+   "de": {
+    "summary": "Drei kleine Marken an der Wand; nacheinander auf jede abziehen. Augen führen, Waffe folgt.",
+    "target": "Drei kleine Marken 1 m auseinander",
+    "steps": [
+     "Entladen, zweimal prüfen, keine Munition im Raum.",
+     "Je einmal auf jede Marke abziehen, links nach rechts und zurück, 20 Durchgänge."
+    ],
+    "standard": "Sauberes Visierbild auf jeder Marke vor dem Abziehen.",
+    "tips": [
+     "Mit Timer und Zufallsstart für die erste Bewegung."
+    ]
+   }
+  },
+  {
+   "id": "dry-draw",
+   "name": "Dry Draw",
+   "nameDe": "Trockenes Ziehen",
+   "cat": "dry",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "at home",
+   "rounds": 0,
+   "start": "holster",
+   "par": 1.5,
+   "live": false,
+   "en": {
+    "summary": "Draws from the holster at home to a small mark, with a press at the end. Only with an empty gun.",
+    "target": "A small mark on the wall",
+    "steps": [
+     "Unload, check twice, no ammunition in the room.",
+     "On the beep draw and press once on the mark; 30 repetitions."
+    ],
+    "standard": "A clean press under 1.5 s.",
+    "tips": [
+     "Holster drawing on the range only where the range rules allow it."
+    ]
+   },
+   "de": {
+    "summary": "Ziehen aus dem Holster zu Hause auf eine kleine Marke, mit Abziehen am Ende. Nur mit leerer Waffe.",
+    "target": "Kleine Marke an der Wand",
+    "steps": [
+     "Entladen, zweimal prüfen, keine Munition im Raum.",
+     "Beim Piepton ziehen und einmal auf die Marke abziehen; 30 Wiederholungen."
+    ],
+    "standard": "Sauberes Abziehen unter 1,5 s.",
+    "tips": [
+     "Ziehen aus dem Holster auf dem Stand nur, wo die Standordnung es erlaubt."
+    ]
+   }
+  },
+  {
+   "id": "coin-balance",
+   "name": "Coin on the Front Sight",
+   "nameDe": "Münze auf dem Korn",
+   "cat": "dry",
+   "guns": [
+    "pistol"
+   ],
+   "origin": "Common practice",
+   "distance": "at home",
+   "rounds": 0,
+   "start": "ready",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Balance a coin or empty case on the front sight and press the trigger without dropping it. Shows a smooth press.",
+    "target": "None",
+    "steps": [
+     "Unload, check twice, no ammunition in the room.",
+     "Put a coin on the slide behind the front sight, press the trigger 10 times."
+    ],
+    "standard": "The coin stays on 10 of 10 presses.",
+    "tips": [
+     "Works with guns that do not need racking to reset; otherwise rack between presses."
+    ]
+   },
+   "de": {
+    "summary": "Münze oder leere Hülse auf das Korn legen und abziehen, ohne dass sie fällt. Zeigt einen ruhigen Abzug.",
+    "target": "Keine",
+    "steps": [
+     "Entladen, zweimal prüfen, keine Munition im Raum.",
+     "Münze hinter dem Korn auf den Schlitten legen, 10-mal abziehen."
+    ],
+    "standard": "Die Münze bleibt bei 10 von 10.",
+    "tips": [
+     "Geht mit Waffen, deren Abzug ohne Durchladen zurückstellt; sonst dazwischen durchladen."
+    ]
+   }
+  },
+  {
+   "id": "dry-wall",
+   "name": "Wall Press Ladder",
+   "nameDe": "Wand-Abzugsleiter",
+   "cat": "dry",
+   "guns": [
+    "pistol",
+    "rifle"
+   ],
+   "origin": "Common practice",
+   "distance": "at home",
+   "rounds": 0,
+   "start": "ready",
+   "par": null,
+   "live": false,
+   "en": {
+    "summary": "Presses at a blank wall with eyes on the front sight: 10 slow, 10 medium, 10 fast. The sight must not move.",
+    "target": "Blank wall",
+    "steps": [
+     "Unload, check twice, no ammunition in the room.",
+     "10 slow presses, 10 at normal speed, 10 fast; the front sight stays still."
+    ],
+    "standard": "No visible movement at any speed.",
+    "tips": [
+     "Stop when it gets sloppy: quality over number."
+    ]
+   },
+   "de": {
+    "summary": "Abziehen gegen eine leere Wand mit Blick aufs Korn: 10 langsam, 10 mittel, 10 schnell. Das Visier darf sich nicht bewegen.",
+    "target": "Leere Wand",
+    "steps": [
+     "Entladen, zweimal prüfen, keine Munition im Raum.",
+     "10-mal langsam, 10-mal normal, 10-mal schnell abziehen; das Korn bleibt ruhig."
+    ],
+    "standard": "Bei keinem Tempo sichtbare Bewegung.",
+    "tips": [
+     "Aufhören, wenn es schlampig wird: Qualität vor Anzahl."
+    ]
+   }
   }
  ]
 }

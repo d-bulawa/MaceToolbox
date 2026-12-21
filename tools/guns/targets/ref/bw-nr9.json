@@ -1,0 +1,40 @@
+{
+ "id": "bw-nr9",
+ "name": "Bundeswehr Nr. 9 · Maschinengewehrschütze",
+ "family": "bw",
+ "distance": "",
+ "sheet": {
+  "w": 500,
+  "h": 650
+ },
+ "source": "Zentralrichtlinie A2-222/0-0-4750 \"Schießen mit Handwaffen\" (Stand Juni 2015, Einstufung offen), Anlage 17.1 Scheibenmuster: Scheibe Nr. 9, height 65 cm (+ 15 cm base), width 50 cm. Shape traced from the owner's own reference drawing and stretched to that size: NOT checked against the original.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "Figure",
+   "value": "hit (Treffer) or miss; \"Figurentreffer\""
+  }
+ ],
+ "note": "Military figure target (Bundeswehr shooting exercises). Shows a person, so in Germany not allowed for civilian sport shooting (§ 7 AWaffV); reference only. Wooden version: 80 × 50 cm.",
+ "face": {
+  "fill": "none",
+  "fills": [
+   {
+    "cls": "body",
+    "d": "M187.6 5.5L168.9 13.5L159.2 21.4L142 47.1L133.8 71L129.3 94.9L127.1 121.2L127.8 152.4L74 193.4L42.6 223.4L16.4 256.5L2.2 287.7L0 301.1L2.2 334.2L8.2 347L23.9 365.4L26.9 374L26.9 383.1L21.7 397.2L6 413.7L1.5 424.2L1.5 632.9L8.2 642.7L23.2 649.4L442.5 648.8L455.9 641.4L463.4 621.2L479.1 545.3L488 478L488 415.6L475.3 379.5L459.6 347.6L459.6 339.1L462.6 333.6L488.8 307.9L498.5 286.4L497.8 250.3L484.3 200.1L472.3 176.9L464.9 170.8L422.3 151.8L364 131.6L359.5 93.6L350.5 59.4L337.1 31.2L322.1 15.9L299.7 6.1L268.3 0.6L228.7 0Z"
+   },
+   {
+    "cls": "skin",
+    "d": "M207 305.4L192.1 305.4L165.2 356.2L179.4 353.8L189.1 347L197.3 334.8Z M352.8 145.1L258.6 152.4L208.5 152.4L162.9 149.3L160.7 154.2L161.4 165.9L141.3 162.8L129.3 167.1L121.8 177.5L114.3 198.9L107.6 230.7L103.1 268.1L80 285.8L69.5 301.7L71.7 315.2L80.7 327.4L105.4 344L124.8 351.3L138.3 353.2L174.1 282.8L163.7 273.6L164.4 172L230.9 172L231.7 153L255.6 153L256.4 172L284 172.6L284 273.6L278 278.5L297.5 274.8L310.9 268.7L322.9 260.1L330.3 249.1L337.8 231.4L346.8 198.3L352 165.3Z"
+   },
+   {
+    "cls": "dark",
+    "d": "M255.6 153.6L231.7 153.6L230.9 172.6L164.4 172.6L164.4 273L174.9 283.4L35.1 556.4L57.5 555.7L192.1 304.8L257.1 306L390.9 555.7L413.3 556.4L272.8 282.8L283.3 273L283.3 172.6L256.4 172.6Z M237.7 186.1L250.4 187.9L257.1 195.2L254.9 205.6L245.9 211.2L233.2 209.3L226.5 202L228.7 191.6Z"
+   },
+   {
+    "cls": "light",
+    "d": "M239.9 186.7L230.9 190.3L227.2 200.1L231.7 207.5L243.6 210.5L252.6 206.9L256.4 197.1L251.9 189.7Z"
+   }
+  ]
+ }
+}

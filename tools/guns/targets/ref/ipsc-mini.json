@@ -1,0 +1,66 @@
+{
+ "id": "ipsc-mini",
+ "name": "IPSC Mini Target",
+ "family": "ipsc",
+ "distance": "",
+ "sheet": {
+  "w": 306,
+  "h": 381
+ },
+ "source": "IPSC Handgun Competition Rules (target \"IPSC Mini Target\", the classic target scaled to about two thirds). Outline and zones traced from the owner's own reference drawing (300 dpi, to scale); zone lines NOT checked against the rulebook.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "A",
+   "value": "5"
+  },
+  {
+   "zone": "C",
+   "value": "4 Major / 3 Minor"
+  },
+  {
+   "zone": "D",
+   "value": "2 Major / 1 Minor"
+  },
+  {
+   "zone": "Miss / No-Shoot",
+   "value": "−10"
+  }
+ ],
+ "note": "Cardboard target of practical shooting. In Germany used in the BDS IPSC disciplines under their rules. Simulates a target further away.",
+ "face": {
+  "paper": "M101.3 0L0 126.3L0 254.3L101.3 380.7L204.6 380.7L305.8 254.3L305.8 126.3L204.6 0Z",
+  "fill": "card",
+  "dashed": [
+   "M140.5 19L137.2 20.7L134.5 26.4L104.3 127.3L104.3 182.9L134.1 231.3L170.3 231.6L174.8 228.3L202.2 180.8L202.2 130L172.7 21.3L169.7 19Z",
+   "M104 4.4L99.2 9.8L99.6 15.6L54.2 128.4L54.2 222.2L118.9 301.4L186.9 301.4L251.6 222.2L251 125L206.9 16.9L207.6 11.2L203.2 4.7Z"
+  ],
+  "labels": [
+   {
+    "t": "A",
+    "x": 153.3,
+    "y": 132.3
+   },
+   {
+    "t": "C",
+    "x": 77,
+    "y": 150
+   },
+   {
+    "t": "C",
+    "x": 230,
+    "y": 150
+   },
+   {
+    "t": "D",
+    "x": 25,
+    "y": 150
+   },
+   {
+    "t": "D",
+    "x": 281,
+    "y": 150
+   }
+  ]
+ }
+}

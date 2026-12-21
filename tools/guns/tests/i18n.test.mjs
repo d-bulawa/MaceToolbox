@@ -23,6 +23,8 @@ const EXTRA = [
   "Drills", "Fundamentals", "Accuracy", "Speed", "Transitions", "Reloads and Malfunctions", "Positions and One Hand", "Zero and Groups",   // drills: tab, categories
   "Standards and Tests", "Dry Fire", "From Ready", "From the Holster", "From the Bench",                                                     // drill start positions
   "Rings with Tenths", "Scoring Zones", "Hit or Miss", "Other",                                                                              // target library: scoring, distance
+  "BDS", "ISSF", "IPSC", "USPSA", "IDPA", "Bundeswehr", "Service",                                                          // target library: scoring, FAMILIES
+  "Preliminary", "Training", "Guard Duty", "Bronze", "Silver/Gold",                                                                         // Bundeswehr exercise kinds, Schützenschnur levels
 ];
 
 test("every UI string has a German entry", () => {

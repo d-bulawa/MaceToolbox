@@ -1,0 +1,16 @@
+{
+ "$comment": "Reference target faces (library only, not offered for evaluation): IPSC, USPSA, IDPA, Bundeswehr figure targets. Coordinates in mm, origin top left, y down. Built from the owner's reference drawings and the stated official sizes; see each source.",
+ "types": [
+  "ipsc-classic",
+  "ipsc-mini",
+  "ipsc-rifle",
+  "uspsa-metric",
+  "idpa",
+  "bw-t-scheibe",
+  "bw-nr7",
+  "bw-nr8",
+  "bw-nr9",
+  "bw-nr10",
+  "bw-nr4"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "bw-nr10",
+ "name": "Bundeswehr Nr. 10 · Liegender Schütze",
+ "family": "bw",
+ "distance": "",
+ "sheet": {
+  "w": 420,
+  "h": 400
+ },
+ "source": "Zentralrichtlinie A2-222/0-0-4750 \"Schießen mit Handwaffen\" (Stand Juni 2015, Einstufung offen), Anlage 17.1 Scheibenmuster: Scheibe Nr. 10, height 40 cm (+ 15 cm base), width 42 cm. Shape traced from the owner's own reference drawing and stretched to that size: NOT checked against the original.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "Figure",
+   "value": "hit (Treffer) or miss; \"Figurentreffer\""
+  }
+ ],
+ "note": "Military figure target (Bundeswehr shooting exercises). Shows a person, so in Germany not allowed for civilian sport shooting (§ 7 AWaffV); reference only. Wooden version: 55 × 50 cm.",
+ "face": {
+  "fill": "none",
+  "fills": [
+   {
+    "cls": "body",
+    "d": "M172.4 4.3L158.5 10.1L151.2 14.9L137.4 31.2L130.1 51L124.8 84.6L119.5 96.6L102.4 106.2L60.1 118.8L31.7 131.2L12.5 145.2L2 162L0 169.7L1.3 396.2L8.6 399.5L412.7 399L416.7 397.1L419.3 392.8L419.3 156.2L412.7 136.1L402.2 123.6L385 114.9L365.2 110.6L313.7 104.8L305.8 102.4L298.5 97.6L294.5 87.5L290.6 56.7L285.9 40.9L276 24L258.9 10.1L243 3.8L218.6 0L192.2 0.5Z"
+   },
+   {
+    "cls": "skin",
+    "d": "M296.5 95.2L233.1 92.3L181.6 92.3L120.8 95.7L120.8 116.8L128.1 139.4L141.3 157.2L158.5 169.7L158.5 126.9L192.2 126.9L193.5 189.4L189.5 195.2L179 200L167.7 199L159.8 193.3L143.3 212.5L132.7 228.4L128.1 240.4L126.8 257.7L130.1 268.3L204.1 293.8L221.9 283.7L235.8 272.1L242.4 260.6L239.1 228.4L243 226L260.8 231.7L271.4 211.5L275.4 196.6L275.4 185.1L272.1 178.4L262.8 170.7L262.8 166.3L279.3 152.9L288.6 140.4L295.2 121.2Z"
+   },
+   {
+    "cls": "dark",
+    "d": "M159.2 126.9L159.2 180.8L164.4 176L171 173.6L181.6 174L191.5 180.8L191.5 126.9Z M172.4 151L181.6 151.9L187.5 157.7L186.2 164.4L178.3 168.8L169.1 167.8L163.1 162L164.4 155.3Z"
+   },
+   {
+    "cls": "light",
+    "d": "M173 174L165.8 176L160.5 179.8L157.8 188.9L163.8 196.6L171.7 199.5L179 199.5L186.9 196.6L191.5 192.3L192.8 184.1L184.9 176Z M173.7 151.4L166.4 154.3L163.8 161.1L167.7 166.3L177 168.3L184.2 165.4L186.9 158.7L182.9 153.4Z"
+   }
+  ]
+ }
+}

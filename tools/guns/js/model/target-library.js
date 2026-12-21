@@ -7,20 +7,25 @@ export function bdsCode(type) {
   const m = /^BDS Z ?(\d+)/.exec(type.name || "") || /as Z ?(\d+)/.exec(type.bds || "");
   return m ? `Z ${m[1]}` : "";
 }
-export const family = (type) => (type.id.startsWith("issf-") ? "issf" : "bds");
-/** rings (with tenths) | zones (values per zone) | hit (hit or miss: plate, western) */
+export const family = (type) => type.family || (type.id.startsWith("issf-") ? "issf" : "bds");
+/** Rulebook families of the library filter, in display order. */
+export const FAMILIES = [["bds", "BDS"], ["issf", "ISSF"], ["ipsc", "IPSC"], ["uspsa", "USPSA"], ["idpa", "IDPA"], ["bw", "Bundeswehr"], ["service", "Service"]];
+const famNum = (type) => { const f = family(type); return f === "issf" ? 0 : FAMILIES.findIndex(([k]) => k === f); };
+/** rings (with tenths) | whole (rings, no tenths) | zones (values per zone) | hit (hit or miss: plate, western); reference faces: zones | hit */
 export function scoringKind(type) {
+  if (type.ref) return (type.scoring || []).length > 1 ? "zones" : "hit";
   if (type.tenths !== false) return "rings";
   const values = new Set((type.rings || []).map((r) => r.value));
+  if (values.size >= 5) return "whole";                 // whole rings without tenths (Bundeswehr ring targets)
   return values.size <= 1 ? "hit" : "zones";
 }
 /** Number part of the first distance for sorting ("25 m / 50 m" → 25; none → 999). */
 export const distanceNum = (type) => { const m = /(\d+)\s*m/.exec(type.distance || ""); return m ? Number(m[1]) : 999; };
 const codeNum = (type) => { const c = bdsCode(type); return c ? Number(c.slice(2)) : 99; };
 
-/** Types sorted for the library: by BDS code, then ISSF by distance. */
+/** Types sorted for the library: BDS by code with ISSF by distance, then the other families in FAMILIES order. */
 export function sortTypes(types) {
-  return [...types].sort((a, b) => codeNum(a) - codeNum(b) || distanceNum(a) - distanceNum(b) || a.name.localeCompare(b.name));
+  return [...types].sort((a, b) => famNum(a) - famNum(b) || codeNum(a) - codeNum(b) || distanceNum(a) - distanceNum(b) || a.name.localeCompare(b.name));
 }
 
 export function filterTypes(types, { fam = "", dist = "", q = "" } = {}) {
@@ -36,7 +41,7 @@ export function distanceKey(type) {
 
 /** Key sizes in mm: outer ring, 10 ring (best zone), black, inner ten, sheet. */
 export function sizes(type) {
-  const rings = ringsOf(type);
+  const rings = type.rings?.length ? ringsOf(type) : [];
   return {
     count: rings.length,
     outer: rings.length ? rings[rings.length - 1].r * 2 : null,

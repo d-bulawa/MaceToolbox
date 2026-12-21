@@ -1,0 +1,62 @@
+{
+ "id": "bw-nr3",
+ "name": "Bundeswehr Nr. 3 · Holzstoß",
+ "distance": "25–200 m",
+ "source": "Zentralrichtlinie A2-222/0-0-4750 \"Schießen mit Handwaffen\" (Stand Juni 2015, Einstufung offen), Anlage 17.1 Scheibenmuster (p. 202–206): Scheibe Nr. 3 \"Holzstoß mit 10 Ringen\", 120 × 120 cm, 5 cm ring spacing (small version 60 × 60 cm). The woodpile picture is not drawn, only the rings: NOT checked.",
+ "verified": false,
+ "rings": [
+  {
+   "value": 10,
+   "d": 100
+  },
+  {
+   "value": 9,
+   "d": 200
+  },
+  {
+   "value": 8,
+   "d": 300
+  },
+  {
+   "value": 7,
+   "d": 400
+  },
+  {
+   "value": 6,
+   "d": 500
+  },
+  {
+   "value": 5,
+   "d": 600
+  },
+  {
+   "value": 4,
+   "d": 700
+  },
+  {
+   "value": 3,
+   "d": 800
+  },
+  {
+   "value": 2,
+   "d": 900
+  },
+  {
+   "value": 1,
+   "d": 1000
+  }
+ ],
+ "scoring": "touch-higher",
+ "scoringSource": "Assumed: a hole touching a ring line counts the higher ring (not stated in the source)",
+ "gauges": {},
+ "gaugeSource": "Bullet diameter (unverified)",
+ "tenths": false,
+ "sheet": {
+  "w": 1200,
+  "h": 1200,
+  "cx": 600.0,
+  "cy": 600.0,
+  "note": "Sheet 120 × 120 cm showing a woodpile; only the rings are drawn here. Small version: 60 × 60 cm"
+ },
+ "family": "bw"
+}

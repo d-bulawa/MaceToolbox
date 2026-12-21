@@ -1,0 +1,1885 @@
+{
+ "source": "Zentralrichtlinie A2-222/0-0-4750 „Schießen mit Handwaffen“, Stand Juni 2015, Einstufung offen (Ausbildungskommando)",
+ "sourceUrl": "https://www.reservistenverband.de/wp-content/uploads/2018/05/Zentralrichtlinie-Schie%C3%9Fen-mit-Handwaffen.pdf",
+ "weapons": [
+  {
+   "id": "G3",
+   "title": "Gewehr G3",
+   "group": "rifle"
+  },
+  {
+   "id": "G36",
+   "title": "Gewehr G36",
+   "group": "rifle"
+  },
+  {
+   "id": "MP",
+   "title": "Maschinenpistole MP2/MP2A1",
+   "group": "smg"
+  },
+  {
+   "id": "P",
+   "title": "Pistole",
+   "group": "pistol"
+  },
+  {
+   "id": "MG",
+   "title": "Maschinengewehr auf Zweibein",
+   "group": "mg"
+  },
+  {
+   "id": "MGLaf",
+   "title": "Maschinengewehr auf Lafette",
+   "group": "mg"
+  },
+  {
+   "id": "MGPz",
+   "title": "Maschinengewehr vom gepanzerten Fahrzeug",
+   "group": "mg"
+  }
+ ],
+ "kinds": {
+  "vor": "Vorübung",
+  "schul": "Schulschießübung",
+  "wach": "Wachschießübung"
+ },
+ "targets": {
+  "1": "Anschussscheibe (170 × 120 cm)",
+  "1a": "Anschussscheibe G36/G22 (50 × 50 cm)",
+  "2": "Zehnerringscheibe (100 × 100 cm, Ringabstand 5 cm)",
+  "2 kl": "Zehnerringscheibe klein (50 × 50 cm, Ringabstand 2,5 cm)",
+  "3": "Holzstoß mit 10 Ringen (120 × 120 cm, Ringabstand 5 cm)",
+  "3 kl": "Holzstoß klein (60 × 60 cm)",
+  "4": "Maschinengewehr-Ringscheibe (110 × 110 cm, 3 × 6 Ziele, Kreise 18 und 7 cm)",
+  "5": "Maschinengewehr-Geländescheibe (68 × 120 cm, 3 Einzelscheiben, Kreise 7 und 18 cm)",
+  "7": "Stürmender Schütze (110 + 15 × 56 cm)",
+  "8": "Kniender Schütze (85 + 15 × 50 cm)",
+  "9": "Maschinengewehrschütze (65 + 15 × 50 cm)",
+  "10": "Liegender Schütze (40 + 15 × 42 cm)"
+ },
+ "exercises": [
+  {
+   "code": "G-V",
+   "weapon": "G3",
+   "kind": "vor",
+   "distance": "50 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "sitzend aufgelegt am Anschusstisch",
+   "targets": [
+    {
+     "nr": "2 kl",
+     "type": "bw-nr2-klein"
+    }
+   ],
+   "purpose": "Überprüfung des Zielvermögens und des Schießrhythmus",
+   "condition": "4 Treffer im 15-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-1",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "sitzend aufgelegt am Anschusstisch",
+   "targets": [
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Überprüfung des Zielvermögens, des Schießrhythmus und Ermittlung des Haltepunktes",
+   "condition": "40 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-2",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "stehend aufgelegt",
+   "targets": [
+    {
+     "nr": "3",
+     "type": "bw-nr3"
+    }
+   ],
+   "purpose": "Präzisionsschuss, Verbessern des Haltepunktes",
+   "condition": "4 Figurentreffer oder 42 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-3 a",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "200 m",
+   "shots": "9",
+   "fire": "Einzelfeuer",
+   "position": "liegend oder stehend aufgelegt",
+   "targets": [
+    {
+     "nr": "3",
+     "type": "bw-nr3"
+    }
+   ],
+   "purpose": "Präzisionsschuss",
+   "condition": "3 Figurentreffer oder 40 Ringe",
+   "wue": [
+    "bronze",
+    "silver-gold"
+   ],
+   "notes": [
+    "Zugleich Wertungsübung (Nr. 221 der Zentralrichtlinie)."
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-3 b",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "250 m",
+   "shots": "6 (9)",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Präzisionsschuss",
+   "condition": "3 Treffer",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-3 c",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "150 m",
+   "shots": "6 (9)",
+   "fire": "Einzelfeuer",
+   "position": "liegend freihändig",
+   "targets": [
+    {
+     "nr": "3",
+     "type": "bw-nr3"
+    }
+   ],
+   "purpose": "Präzisionsschuss",
+   "condition": "3 Figurentreffer oder 40 Ringe",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-4",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "90 bis 40 m",
+   "shots": "12",
+   "fire": "Einzelfeuer",
+   "position": "stehend freihändig",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Schnellschuss aus der Bewegung haltend",
+   "condition": "6 Treffer, je Zielentfernung 2 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-5",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "50 bis 35 m",
+   "shots": "20",
+   "fire": "Feuerstöße",
+   "position": "stehend aufgelegt",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Sturmabwehrschießen",
+   "condition": "alle Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-6",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "50 bis 15,5 m",
+   "shots": "15",
+   "fire": "Einzelfeuer",
+   "position": "Hüftanschlag",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Sturmschießen",
+   "condition": "2 Scheiben getroffen, je Stellung 1 Scheibe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-7",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "stehend oder kniend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Schießen auf ein Ziel in Querbewegung",
+   "condition": "2 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-8",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "250 bis 70 m",
+   "shots": "16",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt, liegend freihändig, kniend aufgestützt oder freihändig, stehend freihändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schießen nach körperlicher Belastung",
+   "condition": "1 Treffer je Teilübung",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-9",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "stehend oder liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Nachtschießen mit Nachtsehgeräten",
+   "condition": "3 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-S-10",
+   "weapon": "G3",
+   "kind": "schul",
+   "distance": "100/150 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "stehend oder liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Nachtschießen mit Gefechtsfeldbeleuchtung",
+   "condition": "3 Treffer, je Zielentfernung 1 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "7.3",
+     "page": "78",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-W-1",
+   "weapon": "G3",
+   "kind": "wach",
+   "distance": "70 m",
+   "shots": "3",
+   "fire": "Einzelfeuer",
+   "position": "kniend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Gebrauch der Schusswaffe im Wachdienst",
+   "condition": "keine",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "211",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "9.2",
+     "page": "108",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-1",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "10",
+   "fire": "Einzelfeuer",
+   "position": "sitzend aufgelegt am Anschusstisch",
+   "targets": [
+    {
+     "nr": "2 kl",
+     "type": "bw-nr2-klein"
+    },
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Ermitteln des Haltepunktes mit beiden Visiereinrichtungen",
+   "condition": "4 Treffer in einem 10-cm-Kreis, 4 Treffer in einem 15-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-2",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "200 bis 250 m",
+   "shots": "10",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Präzisionsschuss auf unterschiedliche Zielentfernungen",
+   "condition": "je Zielentfernung 3 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-3",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "20 m/25 m",
+   "shots": "10",
+   "fire": "Einzelfeuer",
+   "position": "stehend freihändig",
+   "targets": [
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Schnellschuss stehend, aus der Pirschhaltung",
+   "condition": "80 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-4",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "100/150 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Schießen bei Nacht mit Gefechtsfeldbeleuchtung",
+   "condition": "3 Treffer, davon je Zielentfernung mindestens 1 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ],
+   "notes": [
+    "Parameter für Standort-/Sammelstandortschießanlagen; auf Truppenübungsplätzen gibt es Abweichungen."
+   ]
+  },
+  {
+   "code": "G36-S-5",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "150 bis 70 m",
+   "shots": "15",
+   "fire": "Einzelfeuer",
+   "position": "stehend aufgelegt, liegend aufgelegt, stehend freihändig",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schnellschuss auf wechselnde Ziele und Präzisionsschuss nach körperlicher Belastung",
+   "condition": "je Entfernung 3 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-6",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "250 bis 200 m",
+   "shots": "8",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt und angestrichen",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Präzisionsschuss mit verschiedenen Anschlägen",
+   "condition": "je Teilübung 2 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-7",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "70 bis 20 m",
+   "shots": "15",
+   "fire": "Einzelfeuer",
+   "position": "stehend freihändig",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schnellschuss auf überraschend auftretende Ziele",
+   "condition": "je Entfernung 3 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-8",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "stehend oder liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Nachtschießen mit Nachtsehgeräten",
+   "condition": "3 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G36-S-9",
+   "weapon": "G36",
+   "kind": "schul",
+   "distance": "200 bis 80 m",
+   "shots": "16",
+   "fire": "Einzelfeuer",
+   "position": "stehend, liegend freihändig, kniend aufgestützt, stehend angestrichen",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schnellschuss aus der Bewegung haltend",
+   "condition": "je Teilübung 1 Ziel getroffen",
+   "wue": [
+    "bronze",
+    "silver-gold"
+   ],
+   "notes": [
+    "Zugleich Wertungsübung (Nr. 221). Wer die G3-Ausbildung abgeschlossen hat (G-S-2 erfüllt) und am G36 eingewiesen ist, braucht als Voraussetzung nur die G36-S-5 (Anlage 17.6, Fußnote 58)."
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "8.3",
+     "page": "98",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "G-W-1 (G36)",
+   "weapon": "G36",
+   "kind": "wach",
+   "distance": "70 m",
+   "shots": "3",
+   "fire": "Einzelfeuer",
+   "position": "stehend freihändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Gebrauch der Schusswaffe im Wachdienst",
+   "condition": "keine",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "213",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "9.2",
+     "page": "108",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-1",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Ermitteln des Haltepunktes, Überprüfen der Schießtechnik",
+   "condition": "35 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-2",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "12",
+   "fire": "Feuerstöße",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Schießen kurzer Feuerstöße",
+   "condition": "70 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-3",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "100 bis 50 m",
+   "shots": "9",
+   "fire": "Einzelfeuer",
+   "position": "liegend, kniend und stehend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schießen auf verschiedene Entfernung",
+   "condition": "je Anschlag 1 Treffer, insgesamt 5 Treffer",
+   "wue": [
+    "bronze",
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-4",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "15 m",
+   "shots": "15",
+   "fire": "Feuerstöße",
+   "position": "Hüftanschlag",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Deutschießen mit Zielwechsel",
+   "condition": "3 Treffer auf beiden Scheiben",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-5",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "50 bis 20 m",
+   "shots": "20",
+   "fire": "Feuerstöße",
+   "position": "liegend freihändig",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Feuerstöße mit Zeitbegrenzung, schnelle Feuereröffnung, Zielwechsel",
+   "condition": "je Scheibe 1 Treffer",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-6",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "35 bis 10 m",
+   "shots": "3",
+   "fire": "Feuerstöße",
+   "position": "liegend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Sturmabwehrschießen bei Nacht ohne Gefechtsfeldbeleuchtung",
+   "condition": "4 Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-S-7",
+   "weapon": "MP",
+   "kind": "schul",
+   "distance": "100 bis 15 m",
+   "shots": "25",
+   "fire": "Einzelfeuer, Feuerstöße",
+   "position": "liegend freihändig, kniend aufgestützt, stehend freihändig, Hüftanschlag",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schießen nach körperlicher Belastung",
+   "condition": "je Teilübung 1 Scheibe getroffen",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "10.3",
+     "page": "116",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MP-W-1",
+   "weapon": "MP",
+   "kind": "wach",
+   "distance": "70 m",
+   "shots": "3",
+   "fire": "Einzelfeuer",
+   "position": "kniend aufgelegt",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Gebrauch der Schusswaffe im Wachdienst",
+   "condition": "keine",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "215",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "9.3",
+     "page": "111",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-1",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "20 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "stehend beid- oder einhändig",
+   "targets": [
+    {
+     "nr": "2",
+     "type": "bw-nr2"
+    }
+   ],
+   "purpose": "Überprüfen der Schießtechnik",
+   "condition": "25 Ringe",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-2",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "20 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "stehend beidhändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Schießen mit Zielwechsel",
+   "condition": "alle Scheiben getroffen",
+   "wue": [
+    "bronze",
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-3",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "liegend, kniend oder stehend freihändig",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Schießen mit Zeitbegrenzung, Zielwechsel",
+   "condition": "je Teilübung 1 Treffer",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-4",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "kniend oder stehend beid- oder einhändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Schießen auf ein sich quer bewegendes Ziel",
+   "condition": "2 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-5",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "20, 10 m",
+   "shots": "8",
+   "fire": "Einzelfeuer",
+   "position": "stehend beid- oder einhändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Deutschuss auf kurze Entfernung",
+   "condition": "je Teilübung beide Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-6",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "20 m",
+   "shots": "6",
+   "fire": "Einzelfeuer",
+   "position": "stehend hinter Mauerrestattrappe",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Schießen bei Nacht mit Gefechtsfeldbeleuchtung",
+   "condition": "2 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-S-7",
+   "weapon": "P",
+   "kind": "schul",
+   "distance": "15 bis 10,5 m",
+   "shots": "12",
+   "fire": "Einzelfeuer",
+   "position": "stehend, kniend oder liegend beid- oder einhändig",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Nahbereichsschießen",
+   "condition": "alle Ziele getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "11.3",
+     "page": "133",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "P-W-1",
+   "weapon": "P",
+   "kind": "wach",
+   "distance": "15 m",
+   "shots": "3",
+   "fire": "Einzelfeuer",
+   "position": "stehend freihändig",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Gebrauch der Waffe im Wachdienst",
+   "condition": "keine",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "216",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "9.4",
+     "page": "113",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-1",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "5",
+   "fire": "Einzelfeuer",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "4",
+     "type": "bw-nr4"
+    }
+   ],
+   "purpose": "Überprüfen und Verbessern der Schießtechnik",
+   "condition": "4 Treffer in einem 10-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-2",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "4",
+   "fire": "Feuerstoß",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "4",
+     "type": "bw-nr4"
+    }
+   ],
+   "purpose": "Zusammenhalten eines Feuerstoßes",
+   "condition": "2 Treffer im 18-cm-Kreis, davon 1 Treffer im 7-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-3",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "15",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "5",
+     "type": null
+    }
+   ],
+   "purpose": "Schießen auf mehrere Ziele",
+   "condition": "8 Treffer in den drei 18-cm-Kreisen, davon je 1 Treffer in zwei 7-cm-Kreisen",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-4",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "15",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "5",
+     "type": null
+    }
+   ],
+   "purpose": "Schießen auf mehrere Ziele bei Zeitbegrenzung",
+   "condition": "8 Treffer in den drei 18-cm-Kreisen, davon je 1 Treffer in zwei 7-cm-Kreisen",
+   "wue": [
+    "silver-gold"
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-5",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "25 bis 15 m",
+   "shots": "15",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "3",
+     "type": "bw-nr3"
+    },
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Zielauffassen und Schießen bei Nacht ohne Gefechtsfeldbeleuchtung mit Zielwechsel",
+   "condition": "beide Ziele getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MG-S-6",
+   "weapon": "MG",
+   "kind": "schul",
+   "distance": "100 m",
+   "shots": "30",
+   "fire": "Feuerstöße",
+   "position": "stehend oder liegend",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Schießen auf größere Entfernung mit Zielwechsel",
+   "condition": "alle Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "217",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "12.3",
+     "page": "150",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-1",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "20",
+   "fire": "Feuerstoß",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "4",
+     "type": "bw-nr4"
+    }
+   ],
+   "purpose": "Bekämpfung eines Einzelziels mit einem langen Feuerstoß",
+   "condition": "20 Treffer im 18-cm-Kreis, davon je 5 im 7-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-2",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "50",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "4",
+     "type": "bw-nr4"
+    }
+   ],
+   "purpose": "Schießen von Breiten- und Tiefenfeuer",
+   "condition": "Zielbreite: alle 18-cm-Kreise getroffen; Zielhöhe: 10 Treffer im 18-cm-Kreis, davon 2 im 7-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-3",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "25 m",
+   "shots": "20",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "5",
+     "type": null
+    }
+   ],
+   "purpose": "schneller Zielwechsel",
+   "condition": "je 4 Treffer in den drei 18-cm-Kreisen, davon 1 Treffer in jedem 7-cm-Kreis",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-4",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "300 m",
+   "shots": "100",
+   "fire": "Feuerstöße",
+   "position": "liegend",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Bekämpfung einer Zielgruppe mit Breitenfeuer unter Verwendung von Nachtsehgeräten",
+   "condition": "jede Scheibe getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-5",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "600 m",
+   "shots": "100",
+   "fire": "Feuerstöße",
+   "position": "beliebig, möglichst stehend im Kampfstand",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Bekämpfung sich seitwärts bewegender Ziele, zugleich im Vorbeischießen und Schießen durch Lücken",
+   "condition": "4 Feuerstöße im Ziel",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-6",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "1 000 bis 1 100 m",
+   "shots": "100",
+   "fire": "Feuerstöße",
+   "position": "beliebig, möglichst stehend im Kampfstand",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Bekämpfung eines Flächenziels, zugleich im Überschießen",
+   "condition": "3 Geschossgarben in verschiedenen Zielgruppen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-7",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "200 und 300 m",
+   "shots": "100",
+   "fire": "Feuerstöße",
+   "position": "beliebig, möglichst stehend im Kampfstand",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    }
+   ],
+   "purpose": "Schießen bei Nacht mit festgelegter Waffe",
+   "condition": "je Zielgruppe 3 Scheiben getroffen, 8 Treffer",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGLaf-S-8",
+   "weapon": "MGLaf",
+   "kind": "schul",
+   "distance": "600 bis 400 m",
+   "shots": "100",
+   "fire": "Feuerstöße",
+   "position": "beliebig, möglichst stehend im Kampfstand",
+   "targets": [
+    {
+     "nr": "7",
+     "type": "bw-nr7"
+    },
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    },
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    }
+   ],
+   "purpose": "Bekämpfung mehrerer Zielgruppen unter Verwendung von Nachtsehgeräten",
+   "condition": "1 Feuerstoß im Ziel",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "218",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.3",
+     "page": "163",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGPz-S-1",
+   "weapon": "MGPz",
+   "kind": "schul",
+   "distance": "307 m",
+   "shots": "20",
+   "fire": "Feuerstöße",
+   "position": "stehend oder sitzend",
+   "targets": [
+    {
+     "nr": "8",
+     "type": "bw-nr8"
+    }
+   ],
+   "purpose": "Schießen von Feuerstößen",
+   "condition": "4 Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "219",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.5",
+     "page": "171",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  },
+  {
+   "code": "MGPz-S-2",
+   "weapon": "MGPz",
+   "kind": "schul",
+   "distance": "307 m",
+   "shots": "20",
+   "fire": "Feuerstöße",
+   "position": "stehend oder sitzend",
+   "targets": [
+    {
+     "nr": "9",
+     "type": "bw-nr9"
+    },
+    {
+     "nr": "10",
+     "type": "bw-nr10"
+    }
+   ],
+   "purpose": "Schießen von Feuerstößen mit Zeitbegrenzung",
+   "condition": "2 Scheiben getroffen",
+   "refs": [
+    {
+     "sec": "Anlage 17.4",
+     "page": "219",
+     "what": "Zusammenstellung der Schießübungen"
+    },
+    {
+     "sec": "13.5",
+     "page": "171",
+     "what": "Ablauf und Bedingungen"
+    }
+   ]
+  }
+ ],
+ "schuetzenschnur": {
+  "old": {
+   "title": "Schützenschnur nach A2-222/0-0-4750 (Anlage 17.6)",
+   "text": [
+    "Bronze, Silber, Gold (Gold wiederholbar, Plakette mit 5, 10, 15, 20, 25). Für Mannschaften und Unteroffiziere; Reservistendienst Leistende unter den gleichen Bedingungen, erfüllte Wertungsübungen sind innerhalb eines Jahres anrechenbar.",
+    "Bronze, Waffengruppe 1: G3 G-S-3 a · G36 G36-S-9 · MP MP-S-3 · Pistole P-S-2.",
+    "Silber/Gold, Waffengruppe 1: G3 G-S-3 a, b, c · G36 G36-S-9 · MP MP-S-3, MP-S-5, MP-S-7 · Pistole P-S-2, P-S-3. Waffengruppe 2: MG auf Zweibein MG-S-3, MG-S-4 · Panzerfaust 3 Pzf 3-S-3, Pzf 3-S-4.",
+    "Nach neuem Schießausbildungskonzept (nSAK, A2-222/0-0-1210) ausgebildetes Personal schießt stattdessen G-ES-5, G-ES-6, MP-GL-3, MP-ES-3, MP-ES-4, P-ES-4, P-ES-5, P-ES-6, MG-GL-2, MG-ES-1 (Bedingungen nicht in dieser Quelle)."
+   ],
+   "refs": [
+    {
+     "sec": "Anlage 17.6",
+     "page": "221–224",
+     "what": "Die Schützenschnur"
+    }
+   ]
+  },
+  "current": {
+   "title": "Schützenschnur heute (bundeswehr.de)",
+   "url": "https://www.bundeswehr.de/de/selbstverstaendnis/uniformen-bundeswehr/schuetzenschnur",
+   "text": [
+    "Wertungsübungen nach dem neuen Schießausbildungskonzept: Pistole P-ES-6 und Gewehr G-ES-7, beide Waffen sind nötig; die Stufe richtet sich nach dem schwächeren Ergebnis (Gold nur, wenn beide Übungen in Gold erfüllt sind).",
+    "P-ES-6: Gold 9, Silber 8, Bronze 7 Treffer in den vorgegebenen Trefferzonen.",
+    "G-ES-7: die Seite nennt Treffer je Stufe; Entfernung, Schusszahl und Zeit nennt sie nicht. Die Regelung A2-222/0-0-4751 (nSAK) ist nicht öffentlich.",
+    "Neue Standardwaffen ab 2025: G95 und P13 (statt G36 und P8)."
+   ],
+   "checked": "2026-12-21"
+  }
+ },
+ "notes": [
+  "Diese Zentralrichtlinie (Stand Juni 2015) ist öffentlich (Einstufung offen) und z. B. beim Reservistenverband abrufbar; der Ausdruck unterliegt nicht dem Änderungsdienst. Neuere Fassungen und das neue Schießausbildungskonzept (nSAK, Übungen „-ES-“/„-GL-“) sind nicht öffentlich und deshalb nicht enthalten.",
+  "Kurzfassung der Tabellen in Anlage 17.4; Ablauf im Einzelnen in den Kapiteln 7 bis 13. Es entscheidet die gültige Vorschrift und der Leitende."
+ ]
+}

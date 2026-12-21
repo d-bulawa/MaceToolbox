@@ -5,7 +5,7 @@ import { h, icon, btn, clear, select, seg } from "./dom.js";
 import { targetSvg, viewHalf } from "./target-svg.js";
 import { openEditor } from "./target-editor.js";
 import { gunName } from "./guns.js";
-import { loadTypes } from "../data/target-types.js";
+import { loadTypes, loadRefTypes } from "../data/target-types.js";
 import { libraryPage, typePage } from "./target-library.js";
 import { scoreAll, scoreHit, groupStats, seriesSums, heatGrid, outerRadius } from "../model/target.js";
 import { todayIso, addDays } from "../model/dates.js";
@@ -16,7 +16,7 @@ let overlay = { typeId: "", gunId: "", period: "12m" };       // kept while the 
 
 export function mountTargets(app, root) {
   const { store } = app;
-  let types = null, failed = false, editor = null;
+  let types = null, refs = null, failed = false, editor = null;
   const draw = () => {
     if (editor) return;
     if (!types) { clear(root, failed ? h("div", { class: "gn-empty" }, icon("warn", { cls: "gn-emptyico" }), h("b", {}, t("Target types could not be loaded"))) : h("div", { class: "gn-empty" }, h("span", { class: "gn-spinner", "aria-hidden": "true" }), t("Loading…"))); return; }
@@ -29,17 +29,19 @@ export function mountTargets(app, root) {
       editor = openEditor(app, root, types, { target: id ? s.book.targets[id] : null, sessionId, onDone: (savedId) => { editor = null; app.open("targets", savedId || null); draw(); } });
       return;
     }
-    if (v === "library") { clear(root, libraryWrap(app, types, draw)); return; }
+    const all = refs ? new Map([...types, ...refs]) : types;          // library: evaluable types + reference faces
+    if (v === "library") { clear(root, libraryWrap(app, all, draw)); return; }
     if (typeof v === "string" && v.startsWith("type:")) {
-      const type = types.get(v.slice(5));
-      if (!type) { app.open("targets", "library"); return; }
-      clear(root, typePage(app, types, type));
+      const type = all.get(v.slice(5));
+      if (!type) { if (refs) app.open("targets", "library"); return; }
+      clear(root, typePage(app, all, type));
       return;
     }
     const tg = v && s.book.targets[v];
     clear(root, tg ? detail(app, types, tg) : list(app, types, draw));
   };
   loadTypes().then((m) => { types = m; draw(); }, () => { failed = true; draw(); });
+  loadRefTypes().then((m) => { refs = m; draw(); }, () => { refs = new Map(); draw(); });
   draw();
   const unsub = store.subscribe((changed) => {
     if (changed.has("view") && editor && !String(store.get().view.targets || "").match(/^(new|edit:)/)) { editor.destroy(); editor = null; }
