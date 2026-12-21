@@ -1,5 +1,6 @@
 // German UI text: exact English string → German. Keys must match the t()/tn() calls character for character.
 export const DE = {
+  "Clear Search": "Suche leeren",
   "API Key": "API-Schlüssel",
   "API key from Komga › Account": "API-Schlüssel aus Komga › Konto",
   "Abandoned": "Abgebrochen",
@@ -11,7 +12,6 @@ export const DE = {
   "Ascending": "Aufsteigend",
   "Auto": "Auto",
   "Auto puts series with EPUB or PDF books under Ebooks and the rest under Comics.": "Auto ordnet Serien mit EPUB- oder PDF-Büchern unter Ebooks ein, alle anderen unter Comics.",
-  "Back to Dashboard": "Zurück zum Dashboard",
   "Back to Last Page": "Zurück zur letzten Seite",
   "Back to Series": "Zurück zur Serie",
   "Books": "Bücher",
@@ -35,7 +35,6 @@ export const DE = {
   "Copy": "Kopieren",
   "Cover Alone": "Cover einzeln",
   "Dark": "Dunkel",
-  "Dark Mode": "Dunkelmodus",
   "Demo: the address is an example.": "Demo: Die Adresse ist ein Beispiel.",
   "Descending": "Absteigend",
   "Direction": "Leserichtung",

@@ -70,8 +70,9 @@ css = (R/'config/custom.css').read_text() + '''
   box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 '''
 js = (R/'config/custom.js').read_text()
-js, n = re.subn(r'greetingName: "[^"]*"', 'greetingName: "Guest"', js)
-assert n == 1, 'greetingName nicht gefunden'   # kein echter Name auf der öffentlichen Seite
+# Demo-Person "Dennis" mit Beispiel-Avatar (von Dennis fuer die oeffentliche Demo freigegeben)
+js, n = re.subn(r'greetingName: "[^"]*"', 'greetingName: "Dennis"', js)
+assert n == 1, 'greetingName nicht gefunden'
 # in der Demo ist Guns sichtbar (im echten Dashboard standardmäßig ausgeblendet)
 js, n = re.subn(r'defaultHidden: \[[^\]]*\]', 'defaultHidden: []', js)
 assert n == 1, 'defaultHidden nicht gefunden'
@@ -124,7 +125,7 @@ boot = '''
         try { localStorage.setItem('theme-mode', d ? 'dark' : 'light'); } catch (e) {}
       });
     });
-    window.NP_IMAGE_BASE = 'images/tiles/'; window.NP_LOGO = 'images/logo.png'; window.NP_VOCAB = 'images/vocab/words.json';
+    window.NP_IMAGE_BASE = 'images/tiles/'; window.NP_LOGO = 'images/logo.png'; window.NP_VOCAB = 'images/vocab/words.json'; window.NP_DEMO = true; window.NP_AVATAR = 'images/avatar-demo.webp';
   })();
 '''
 page = f'''<!doctype html>

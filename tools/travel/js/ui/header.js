@@ -4,6 +4,7 @@
 import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
+import { headerSearch } from "../../../shared/search.js";
 import { openProfile } from "./profile.js";
 import { t, tn, ago } from "../i18n.js";
 
@@ -21,6 +22,10 @@ export function mountHeader(app, root) {
   const subtitle = h("div", { class: "m-subtitle tv-subtitle" });
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "tv-logofallback m-grad", "aria-hidden": "true" })));
+  // header search (shared): hidden until a view binds it (Trips)
+  const search = headerSearch({ label: t("Search Places") });
+  search.hidden = true;
+  app.search = search;
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Connections"), title: t("Profile: Settings and Connections"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
   paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
   const add = h("button", { type: "button", class: "m-btn tv-addbtn", onclick: () => app.editVisit(null) }, icon("plus", { cls: "" }), h("span", {}, t("Add Visit")));
@@ -31,7 +36,7 @@ export function mountHeader(app, root) {
       launcherLogo(logo, { current: "Travel", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "tv-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Travel"), subtitle)),
     h("div", { class: "m-center tv-center" }, tabs.el),
-    h("div", { class: "m-actions" }, add, avatar));
+    h("div", { class: "m-actions" }, add, search.el, avatar));
 
   function render() {
     const s = app.repo.state;

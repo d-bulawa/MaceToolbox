@@ -108,6 +108,7 @@ async function start() {
     const r = app.route;
     if (view && viewId === r.module && view.route) { view.route(r.rest); return; }
     view?.destroy?.();
+    app.search?.bind(null);   // a page with a search binds the header search again
     clear(main);
     viewId = r.module;
     main.dataset.module = r.module;

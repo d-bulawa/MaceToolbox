@@ -20,4 +20,5 @@
 //        at once (stored per device, a search opens all); sheets keep their button footer visible while only the
 //        content scrolls (also fixes the knowledge Edit sheet, which did not open).
 // 0.3.3  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
-export const VERSION = "0.3.3";
+// 0.4.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.4.0";

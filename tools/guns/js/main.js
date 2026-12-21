@@ -153,6 +153,7 @@ async function start() {
       shown = key;
       tabView?.destroy?.();
       clear(main);
+      app.search?.bind(null);   // a page with a search binds the header search again
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
       if (s.status === "ready") {
         const nav = subNav(app, s.tab);

@@ -24,14 +24,13 @@ export function libraryPage(app, types, redraw) {
   const all = sortTypes([...types.values()]);
   const rows = filterTypes(all, filter);
   const set = (k) => (v) => { filter[k] = v; redraw(); };
-  const search = h("input", { class: "m-input gn-dsearch gn-lsearch", type: "search", value: filter.q, placeholder: t("Search name, code or distance"), "aria-label": t("Search Targets"), autocomplete: "off" });
-  search.addEventListener("input", () => { filter.q = search.value; const pos = search.selectionStart; redraw(); const s2 = document.querySelector(".gn-lsearch"); s2?.focus(); s2?.setSelectionRange(pos, pos); });
+  // the search sits in the header (shared headerSearch); this page binds it to its filter
+  app.search?.bind({ label: t("Search Targets"), placeholder: t("Search name, code or distance"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
   const dists = DISTS.filter(([k]) => all.some((x) => distanceKey(x) === k));
   return h("div", { class: "gn-lib" },
     h("div", { class: "gn-filters" },
       h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Rulebook")), select([["", t("All Rulebooks")], ...FAMILIES.filter(([k]) => all.some((x) => family(x) === k)).map(([k, l]) => [k, t(l)])], filter.fam, set("fam"), t("Rulebook"))),
-      h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Distance")), select([["", t("Any Distance")], ...dists.map(([k, l]) => [k, k === "other" ? t(l) : l])], filter.dist, set("dist"), t("Distance"))),
-      search),
+      h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Distance")), select([["", t("Any Distance")], ...dists.map(([k, l]) => [k, k === "other" ? t(l) : l])], filter.dist, set("dist"), t("Distance")))),
     h("p", { class: "gn-meta" }, t("{n} of {m} target types", { n: rows.length, m: all.length })),
     rows.length ? h("div", { class: "gn-libgrid" }, rows.map((x) => typeCard(app, x)))
       : h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("Nothing found")), h("p", {}, t("Try another search or filter."))),

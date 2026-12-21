@@ -173,6 +173,7 @@ async function start() {
       if (v === "map" && app.mapView) { app.mapView.update(); renderPanel(app, viewEl.querySelector(".tv-panel")); drawSummary(); }
       else if (v === "trips") renderTrips(app, viewEl);
       else if (v === "stats") renderStats(app, viewEl);
+      if (v !== "trips") app.search?.bind(null);
       headerRef?.render();
     });
   }
@@ -204,6 +205,7 @@ async function start() {
 
   function renderView() {
     const v = state.get().view;
+    if (v !== "trips") app.search?.bind(null);   // only Trips has a search
     clear(toolbarEl, toolbar(app, { level: v === "map" }));
     app.mapView?.destroy(); app.mapView = null; summaryEl = null;
     viewEl.dataset.view = v;

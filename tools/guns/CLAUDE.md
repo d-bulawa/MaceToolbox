@@ -74,3 +74,7 @@ Filters: period (12 months, this year, all), gun, discipline (kept while the pag
 
 ## Browser Back
 `backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/<section>` or `#/<section>/<view>` (= `view[section]`: detail id, `type:<id>` in `library`, `new`, `new:<sessionId>`, `edit:<id>` in `targets`; e.g. `#/home`, `#/sessions/<id>`, `#/accessories/<id>`), set in `main.js`; `?tab=` still works as start tab.
+
+## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
+
+Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search, hidden until a page binds it (`app.search.bind`): Targets, Disciplines, Drills, Bundeswehr. `main.js` unbinds it on every tab change. A preview across all catalogs (current one first) is still open.

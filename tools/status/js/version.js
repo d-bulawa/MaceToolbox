@@ -1,4 +1,5 @@
 // Version of Mace Status (shown in the profile popover). Pre-launch 0.MINOR.PATCH:
 // MINOR for a round of new features, PATCH for fixes. Keep ?v= in index.html in step.
 // 0.2.3  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
-export const VERSION = "0.2.3";
+// 0.3.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.3.0";

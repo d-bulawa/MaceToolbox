@@ -166,6 +166,7 @@ async function start() {
       shown = key;
       tabView?.destroy?.();
       clear(main);
+      app.search?.bind(null);   // a tab with a search binds the header search again
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
       tabView = s.status === "ready" ? MOUNTS[s.tab](app, main) : mountStatus(app, main);
     };

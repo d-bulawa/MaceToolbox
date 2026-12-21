@@ -37,4 +37,5 @@
 // 0.7.3  German: "Share" button and dialog say "Teilen"/"teilen" (was "Anteil"/"freigeben"); the
 //        category table column keeps "Anteil" via its own key "Share %".
 // 0.7.4  Browser Back walks back through the tabs (#/<tab>) and closes open sheets and dialogs first (shared/history.js).
-export const VERSION = "0.7.4";
+// 0.8.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.8.0";

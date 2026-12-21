@@ -106,3 +106,7 @@ The npm build ships no minified files any more: they were minified with esbuild 
 
 ## Browser Back
 `backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/` plan, `#/list`, `#/edit` (`main.js`, synced in `mount()`); Back from the editor = its Done button.
+
+## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
+
+Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before.

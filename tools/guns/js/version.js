@@ -70,4 +70,5 @@
 //        look like the Home focus switch and sit centred in the title row, add buttons on its right.
 // 0.9.2  Graph zoom: one continuous glide (ease in and out, zoom on a log scale, target followed live) instead
 //        of two glides that restarted each other.
-export const VERSION = "0.9.2";
+// 0.10.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.10.0";

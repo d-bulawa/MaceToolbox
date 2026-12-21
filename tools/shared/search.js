@@ -208,8 +208,10 @@ export function headerSearch(opts = {}) {
       this.setLabel(page.label || cfg.label);
       input.placeholder = page.placeholder || page.label || cfg.label;
       root.hidden = false;
-      last = (page.value || "").trim();
-      input.value = page.value || ""; clearBtn.hidden = !input.value;
+      if (document.activeElement !== input) last = (page.value || "").trim();
+      // while typing the input is ahead of the page's filter: never overwrite it then
+      if (document.activeElement !== input && input.value !== (page.value || "")) input.value = page.value || "";
+      clearBtn.hidden = !input.value;
       root.toggleAttribute("data-filled", !!input.value && !isOpen);
     },
     setLabel(text) { btn.setAttribute("aria-label", text); btn.title = text; input.setAttribute("aria-label", text); pop.setAttribute("aria-label", text); },
