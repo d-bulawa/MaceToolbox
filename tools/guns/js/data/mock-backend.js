@@ -41,6 +41,6 @@ export class MockBackend {
     this.photos.set(hash, URL.createObjectURL(blob));
     return hash;
   }
-  async photoUrl(id) { return this.photos.get(id) || null; }
+  async photoUrl(id) { return this.photos.get(id) || (String(id).startsWith("sample:") ? `./sample-img/${id.slice(7)}.webp` : null); }
   async listBackups() { return []; }
 }

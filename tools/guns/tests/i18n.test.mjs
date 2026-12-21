@@ -24,6 +24,10 @@ const EXTRA = [
   "Standards and Tests", "Dry Fire", "From Ready", "From the Holster", "From the Bench",                                                     // drill start positions
   "Rings with Tenths", "Scoring Zones", "Hit or Miss", "Other",                                                                              // target library: scoring, distance
   "BDS", "ISSF", "IPSC", "USPSA", "IDPA", "Bundeswehr", "Service",                                                          // target library: scoring, FAMILIES
+  "Home", "Log", "Armory", "Library", "Overview", "Evaluated Targets", "Accessories",                                                      // header GROUPS, SECTION_LABELS
+  "Hearing Protection", "Eye Protection", "Maintenance", "Cleaning", "Competition", "Purchase", "Ammunition",                              // ACC_KINDS, SERVICE_KINDS, LOG_TYPES, graph TYPE_LABEL
+  "{n} accessory", "{n} accessories", "{n} ammunition type", "{n} ammunition types",
+  "Session", "Training or competition", "Cleaning of a gun", "Service, parts replaced", "Ammunition Purchase", "Rounds bought",                // Log: add menu                                                                                   // home page counts (tn with variables)
   "Preliminary", "Training", "Guard Duty", "Bronze", "Silver/Gold",                                                                         // Bundeswehr exercise kinds, Schützenschnur levels
 ];
 

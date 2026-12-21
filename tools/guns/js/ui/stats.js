@@ -87,7 +87,7 @@ function filtersDisc(discs) {
 
 function bestsCard(app, sessions) {
   const list = bests(sessions);
-  const open = (id) => { app.open("sessions", id); app.setTab("sessions"); };
+  const open = (id) => { app.go("sessions", id); };
   const link = (b, text) => b ? h("button", { type: "button", class: "gn-link", onclick: () => open(b.sessionId), title: F.date(b.date) }, text) : "–";
   return h("section", { class: "gn-card gn-pane gn-stat" }, h("h3", { class: "m-section-title" }, t("Best Values")),
     list.length ? h("div", { class: "gn-tablebox" }, table([[t("Discipline")], [t("Best Result"), 1], [t("Best Series"), 1], [t("Best Average"), 1]],
@@ -132,7 +132,7 @@ export function maintenanceCard(app) {
   return h("section", { class: "gn-card gn-pane gn-stat" }, h("h3", { class: "m-section-title" }, t("Maintenance")),
     guns.length ? h("ul", { class: "gn-list" }, guns.map((g) => {
       const m = maintenance(app.book, g.id);
-      return h("li", { class: "gn-li" }, h("button", { type: "button", class: "gn-lirow gn-mrow", onclick: () => { app.open("guns", g.id); app.setTab("guns"); } },
+      return h("li", { class: "gn-li" }, h("button", { type: "button", class: "gn-lirow gn-mrow", onclick: () => { app.go("guns", g.id); } },
         h("span", { class: "gn-litext" }, h("b", {}, gunName(g)),
           m.interval ? meter(m) : h("span", { class: "gn-meta" }, t("No service interval set"))),
         m.due ? h("span", { class: "m-tag gn-due" }, t("Service Due")) : m.soon ? h("span", { class: "m-tag", "data-accent": "" }, t("Service Soon")) : null));

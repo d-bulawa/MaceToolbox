@@ -12,13 +12,15 @@ import { h, clear } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet } from "./ui/sheet.js";
 import { snack } from "./ui/snack.js";
-import { mountHeader, TABS } from "./ui/header.js";
+import { mountHeader, SECTIONS, subNav } from "./ui/header.js";
 import { mountStatus } from "./ui/status.js";
 import { mountGuns } from "./ui/guns.js";
 import { mountAmmo } from "./ui/ammo.js";
-import { mountSessions } from "./ui/sessions.js";
+import { mountLog } from "./ui/log.js";
+import { mountHome } from "./ui/home.js";
+import { mountAccessories } from "./ui/accessories.js";
 import { mountStats } from "./ui/stats.js";
-import { mountTargets } from "./ui/targets.js";
+import { mountTargets, mountLibrary } from "./ui/targets.js";
 import { mountDisciplines } from "./ui/disciplines.js";
 import { mountDrills } from "./ui/drills.js";
 import { backHistory } from "../../shared/history.js";
@@ -26,7 +28,7 @@ import { backHistory } from "../../shared/history.js";
 const params = new URLSearchParams(location.search);
 let MOCK = params.get("mock") === "1";     // also true with config.json { "demo": true } (Pages demo)
 const MOCK_STATE = params.get("state") || "";
-const SECTIONS = ["guns", "accessories", "ammo", "bookings", "sessions", "targets"];
+const BOOK_SECTIONS = ["guns", "accessories", "ammo", "bookings", "sessions", "targets"];
 
 async function loadConfig() {
   if (MOCK) return { dashboardUrl: "../../" };
@@ -34,7 +36,7 @@ async function loadConfig() {
 }
 /** Without a setting: over HTTPS (Tailscale Serve on the gateway) the gateway path, else the container port. */
 const defaultApi = () => (location.protocol === "https:" ? "/guns-api" : `http://${location.hostname}:8791`);
-const pick = (b) => Object.fromEntries(SECTIONS.map((k) => [k, b?.[k] || {}]));
+const pick = (b) => Object.fromEntries(BOOK_SECTIONS.map((k) => [k, b?.[k] || {}]));
 
 async function start() {
   initLang();
@@ -43,7 +45,7 @@ async function start() {
   const config = await loadConfig();
   if (config.demo === true) MOCK = true;
   const root = document.getElementById("app");
-  const startTab = TABS.some(([id]) => id === params.get("tab")) ? params.get("tab") : "sessions";
+  const startTab = SECTIONS.includes(params.get("tab")) ? params.get("tab") : "home";
   const store = createStore({ tab: startTab, view: {}, status: "loading", error: "", user: null, role: "read", book: null, version: "0" });
   let backend = MOCK ? new MockBackend({ state: MOCK_STATE, role: params.get("role") || "write" }) : null;
   let views = [];
@@ -52,7 +54,7 @@ async function start() {
     read: () => { const s = store.get(); return s.view[s.tab] ? `${s.tab}/${s.view[s.tab]}` : s.tab; },
     apply: (path) => {
       const [tab, ...rest] = path.split("/");
-      const id = TABS.some(([x]) => x === tab) ? tab : "sessions";
+      const id = SECTIONS.includes(tab) ? tab : "home";
       store.set({ tab: id, view: { ...store.get().view, [id]: rest.join("/") || null } });
     },
   });
@@ -67,6 +69,8 @@ async function start() {
     setTab(tab) { if (store.get().tab === tab) { app.open(tab, null); return; } closePopover({ restoreFocus: false }); store.set({ tab }); window.scrollTo(0, 0); },
     /** Show one entry of a section (detail view) or the list (id null). */
     open(section, id) { store.set({ view: { ...store.get().view, [section]: id } }); window.scrollTo(0, 0); },
+    /** Another section with one of its views (id null = its list). */
+    go(section, id = null) { closePopover({ restoreFocus: false }); store.set({ tab: section, view: { ...store.get().view, [section]: id } }); window.scrollTo(0, 0); },
     remount: () => mount(),
     toast,
 
@@ -125,7 +129,7 @@ async function start() {
     },
   };
 
-  const MOUNTS = { sessions: mountSessions, guns: mountGuns, ammo: mountAmmo, stats: mountStats, targets: mountTargets, disciplines: mountDisciplines, drills: mountDrills };
+  const MOUNTS = { home: mountHome, sessions: mountLog, guns: mountGuns, ammo: mountAmmo, accessories: mountAccessories, library: mountLibrary, disciplines: mountDisciplines, drills: mountDrills, stats: mountStats, targets: mountTargets };
 
   function mount() {
     closePopover({ restoreFocus: false });
@@ -147,7 +151,13 @@ async function start() {
       tabView?.destroy?.();
       clear(main);
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
-      tabView = s.status === "ready" ? MOUNTS[s.tab](app, main) : mountStatus(app, main);
+      if (s.status === "ready") {
+        const nav = subNav(app, s.tab);
+        const body = h("div", { class: "gn-section" });
+        if (nav) main.append(nav);
+        main.append(body);
+        tabView = MOUNTS[s.tab](app, body);
+      } else tabView = mountStatus(app, main);
     };
     views.push({ destroy: store.subscribe((changed) => { if (changed.has("tab") || changed.has("status")) show(); }) });
     views.push({ destroy: () => tabView?.destroy?.() });

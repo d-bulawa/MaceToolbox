@@ -58,4 +58,11 @@
 //        A2-222/0-0-4750 (Vor-, Schul-, Wachschießübungen, Wertungsübungen marked) and the Schützenschnur
 //        then and now. Drills: 47 more (70 in all).
 // 0.8.1  Browser Back walks back through the views (#/<tab>/<view>) and closes open sheets and dialogs first (shared/history.js).
-export const VERSION = "0.8.1";
+//
+// 0.9.0  New structure: Home (interactive node graph of guns, accessories, ammunition, fitting disciplines and
+//        drills, product photos as node thumbnails), Log (was Sessions: one compact list of training,
+//        competition, cleaning, maintenance and purchases with type markers and filters), Armory (Guns, Ammo,
+//        Accessories), Library (Targets, Disciplines, Drills), Statistics (Overview, Evaluated Targets).
+//        Accessories get their own section and photos (new kinds hearing and eye protection), ammunition gets
+//        photos, service entries a kind (cleaning does not reset the interval). Demo with product photos.
+export const VERSION = "0.9.0";

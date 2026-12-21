@@ -1,5 +1,5 @@
 // Round count per gun ("Laufleistung"): rounds fired before tracking (gun.roundsBefore) plus the shots of
-// every session with this gun. Maintenance: rounds since the last service entry against the interval of the gun.
+// every session with this gun. Maintenance: rounds since the last maintenance entry (not cleaning) against the interval of the gun.
 
 export function roundsOf(book, gunId, { until } = {}) {
   const g = book.guns?.[gunId];
@@ -9,9 +9,9 @@ export function roundsOf(book, gunId, { until } = {}) {
   return n;
 }
 
-/** Last service entry (highest round count, then newest date) or null. */
+/** Last maintenance entry (highest round count, then newest date) or null. Cleaning entries do not reset the interval. */
 export function lastService(gun) {
-  const list = [...(gun.services || [])].sort((a, b) => b.rounds - a.rounds || b.date.localeCompare(a.date));
+  const list = (gun.services || []).filter((v) => v.kind !== "cleaning").sort((a, b) => b.rounds - a.rounds || b.date.localeCompare(a.date));
   return list[0] || null;
 }
 

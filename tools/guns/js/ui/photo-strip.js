@@ -1,0 +1,57 @@
+// Photos of accessories and ammunition (guns keep their own photo block in ui/guns.js): a thumbnail for cards
+// and graph nodes, and a photo section with add, remove and "profile picture" (= first photo). Same rules as
+// gun photos: made small on the device (ui/photos.js), uploaded to guns-api, at most 8 per item.
+import { h, icon, iconButton } from "./dom.js";
+import { shrinkPhoto } from "./photos.js";
+import { t } from "../i18n.js";
+
+const cache = new Map();          // hash → object URL (or null)
+export async function photoUrl(app, hash) {
+  if (!hash) return null;
+  if (cache.has(hash)) return cache.get(hash);
+  const p = app.backend.photoUrl(hash).catch(() => null);
+  cache.set(hash, p);
+  const url = await p;
+  cache.set(hash, url);
+  return url;
+}
+
+/** Thumbnail span: the first photo, else the icon. */
+export function thumb(app, item, iconName, cls = "gn-cardthumb") {
+  const el = h("span", { class: cls, "aria-hidden": "true" }, icon(iconName, { cls: "gn-thumbico" }));
+  if (item.photos?.[0]) photoUrl(app, item.photos[0]).then((url) => { if (url) el.replaceChildren(h("img", { src: url, alt: "" })); });
+  return el;
+}
+
+/** Photo section for book[section][id] (accessories | ammo). */
+export function photoSection(app, section, item, name) {
+  const photos = item.photos || [];
+  const canAdd = app.writable && photos.length < 8;
+  const fileIn = canAdd ? h("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/heic", hidden: true, onchange: () => { const f = fileIn.files?.[0]; fileIn.value = ""; if (f) add(f); } }) : null;
+  const add = (file) => app.act(async () => {
+    app.toast(t("Preparing photo…"));
+    const blob = await shrinkPhoto(file);
+    const hash = await app.backend.uploadPhoto(blob);
+    await app.update((d) => { const x = d[section][item.id]; if (!x) return; x.photos = x.photos || []; if (!x.photos.includes(hash) && x.photos.length < 8) x.photos.push(hash); }, "Photo added");
+    app.toast(t("Photo added"));
+  });
+  const grid = h("div", { class: "gn-photos" });
+  photos.forEach((hash, i) => {
+    const cell = h("div", { class: "gn-photo" });
+    photoUrl(app, hash).then((url) => { if (url) cell.prepend(h("img", { src: url, alt: t("Photo of {name}", { name }) })); });
+    if (i === 0 && photos.length > 1) cell.append(h("span", { class: "m-tag gn-profiletag" }, icon("star", { cls: "" }), t("Profile Picture")));
+    if (app.writable && i > 0) cell.append(iconButton("star", t("Use as Profile Picture"), () => app.act(async () => {
+      await app.update((d) => { const p = d[section][item.id].photos; d[section][item.id].photos = [hash, ...p.filter((x) => x !== hash)]; }, "Profile picture changed");
+      app.toast(t("Profile picture changed"));
+    }), { cls: "gn-photostar" }));
+    if (app.writable) cell.append(iconButton("trash", t("Remove Photo"), () => app.act(async () => {
+      await app.update((d) => { d[section][item.id].photos = (d[section][item.id].photos || []).filter((x) => x !== hash); }, "Photo removed");
+      app.toast(t("Photo removed"));
+    }), { cls: "gn-photodel" }));
+    grid.append(cell);
+  });
+  if (canAdd) grid.append(h("button", { type: "button", class: "gn-photo gn-photoadd", onclick: () => fileIn.click() }, icon("camera", { cls: "" }), h("span", {}, t("Add Photo"))), fileIn);
+  return h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Photos")),
+    photos.length || app.writable ? grid : h("p", { class: "m-hint" }, t("No photos")),
+    app.writable ? h("p", { class: "m-hint" }, t("Photos are made small on this device and lose their location and camera data before upload.")) : null);
+}
