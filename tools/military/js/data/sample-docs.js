@@ -3,7 +3,7 @@
 // Each document: kit entry fields plus its pages of text.
 export const SAMPLE_DOCS = [
   {
-    id: "d_demo1", title: "Merkblatt Biwak (Beispiel)", kind: "md", name: "merkblatt-biwak.md", lang: "de", tags: ["biwak", "ausrüstung"],
+    id: "d_demo1", title: "Merkblatt Biwak (Beispiel)", kind: "md", name: "merkblatt-biwak.md", lang: "de", category: "Merkblätter", tags: ["biwak", "ausrüstung"],
     pages: [
       "Merkblatt Biwak (Beispiel). Dieses Merkblatt ist ein erfundenes Beispiel für die Demo. Vor dem Biwak die Ausrüstung nach der Checkliste packen und den Rucksack einmal probeweise tragen. Schwere Teile wie Wasser und Kocher gehören nah an den Rücken, leichte Teile wie Schlafsack und Wechselwäsche nach unten.",
       "Schlafplatz. Den Platz für das Biwak im Hellen aussuchen: eben, windgeschützt, nicht in einer Senke, in der sich kalte Luft und Wasser sammeln. Die Zeltbahn wird mit Heringen und Schnur gespannt; die offene Seite zeigt vom Wind weg. Die Mehrzweckunterlage isoliert gegen die Bodenkälte, der Schlafsack bleibt bis zum Schlafen im Packsack und damit trocken.",
@@ -12,7 +12,7 @@ export const SAMPLE_DOCS = [
     ],
   },
   {
-    id: "d_demo2", title: "Field Notes: Land Navigation (Sample)", kind: "md", name: "land-navigation-notes.md", lang: "en", tags: ["navigation"],
+    id: "d_demo2", title: "Field Notes: Land Navigation (Sample)", kind: "md", name: "land-navigation-notes.md", lang: "en", category: "Field Notes", tags: ["navigation"],
     pages: [
       "Field Notes: Land Navigation (Sample). These notes are an invented example for the demo. Before moving, orient the map to the ground: hold the compass flat on the map and turn both until the north arrow and the grid north line agree. Pick a handrail such as a road or a stream and a catching feature that tells you when you have gone too far.",
       "Pace count. Each soldier measures their own pace count over a known distance of 100 metres, once on a road and once in rough terrain. Carry a pace counter or tie knots in a cord. At night and on slopes the count rises, so check it against terrain features as often as possible.",
@@ -20,7 +20,7 @@ export const SAMPLE_DOCS = [
     ],
   },
   {
-    id: "d_demo3", title: "Erste Hilfe im Feld (Beispiel)", kind: "md", name: "erste-hilfe-feld.md", lang: "de", tags: ["sanität"],
+    id: "d_demo3", title: "Erste Hilfe im Feld (Beispiel)", kind: "md", name: "erste-hilfe-feld.md", lang: "de", category: "Merkblätter", tags: ["sanität"],
     pages: [
       "Erste Hilfe im Feld (Beispiel). Erfundene Kurznotizen für die Demo, kein Ersatz für eine Ausbildung. Zuerst die eigene Sicherheit, dann die Lage erfassen und Hilfe anfordern. Das Erste-Hilfe-Päckchen gehört immer an dieselbe Stelle der Ausrüstung, damit es auch ein Kamerad findet.",
       "Unterkühlung. Anzeichen sind Zittern, Müdigkeit und Verwirrtheit. Betroffene vor Wind und Nässe schützen, nasse Kleidung gegen trockene tauschen, in den Schlafsack legen und warme, gesüßte Getränke geben, solange sie bei Bewusstsein sind. Nicht abrupt bewegen.",

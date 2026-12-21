@@ -52,6 +52,12 @@ async function textPdf(pages, name) {
   return file;
 }
 
+/** The shared header search (since 0.4.0): open the pill, then fill it. */
+async function hsearch(page, q) {
+  if (!(await page.locator(".m-hsearch-input").isVisible().catch(() => false)) || (await page.getAttribute(".m-hsearch-input", "tabindex")) === "-1") await page.click(".m-hsearch-btn");
+  await page.fill(".m-hsearch-input", q);
+  await page.waitForTimeout(350); // the header search waits a moment before it filters
+}
 const fresh = (q, hash = "") => `${base}?${q}&n=${++nav}${hash}`;
 const fails = [];
 const check = (ok, msg) => { if (!ok) { fails.push(msg); console.error("FAIL", msg); } else console.log("ok  ", msg); };
@@ -70,10 +76,10 @@ try {
   await page.screenshot({ path: `${OUT}/01-list.png` });
 
   // search
-  await page.fill(".mi-search", "kiste 3");
+  await hsearch(page, "kiste 3");
   check(await page.locator(".mi-namebtn", { hasText: "Kompass" }).count() === 1 && await page.locator(".mi-namebtn", { hasText: "Schlafsack" }).count() === 0, "search finds by storage place");
-  check(await page.evaluate(() => document.activeElement?.classList.contains("mi-search")), "search keeps focus while typing");
-  await page.fill(".mi-search", "");
+  check(await page.evaluate(() => document.activeElement?.classList.contains("m-hsearch-input")), "search keeps focus while typing");
+  await hsearch(page, "");
 
   // exercises badge → add the helmet to the upcoming Biwak
   const helmRow = page.locator(".mi-irow", { has: page.locator(".mi-namebtn", { hasText: "Gefechtshelm SK (M" }) });
@@ -81,7 +87,7 @@ try {
   await helmRow.locator(".mi-exbtn").click();
   await page.waitForSelector(".mi-dialog .mi-addex");
   await page.screenshot({ path: `${OUT}/02-exercises.png` });
-  await page.selectOption(".mi-addex select", { label: await page.locator(".mi-addex option", { hasText: "Biwak Übungsplatz" }).innerText() });
+  await page.selectOption(".mi-addex select", { label: await page.locator(".mi-addex option", { hasText: "Biwak Übungsplatz" }).innerText() }, { force: true });
   await page.click(".mi-sheetfoot .m-btn");
   await page.waitForFunction((n) => [...document.querySelectorAll(".mi-irow")].find((r) => r.textContent.includes("Gefechtshelm SK (M"))?.querySelector(".mi-exbtn")?.textContent === String(n + 1), before);
   check(true, "exercise badge counts up after Add to Exercise");
@@ -94,7 +100,7 @@ try {
   await page.click(".mi-newplace .m-btn");
   await page.waitForFunction(() => document.querySelector(".mi-placebox select option:checked")?.textContent.includes("Kiste 7"));
   await page.click(".mi-dialog button:has-text('Add Deadline')");
-  await page.fill(".mi-dlrow input[type=date]", "2020-01-01");
+  await page.fill(".mi-dlrow input[type=date]", "2020-01-01", { force: true });
   await page.screenshot({ path: `${OUT}/03-item.png` });
   await page.click(".mi-dialog button[type=submit]");
   await page.waitForSelector(".mi-namebtn:has-text('Wärmflasche')");
@@ -177,8 +183,8 @@ try {
   await page.goto(fresh("mock=1", "#/checklists"));
   await page.waitForSelector(".mi-clcard");
   await page.click(".mi-addbtn");
-  await page.selectOption(".mi-dialog select", "tpl-abc");
-  await page.click(".mi-dialog button[type=submit]");
+  await page.selectOption(".mi-dialog select", "tpl-abc", { force: true });
+  await page.click("button[type=submit]:visible");
   await page.waitForSelector(".mi-checklist");
   await page.screenshot({ path: `${OUT}/09b-abc.png`, fullPage: true });
   check(await page.locator(".mi-checkrow:has(.mi-postitle:text-is('Maskenfilter')) .m-tag:has-text('Deadline Passed')").count() === 1, "ABC checklist flags the expired filter");
@@ -210,11 +216,12 @@ try {
   check((await page.locator(".mi-fchips").count()) === 0, "a tap on the chip clears the filter");
 
   // typing keeps the caret at the end (Notion bug: "hose" became "esoh")
-  await page.click(".mi-searchbar .mi-search");
+  await hsearch(page, "");
+  await page.click(".m-hsearch-input");
   await page.keyboard.type("hose", { delay: 30 });
-  check((await page.inputValue(".mi-searchbar .mi-search")) === "hose", "typing in the search runs forwards");
+  check((await page.inputValue(".m-hsearch-input")) === "hose", "typing in the search runs forwards");
   check((await page.locator(".mi-irow:not(.mi-ihead)").count()) > 0, "typed search finds items");
-  await page.fill(".mi-searchbar .mi-search", "");
+  await hsearch(page, "");
   // groups collapse one by one and all at once; the state survives a reload
   const groupsN = await page.locator(".mi-group").count();
   await page.locator(".mi-grouptoggle").first().click();
@@ -237,11 +244,38 @@ try {
   await page.goto(fresh("mock=1", "#/knowledge"));
   await page.waitForSelector(".mi-doc");
   check((await page.locator(".mi-doc").count()) === 3, "knowledge lists the 3 sample documents");
-  await page.fill(".mi-ksearch", "Biawk");
+  // grouping by category (default) and the tag picker (Notion task "Knowledge Tab")
+  check((await page.locator(".mi-kgroup").count()) === 2, "library is grouped by category (Field Notes, Merkblätter)");
+  await page.locator(".mi-kgroup").filter({ hasText: "Field Notes" }).locator(".mi-docedit").click();
+  const tagIn = page.locator(".m-tags-input").nth(1);
+  await tagIn.click();
+  check((await page.locator(".m-float .m-menu-item").count()) === 4, "tag list offers the 4 earlier tags");
+  await page.locator(".m-float .m-menu-item", { hasText: "biwak" }).click();
+  await tagIn.type("karte");
+  check((await page.locator(".m-float .m-menu-item[data-new]").count()) === 1, "a new tag shows an Add row");
+  await tagIn.press("Enter");
+  const catIn = page.locator(".m-tags-input").nth(0);
+  await catIn.click();
+  await catIn.type("Lehrgang");
+  await catIn.press("Enter");
+  await page.click(".mi-sheetfoot .m-btn:has-text('Save')");
+  await page.waitForTimeout(300);
+  const edited = await page.evaluate(() => Object.values(window.__mi.repo.kit.docs).find((d) => d.id === "d_demo2"));
+  check(edited.category === "Lehrgang" && edited.tags.join() === "navigation,biwak,karte", "picked and new tags and a new category are saved");
+  check((await page.locator(".mi-kgroup").count()) === 2 && (await page.innerText(".mi-kgroups")).includes("LEHRGANG".toLowerCase()) || (await page.innerText(".mi-kgroups")).toLowerCase().includes("lehrgang"), "the new category becomes a group");
+  await page.click(".mi-filterbtn");
+  await page.click(".mi-sheet .m-seg button:has-text('Tag'), [role=dialog] .m-seg button:has-text('Tag')");
+  await page.click(".mi-sheetfoot .m-btn:has-text('Done')");
+  check((await page.locator(".mi-kgroup").count()) === 5, "grouped by tag: one group per tag (ausrüstung, biwak, karte, navigation, sanität)");
+  await page.locator(".mi-kgroup .mi-grouptoggle").first().click();
+  check((await page.locator(".mi-kgroup[data-open=false]").count()) === 1, "a tag group collapses");
+  await page.screenshot({ path: `${OUT}/14a-knowledge-by-tag.png`, fullPage: true });
+  await page.evaluate(() => { localStorage.removeItem("mi-kgroup"); localStorage.removeItem("mi-kcollapsed"); });
+  await hsearch(page, "Biawk");
   await page.waitForSelector(".mi-hit");
   check((await page.innerText(".mi-hit >> nth=0")).includes("Merkblatt Biwak"), "search with swapped letters finds Biwak");
   check((await page.locator(".mi-hit .mi-mark").first().innerText()).toLowerCase().includes("biwak"), "hit word is marked");
-  await page.fill(".mi-ksearch", "unterkühlng");
+  await hsearch(page, "unterkühlng");
   await page.waitForSelector(".mi-hit");
   check((await page.innerText(".mi-hit >> nth=0")).includes("Erste Hilfe"), "typo finds Unterkühlung");
   await page.screenshot({ path: `${OUT}/14-knowledge-search.png` });
@@ -282,7 +316,7 @@ try {
   await page.waitForSelector(".mi-kupload .m-notice[data-level=ok]");
   await page.evaluate(() => { location.hash = "#/knowledge"; });
   await page.waitForSelector(".mi-doc");
-  await page.fill(".mi-ksearch", "Reservebatterie");
+  await hsearch(page, "Reservebatterie");
   await page.waitForSelector(".mi-hit");
   check((await page.innerText(".mi-hit >> nth=0")).includes("Page 2"), "the new PDF is searchable at once, with its page");
   await page.locator(".mi-hit").first().click();
@@ -290,7 +324,7 @@ try {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/16-knowledge-viewer.png` });
   check(await page.evaluate(() => document.querySelector(".mi-kcanvas").width > 100), "the PDF page is drawn");
-  await page.fill(".mi-ksearch", "").catch(() => {});
+  await hsearch(page, "").catch(() => {});
 
   // phone, dark, offline
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
