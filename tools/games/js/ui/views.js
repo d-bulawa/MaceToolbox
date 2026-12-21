@@ -5,7 +5,7 @@ import { h, clear, icon } from "./dom.js";
 import { openPopover, menuKeys } from "./popover.js";
 import {
   FILTER_GROUPS, visibleGames, genreCounts, presentPlatforms, coverUrl, platformsOf, platformKind, platformLabel,
-  hoursParts, playtimeShort, isFavorite, groupFree, genresOf, releaseKey,
+  hoursParts, playtimeShort, isFavorite, groupFree, genresOf, releaseKey, wishlistOf, daysUntil,
 } from "../model/library.js";
 import { t, tg, num, locale, getLang } from "../i18n.js";
 
@@ -186,18 +186,73 @@ export function gamesView(app, host) {
 export function freeView(app, host) {
   const f = app.store.get().free;
   const groups = groupFree(f?.items || [], f?.new_items || []);
+  const wish = wishlistOf(f);
   const notices = (f?.errors || []).map((e) => h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } },
     h("span", { text: t("One source could not be read: {msg}", { msg: String(e.title || "").replace(/^get_(\w+) failed: /, "") }) })));
-  if (!groups.length) {
+  if (wish.error) notices.push(h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } },
+    h("span", { text: t("The Steam wishlist could not be read: {msg}", { msg: wish.error }) })));
+  const wishSections = [
+    wish.sales.length ? freeSection(t("Wishlist Sales"), t("Games from your Steam wishlist that are on sale right now."), wish.sales.map(saleItem)) : null,
+    wish.releases.length ? freeSection(t("Wishlist Releases"), t("Games from your Steam wishlist that come out soon."), wish.releases.map(releaseItem)) : null,
+  ].filter(Boolean);
+  if (!groups.length && !wishSections.length) {
     return clear(host, ...notices, emptyState("gift", t("No Free Games Right Now"), t("PS Plus, Epic, Steam and Amazon Luna are checked every few hours.")));
   }
-  return clear(host, ...notices, h("div", { class: "gm-free" }, groups.map(([store, items]) => h("section", { class: "gm-freegroup" },
-    h("h2", { class: "m-heading gm-freehead", text: store }),
-    h("div", { class: "gm-freelist" }, items.map((it) => h("article", { class: "gm-freeitem", dataset: it.isNew ? { new: "" } : {} },
-      h("div", { class: "gm-freetext" },
-        h("div", { class: "gm-freetitle" }, h("b", { text: it.title }), it.isNew ? h("span", { class: "gm-newpill", text: t("New") }) : null),
-        h("div", { class: "gm-freemeta", text: [it.systems, it.type === "subscription_game" ? t("With PS Plus") : it.type === "prime_game" ? t("With Prime") : t("Free to Keep"), it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability].filter(Boolean).join(" · ") })),
-      /^https:\/\//.test(it.url || "") ? h("a", { class: "m-circle gm-freeopen", href: it.url, target: "_blank", rel: "noopener noreferrer", "aria-label": t("Open in Store"), title: t("Open in Store") }, icon("external", { cls: "" })) : null)))))));
+  return clear(host, ...notices, h("div", { class: "gm-free" },
+    groups.map(([store, items]) => freeSection(store, "", items.map((it) => freeCard(it, {
+      isNew: it.isNew,
+      meta: [it.systems, it.type === "subscription_game" ? t("With PS Plus") : it.type === "prime_game" ? t("With Prime") : t("Free to Keep"), it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability].filter(Boolean).join(" · "),
+    })))),
+    wishSections));
+}
+
+function freeSection(title, sub, cards) {
+  return h("section", { class: "gm-freegroup" },
+    h("h2", { class: "m-heading gm-freehead", text: title }),
+    sub ? h("p", { class: "gm-freesub", text: sub }) : null,
+    h("div", { class: "gm-freelist" }, cards));
+}
+
+function freeCard(it, { isNew = false, meta = "", price = null, thumb = null, pill = null } = {}) {
+  return h("article", { class: "gm-freeitem", dataset: isNew ? { new: "" } : {} },
+    thumb ? cover({ title: it.title, steam_appid: thumb.appid }, { cls: "gm-cover gm-freethumb" }) : null,
+    h("div", { class: "gm-freetext" },
+      h("div", { class: "gm-freetitle" }, h("b", { text: it.title, title: it.title }), isNew ? h("span", { class: "gm-newpill", text: t("New") }) : null),
+      price,
+      meta ? h("div", { class: "gm-freemeta", text: meta }) : null),
+    pill,
+    /^https:\/\//.test(it.url || "") ? h("a", { class: "m-circle gm-freeopen", href: it.url, target: "_blank", rel: "noopener noreferrer", "aria-label": t("Open in Store"), title: t("Open in Store") }, icon("external", { cls: "" })) : null);
+}
+
+function saleItem(s) {
+  return freeCard(s, {
+    isNew: !!s.new,
+    thumb: s,
+    price: h("div", { class: "gm-price" },
+      h("span", { class: "gm-discount", text: `−${s.discount_pct} %` }),
+      s.price ? h("b", { text: s.price }) : null,
+      s.original_price ? h("s", { class: "gm-muted", text: s.original_price }) : null),
+    meta: s.ends ? t("Until {date}", { date: fmtDate(s.ends) }) : "",
+  });
+}
+
+/** Release date in the precision Steam knows: day (with "in 12 days"), month, quarter or year. */
+export function fmtWishRelease(r, now = new Date()) {
+  const [y, m] = String(r.release_date).split("-").map(Number);
+  if (r.precision === "year") return String(y);
+  if (r.precision === "quarter") return `Q${Math.ceil(m / 3)} ${y}`;
+  if (r.precision === "month") return new Date(y, m - 1, 15).toLocaleDateString(locale(), { month: "long", year: "numeric" });
+  const n = daysUntil(r.release_date, now);
+  const rel = n == null ? "" : new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(n, "day");
+  return [fmtDate(`${r.release_date}T12:00:00Z`), rel].filter(Boolean).join(" · ");
+}
+
+function releaseItem(r) {
+  return freeCard(r, {
+    thumb: r,
+    price: h("div", { class: "gm-price" }, h("span", { class: "gm-relday", text: fmtWishRelease(r) })),
+    meta: [r.preorder ? t("Pre-order") : "", r.price].filter(Boolean).join(" · "),
+  });
 }
 
 // ── FAB assets ──
