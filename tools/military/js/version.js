@@ -21,4 +21,7 @@
 //        content scrolls (also fixes the knowledge Edit sheet, which did not open).
 // 0.3.3  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
 // 0.4.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
-export const VERSION = "0.4.0";
+// 0.5.0  Knowledge: documents get a category; the library groups by category or tag (or not), groups collapse
+//        like in Equipment; category filter; category and tags are picked in the Mace tag picker (shared
+//        tagPicker: earlier values in a dropdown, new ones typed and added to the list).
+export const VERSION = "0.5.0";

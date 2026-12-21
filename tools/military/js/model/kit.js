@@ -12,7 +12,7 @@
 //                     checks: { [positionId]: { on, at } } }   (checks merge per position, see data/sync.js)
 //   docs[d_…]       { id, title, kind (pdf|text|md), name (file name), size, fileId (the document), textId (its text as
 //                     JSON { v, pages[] }), pages, sections, emptyPages (scanned pages without text), lang (de|en|""),
-//                     tags[], noClassified: true (the mandatory confirmation), markings[] (codes the user released),
+//                     category ("" or a free name, used to group the library), tags[], noClassified: true (the mandatory confirmation), markings[] (codes the user released),
 //                     addedAt }   knowledge base (stage 2), text searched in the browser (search/engine.js)
 //   files{}         uploaded photos (content hash ids), like the other collections
 //
@@ -81,6 +81,7 @@ export function normalizeDoc(x) {
     name: str(x.name, 200), size: int(x.size, 0, 0, 2e9), fileId: FILE_ID.test(String(x.fileId || "")) ? x.fileId : "",
     textId: FILE_ID.test(String(x.textId || "")) ? x.textId : "", pages: int(x.pages, 0, 0, 100000), sections: int(x.sections, 0, 0, 1e6),
     emptyPages: int(x.emptyPages, 0, 0, 100000), lang: ["de", "en"].includes(x.lang) ? x.lang : "",
+    category: str(x.category, 60),
     tags: (Array.isArray(x.tags) ? x.tags : []).map((t) => str(t, 40).toLowerCase()).filter(Boolean).slice(0, 20),
     noClassified: x.noClassified === true, markings: (Array.isArray(x.markings) ? x.markings : []).map((m) => str(m, 40)).slice(0, 20),
     addedAt: Number(x.addedAt) || 0, updatedAt: Number(x.updatedAt) || 0,

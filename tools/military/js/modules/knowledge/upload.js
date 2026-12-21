@@ -11,6 +11,7 @@ import { pdfPages, PdfError } from "../../import/pdf-text.js";
 import { textPages, guessLang, sections } from "../../search/text.js";
 import { t, tn } from "../../i18n.js";
 import { kb } from "./kb.js";
+import { tagsPicker, categoryPicker } from "./search.js";
 
 const ACCEPT = "application/pdf,.pdf,text/plain,.txt,text/markdown,.md,.markdown";
 const kindOf = (f) => (/\.pdf$/i.test(f.name) || f.type === "application/pdf" ? "pdf" : /\.(md|markdown)$/i.test(f.name) ? "md" : /\.txt$/i.test(f.name) || f.type === "text/plain" ? "text" : "");
@@ -18,7 +19,7 @@ const titleOf = (name) => name.replace(/\.[a-z0-9]+$/i, "").replace(/[_]+/g, " "
 
 export function mountUpload(app, root) {
   // everything read lives only here until it is saved, and is gone when the page is left
-  let S = { step: "pick", files: [], confirmed: false, tags: "" };
+  let S = { step: "pick", files: [], confirmed: false, tags: [], category: "" };
   let abort = null;
   const set = (patch) => { if (!S) return; S = { ...S, ...patch }; draw(); };
 
@@ -59,7 +60,7 @@ export function mountUpload(app, root) {
     if (!S.confirmed) return app.toast(t("Confirm that the documents contain no classified information."), { error: true });
     const list = S.files.filter((x) => x.keep && x.pages && (x.status !== "quarantine" || x.release));
     if (!list.length) return app.toast(t("Nothing to add."));
-    const tags = S.tags.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const { tags, category } = S;
     set({ step: "saving", done: 0, total: list.length });
     const base = kb(app);
     let saved = 0;
@@ -70,7 +71,7 @@ export function mountUpload(app, root) {
         const tf = await app.transport.upload(new Blob([JSON.stringify(text)], { type: "text/plain" }), `${x.name}.text.json`);
         const doc = {
           id: newId("d"), title: x.title.trim() || titleOf(x.name), kind: x.kind, name: x.name, size: x.file.size, fileId: file.id, textId: tf.id,
-          pages: x.pages.length, sections: sections(x.pages).length, emptyPages: x.empty, lang: x.lang, tags, noClassified: true,
+          pages: x.pages.length, sections: sections(x.pages).length, emptyPages: x.empty, lang: x.lang, category, tags, noClassified: true,
           markings: x.status === "quarantine" ? x.marks.map((m) => m.code) : [], addedAt: Date.now(),
         };
         await app.texts.put(tf.id, text).catch(() => {});
@@ -131,8 +132,10 @@ export function mountUpload(app, root) {
       onchange: (e) => { S.confirmed = e.target.checked; saveBtn.disabled = !S.confirmed || !keepable; } });
     return h("section", { class: "mi-card mi-pane" },
       h("ul", { class: "mi-kfiles" }, S.files.map((x, i) => fileRow(x, i))),
-      h("label", { class: "mi-field" }, h("span", { class: "m-label" }, t("Tags for these documents")),
-        h("input", { class: "m-input", value: S.tags, placeholder: t("e.g. biwak, navigation"), "data-fk": "ktags", oninput: (e) => { S.tags = e.target.value; } })),
+      h("div", { class: "mi-field", role: "group", "aria-label": t("Category for these documents") }, h("span", { class: "m-label" }, t("Category for these documents")),
+        categoryPicker(app, S.category, (v) => { S.category = v[0] || ""; })),
+      h("div", { class: "mi-field", role: "group", "aria-label": t("Tags for these documents") }, h("span", { class: "m-label" }, t("Tags for these documents")),
+        tagsPicker(app, S.tags, (v) => { S.tags = v; })),
       h("label", { class: "mi-confirm", for: "mi-knoclass" }, confirm, h("span", {}, h("b", {}, t("Contains no classified information")),
         h("span", { class: "m-hint" }, t("Required. I checked that these documents carry no classification marking and are not classified.")))),
       h("div", { class: "mi-endrow" }, btn(t("Cancel"), () => set({ step: "pick", files: [] }), { variant: "ghost" }), saveBtn));

@@ -6,6 +6,13 @@
 // listening to "change"/"input" exactly as before. Opt out with data-native on the element
 // (and <select multiple> / size > 1 stay native).
 //
+// Tag picker: tagPicker({ values, options, multiple, … }) is the Mace multiselect for free tags
+// (and, with multiple:false, a single value such as a category): the chosen values are chips in an
+// m-input pill with a text field; the field opens the same m-popover list with every earlier value
+// (check on the chosen ones, filtered while typing) and an "Add …" row for a new one. Enter or a
+// comma adds what was typed, Backspace in the empty field removes the last chip. New values join
+// the list at once. Read picker.values (an array); "change" fires on the returned element.
+//
 // Dropdown: the closed control keeps the element's classes (usually m-select, a pill with a
 // chevron); the open list is an m-popover with m-menu-item rows like the Audiobooks sort menu:
 // rounded, the current option in accent text with a check, hover on surface-2, never the
@@ -18,13 +25,14 @@
 
 import { getLang } from "./prefs.js";
 
-const DE = { "Clear": "Löschen", "Today": "Heute", "Select date": "Datum wählen", "Previous month": "Vorheriger Monat",
+const DE = { "Add “{v}”": "„{v}“ hinzufügen", "Remove {v}": "{v} entfernen", "No earlier entries yet. Type to add one.": "Noch keine früheren Einträge. Tippen, um einen hinzuzufügen.", "Clear": "Löschen", "Today": "Heute", "Select date": "Datum wählen", "Previous month": "Vorheriger Monat",
   "Next month": "Nächster Monat", "Previous year": "Vorheriges Jahr", "Next year": "Nächstes Jahr", "Choose month and year": "Monat und Jahr wählen" };
-const tr = (s) => (getLang() === "de" && DE[s]) || s;
+const tr = (s, v) => ((getLang() === "de" && DE[s]) || s).replace("{v}", v ?? "");
 const locale = () => (getLang() === "de" ? "de-DE" : "en-GB");
 
 const ICON = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
 };
@@ -331,4 +339,103 @@ function openCalendar(input, ctrl) {
     else if (e.key === "End") { e.preventDefault(); move(6 - ((focus.getDay() + 6) % 7)); }
   } });
   draw();
+}
+
+// ── tag picker (multiselect with free entries) ──
+export function tagPicker({ values = [], options = [], multiple = true, label = "", placeholder = "", normalize = (v) => v.trim(), onChange } = {}) {
+  let vals = [...new Set(values.map(normalize).filter(Boolean))];
+  if (!multiple) vals = vals.slice(0, 1);
+  let known = [...new Set([...options.map(normalize).filter(Boolean), ...vals])];
+  const id = `m-tags-${++uid}`;
+  const chips = el("span", { class: "m-tags-chips" });
+  const field = el("input", { class: "m-tags-input", type: "text", role: "combobox", autocomplete: "off", "aria-autocomplete": "list",
+    "aria-expanded": "false", "aria-controls": id, "aria-label": label || null, enterkeyhint: "done" });
+  const wrap = el("div", { class: "m-input m-tags", "data-multiple": multiple ? "" : null }, chips, field);
+  // focus coming back from the panel (Escape, a picked category) must not open the list again
+  let quiet = false;
+  wrap.focus = (o) => { quiet = true; field.focus(o); quiet = false; };
+  let list = null, items = [], active = -1, place = null;
+
+  const changed = () => {
+    render();
+    onChange?.(wrap.values);
+    wrap.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const add = (raw) => {
+    const v = normalize(raw || "");
+    if (!v) return;
+    if (!known.includes(v)) known = [...known, v];
+    if (multiple) { if (!vals.includes(v)) vals = [...vals, v]; } else vals = [v];
+    field.value = "";
+    changed();
+  };
+  const remove = (v) => { vals = vals.filter((x) => x !== v); changed(); };
+  const toggle = (v) => (vals.includes(v) ? remove(v) : add(v));
+  function render() {
+    chips.replaceChildren(...vals.map((v) => el("span", { class: "m-tag m-tags-chip" }, el("span", { class: "m-menu-label", text: v }),
+      el("button", { type: "button", class: "m-tags-x", "aria-label": tr("Remove {v}", v), title: tr("Remove {v}", v),
+        onclick: (e) => { e.stopPropagation(); remove(v); wrap.focus(); } }, svg("x")))));
+    field.placeholder = vals.length && !multiple ? "" : vals.length ? "" : placeholder;
+    if (list) fill();
+  }
+  function fill() {
+    const q = normalize(field.value).toLowerCase();
+    const shown = known.filter((v) => !q || v.toLowerCase().includes(q)).sort((a, b) => a.localeCompare(b));
+    const exact = known.some((v) => v.toLowerCase() === q);
+    items = [];
+    const row = (v, text, isNew) => {
+      const cur = !isNew && vals.includes(v);
+      const b = el("div", { class: "m-menu-item", role: "option", id: `${id}-${items.length}`, "aria-selected": String(cur), "data-new": isNew ? "" : null,
+        onpointerdown: (e) => e.preventDefault(),
+        onclick: () => { if (isNew || !multiple) add(v); else toggle(v); if (!multiple) closePanel(); else wrap.focus(); } },
+      isNew ? el("span", { class: "m-tags-new" }, svg("plus"), el("span", { class: "m-menu-label", text })) : el("span", { class: "m-menu-label", text }), cur ? svg("check") : null);
+      items.push(b);
+      return b;
+    };
+    const rows = [q && !exact ? row(normalize(field.value), tr("Add “{v}”", normalize(field.value)), true) : null, ...shown.map((v) => row(v, v, false))].filter(Boolean);
+    list.replaceChildren(...(rows.length ? rows : [el("div", { class: "m-menu-item", "aria-disabled": "true" }, el("span", { class: "m-tags-empty", text: tr("No earlier entries yet. Type to add one.") }))]));
+    active = items.length ? Math.min(Math.max(active, 0), items.length - 1) : -1;
+    if (q && items.length) active = 0;
+    mark();
+    place?.();
+  }
+  function mark() {
+    items.forEach((b, j) => b.toggleAttribute("data-active", j === active));
+    if (active >= 0) { field.setAttribute("aria-activedescendant", items[active].id); items[active].scrollIntoView({ block: "nearest" }); }
+    else field.removeAttribute("aria-activedescendant");
+  }
+  function openIt() {
+    if (open?.ctrl === wrap) return;
+    list = el("div", { class: "m-menu m-tags-list", role: "listbox", id, "aria-label": label || null, "aria-multiselectable": multiple ? "true" : null });
+    active = -1;
+    fill();
+    place = openPanel(wrap, list, { onKey: keys });
+    const cleanup = open.cleanup;
+    open.cleanup = () => { cleanup(); list = null; place = null; field.setAttribute("aria-expanded", "false"); field.removeAttribute("aria-activedescendant"); };
+    field.setAttribute("aria-expanded", "true");
+  }
+  function keys(e) {
+    if (e.target !== field) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); if (!list) return openIt(); active = (active + 1) % Math.max(1, items.length); mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (list && items.length) { active = (active - 1 + items.length) % items.length; mark(); } }
+    else if (e.key === "Enter") {
+      // Enter adds the typed text (or the highlighted row) and never submits the surrounding form
+      e.preventDefault();
+      if (list && active >= 0 && items[active]) items[active].click();
+      else if (field.value.trim()) add(field.value);
+    } else if (e.key === "," || (e.key === ";")) { e.preventDefault(); add(field.value); }
+    else if (e.key === "Backspace" && !field.value && vals.length) { e.preventDefault(); remove(vals.at(-1)); }
+  }
+  field.addEventListener("keydown", (e) => { if (open?.ctrl !== wrap) keys(e); });
+  field.addEventListener("input", () => {
+    // a pasted "a, b" adds every part but the last, which stays to be finished
+    if (/[,;]/.test(field.value)) { const parts = field.value.split(/[,;]/); const last = parts.pop(); parts.forEach((p) => add(p)); field.value = last; }
+    if (list) fill(); else openIt();
+  });
+  field.addEventListener("focus", () => { if (!quiet) openIt(); });
+  field.addEventListener("blur", () => { if (field.value.trim()) add(field.value); });
+  wrap.addEventListener("pointerdown", (e) => { if (e.target === wrap || e.target === chips) { e.preventDefault(); field.focus(); openIt(); } });
+  Object.defineProperty(wrap, "values", { get: () => [...vals], set(v) { vals = [...new Set((v || []).map(normalize).filter(Boolean))]; render(); } });
+  render();
+  return wrap;
 }

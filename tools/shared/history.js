@@ -22,6 +22,7 @@ let route = null;        // { read, apply }
 let lastPath = null;
 let timer = 0;
 let acted = false;       // view changes before the first tap or key (loading, defaults) replace the entry
+let lateHash = null;     // a hash set while our history.go was on its way (a sheet that closes and opens a view)
 
 const depth = () => history.state?.npOv || 0;
 const modals = () => [...document.querySelectorAll(MODALS)].filter((el) => el.isConnected);
@@ -47,10 +48,19 @@ function closeTop(n) {
 }
 
 function onPop(e) {
+  // a hash the tool sets while our history.go is on its way fires a popstate of its own (state null, our
+  // entries always carry npOv): it is not the go, which will still undo it, so remember it and set it again
+  if (ignore > 0 && history.state == null) { lateHash = location.hash; return; }
   if (ignore > 0) {
     ignore--;
     e.stopImmediatePropagation();
-    if (!ignore) reconcile();
+    if (!ignore) {
+      reconcile();
+      if (!ignore && lateHash != null) {
+        const h = lateHash; lateHash = null;
+        if (location.hash !== h) location.hash = h;
+      }
+    }
     return;
   }
   const d = depth(), open = modals().length;
@@ -98,7 +108,8 @@ export function backHistory(opts = null) {
     window.addEventListener("popstate", onPop);
     for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { acted = true; }, { capture: true, once: true });
     new MutationObserver(reconcile).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-modal", "open"] });
-    if (depth() > 0) history.replaceState({ ...history.state, npOv: 0 }, "");   // reload on an overlay entry
+    // reload on an overlay entry; and every entry of ours carries a state, so a bare hash change (state null) is told apart
+    if (depth() > 0 || history.state == null) history.replaceState({ ...history.state, npOv: 0 }, "");
   }
   if (opts?.read && opts?.apply && !route) {
     route = opts;
