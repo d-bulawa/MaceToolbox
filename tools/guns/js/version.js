@@ -65,4 +65,7 @@
 //        Accessories), Library (Targets, Disciplines, Drills), Statistics (Overview, Evaluated Targets).
 //        Accessories get their own section and photos (new kinds hearing and eye protection), ammunition gets
 //        photos, service entries a kind (cleaning does not reset the interval). Demo with product photos.
-export const VERSION = "0.9.0";
+// 0.9.1  Home graph: nodes clustered by category (gun kind, accessory kind, caliber, discipline, drill category,
+//        with names), most recently used nearest the centre; zoom glides when new nodes appear. Sub-section tabs
+//        look like the Home focus switch and sit centred in the title row, add buttons on its right.
+export const VERSION = "0.9.1";

@@ -154,8 +154,7 @@ async function start() {
       if (s.status === "ready") {
         const nav = subNav(app, s.tab);
         const body = h("div", { class: "gn-section" });
-        if (nav) main.append(nav);
-        main.append(body);
+        main.append(h("div", { class: "gn-sectionwrap", "data-subnav": nav ? "" : null }, nav, body));
         tabView = MOUNTS[s.tab](app, body);
       } else tabView = mountStatus(app, main);
     };

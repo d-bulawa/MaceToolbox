@@ -6,11 +6,11 @@
 // wheel or the buttons to zoom. Model and layout: model/graph.js.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { photoUrl } from "./photo-strip.js";
-import { ACC_ICON, accKindLabel } from "./guns.js";
+import { ACC_ICON, accKindLabel, kindLabel, GUN_KINDS } from "./guns.js";
 import { loadDisciplines, openDiscipline } from "./disciplines.js";
 import { loadDrills, openDrill } from "./drills.js";
 import { loadTypes } from "../data/target-types.js";
-import { buildGraph, visibleGraph, neighbours, layoutStep, seedPositions, CENTER, NODE_R } from "../model/graph.js";
+import { buildGraph, visibleGraph, neighbours, layoutStep, seedPositions, CENTER, NODE_R, clusterLabels } from "../model/graph.js";
 import { t, tn, getLang } from "../i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -34,8 +34,9 @@ export function mountHome(app, root) {
   let raf = 0, alive = true;
   const svg = sv("svg", { class: "gn-graph", viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": t("Graph of your guns and everything linked to them") });
   const world = sv("g", { class: "gn-gworld" });
+  const labelLayer = sv("g", { class: "gn-gclusters", "aria-hidden": "true" });
   const edgeLayer = sv("g", { class: "gn-gedges" }), nodeLayer = sv("g", { class: "gn-gnodes" });
-  world.append(edgeLayer, nodeLayer);
+  world.append(labelLayer, edgeLayer, nodeLayer);
   const defs = sv("defs", {}, sv("clipPath", { id: "gn-gclip", clipPathUnits: "objectBoundingBox" }, sv("circle", { cx: 0.5, cy: 0.5, r: 0.5 })));
   svg.append(defs, world);
   const panel = h("aside", { class: "gn-gpanel gn-card", "aria-live": "polite" });
@@ -59,13 +60,20 @@ export function mountHome(app, root) {
     run(state.pos.size > 60 ? 260 : 200);
   }
 
+  // focus switch: same place and look as the sub-navigation of the other tabs (centred in the title row)
+  function focusSeg() {
+    const el = seg(FOCUS.map(([k, l]) => [k, t(l)]), state.focus, (v) => { state.focus = v; state.selected = null; state.userView = false; rebuild(); }, t("Centre On"));
+    el.classList.add("gn-centerseg", "gn-focusseg");
+    return el;
+  }
+
   function page() {
     const book = app.book;
     const counts = [[Object.values(book.guns).filter((g) => !g.archived).length, "{n} gun", "{n} guns"], [Object.keys(book.accessories).length, "{n} accessory", "{n} accessories"], [Object.values(book.ammo).filter((m) => !m.archived).length, "{n} ammunition type", "{n} ammunition types"]];
     return h("div", { class: "gn-page gn-home" },
       h("div", { class: "gn-pagehead" },
         h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Overview")), h("span", { class: "gn-meta" }, counts.map(([n, a, b]) => tn(n, a, b)).join(" · "))),
-        h("div", { class: "gn-acts" }, seg(FOCUS.map(([k, l]) => [k, t(l)]), state.focus, (v) => { state.focus = v; state.selected = null; state.userView = false; rebuild(); }, t("Centre On")))),
+        focusSeg()),
       Object.keys(book.guns).length ? h("div", { class: "gn-glayout" }, stage, panel)
         : h("div", { class: "gn-empty" }, icon("share", { cls: "gn-emptyico" }), h("b", {}, t("No guns yet")), h("p", {}, t("Add a gun: the graph shows it with its accessories, ammunition, disciplines and drills.")),
           btn(t("Go to Guns"), () => app.go("guns"), { iconName: "gun" })),
@@ -96,8 +104,43 @@ export function mountHome(app, root) {
     return g;
   }
 
+  // category names at the outer edge of each cluster (only when there is more than one cluster of a ring)
+  function clusterName(c) {
+    if (c.type === "gun") return kindLabel(c.group, GUN_KINDS);
+    if (c.type === "accessory") return accKindLabel(c.group);
+    if (c.type === "ammo") return c.first.sub || c.group;
+    if (c.type === "drill") return t(data.drills?.categories.find((x) => x.id === c.group)?.name || c.group);
+    return c.group;
+  }
+  function drawClusterLabels() {
+    clear(labelLayer);
+    for (const c of clusterLabels(vis)) {
+      if (c.type === CENTER[state.focus] && c.n < 2 && state.focus === "guns") continue;   // a single gun needs no "Pistol" above it
+      const el = sv("text", { class: "gn-gcluster", "data-type": c.type }, clusterName(c).toUpperCase());
+      el._c = c;
+      labelLayer.append(el);
+    }
+  }
+  // each name sits just outside its cluster's outermost node, in the direction of the cluster (follows the layout)
+  function placeClusterLabels() {
+    for (const el of labelLayer.children) {
+      const c = el._c;
+      let x = 0, y = 0, far = 0, n = 0;
+      for (const id of c.ids) { const p = state.pos.get(id); if (!p) continue; x += p.x; y += p.y; n++; }
+      if (!n) continue;
+      x /= n; y /= n;
+      const a = Math.atan2(y - H / 2, x - W / 2), ux = Math.cos(a), uy = Math.sin(a);
+      for (const id of c.ids) { const p = state.pos.get(id); if (p) far = Math.max(far, (p.x - W / 2) * ux + (p.y - H / 2) * uy); }
+      const d = far + NODE_R[c.type] + 26;
+      el.setAttribute("x", (W / 2 + ux * d).toFixed(1));
+      el.setAttribute("y", (H / 2 + uy * d + 4).toFixed(1));
+      el.setAttribute("text-anchor", Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end");
+    }
+  }
+
   function drawElements() {
     clear(edgeLayer); clear(nodeLayer); els.clear();
+    drawClusterLabels();
     const nb = state.selected ? new Set([state.selected, ...[...neighbours(graph, state.selected).values()].flat()]) : null;
     for (const e of vis.edges) {
       const line = sv("line", { class: "gn-gedge", "data-kind": e.kind, "data-hot": nb && (e.a === state.selected || e.b === state.selected) ? "" : null, "data-dim": nb && !(e.a === state.selected || e.b === state.selected) ? "" : null });
@@ -124,8 +167,10 @@ export function mountHome(app, root) {
       if (l && p && q) { l.setAttribute("x1", p.x.toFixed(1)); l.setAttribute("y1", p.y.toFixed(1)); l.setAttribute("x2", q.x.toFixed(1)); l.setAttribute("y2", q.y.toFixed(1)); }
     }
     for (const id of vis.ids) { const p = state.pos.get(id), g = els.get(id); if (p && g) g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); }
+    placeClusterLabels();
   }
 
+  let first = true;                   // the first layout of the page fits at once, later ones glide
   function run(ticks) {
     cancelAnimationFrame(raf);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -133,6 +178,8 @@ export function mountHome(app, root) {
     if (reduce) { for (; i < ticks; i++) layoutStep(graph, vis, state.pos, { focus: state.focus, alpha: 1 - i / ticks, width: W, height: H }); place(); fit(); return; }
     // most of the settling happens before the first frame, the rest is shown
     for (; i < ticks * 0.6; i++) layoutStep(graph, vis, state.pos, { focus: state.focus, alpha: 1 - i / ticks, width: W, height: H });
+    fit(first);                       // positions are mostly settled: start the glide together with the last ticks
+    first = false;
     const frame = () => {
       if (!alive) return;
       for (let k = 0; k < 2 && i < ticks; k++, i++) layoutStep(graph, vis, state.pos, { focus: state.focus, alpha: 1 - i / ticks, width: W, height: H });
@@ -145,14 +192,26 @@ export function mountHome(app, root) {
   }
 
   // fit the graph into the canvas, unless the person has zoomed or panned themselves
-  function fit() {
+  let zoomRaf = 0;
+  function fit(instant = false) {
     if (state.userView || !vis || !vis.ids.size) return;
     const lab = W < 800 ? 120 : 80;   // room for the labels left and right
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const id of vis.ids) { const p = state.pos.get(id); if (!p) continue; const r = R[graph.nodes.get(id).type] + 10; x0 = Math.min(x0, p.x - r - lab); x1 = Math.max(x1, p.x + r + lab); y0 = Math.min(y0, p.y - r); y1 = Math.max(y1, p.y + r + 34); }
+    for (const id of vis.ids) { const p = state.pos.get(id); if (!p) continue; const r = R[graph.nodes.get(id).type] + 10; x0 = Math.min(x0, p.x - r - lab); x1 = Math.max(x1, p.x + r + lab); y0 = Math.min(y0, p.y - r - 28); y1 = Math.max(y1, p.y + r + 40); }
     const k = Math.min(1.8, Math.max(0.35, Math.min(W / (x1 - x0), H / (y1 - y0))));
-    state.view = { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k };
-    applyView();
+    const to = { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k };
+    cancelAnimationFrame(zoomRaf);
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { state.view = to; applyView(); return; }
+    // glide to the new view (ease in-out) instead of jumping when new nodes appear
+    const from = { ...state.view }, t0 = performance.now(), dur = 550;
+    const step = (now) => {
+      if (!alive || state.userView) return;
+      const u = Math.min(1, (now - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      state.view = { k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      applyView();
+      if (u < 1) zoomRaf = requestAnimationFrame(step);
+    };
+    zoomRaf = requestAnimationFrame(step);
   }
   function applyView() { const v = state.view; world.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.k})`); }
   function zoom(f, cx = W / 2, cy = H / 2) {
@@ -265,5 +324,5 @@ export function mountHome(app, root) {
   loadDrills().then((d) => { data.drills = d; if (alive && graph) rebuild(); }, () => {});
   loadTypes().then((m) => { data.types = m; }, () => {});
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("role")) draw(); });
-  return { destroy() { alive = false; cancelAnimationFrame(raf); unsub(); } };
+  return { destroy() { alive = false; cancelAnimationFrame(raf); cancelAnimationFrame(zoomRaf); unsub(); } };
 }
