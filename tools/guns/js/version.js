@@ -68,4 +68,6 @@
 // 0.9.1  Home graph: nodes clustered by category (gun kind, accessory kind, caliber, discipline, drill category,
 //        with names), most recently used nearest the centre; zoom glides when new nodes appear. Sub-section tabs
 //        look like the Home focus switch and sit centred in the title row, add buttons on its right.
-export const VERSION = "0.9.1";
+// 0.9.2  Graph zoom: one continuous glide (ease in and out, zoom on a log scale, target followed live) instead
+//        of two glides that restarted each other.
+export const VERSION = "0.9.2";
