@@ -2,10 +2,19 @@
 // cases …) grouped by kind, with the gun it belongs to ("general" when not tied to a gun), a detail page with
 // photos, and the same form as on the gun page. Storage places are never stored (guardedNotes).
 import { h, icon, btn, clear, select } from "./dom.js";
-import { fab, gunName, accForm, accKindLabel, ACC_KINDS, ACC_ICON } from "./guns.js";
+import { fab, gunName, accForm, accKindLabel, ageText, accDue, ACC_KINDS, ACC_ICON } from "./guns.js";
+import { ACC_SPECS, accAge, accMaintenance } from "../model/accessory.js";
+import { todayIso } from "../model/dates.js";
 import { thumb, photoSection } from "./photo-strip.js";
 import * as F from "./fmt.js";
-import { t } from "../i18n.js";
+import { t, tn } from "../i18n.js";
+
+/** Kind-specific value for display. */
+function specText(type, extra, v) {
+  if (type === "check") return t("Yes");
+  if (type === "number") return extra?.unit ? `${F.dec(v, Number.isInteger(v) ? 0 : 1)} ${t(extra.unit)}` : F.dec(v, Number.isInteger(v) ? 0 : 1);
+  return v;
+}
 
 const filter = { gunId: "" };     // "" all, "-" general, else a gun id
 
@@ -59,7 +68,22 @@ function card(app, a) {
     h("span", { class: "gn-cardtext" },
       h("b", {}, accName(a)),
       h("span", { class: "gn-meta" }, [accKindLabel(a.kind), g ? gunName(g) : t("General Gear")].join(" · ")),
-      a.notes ? h("span", { class: "gn-meta gn-clamp" }, a.notes) : null));
+      a.notes ? h("span", { class: "gn-meta gn-clamp" }, a.notes) : null,
+      accDue(a)));
+}
+
+// maintenance: next due date with state, the cycle, and "Mark as Maintained" (sets the last date to today)
+function maintRows(app, a, row) {
+  if (!a.maint?.on) return [];
+  const m = accMaintenance(a, todayIso());
+  const when = m ? h("span", { class: "gn-duewhen" }, F.date(m.due), " ", m.state === "ok" ? null : h("span", { class: "m-tag gn-duetag", "data-state": m.state }, m.days < 0 ? tn(-m.days, "{n} day overdue", "{n} days overdue") : m.days === 0 ? t("Today") : tn(m.days, "in {n} day", "in {n} days"))) : t("Not Set");
+  const out = [...row(t("Maintenance Due"), when)];
+  if (a.maint.mode === "cycle") {
+    out.push(...row(t("Maintenance Cycle"), tn(a.maint.every, "every {n} month", "every {n} months")));
+    out.push(...row(t("Last Maintenance"), h("span", { class: "gn-duewhen" }, a.maint.last ? F.date(a.maint.last) : "–", " ",
+      app.writable ? btn(t("Mark as Maintained"), () => app.act(async () => { await app.update((d) => { d.accessories[a.id].maint.last = todayIso(); }, "Accessory maintained"); app.toast(t("Saved")); }), { iconName: "check", variant: "ghost", cls: "gn-small" }) : null)));
+  }
+  return out;
 }
 
 function detail(app, a) {
@@ -77,6 +101,9 @@ function detail(app, a) {
         h("dl", { class: "m-facts gn-facts" },
           row(t("Kind"), accKindLabel(a.kind)),
           row(t("Gun"), g ? h("button", { type: "button", class: "gn-link", onclick: () => app.go("guns", g.id) }, gunName(g)) : t("General Gear")),
+          ...(ACC_SPECS[a.kind] || []).filter(([k]) => a.specs?.[k] != null).flatMap(([k, label, type, extra]) => row(t(label), specText(type, extra, a.specs[k]))),
+          a.acquired ? row(t("Purchase Date"), `${F.date(a.acquired)}${accAge(a.acquired, todayIso()) ? ` · ${ageText(accAge(a.acquired, todayIso()))}` : ""}`) : null,
+          ...maintRows(app, a, row),
           a.notes ? row(t("Notes"), h("span", { class: "gn-notes" }, a.notes)) : null))),
     photoSection(app, "accessories", a, accName(a)));
 }

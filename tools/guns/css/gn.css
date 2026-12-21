@@ -504,3 +504,11 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 }
 @media (max-width: 999px) { .gn-focusseg { margin: 0 auto; } }
 .gn-pickrows { display: flex; flex-direction: column; gap: var(--space-2); max-height: 50vh; overflow-y: auto; }
+/* accessory details (0.10.0): maintenance tags in the warn colour (never red), kind fields */
+.gn-duetag { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); align-self: flex-start; }
+.gn-duetag[data-state="soon"] { background: color-mix(in srgb, var(--warn) 9%, transparent); color: var(--text-2); }
+.gn-duewhen { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.gn-specs:empty { display: none; }
+.gn-baldetails { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px var(--space-3); }
+.gn-baldetails summary { cursor: pointer; font: 600 13px/1.3 var(--font-sans); color: var(--text-2); padding: 8px 0; min-height: 32px; }
+.gn-baldetails[open] { padding-bottom: var(--space-3); }

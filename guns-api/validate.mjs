@@ -17,7 +17,7 @@ export const HASH = /^[a-f0-9]{64}$/;
 
 export const GUN_KINDS = ["pistol", "revolver", "rifle", "shotgun", "air", "other"];
 export const GUN_ACTIONS = ["", "semi", "bolt", "lever", "pump", "single", "other"];   // "" = not given
-export const ACC_KINDS = ["sight", "optic", "magazine", "suppressor", "cleaning", "case", "hearing", "eyes", "other"];
+export const ACC_KINDS = ["sight", "optic", "magazine", "suppressor", "cleaning", "case", "hearing", "eyes", "safe", "other"];
 export const SERVICE_KINDS = ["maintenance", "cleaning"];
 export const BOOKING_KINDS = ["purchase", "use", "correction"];
 export const SESSION_KINDS = ["training", "competition"];
@@ -61,16 +61,52 @@ const photoList = (p, what) => {
   return [...new Set(photos)];
 };
 
+// kind-specific fields (tools/guns/js/model/accessory.js ACC_SPECS) are checked generically: short keys, values
+// text (≤ 60), number or true; keys that would name a storage place or a code are refused (privacy rules)
+const SPEC_KEY = /^[a-z][a-zA-Z]{0,23}$/;
+const FORBIDDEN_SPEC = /location|place|code|pin|key|combination|room|address/i;
+function specs(x) {
+  if (x == null) return {};
+  if (!isObj(x)) throw new Error("Accessory details: bad format");
+  const out = {};
+  for (const [k, v] of Object.entries(x).slice(0, 16)) {
+    if (!SPEC_KEY.test(k) || FORBIDDEN_SPEC.test(k)) throw new Error(`Accessory details: field ${k} not allowed`);
+    if (v === true) out[k] = true;
+    else if (typeof v === "number") out[k] = num(v, -1e9, 1e9, `Accessory ${k}`);
+    else if (typeof v === "string") { const s = str(v, 60); if (s) out[k] = s; }
+    else if (v !== false && v != null) throw new Error(`Accessory details: bad value for ${k}`);
+  }
+  return out;
+}
+function maint(m) {
+  if (!m?.on) return { on: false };
+  if (m.mode === "date") return { on: true, mode: "date", due: date(m.due, "Maintenance due", { optional: true }) };
+  return { on: true, mode: "cycle", every: int(m.every, 1, 240, "Maintenance cycle (months)"), last: date(m.last, "Last maintenance", { optional: true }) };
+}
+
 export function checkAccessory(a, guns) {
   const gunId = str(a.gunId, 30);
   if (gunId && !guns[gunId]) throw new Error("Accessory points to an unknown gun");
-  const out = { id: a.id, gunId, kind: oneOf(a.kind, ACC_KINDS, "other"), name: str(a.name, 80), notes: text(a.notes, 1000), photos: photoList(a.photos, "Accessory") };
+  const out = { id: a.id, gunId, kind: oneOf(a.kind, ACC_KINDS, "other"), name: str(a.name, 80), notes: text(a.notes, 1000), photos: photoList(a.photos, "Accessory"),
+    acquired: date(a.acquired, "Purchase date", { optional: true }), maint: maint(a.maint), specs: specs(a.specs) };
   if (!out.name && !out.notes) throw new Error("An accessory needs a name");
   return out;
 }
 
-export function checkAmmo(m) {
-  const out = { id: m.id, caliber: str(m.caliber, 30), maker: str(m.maker, 60), bullet: str(m.bullet, 60), weight: m.weight == null || m.weight === "" ? null : num(m.weight, 0, 5000, "Bullet weight"), lot: str(m.lot, 40), notes: text(m.notes, 1000), photos: photoList(m.photos, "Ammunition"), archived: m.archived === true };
+// Same keys and ranges as tools/guns/js/model/ballistics.js (BALLISTIC_FIELDS).
+const BALLISTICS = { v0: [50, 2000], v0Measured: [50, 2000], sd: [0, 200], bcG1: [0.01, 2], bcG7: [0.01, 2], oal: [5, 200] };
+function ballistics(b, guns) {
+  if (b == null) return {};
+  if (typeof b !== "object" || Array.isArray(b)) throw new Error("Ballistics must be an object");
+  const out = {};
+  for (const [k, [lo, hi]] of Object.entries(BALLISTICS)) if (b[k] != null && b[k] !== "") out[k] = num(b[k], lo, hi, `Ballistics ${k}`);
+  const gunId = str(b.gunId, 30);
+  if (gunId) { if (!guns[gunId]) throw new Error("Ballistics point to an unknown gun"); if (out.v0Measured) out.gunId = gunId; }
+  return out;
+}
+
+export function checkAmmo(m, guns = {}) {
+  const out = { id: m.id, caliber: str(m.caliber, 30), maker: str(m.maker, 60), bullet: str(m.bullet, 60), weight: m.weight == null || m.weight === "" ? null : num(m.weight, 0, 5000, "Bullet weight"), lot: str(m.lot, 40), notes: text(m.notes, 1000), photos: photoList(m.photos, "Ammunition"), archived: m.archived === true, ballistics: ballistics(m.ballistics, guns) };
   if (!out.caliber) throw new Error("Ammunition needs a caliber");
   return out;
 }
@@ -120,7 +156,7 @@ export function checkTarget(t, sessions) {
 export function checkBook(b) {
   if (!isObj(b)) throw new Error("Bad book");
   const guns = map(b.guns, "guns", LIMITS.guns, checkGun);
-  const ammo = map(b.ammo, "ammo", LIMITS.ammo, checkAmmo);
+  const ammo = map(b.ammo, "ammo", LIMITS.ammo, (m) => checkAmmo(m, guns));
   const accessories = map(b.accessories, "accessories", LIMITS.accessories, (a) => checkAccessory(a, guns));
   const sessions = map(b.sessions, "sessions", LIMITS.sessions, (s) => checkSession(s, guns, ammo));
   const bookings = map(b.bookings, "bookings", LIMITS.bookings, (x) => checkBooking(x, ammo, sessions));
