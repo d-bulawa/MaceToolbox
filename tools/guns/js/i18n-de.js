@@ -1,10 +1,10 @@
 // German interface text: exact English string → German. Checked by tests/i18n.test.mjs (every string used in
 // js/ has an entry, no entry is stale). Tool title "Mace Guns" is never translated.
 export const DE = {
+  "Search": "Suchen",
   // header, sections, profile
   "Guns": "Waffen", "Ammo": "Munition", "Sections": "Bereiche", "Read Only": "Nur Lesen",
-  "Profile and Settings": "Profil und Einstellungen", "Dark Mode": "Dunkelmodus", "Language": "Sprache",
-  "Signed in as {name}": "Angemeldet als {name}", "Sample data (demo)": "Beispieldaten (Demo)", "Not connected": "Nicht verbunden",
+  "Profile and Settings": "Profil und Einstellungen", "Sample data (demo)": "Beispieldaten (Demo)", "Not connected": "Nicht verbunden",
   "Sample mode: invented data, nothing is saved.": "Beispielmodus: erfundene Daten, nichts wird gespeichert.",
   "Connection": "Verbindung", "Server Address": "Server-Adresse", "Home Assistant Token": "Home-Assistant-Token",
   "Your own long-lived token": "Dein eigener langlebiger Token", "Development User": "Entwicklungsbenutzer", "Only with GUNS_AUTH=none": "Nur mit GUNS_AUTH=none",

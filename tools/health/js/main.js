@@ -15,6 +15,9 @@ import { overviewTab } from "./ui/overview.js";
 import { coachTab } from "./ui/coach.js";
 import { achievementsTab } from "./ui/achievements.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";

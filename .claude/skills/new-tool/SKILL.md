@@ -11,6 +11,7 @@ wholesale: copy the skeleton of the smallest one and read only the files named b
 ## 1. Read (only this)
 - Root `CLAUDE.md` section "Tool registry" (which tools exist and what they offer: reuse them, e.g. Mace Home storage pins or Mace PDF form filling, instead of rebuilding), bullets "Own tools" and "Design system"; the design system artifact `project/README.md` for component classes (`m-*`).
 - `tools/music-player/index.html` and `tools/shared/*.js` as the skeleton (`dom.js`, `prefs.js`, `popover.js`, `profile.js`, `net.js`).
+- UI standards (root `CLAUDE.md`, "UI standards"): the avatar opens `profileMenu()` (`shared/profile.js`) with the tool's own settings as `settings` and storage/demo hints as `notes`; paint the avatar with `paintAvatar(avatar, currentUser({ demo }))` (`shared/account.js`); a searchable tool puts `headerSearch()` (`shared/search.js`) in the header actions left of the avatar, never a search field on the page; `main.js` calls `enhanceControls()` (`shared/controls.js`) once so `<select>` and `<input type=date>` get the Mace dropdown and date picker.
 - Nothing from `tools/family` or `tools/meals` unless the new tool reuses their data model or backend.
 
 ## 2. Create `tools/<slug>/`

@@ -1,5 +1,7 @@
 // German UI text: exact English → German (see i18n.js).
 export const DE = {
+  "Everyone Else": "Alle anderen",
+  "In Focus": "Im Fokus",
   "A ZIP file exported from Mace Family.": "Eine aus Mace Family exportierte ZIP-Datei.",
   "A backup is made on every save. Kept: all from the last 7 days, one per day for 90 days, then one per month.": "Bei jedem Speichern entsteht eine Sicherung. Aufbewahrt: alle der letzten 7 Tage, eine pro Tag für 90 Tage, danach eine pro Monat.",
   "About": "Etwa",

@@ -26,6 +26,9 @@ import { mountPanel } from "./ui/panel.js";
 import { openAddDialog } from "./ui/add-dialog.js";
 import { openHistory, exportArchive, importArchive } from "./ui/history.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";

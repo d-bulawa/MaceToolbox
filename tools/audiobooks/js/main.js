@@ -19,6 +19,9 @@ import { mountBook } from "./ui/book.js";
 import { mountImport } from "./ui/import.js";
 import { mountMini, openFullPlayer } from "./ui/player-ui.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";

@@ -10,13 +10,13 @@ import { t, tn, fmtRange, getLang } from "../i18n.js";
 export function renderTrips(app, host) {
   const lang = getLang();
   const people = new Map(app.people().map((p) => [p.id, p]));
-  const q = h("input", { class: "m-input tv-search", type: "search", placeholder: t("Search Places"), "aria-label": t("Search Places"), value: app.tripQuery || "" });
+  // the search sits in the header (shared headerSearch); the Trips view binds it to its place filter
+  app.search?.bind({ label: t("Search Places"), value: app.tripQuery || "", onQuery: (v) => { app.tripQuery = v; draw(); } });
   const list = h("div", { class: "tv-tripsbody" });
   const name = (v) => (v.place.level === "country" ? countryName(app.geo.countries, v.place.country, lang) : v.place.name);
 
   function draw() {
-    const k = fold(q.value);
-    app.tripQuery = q.value;
+    const k = fold(app.tripQuery || "");
     let visits = app.visits();
     if (k) visits = visits.filter((v) => fold(name(v)).includes(k) || fold(countryName(app.geo.countries, v.place.country, lang)).includes(k) || fold(v.place.regionName).includes(k) || fold(v.note).includes(k));
     const js = journeys(visits).sort((a, b) => (b.from || "0").localeCompare(a.from || "0"));
@@ -45,7 +45,6 @@ export function renderTrips(app, host) {
           h("div", { class: "tv-visits" }, j.visits.map((v) => visitRow(app, v))));
       }))));
   }
-  q.addEventListener("input", draw);
-  clear(host, h("div", { class: "tv-tripsbar" }, q), list);
+  clear(host, list);
   draw();
 }

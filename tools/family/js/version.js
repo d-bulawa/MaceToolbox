@@ -44,4 +44,5 @@
 // 0.19.1 upper fold arrow on the right as well (badge steps aside), "Unfold All" button at the top left while anything is folded
 // 0.19.2 profile photo: only the crop is kept again (now 640 × 640 px), the lightbox shows the crop
 // 0.19.3  Browser Back walks back through the views and the open person (#/<view>/<id>) and closes open sheets and dialogs first (shared/history.js).
-export const VERSION = "0.19.3";
+// 0.20.0 Shared profile menu (person, Dark Mode/Language, Mace Family section with Changes and Backups, Export, Import, connection; account; version), the "..." menu is gone; header search (shared) previews people in focus first and filters the list; save state only while unsaved, left of the search; Mace dropdowns and date pickers.
+export const VERSION = "0.20.0";

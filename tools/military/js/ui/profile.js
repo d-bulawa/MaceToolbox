@@ -2,7 +2,7 @@
 // Assistant token; stored only in this browser, never in config.json) and removing the copy on this device.
 import { h, btn } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -37,13 +37,13 @@ export function openProfile(app, anchor) {
         ...f.els,
         h("div", { class: "mi-endrow" }, h("button", { type: "submit", class: "m-btn", text: t("Save and Connect") })));
       form.addEventListener("submit", (e) => { e.preventDefault(); f.save(); closePopover({ restoreFocus: false }); app.reconnect(); });
-      return h("div", { class: "mi-profile" },
-        app.user ? h("p", { class: "mi-pnote" }, t("Signed in as {name}", { name: app.user })) : null,
-        profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-        h("div", { class: "m-sep" }),
-        app.mock ? h("p", { class: "mi-pnote", text: t("Sample mode: invented data, nothing is saved.") }) : form,
-        app.mock ? null : h("div", { class: "mi-endrow" }, wipe),
-        h("p", { class: "mi-version", text: `Mace Military ${VERSION}` }));
+      return profileMenu({
+        tool: "Mace Military", version: VERSION, demo: app.mock,
+        user: app.user ? { name: app.user } : null, via: "Home Assistant",
+        onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+        settings: app.mock ? null : h("div", { class: "mi-profile" }, form, h("div", { class: "mi-endrow" }, wipe)),
+        notes: [app.mock ? t("Sample mode: invented data, nothing is saved.") : null],
+      });
     },
   });
 }

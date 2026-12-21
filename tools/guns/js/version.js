@@ -76,4 +76,5 @@
 //        date or a cycle in months (due/soon tags, Mark as Maintained), kind fields (safe security class, weight,
 //        slots; suppressor shot count; optic magnification …). New kind Gun Safe (never location, code or key).
 //        Ammunition: optional ballistics (V0 maker/measured with gun, SD, BC G1/G7, OAL); energy is calculated.
-export const VERSION = "0.10.0";
+// 0.11.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.11.0";

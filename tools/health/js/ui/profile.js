@@ -3,7 +3,7 @@
 
 import { h } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -11,11 +11,13 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Connection"), width: 360,
-    content: () => h("div", { class: "hl-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
-      app.mock ? h("p", { class: "hl-pnote", text: t("Demo: all values are sample data.") }) : connectionForm(app),
-      h("p", { class: "hl-version", text: `Mace Health ${VERSION}` })),
+    content: () => profileMenu({
+      tool: "Mace Health", version: VERSION, demo: !!(app.mock || app.demo),
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "hl-profile" },
+      app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Demo: all values are sample data.") : null],
+    }),
   });
 }
 

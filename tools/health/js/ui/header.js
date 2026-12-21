@@ -3,6 +3,7 @@
 
 import { h, icon, iconButton, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openProfile } from "./profile.js";
 import { t, fmtTime } from "../i18n.js";
 
@@ -15,6 +16,7 @@ export function mountHeader(app, root) {
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "hl-logofallback m-grad", "aria-hidden": "true" })));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Connection"), title: t("Profile: Settings and Connection"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
+  paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
   const refresh = iconButton("refresh", t("Refresh"), () => app.refresh(), { cls: "hl-refresh" });
   const tabs = h("nav", { class: "m-tabs hl-tabs", "aria-label": t("Sections") },
     TABS.map(([id]) => h("a", { class: "m-tab", href: `#${id}`, dataset: { tab: id }, text: TAB_LABEL[id]() })));

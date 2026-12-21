@@ -3,7 +3,7 @@
 
 import { h, icon, seg } from "./dom.js";
 import { openPopover, closePopover, toast } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { opdsUrls } from "../logic/device.js";
 import { t } from "../i18n.js";
@@ -12,9 +12,11 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Connection"), width: 360,
-    content: (close) => h("div", { class: "lb-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
+    content: (close) => profileMenu({
+      tool: "Mace Library", version: VERSION, demo: app.mock,
+      user: app.store.get().user?.name ? { name: app.store.get().user.name } : null, via: "Komga",
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "lb-profile" },
       readerDefaults(),
       libraryTabs(app),
       h("div", { class: "m-sep" }),
@@ -22,8 +24,9 @@ export function openProfile(app, anchor) {
       app.ios ? h("button", { type: "button", class: "lb-menuitem m-row", onclick: () => openInApp(app) }, h("span", {}, icon("phone"), t("Open In App")), icon("external")) : null,
       h("button", { type: "button", class: "lb-menuitem m-row", onclick: () => { close(); openOpdsHelp(app, anchor); } }, h("span", {}, icon("info"), t("OPDS Address for Apps")), icon("chevronRight")),
       app.mock ? null : h("div", { class: "m-sep" }),
-      app.mock ? null : connectionForm(app),
-      h("p", { class: "lb-version", text: `Mace Library ${VERSION}` })),
+      app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Demo: the address is an example.") : null],
+    }),
   });
 }
 

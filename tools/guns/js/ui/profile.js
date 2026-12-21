@@ -2,7 +2,7 @@
 // own Home Assistant token; stored only in this browser, never in config.json).
 import { h } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -10,12 +10,14 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile and Settings"), width: 380,
-    content: () => h("div", { class: "gn-profile" },
-      app.user ? h("p", { class: "gn-pnote" }, t("Signed in as {name}", { name: app.user.name }), app.user.role === "read" ? ` · ${t("Read Only")}` : "") : null,
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
-      app.mock ? h("p", { class: "gn-pnote", text: t("Sample mode: invented data, nothing is saved.") }) : connectionForm(app),
-      h("p", { class: "gn-version", text: `Mace Guns ${VERSION}` })),
+    content: () => profileMenu({
+      tool: "Mace Guns", version: VERSION, demo: !!(app.mock || app.demo),
+      user: app.user, via: app.user?.role === "read" ? `Home Assistant · ${t("Read Only")}` : "Home Assistant",
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "gn-profile" },
+      app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Sample mode: invented data, nothing is saved.") : null],
+    }),
   });
 }
 

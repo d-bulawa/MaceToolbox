@@ -22,6 +22,9 @@ import { mountRecurring } from "./ui/recurring.js";
 import { mountCategories } from "./ui/categories.js";
 import { DEFAULT_FILTERS } from "./model/view.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -163,6 +166,7 @@ async function start() {
       shown = key;
       tabView?.destroy?.();
       clear(main);
+      app.search?.bind(null);   // a tab with a search binds the header search again
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
       tabView = s.status === "ready" ? MOUNTS[s.tab](app, main) : mountStatus(app, main);
     };

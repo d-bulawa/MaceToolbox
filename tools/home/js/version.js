@@ -68,4 +68,5 @@
 //        Place Pins under the Storage tool ("Waiting to Be Placed"); a tap on the plan places the chosen one
 //        with its id kept; a notice in the plan says how many are waiting.
 // 0.19.1  Browser Back walks back through the plan, list and editor (#/list, #/edit) and closes open sheets and dialogs first (shared/history.js).
-export const VERSION = "0.19.1";
+// 0.20.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.20.0";

@@ -1,5 +1,6 @@
 // German dictionary of the frame (exact English → German). Each module has its own (modules/<id>/i18n-de.js).
 export const DE = {
+  "Search": "Suchen",
   // categories (data/defaults.json, reach t() as data)
   "Clothing": "Bekleidung",
   "Footwear": "Schuhwerk",
@@ -41,9 +42,6 @@ export const DE = {
   "Connection": "Verbindung",
   "Your kit is stored by the Mace Military server in your home network and kept on this device for use without a connection. The token and addresses stay in this browser only.": "Deine Ausrüstung speichert der Mace-Military-Server in deinem Heimnetz; eine Kopie bleibt auf diesem Gerät, damit es auch ohne Verbindung geht. Token und Adressen bleiben nur in diesem Browser.",
   "Save and Connect": "Speichern und verbinden",
-  "Signed in as {name}": "Angemeldet als {name}",
-  "Dark Mode": "Dunkelmodus",
-  "Language": "Sprache",
   "Sample mode: invented data, nothing is saved.": "Beispielmodus: erfundene Daten, nichts wird gespeichert.",
   "Close": "Schließen",
   "Syncing": "Gleiche ab",

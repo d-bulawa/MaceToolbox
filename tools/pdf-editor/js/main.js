@@ -24,6 +24,9 @@ import { mountPages } from "./ui/pages.js";
 import { mountEditor } from "./ui/editor.js";
 import { mountConvert } from "./ui/convert.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";

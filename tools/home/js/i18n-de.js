@@ -2,8 +2,6 @@
 // sample house are here too; names Dennis types in the editor stay as typed.
 export const DE = {
   "Profile and Settings": "Profil und Einstellungen",
-  "Dark Mode": "Dunkelmodus",
-  "Language": "Sprache",
   "Top View": "Draufsicht",
   "View": "Ansicht",
   "Reset View": "Ansicht zurücksetzen",

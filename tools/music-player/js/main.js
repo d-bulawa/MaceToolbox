@@ -16,6 +16,9 @@ import { mountQueue } from "./ui/queue.js";
 import { mountPlayback } from "./ui/playback.js";
 import { VERSION } from "./version.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";

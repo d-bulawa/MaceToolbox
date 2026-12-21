@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.23.0 Profil-Menü wie in allen Tools (Person, globale Einstellungen, Dashboard, Konto wechseln/Abmelden, Version), Demo-Person Dennis mit Bild
   // 0.22.0 New tool Games (extracted from Home Assistant: games-api backend, Games card KPIs)
   // 0.21.1 Travel: neues Kachelbild und lila Kartenfarben
   // 0.21.0 Neues Tool Mace Travel (Karte Travel in Lifestyle): Rubbel-Weltkarte mit Ebenen je Person, Besuche von Hand oder aus Immich-Fotos, Statistik
@@ -54,12 +55,14 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.22.0";
+  const VERSION = "0.23.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
     brandLight: "Toolbox",
     greetingName: "Dennis",          // Begrüßung unter dem Titel + Initiale im Profil-Button ("" = ohne Namen)
+    avatarUrl: window.NP_AVATAR || "",   // Bild im Profil-Button statt der Initiale ("" = Initiale); die Demo setzt das Beispielbild
+    demo: !!window.NP_DEMO,          // öffentliche Demo: Konto-Aktionen aus
     defaultLang: "en",               // Standardsprache: "en" | "de" (Umschalter im Profil-Menü, pro Browser gespeichert)
     langKey: "np-lang",
     searchUrl: "https://duckduckgo.com/?q=",   // Web-Suche (letzte Zeile der Suchergebnisse)
@@ -221,8 +224,11 @@
       sections: "Sections", searchLabel: "Search", alerts: "Alerts", profile: "Profile",
       noAlerts: "All systems running.", offline: "Offline", slow: "Slow",
       moreSections: "More sections", webSearch: (q) => `Search the web for “${q}”`,
-      darkMode: "Dark mode", language: "Language", allTools: "All Tools", openTools: "All tools",
+      darkMode: "Dark Mode", language: "Language", allTools: "All Tools", openTools: "All tools",
       removeFav: (n) => `Remove ${n} from favorites`, search: "Search...",
+      dashboard: "Dashboard", switchAccount: "Switch Account", logOut: "Log Out", demoSub: "Demo · sample data",
+      thisDevice: "Signed in on this device", demoOff: "Sign-in is off in the demo.",
+      logOutHint: "Signs you out of every Mace tool in this browser.",
     },
     de: {
       favorites: "Favoriten", edit: "Bearbeiten", done: "Fertig",
@@ -235,8 +241,11 @@
       sections: "Sektionen", searchLabel: "Suche", alerts: "Hinweise", profile: "Profil",
       noAlerts: "Alles läuft.", offline: "Offline", slow: "Langsam",
       moreSections: "Weitere Sektionen", webSearch: (q) => `Im Web suchen: „${q}“`,
-      darkMode: "Dark Mode", language: "Sprache", allTools: "Alle Tools", openTools: "Alle Tools",
+      darkMode: "Dunkelmodus", language: "Sprache", allTools: "Alle Tools", openTools: "Alle Tools",
       removeFav: (n) => `${n} aus Favoriten entfernen`, search: "Suchen...",
+      dashboard: "Dashboard", switchAccount: "Konto wechseln", logOut: "Abmelden", demoSub: "Demo · Beispieldaten",
+      thisDevice: "Auf diesem Gerät angemeldet", demoOff: "Anmelden ist in der Demo aus.",
+      logOutHint: "Meldet dich in diesem Browser bei allen Mace-Tools ab.",
     },
   };
   // ═══════════════════════════════════════════════════════════════════════════
@@ -672,6 +681,8 @@
       id: "np-avatar-btn", class: "np-avatar", type: "button", text: initials(CONFIG.greetingName),
       "aria-label": S("profile"), title: S("profile"), "aria-haspopup": "true", "aria-expanded": "false",
     });
+    paintAvatar(avatar);
+    publishUser();
     avatar.addEventListener("click", (e) => { e.stopPropagation(); togglePop("np-profile-pop"); });
 
     const pop = (id) => {
@@ -1020,13 +1031,45 @@
     });
   }
 
+  // Profil-Menü in der festen Reihenfolge aller Mace-Tools (tools/shared/profile.js): Person, globale
+  // Einstellungen (Dunkelmodus, Sprache), Dashboard-Einstellungen, Konto (Wechseln, Abmelden), Fußzeile mit Version.
+  function paintAvatar(node) {
+    if (!CONFIG.avatarUrl) return;
+    const img = el("img", { class: "np-avatar-img", src: CONFIG.avatarUrl, alt: "" });
+    img.addEventListener("error", () => { node.textContent = initials(CONFIG.greetingName); node.removeAttribute("data-photo"); }, { once: true });
+    node.textContent = "";
+    node.appendChild(img);
+    node.setAttribute("data-photo", "");
+  }
+  // Wer angemeldet ist, sehen die Tools über np-user (tools/shared/account.js)
+  function publishUser() {
+    if (CONFIG.demo || !CONFIG.greetingName) return;
+    try { localStorage.setItem("np-user", JSON.stringify({ name: CONFIG.greetingName, picture: CONFIG.avatarUrl || "" })); } catch (e) { /* privat */ }
+  }
+  // Abmelden: alle gespeicherten Zugangsdaten der Tools in diesem Browser vergessen (wie tools/shared/account.js)
+  function forgetCredentials() {
+    const SECRET = /^(?:ab|fam|gm|gn|hl|hm|lb|meals|mi|mn|mp|pe|st|tv)-(?:[a-z]+-)*(?:token|key|pass|password)$/;
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SECRET.test(k)) keys.push(k); }
+      keys.forEach((k) => localStorage.removeItem(k));
+      localStorage.removeItem("np-user");
+    } catch (e) { /* privat */ }
+    location.reload();
+  }
+
   function renderProfilePop() {
     const pop = $("#np-profile-pop");
     if (!pop) return;
     pop.innerHTML = "";
+    const headAvatar = el("span", { class: "np-avatar np-avatar-sm", "aria-hidden": "true", text: initials(CONFIG.greetingName) });
+    paintAvatar(headAvatar);
     pop.appendChild(el("div", { class: "np-pop-head" }, [
-      el("span", { class: "np-avatar np-avatar-sm", "aria-hidden": "true", text: initials(CONFIG.greetingName) }),
-      el("span", { class: "np-pop-name", text: CONFIG.greetingName || CONFIG.brandBold }),
+      headAvatar,
+      el("span", { class: "np-pop-who" }, [
+        el("span", { class: "np-pop-name", text: CONFIG.greetingName || CONFIG.brandBold }),
+        el("span", { class: "np-pop-sub", text: CONFIG.demo ? S("demoSub") : S("thisDevice") }),
+      ]),
     ]));
     pop.appendChild(el("div", { class: "np-menu-sep" }));
 
@@ -1050,6 +1093,8 @@
       seg,
     ]));
 
+    pop.appendChild(el("div", { class: "np-menu-sep" }));
+    pop.appendChild(el("div", { class: "np-pop-title", text: S("dashboard") }));
     const phSwitch = el("button", {
       type: "button", id: "np-ph-switch", class: "np-switch", role: "switch",
       "aria-checked": String(!hidePlaceholders), "aria-label": S("showPlaceholders"),
@@ -1066,6 +1111,19 @@
         el("button", { type: "button", class: "np-pill", text: S("restoreAll"), onclick: restoreHidden }),
       ]));
     }
+    pop.appendChild(el("div", { class: "np-menu-sep" }));
+    const action = (icon, label, hint) => {
+      const b = el("button", { type: "button", class: "np-menu-item", title: CONFIG.demo ? S("demoOff") : hint || "" }, [el("span", { class: "np-menu-ico" }), el("span", { text: label })]);
+      b.firstChild.innerHTML = icon;
+      if (CONFIG.demo) b.disabled = true; else b.addEventListener("click", forgetCredentials);
+      return b;
+    };
+    pop.appendChild(action('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>', S("switchAccount")));
+    pop.appendChild(action('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>', S("logOut"), S("logOutHint")));
+    pop.appendChild(el("div", { class: "np-pop-foot" }, [
+      el("span", { class: "np-pop-ver", text: `${CONFIG.brandBold} ${CONFIG.brandLight} ${VERSION}` }),
+      CONFIG.demo ? el("span", { text: S("demoOff") }) : null,
+    ]));
   }
 
   // Tool-Übersicht (Klick aufs Logo): kleine Kacheln mit demselben Bildausschnitt wie die Favoriten.

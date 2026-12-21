@@ -31,3 +31,7 @@ Overview of all games and playtime from several libraries (Steam, PlayStation, E
 
 ## Browser Back
 `backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/games|free|assets` (`main.js`); the game dialog is a modal, so Back closes it.
+
+## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
+
+Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search (filters the current library).

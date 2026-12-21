@@ -1,20 +1,24 @@
-// Page header: brand ("Mace Family" + subtitle), Tree/List tabs, search with jump to
-// person, undo/redo, save status, add person, the more menu (history, backups, export,
-// import), link back to the dashboard and the avatar with the profile popover
-// (dark mode, EN/DE, connection).
+// Page header: brand ("Mace Family" + subtitle), Tree/List/Statistics tabs (own row on phones),
+// save status (only while unsaved), the shared header search (filters the list, jumps to a
+// person), undo/redo, add person and the avatar with the profile menu (shared order: person,
+// dark mode/language, Mace Family section with changes and backups, export, import and the
+// connection, account, version).
 
 import { h, icon, iconButton, clear, nextId } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { relationTag } from "../model/kinship.js";
 import { confirmInline } from "./dialogs.js";
-import { openPopover, closePopover, menuKeys } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { openPopover, closePopover } from "./popover.js";
+import { currentUser, rememberUser, paintAvatar } from "../../../shared/account.js";
+import { profileMenu } from "../../../shared/profile.js";
+import { headerSearch } from "../../../shared/search.js";
+import { focusSet } from "../model/focus.js";
+import { VERSION } from "../version.js";
 import { t, tn, getLang, setLang, setTheme, formatStamp, formatBytes } from "../i18n.js";
 import { displayName, searchText } from "../model/model.js";
 import { photo, lifeYears } from "./person.js";
 import { layoutTree } from "../view/layout.js";
 
-const initialsOf = (name) => (name || "").trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || "").toUpperCase()).join("");
 
 export function mountHeader(app, root) {
   const { store } = app;
@@ -26,78 +30,44 @@ export function mountHeader(app, root) {
     [["tree", "tree", "Tree"], ["list", "list", "List"], ["stats", "chart", "Statistics"]].map(([v, ic, label]) => h("button", { type: "button", class: "m-tab", "data-view": v, onclick: () => store.set({ view: v }) },
       icon(ic), h("span", {}, t(label)))));
 
-  // search
-  const listId = nextId("fam-search-list");
-  const input = h("input", { type: "search", class: "m-input fam-search-input", placeholder: t("Search People"), "aria-label": t("Search People"),
-    role: "combobox", "aria-expanded": "false", "aria-controls": listId, "aria-autocomplete": "list", autocomplete: "off", spellcheck: "false" });
-  const results = h("ul", { id: listId, class: "m-popover fam-results", role: "listbox", "aria-label": t("Search Results"), hidden: true });
-  const searchBtn = iconButton("search", t("Search People"), () => openSearch(), { cls: "fam-searchbtn" });
-  const search = h("div", { class: "fam-search" }, searchBtn, h("div", { class: "fam-searchbox" }, icon("search"), input,
-    h("button", { type: "button", class: "fam-searchclose", "aria-label": t("Close Search"), onclick: () => closeSearch(true) }, icon("x"))), results);
-  let hits = [], active = -1;
-  function openSearch() { search.classList.add("is-open"); input.focus(); runSearch(); }
-  function closeSearch(focusBtn) { search.classList.remove("is-open"); input.value = ""; results.hidden = true; input.setAttribute("aria-expanded", "false"); if (focusBtn) searchBtn.focus(); }
-  function runSearch() {
-    const q = input.value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-    const tree = app.ctl?.tree;
-    if (!tree) return;
-    const words = q.split(/\s+/).filter(Boolean);
-    hits = !words.length ? [] : Object.values(tree.people).filter((p) => { const s = searchText(p); return words.every((w) => s.includes(w)); })
-      .sort((a, b) => displayName(a).localeCompare(displayName(b))).slice(0, 12);
-    active = hits.length ? 0 : -1;
-    clear(results, words.length && !hits.length ? h("li", { class: "m-pop-empty", role: "option", "aria-disabled": "true" }, t("No One Found")) : null,
-      hits.map((p, i) => {
+  // search: the shared header search (round button that expands like the dashboard's). It filters the
+  // list view live and previews people to jump to: people in the current focus first, then everyone else.
+  const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const search = headerSearch({
+    label: t("Search People"), clearLabel: t("Close Search"), emptyText: t("No One Found"),
+    onQuery: (q) => store.set({ q }),
+    results: (q) => {
+      const tree = app.ctl?.tree;
+      if (!tree) return [];
+      const words = fold(q).split(/\s+/).filter(Boolean);
+      const hits = Object.values(tree.people).filter((p) => { const x = searchText(p); return words.every((w) => x.includes(w)); })
+        .sort((a, b) => displayName(a).localeCompare(displayName(b)));
+      const s = store.get();
+      const center = s.focusId && tree.people[s.focusId] ? s.focusId : tree.meta.homeId;
+      const focus = focusSet(app.ctl.ix, center, { scope: s.scope, ext: s.ext, family: s.family });
+      const item = (p) => {
         const rel = relationTag(app.ctl.ix, tree.meta.homeId, p.id);
-        return h("li", { id: `${listId}-${i}`, role: "option", class: "m-rel fam-hit", "aria-selected": String(i === active), onmousedown: (e) => e.preventDefault(), onclick: () => pick(i) },
-          photo(app.ctl, p), h("span", { class: "m-rel-text" }, highlight(displayName(p), words), h("span", {}, [lifeYears(p), rel ? t(rel) : ""].filter(Boolean).join(" · "))));
-      }));
-    results.hidden = !words.length;
-    input.setAttribute("aria-expanded", String(!results.hidden));
-    input.setAttribute("aria-activedescendant", active >= 0 ? `${listId}-${active}` : "");
-  }
-  function highlight(name, words) {
-    const plain = name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    const w = words.find((x) => plain.includes(x));
-    if (!w || plain.length !== name.length) return h("span", { class: "fam-hitname" }, name);
-    const i = plain.indexOf(w);
-    return h("span", { class: "fam-hitname" }, name.slice(0, i), h("mark", { class: "m-mark" }, name.slice(i, i + w.length)), name.slice(i + w.length));
-  }
-  function pick(i) {
-    const p = hits[i];
-    if (!p) return;
-    closeSearch(false);
-    app.jumpTo(p.id);
-  }
-  input.addEventListener("input", runSearch);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (!hits.length) return;
-      active = (active + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length;
-      [...results.querySelectorAll("[role=option]")].forEach((li, k) => li.setAttribute("aria-selected", String(k === active)));
-      input.setAttribute("aria-activedescendant", `${listId}-${active}`);
-      results.querySelector(`#${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Enter") { e.preventDefault(); pick(active); }
-    else if (e.key === "Escape") { e.preventDefault(); closeSearch(true); }
+        return { title: displayName(p), sub: [lifeYears(p), rel ? t(rel) : ""].filter(Boolean).join(" · "), icon: photo(app.ctl, p), onSelect: () => app.jumpTo(p.id) };
+      };
+      if (!focus) return [{ items: hits.map(item) }];
+      return [{ label: t("In Focus"), items: hits.filter((p) => focus.has(p.id)).map(item) },
+        { label: t("Everyone Else"), items: hits.filter((p) => !focus.has(p.id)).map(item) }];
+    },
   });
-  input.addEventListener("blur", () => setTimeout(() => { if (!search.contains(document.activeElement)) closeSearch(false); }, 150));
+  const openSearch = () => search.open();
 
   // undo / redo / save state
   const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { size: "sm", cls: "fam-undo" });
   const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { size: "sm", cls: "fam-redo" });
-  const save = h("button", { type: "button", class: "m-save fam-save", "aria-live": "polite", onclick: () => onSaveClick() });
+  // save state: only while something is not saved yet, left of the search (the page warns before closing then)
+  const save = h("button", { type: "button", class: "m-save fam-save", "aria-live": "polite", hidden: true, onclick: () => onSaveClick() });
   const addBtn = h("button", { type: "button", class: "m-btn fam-addbtn", onclick: () => app.openAdd(store.get().selected, null) }, icon("plus"), h("span", {}, t("Add Person")));
-  const moreBtn = iconButton("more", t("More: History, Backups, Export"), (e) => openMore(e.currentTarget), { size: "sm", haspopup: "menu", expanded: false });
 
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
   function renderAvatar() {
-    const u = store.get().user;
-    const fallback = () => clear(avatar, initialsOf(u?.name) || icon("user", { cls: "" }));
-    if (u?.picture) {
-      const img = h("img", { src: u.picture, alt: "", referrerpolicy: "no-referrer" });
-      img.addEventListener("error", fallback);
-      clear(avatar, img);
-    } else fallback();
+    const u = currentUser({ demo: !!app.mock || (app.local && !!app.config?.demo), user: !app.local ? store.get().user : null });
+    if (u && !app.mock && !app.local) rememberUser(u);
+    paintAvatar(avatar, u, icon("user", { cls: "" }));
     const base = t("Profile: Dark Mode, Language and Connection");
     avatar.setAttribute("aria-label", u?.name ? `${base} (${u.name})` : base);
     avatar.title = base;
@@ -109,9 +79,10 @@ export function mountHeader(app, root) {
       h("div", { class: "fam-brandtext" }, h("h1", { class: "m-title" }, h("b", {}, "Mace"), " Family"), subtitle)),
     h("div", { class: "m-center" }, tabs),
     h("div", { class: "m-actions" },
-      search,
-      h("div", { class: "fam-editgroup" }, undoBtn, redoBtn, save),
-      addBtn, moreBtn,
+      save,
+      search.el,
+      h("div", { class: "fam-editgroup" }, undoBtn, redoBtn),
+      addBtn,
       avatar));
 
   function renderSubtitle() {
@@ -149,12 +120,14 @@ export function mountHeader(app, root) {
     undoBtn.setAttribute("aria-label", undoBtn.title);
     redoBtn.setAttribute("aria-label", redoBtn.title);
     const st = s.save;
+    save.hidden = st === "saved" || app.readOnly;
     save.dataset.state = st === "saved" ? "" : st === "error" ? "error" : "saving";
     save.textContent = st === "saved" ? t("All Changes Saved") : st === "error" ? t("Not Saved") : st === "conflict" ? t("Conflict") : t("Saving…");
     save.title = st === "error" ? t("Not saved: {msg}. Select to try again.", { msg: s.saveError || "" }) : save.textContent;
     const ready = s.status === "ready" || s.status === "empty";
-    for (const el of [undoBtn, redoBtn, save, addBtn, moreBtn]) el.hidden = !ready || app.readOnly;
-    searchBtn.hidden = s.status !== "ready";
+    for (const el of [undoBtn, redoBtn, addBtn]) el.hidden = !ready || app.readOnly;
+    if (!ready) save.hidden = true;
+    search.hidden = s.status !== "ready";
   }
   function onSaveClick() {
     const s = store.get();
@@ -162,37 +135,27 @@ export function mountHeader(app, root) {
     else if (s.save === "conflict") app.showConflicts();
   }
 
-  function openMore(anchor) {
-    openPopover({
-      id: "more", anchor, label: t("More"), role: "menu", width: 260,
-      content: (close) => {
-        const item = (ic, text, fn) => h("button", { type: "button", role: "menuitem", class: "m-item fam-menuitem", onclick: () => { close(); fn(); } }, icon(ic), h("span", { class: "m-item-name" }, text));
-        // phones have no view tabs in the header: switch views here
-        const views = window.matchMedia("(max-width: 760px)").matches
-          ? [["tree", "tree", "Tree"], ["list", "list", "List"], ["stats", "chart", "Statistics"]].filter(([v]) => v !== store.get().view)
-            .map(([v, ic, label]) => item(ic, t(label), () => store.set({ view: v }))) : [];
-        const m = h("div", { role: "none" }, views,
-          window.matchMedia("(max-width: 900px)").matches && store.get().canRedo ? item("redo", t("Redo"), () => app.redo()) : null,
-          item("history", t("Changes and Backups"), () => app.openHistory()),
-          item("download", t("Export Archive"), () => app.exportArchive()),
-          item("upload", t("Import Archive"), () => app.importArchive()));
-        menuKeys(m);
-        return m;
-      },
-    });
-  }
-
   function openProfile(anchor) {
     openPopover({
       id: "profile", anchor, label: t("Profile: Dark Mode, Language and Connection"), width: 340,
-      content: () => {
-        return h("div", {},
-          profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"),
-            onTheme: () => app.themeChanged?.(), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-          store.get().user?.name && !app.local ? h("p", { class: "m-hint fam-signedin" }, t("Signed In as {name}", { name: store.get().user.name })) : null,
-          h("div", { class: "m-sep" }),
-          h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
-          app.local ? deviceSection(app) : app.mock ? h("p", { class: "m-pop-empty" }, t("Sample data: nothing is saved and nothing leaves this page.")) : connectionForm(app, () => closePopover({ restoreFocus: false })));
+      content: (close) => {
+        const ready = ["ready", "empty"].includes(store.get().status) && !app.readOnly;
+        const item = (ic, text, fn) => h("button", { type: "button", class: "m-menu-item fam-menuitem", onclick: () => { close(); fn(); } }, h("span", { class: "fam-mi" }, icon(ic), h("span", {}, text)));
+        const u = store.get().user;
+        return profileMenu({
+          tool: "Mace Family", version: VERSION, demo: !!app.mock || (app.local && !!app.config?.demo),
+          user: u?.name && !app.local ? u : null, via: "Home Assistant",
+          onTheme: () => app.themeChanged?.(), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+          settings: [
+            ready ? h("div", { class: "m-menu" },
+              item("history", t("Changes and Backups"), () => app.openHistory()),
+              item("download", t("Export Archive"), () => app.exportArchive()),
+              item("upload", t("Import Archive"), () => app.importArchive())) : null,
+            app.mock ? null : [h("div", { class: "m-sep" }),
+              h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
+              app.local ? deviceSection(app) : connectionForm(app, () => closePopover({ restoreFocus: false }))]],
+          notes: [app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
+        });
       },
     });
   }

@@ -19,6 +19,9 @@ import { closeSheet } from "./ui/sheet.js";
 import { snack } from "./ui/snack.js";
 import { mountHeader } from "./ui/header.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 let MOCK = params.get("mock") === "1";
@@ -105,6 +108,7 @@ async function start() {
     const r = app.route;
     if (view && viewId === r.module && view.route) { view.route(r.rest); return; }
     view?.destroy?.();
+    app.search?.bind(null);   // a page with a search binds the header search again
     clear(main);
     viewId = r.module;
     main.dataset.module = r.module;

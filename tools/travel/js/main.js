@@ -29,6 +29,9 @@ import { openVisitDialog } from "./ui/visit-dialog.js";
 import { openSettings } from "./ui/profile.js";
 import { pct, num } from "./i18n.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -170,6 +173,7 @@ async function start() {
       if (v === "map" && app.mapView) { app.mapView.update(); renderPanel(app, viewEl.querySelector(".tv-panel")); drawSummary(); }
       else if (v === "trips") renderTrips(app, viewEl);
       else if (v === "stats") renderStats(app, viewEl);
+      if (v !== "trips") app.search?.bind(null);
       headerRef?.render();
     });
   }
@@ -201,6 +205,7 @@ async function start() {
 
   function renderView() {
     const v = state.get().view;
+    if (v !== "trips") app.search?.bind(null);   // only Trips has a search
     clear(toolbarEl, toolbar(app, { level: v === "map" }));
     app.mapView?.destroy(); app.mapView = null; summaryEl = null;
     viewEl.dataset.view = v;

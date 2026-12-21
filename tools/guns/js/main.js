@@ -24,6 +24,9 @@ import { mountTargets, mountLibrary } from "./ui/targets.js";
 import { mountDisciplines } from "./ui/disciplines.js";
 import { mountDrills } from "./ui/drills.js";
 import { backHistory } from "../../shared/history.js";
+import { enhanceControls } from "../../shared/controls.js";
+
+enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
 const params = new URLSearchParams(location.search);
 let MOCK = params.get("mock") === "1";     // also true with config.json { "demo": true } (Pages demo)
@@ -150,6 +153,7 @@ async function start() {
       shown = key;
       tabView?.destroy?.();
       clear(main);
+      app.search?.bind(null);   // a page with a search binds the header search again
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
       if (s.status === "ready") {
         const nav = subNav(app, s.tab);

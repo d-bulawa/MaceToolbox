@@ -1,4 +1,4 @@
-// Left card: tabs, expanding search, filters with chips, the grouped and virtualized
+// Left card: tabs (the search sits in the page header), filters with chips, the grouped and virtualized
 // track list (only visible rows are in the DOM), and the column chooser.
 
 import { h, icon, iconButton, isPhone, clear } from "./dom.js";
@@ -25,7 +25,6 @@ export function mountLibrary(app, root) {
   let rows = [], offsets = [], totalHeight = 0;
   let activeId = null;
   let renderQueued = false;
-  let searchOpen = !!store.get().search;
   const countCache = new Map();
 
   const rowH = () => (isPhone() ? 56 : 40);
@@ -33,7 +32,6 @@ export function mountLibrary(app, root) {
 
   // ── skeleton ──
   const tabsEl = h("nav", { class: "m-tabs mp-tabs", "aria-label": t("Group by") });
-  const searchWrap = h("div", { class: "mp-search" });
   const colsBtn = iconButton("columns", t("Choose columns"), (e) => openColumns(e.currentTarget), { cls: "mp-sm mp-desk", expanded: false });
   const filterMenuBtn = iconButton("filter", t("Filters"), (e) => openFilterMenu(e.currentTarget), { cls: "mp-sm mp-phone-only", expanded: false });
   const filterBar = h("div", { class: "mp-filterbar" });
@@ -55,7 +53,7 @@ export function mountLibrary(app, root) {
   }
 
   clear(root,
-    h("div", { class: "mp-libhead" }, tabsEl, h("span", { class: "mp-flex" }), searchWrap, filterMenuBtn, colsBtn),
+    h("div", { class: "mp-libhead" }, tabsEl, h("span", { class: "mp-flex" }), filterMenuBtn, colsBtn),
     filterBar,
     h("div", { class: "mp-listwrap" }, header, scroller, stateBox, help),
     quizHost,
@@ -68,35 +66,6 @@ export function mountLibrary(app, root) {
       type: "button", class: "m-tab", "aria-current": String(id === cur), text: t(label),
       onclick: () => { store.set({ tab: id }); },
     })));
-  }
-
-  // ── search (expands from the round button, debounced) ──
-  let searchTimer = null;
-  function renderSearch() {
-    const value = store.get().search;
-    if (!searchOpen) {
-      clear(searchWrap, iconButton("search", t("Search title, artist, album"), () => { searchOpen = true; renderSearch(); searchWrap.querySelector("input")?.focus(); }, { cls: "mp-sm" }));
-      return;
-    }
-    const input = h("input", { type: "search", value, placeholder: t("Search title, artist, album"), "aria-label": t("Search title, artist, album") });
-    input.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => store.set({ search: input.value.trim() }), 300);
-    });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
-      if (e.key === "Enter") { clearTimeout(searchTimer); store.set({ search: input.value.trim() }); }
-      if (e.key === "ArrowDown") { e.preventDefault(); scroller.focus(); }
-    });
-    clear(searchWrap, h("label", { class: "mp-field mp-searchfield" }, icon("search", { size: 16 }), input,
-      h("button", { type: "button", class: "mp-fieldbtn", "aria-label": t("Close search"), onclick: closeSearch }, icon("x", { size: 16 }))));
-  }
-  function closeSearch() {
-    clearTimeout(searchTimer);
-    searchOpen = false;
-    store.set({ search: "" });
-    renderSearch();
-    searchWrap.querySelector("button")?.focus();
   }
 
   // ── filters ──
@@ -344,7 +313,7 @@ export function mountLibrary(app, root) {
         content = emptyBox("refresh", t("Something went wrong: {msg}", { msg: model.error }), "", t("Reload"), reload);
       } else if (s.search || activeCount()) {
         content = emptyBox("search", t("Nothing matches these filters"), t("Change the search or remove a filter."), t("Clear all"), () => {
-          searchOpen = false; store.set({ search: "", filters: emptyFilters() }); renderSearch();
+          store.set({ search: "", filters: emptyFilters() });
         });
       } else {
         content = emptyBox("note", t("Your library is empty"), t("Add a music provider in Music Assistant, let it sync, then reload this page."), t("Reload"), reload);
@@ -568,7 +537,7 @@ export function mountLibrary(app, root) {
   const onRate = () => { if (store.get().filters.rating?.length) { countCache.clear(); reload(); } else queueRender(); };
   ratings.addEventListener("change", onRate);
 
-  renderTabs(); renderSearch(); renderFilters(); renderHeader(); renderQuizTab();
+  renderTabs(); renderFilters(); renderHeader(); renderQuizTab();
   scroller.setAttribute("aria-label", t(TABS.find(([k]) => k === store.get().tab)[1]));
   if (store.get().conn.status === "online") reload();
   else { model = { groups: [], done: true, loading: store.get().conn.status === "connecting", error: null, placeholder: true }; rebuild(); }

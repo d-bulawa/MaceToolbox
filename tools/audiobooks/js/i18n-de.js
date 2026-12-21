@@ -1,5 +1,8 @@
 // German UI text: exact English string → German. tests/i18n.test.mjs keeps it complete and free of stale entries.
 export const DE = {
+  "Address and key are stored only in this browser.": "Adresse und Schlüssel bleiben nur in diesem Browser.",
+  "Demo: sample library, silent player.": "Demo: Beispielbibliothek, stummer Player.",
+  "Clear Search": "Suche leeren",
   "+5 min": "+5 Min.",
   "API Key": "API-Schlüssel",
   "API key from Settings › API Keys": "API-Schlüssel aus Einstellungen › API-Schlüssel",
@@ -48,7 +51,6 @@ export const DE = {
   "Copy audiobooks into the library folder on the NAS, one folder per book: Author / Series / Title. Single m4b files with chapters work best; mp3 folders work too.": "Hörbücher in den Bibliotheksordner auf dem NAS kopieren, ein Ordner je Buch: Autor / Reihe / Titel. Am besten eine m4b-Datei mit Kapiteln; mp3-Ordner gehen auch.",
   "Copy-protected files (Audible aax/aaxc, Apple m4p) cannot be played by Audiobookshelf and were left out.": "Kopiergeschützte Dateien (Audible aax/aaxc, Apple m4p) kann Audiobookshelf nicht abspielen; sie wurden ausgelassen.",
   "Create a library of type Books in Audiobookshelf first.": "Zuerst in Audiobookshelf eine Bibliothek vom Typ Bücher anlegen.",
-  "Dark Mode": "Dunkelmodus",
   "Do not add {tag}": "{tag} nicht hinzufügen",
   "Drop audiobook files or folders here": "Hörbuch-Dateien oder Ordner hier ablegen",
   "End of Book": "Ende des Buchs",
@@ -69,7 +71,6 @@ export const DE = {
   "In Progress": "Angefangen",
   "In {m} min": "In {m} Min.",
   "Kids Mode": "Kindermodus",
-  "Language": "Sprache",
   "Length": "Länge",
   "Library": "Bibliothek",
   "Lines {lines} are not “Tag: keyword, keyword”.": "Zeilen {lines} haben nicht die Form „Tag: Stichwort, Stichwort“.",

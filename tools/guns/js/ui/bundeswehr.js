@@ -28,15 +28,14 @@ const nrTag = (data, x) => h("span", { class: "m-tag gn-ztag", title: data.targe
 export function bwPage(app, data, redraw, types, head) {
   const rows = filterExercises(data.exercises, filter);
   const set = (k) => (v) => { filter[k] = v; redraw(); };
-  const search = h("input", { class: "m-input gn-dsearch gn-bwsearch", type: "search", value: filter.q, placeholder: t("Search code, position or condition"), "aria-label": t("Search Exercises"), autocomplete: "off" });
-  search.addEventListener("input", () => { filter.q = search.value; const pos = search.selectionStart; redraw(); const s2 = document.querySelector(".gn-bwsearch"); s2?.focus(); s2?.setSelectionRange(pos, pos); });
+  // the search sits in the header (shared headerSearch); this page binds it to its filter
+  app.search?.bind({ label: t("Search Exercises"), placeholder: t("Search code, position or condition"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
   const groups = groupByWeapon(data, rows);
   const showSchnur = !filter.q && !filter.weapon && (!filter.kind || filter.kind === "wue");
   return h("div", { class: "gn-page gn-disc" },
     head(t("{n} of {m} exercises", { n: rows.length, m: data.exercises.length })),
     h("div", { class: "gn-filters" },
-      seg([["", t("All")], ["wue", t("Qualification")], ["schul", t("Training")], ["vor", t("Preliminary")], ["wach", t("Guard Duty")]], filter.kind, set("kind"), t("Exercise Type")),
-      search),
+      seg([["", t("All")], ["wue", t("Qualification")], ["schul", t("Training")], ["vor", t("Preliminary")], ["wach", t("Guard Duty")]], filter.kind, set("kind"), t("Exercise Type"))),
     h("div", { class: "gn-filters gn-dfilters" },
       h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Weapon")), select([["", t("All Weapons")], ...data.weapons.map((w) => [w.id, w.title])], filter.weapon, set("weapon"), t("Weapon")))),
     h("p", { class: "m-hint" }, t("Shooting exercises of the Bundeswehr for reservists and soldiers. \"Qualification\" marks the Wertungsübungen for the Schützenschnur. Only for service shooting; the current regulation and the range officer decide.")),

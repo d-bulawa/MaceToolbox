@@ -3,7 +3,7 @@
 
 import { h, clear, icon } from "./dom.js";
 import { openPopover, closePopover, toast } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t, ago } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -13,12 +13,14 @@ const SOURCE_LABEL = { steam: "Steam", psn: "PlayStation", igdb: "IGDB", heroic_
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile: Settings and Connection"), width: 380,
-    content: () => h("div", { class: "gm-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"), onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
+    content: () => profileMenu({
+      tool: "Mace Games", version: VERSION, demo: !!(app.mock || app.demo),
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "gm-profile" },
       syncBlock(app),
-      app.mock ? h("p", { class: "gm-pnote", text: t("Demo: all games, hours and free offers are sample data.") }) : connectionForm(app),
-      h("p", { class: "gm-version", text: `Mace Games ${VERSION}` })),
+      app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Demo: all games, hours and free offers are sample data.") : null],
+    }),
   });
 }
 

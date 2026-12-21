@@ -30,8 +30,9 @@ function render(app, root, base, redraw) {
   const tags = [...new Set(docs.flatMap((d) => d.tags))].sort();
   const st = base.st;
 
-  const search = h("input", { class: "m-input mi-search mi-ksearch", type: "search", value: Q.q, placeholder: t("Search documents"),
-    "aria-label": t("Search"), "data-fk": "ksearch", oninput: (e) => { Q.q = e.target.value; redraw(); } });
+  // the search sits in the header (shared headerSearch); the Knowledge page binds it to its full-text query
+  app.search?.bind({ label: t("Search"), placeholder: t("Search documents"), value: Q.q, onQuery: (q) => { Q.q = q; redraw(); } });
+  const search = null;
   const options = () => [
     option(t("Document"), h("select", { class: "m-select", "aria-label": t("Document"), onchange: (e) => { Q.doc = e.target.value; redraw(); } },
       h("option", { value: "" }, t("All Documents")), docs.map((d) => h("option", { value: d.id, selected: Q.doc === d.id || null }, d.title)))),

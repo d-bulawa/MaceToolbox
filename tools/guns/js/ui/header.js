@@ -3,6 +3,8 @@
 // section id); groups with several sections get a sub-navigation above the content (subNav).
 import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
+import { headerSearch } from "../../../shared/search.js";
 import { openProfile } from "./profile.js";
 import { canWrite } from "../model/access.js";
 import { maintenance } from "../model/rounds.js";
@@ -38,6 +40,11 @@ export function mountHeader(app, root, tabbar) {
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "gn-logofallback m-grad", "aria-hidden": "true" })));
   const ro = h("span", { class: "m-tag gn-ro", hidden: true }, t("Read Only"));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile and Settings"), title: t("Profile and Settings"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
+  paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
+  // header search (shared): hidden until a page binds it to its own filter (Targets, Disciplines, Drills, Bundeswehr)
+  const search = headerSearch({ label: t("Search") });
+  search.hidden = true;
+  app.search = search;
   const tabs = h("nav", { class: "m-tabs gn-tabs", "aria-label": t("Sections") },
     GROUPS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tab", dataset: { tab: id }, onclick: () => openGroup(app, id) }, icon(ic, { cls: "gn-tabico" }), h("span", {}, t(label)))));
   const bar = h("nav", { class: "m-tabbar gn-tabbar", "aria-label": t("Sections") },
@@ -48,7 +55,7 @@ export function mountHeader(app, root, tabbar) {
       launcherLogo(logo, { current: "Guns", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "gn-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Guns"), subtitle)),
     h("div", { class: "m-center gn-center" }, tabs),
-    h("div", { class: "m-actions" }, ro, avatar));
+    h("div", { class: "m-actions" }, ro, search.el, avatar));
   clear(tabbar, bar);
 
   function render() {

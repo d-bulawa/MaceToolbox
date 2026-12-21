@@ -1,4 +1,4 @@
-// Library view of the current tab: toolbar (search, sort, group, filter), the Continue Reading row
+// Library view of the current tab: toolbar (sort, group, filter; the search sits in the header), the Continue Reading row
 // and the series as a virtualized cover grid (window scroll; only rows near the viewport exist,
 // covers load lazily once a tile has stayed on screen for a moment).
 
@@ -11,13 +11,11 @@ import { SORT_LABELS, GROUP_LABELS, FILTER_LABELS, valueLabel, groupLabel } from
 
 export function mountLibrary(app, root) {
   const { store } = app;
-  const searchInput = h("input", { type: "search", class: "lb-searchinput", placeholder: t("Search Title, Publisher, Genre"), "aria-label": t("Search"), autocomplete: "off", spellcheck: "false" });
-  const searchBox = h("label", { class: "lb-search" }, icon("search"), searchInput);
   const sortBtn = h("button", { type: "button", class: "m-pill lb-toolpill", "aria-haspopup": "menu" });
   const groupBtn = h("button", { type: "button", class: "m-pill lb-toolpill", "aria-haspopup": "menu" });
   const filterBtn = h("button", { type: "button", class: "m-pill lb-toolpill", "aria-haspopup": "dialog" });
   const chips = h("div", { class: "lb-chips" });
-  const toolbar = h("div", { class: "m-toolbar lb-toolbar" }, searchBox, h("div", { class: "lb-toolpills" }, sortBtn, groupBtn, filterBtn), chips);
+  const toolbar = h("div", { class: "m-toolbar lb-toolbar" }, h("div", { class: "lb-toolpills" }, sortBtn, groupBtn, filterBtn), chips);
   const contEl = h("section", { class: "lb-continue", "aria-labelledby": "lb-cont-h" });
   const countEl = h("p", { class: "lb-count", role: "status" });
   const grid = h("div", { class: "lb-grid", role: "list" });
@@ -29,14 +27,10 @@ export function mountLibrary(app, root) {
   const setView = (patch) => app.setView(tab(), { ...view(), ...patch });
   const setFilters = (patch) => setView({ filters: { ...view().filters, ...patch } });
 
-  let searchTimer = null;
-  searchInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => setFilters({ q: searchInput.value }), 160); });
-  searchInput.addEventListener("keydown", (e) => { if (e.key === "Escape" && searchInput.value) { e.stopPropagation(); searchInput.value = ""; setFilters({ q: "" }); } });
 
   // ── toolbar ──
   function renderToolbar() {
     const v = view();
-    if (document.activeElement !== searchInput) searchInput.value = v.filters.q;
     clear(sortBtn, icon("sort"), h("span", { text: t(SORT_LABELS[v.sort]) }));
     sortBtn.setAttribute("aria-label", `${t("Sort")}: ${t(SORT_LABELS[v.sort])}`);
     clear(groupBtn, icon("group"), h("span", { text: v.group === "none" ? t("Group") : t(GROUP_LABELS[v.group]) }));

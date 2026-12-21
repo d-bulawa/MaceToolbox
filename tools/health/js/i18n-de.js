@@ -2,9 +2,8 @@
 export const DE = {
   // header, profile, states
   "Overview": "Übersicht", "Coach": "Coach", "Achievements": "Erfolge", "Sections": "Bereiche",
-  "Refresh": "Aktualisieren", "Back to Dashboard": "Zurück zum Dashboard",
+  "Refresh": "Aktualisieren",
   "Profile: Settings and Connection": "Profil: Einstellungen und Verbindung",
-  "Dark Mode": "Dark Mode", "Language": "Sprache",
   "Sample data (demo)": "Beispieldaten (Demo)", "Demo: all values are sample data.": "Demo: Alle Werte sind Beispieldaten.",
   "Loading…": "Lade …", "Updated {time}": "Aktualisiert {time}",
   "Health Backend": "Health-Backend", "Address": "Adresse", "Access Token": "Zugriffstoken", "Optional": "Optional",

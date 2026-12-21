@@ -3,7 +3,7 @@
 
 import { h, icon } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
-import { profileRows } from "../../../shared/profile.js";
+import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
 import { VERSION } from "../version.js";
@@ -11,14 +11,15 @@ import { VERSION } from "../version.js";
 export function openProfile(app, anchor) {
   openPopover({
     id: "profile", anchor, label: t("Profile and Settings"), width: 360,
-    content: () => h("div", { class: "hm-profile" },
-      profileRows({ darkLabel: t("Dark Mode"), langLabel: t("Language"),
-        onTheme: () => app.recolor(),
-        onLang: () => { closePopover({ restoreFocus: false }); app.remount(); } }),
-      h("div", { class: "m-sep" }),
+    content: () => profileMenu({
+      tool: "Mace Home", version: VERSION, demo: !!(app.mock || app.demo),
+      onTheme: () => app.recolor(),
+      onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
+      settings: h("div", { class: "hm-profile" },
       /^https?:\/\//.test(app.haUrl) ? [h("a", { class: "m-row hm-plink", href: app.haUrl }, h("span", {}, t("Open Home Assistant")), icon("house", { cls: "hm-ico hm-ico-sm" })), h("div", { class: "m-sep" })] : null,
-      app.mock ? h("p", { class: "hm-pnote" }, t("Demo: a sample house with sample devices. Changes stay in this tab.")) : connectionForm(app),
-      h("p", { class: "hm-version" }, `Mace Home ${VERSION}`)),
+      app.mock ? null : connectionForm(app)),
+      notes: [app.mock ? t("Demo: a sample house with sample devices. Changes stay in this tab.") : null],
+    }),
   });
 }
 

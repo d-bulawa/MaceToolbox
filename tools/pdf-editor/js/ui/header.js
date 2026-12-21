@@ -4,6 +4,7 @@
 
 import { h, icon, iconButton, btn, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
+import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openProfile } from "./profile.js";
 import { t, tn } from "../i18n.js";
 
@@ -15,6 +16,7 @@ export function mountHeader(app, root, tabRow) {
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "pe-logofallback m-grad", "aria-hidden": "true" })));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Backend"), title: t("Profile: Settings and Backend"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
+  paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
   const undo = iconButton("undo", t("Undo"), () => app.undo(), { cls: "pe-hundo" });
   const redo = iconButton("redo", t("Redo"), () => app.redo(), { cls: "pe-hundo" });
   // phones: undo/redo float bottom right (thumb reach) instead of crowding the header

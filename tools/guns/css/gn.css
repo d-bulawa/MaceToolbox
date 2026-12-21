@@ -287,12 +287,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* ── disciplines ── */
 .gn-disc { max-width: 920px; width: 100%; margin: 0 auto; }
-.gn-dsearch { flex: 1 1 220px; height: 44px; }
 .gn-dli { align-items: flex-start; }
 .gn-dcode { font: 700 11.5px/1.3 var(--font-sans); letter-spacing: .04em; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .gn-ztag { display: inline-flex; gap: 6px; align-items: baseline; }
 .gn-ztag b { font-weight: 700; }
-.gn-dsearch { background: var(--surface); border: 1px solid var(--border); }
 .gn-req { font: 500 12px/1.3 var(--font-sans); color: var(--text-2); padding: 3px 0; }
 .gn-req + .gn-req::before { content: "·"; margin-right: 6px; }
 .gn-dguns { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 2px; font: 600 12.5px/1.4 var(--font-sans); color: var(--accent); }

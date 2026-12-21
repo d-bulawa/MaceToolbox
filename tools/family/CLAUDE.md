@@ -12,3 +12,7 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 
 ## Browser Back
 `backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/<tree|list|stats>` plus `/<person id>` while the details panel is open (`main.js`).
+
+## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
+
+Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. Header: tabs (own row on phones), save state (only while something is unsaved; `beforeunload` warns then), the shared header search (previews people, those in the current focus first, and filters the list view via `store.q`; the list has no own filter field any more), undo/redo, add person, avatar. The former "…" menu is gone: Changes and Backups, Export Archive and Import Archive are in the Mace Family section of the profile menu.

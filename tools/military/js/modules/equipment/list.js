@@ -33,8 +33,9 @@ function render(app, root, redraw) {
   if (F.cat) items = items.filter((x) => x.category === F.cat);
   const due = dueList(kit, today);
 
-  const search = h("input", { class: "m-input mi-search", type: "search", value: F.q, placeholder: t("Search Name, Note, Place"), "aria-label": t("Search"), "data-fk": "search",
-    oninput: (e) => { F.q = e.target.value; redraw(); } });
+  // the search sits in the header (shared headerSearch); this page binds it to its filter
+  app.search?.bind({ label: t("Search"), placeholder: t("Search Name, Note, Place"), value: F.q, onQuery: (q) => { F.q = q; redraw(); } });
+  const search = null;
   const cats = app.categories().filter((c) => all.some((x) => x.category === c));
   const originName = (v) => t((ORIGINS.find(([o]) => o === v) || [v, v])[1]);
   const options = () => [

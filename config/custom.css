@@ -523,6 +523,23 @@ body.np-has-weather .information-widget-weather { display: none !important; }
 .np-pop-empty { padding: 4px 12px 10px; font: 500 13px "Inter", sans-serif; color: var(--muted); }
 .np-pop-head { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
 .np-pop-name { font: 700 14px "Inter", sans-serif; color: var(--text); }
+/* Profil-Menü wie in allen Mace-Tools: Person (Bild oder Initiale), Konto-Aktionen, Fußzeile mit Version */
+.np-pop-head .np-avatar-sm { width: 44px; height: 44px; font-size: 15px; }
+.np-avatar[data-photo] { overflow: hidden; background: var(--surface2); padding: 0; }
+.np-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.np-pop-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.np-pop-sub { font: 500 12px "Inter", sans-serif; color: var(--muted); }
+.np-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 12px;
+  border: 0; border-radius: 14px; background: transparent; cursor: pointer; text-align: left;
+  font: 600 13px "Inter", sans-serif; color: var(--text);
+}
+.np-menu-item:hover:not(:disabled), .np-menu-item:focus-visible { background: var(--surface2); outline: none; }
+.np-menu-item:disabled { color: var(--muted); cursor: default; }
+.np-menu-ico { display: grid; place-items: center; color: var(--text-2); }
+.np-menu-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.np-pop-foot { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; padding: 10px 12px 4px; border-top: 1px solid var(--line); font: 500 11.5px/1.4 "Inter", sans-serif; color: var(--muted); }
+.np-pop-ver { font-weight: 700; }
 .np-alert {
   display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
   padding: 10px 12px; border: 0; border-radius: 14px; background: transparent; cursor: pointer;

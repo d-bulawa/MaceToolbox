@@ -28,4 +28,5 @@
 // 0.5.0  Header logo opens the tool overview (shared launcher); Home button removed
 // 0.5.1  Tool overview links always open in the same window
 // 0.5.2  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
-export const VERSION = "0.5.2";
+// 0.6.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.6.0";

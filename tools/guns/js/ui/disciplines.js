@@ -107,8 +107,8 @@ function page(app, data, redraw, types, head) {
   const groups = new Map(order.map((k) => [k, []]));
   for (const x of rows) { const k = groupKey(x.d, filter.by); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
 
-  const search = h("input", { class: "m-input gn-dsearch", type: "search", value: filter.q, placeholder: t("Search code, name or target"), "aria-label": t("Search Disciplines"), autocomplete: "off" });
-  search.addEventListener("input", () => { filter.q = search.value; const pos = search.selectionStart; redraw(); const s2 = document.querySelector(".gn-dsearch"); s2?.focus(); s2?.setSelectionRange(pos, pos); });
+  // the search sits in the header (shared headerSearch); this page binds it to its filter
+  app.search?.bind({ label: t("Search Disciplines"), placeholder: t("Search code, name or target"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
   const parts = [...new Set(data.disciplines.map((d) => d.part))];
   const set = (k) => (v) => { filter[k] = v; redraw(); };
 
@@ -122,8 +122,7 @@ function page(app, data, redraw, types, head) {
   return h("div", { class: "gn-page gn-disc" },
     head(filter.mode === "all" ? t("{n} of {m} disciplines", { n: rows.length, m: total }) : t("{n} of {m} fit your guns", { n: rows.length, m: total })),
     h("div", { class: "gn-filters" },
-      seg([["mine", t("With My Guns")], ["all", t("All")]], filter.mode, set("mode"), t("Show")),
-      search),
+      seg([["mine", t("With My Guns")], ["all", t("All")]], filter.mode, set("mode"), t("Show"))),
     h("div", { class: "gn-filters gn-dfilters" },
       h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Group By")), select(BY.map(([k, l]) => [k, t(l)]), filter.by, set("by"), t("Group By"))),
       h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Handbook Part")), select([["", t("All Parts")], ...parts.map((p) => [p, data.parts[p]?.title || p])], filter.part, set("part"), t("Handbook Part"))),

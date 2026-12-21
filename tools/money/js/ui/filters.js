@@ -52,7 +52,7 @@ function controls(app, { period = true } = {}) {
   return wrap;
 }
 
-/** The filter bar: search plus controls (inline on wide screens, sheet on phones). */
+/** The filter bar: controls (the search is the header search) (inline on wide screens, sheet on phones). */
 export function mountFilters(app, root, { search = true, period = true } = {}) {
   const bar = h("div", { class: "mn-filters" });
   clear(root, bar);
@@ -60,10 +60,8 @@ export function mountFilters(app, root, { search = true, period = true } = {}) {
     const { filters } = app.store.get();
     clear(bar);
     const row = h("div", { class: "mn-frow" });
-    if (search) {
-      row.append(h("div", { class: "mn-searchbox" }, icon("search", { cls: "mn-ico mn-searchico" }),
-        h("input", { class: "m-input mn-search", type: "search", value: filters.q, placeholder: t("Search payee or purpose"), "aria-label": t("Search bookings"), oninput: (e) => app.setFilters({ q: e.target.value }) })));
-    }
+    // the search sits in the header (shared headerSearch); a tab with search binds it to filters.q
+    if (search) app.search?.bind({ label: t("Search bookings"), placeholder: t("Search payee or purpose"), value: filters.q, onQuery: (q) => app.setFilters({ q }) });
     if (isPhone()) {
       const n = activeFilterCount(filters, { period });
       const b = h("button", { type: "button", class: "m-btn mn-fbtn", "data-variant": "ghost", "aria-haspopup": "dialog", "aria-expanded": "false",

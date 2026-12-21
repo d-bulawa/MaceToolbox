@@ -43,8 +43,8 @@ function page(app, data, redraw, types) {
   const mine = myGunGroups(app.book);
   const rows = filterDrills(data.drills, filter, mine);
   const set = (k) => (v) => { filter[k] = v; redraw(); };
-  const search = h("input", { class: "m-input gn-dsearch gn-drsearch", type: "search", value: filter.q, placeholder: t("Search drill, author or target"), "aria-label": t("Search Drills"), autocomplete: "off" });
-  search.addEventListener("input", () => { filter.q = search.value; const pos = search.selectionStart; redraw(); const s2 = document.querySelector(".gn-drsearch"); s2?.focus(); s2?.setSelectionRange(pos, pos); });
+  // the search sits in the header (shared headerSearch); this page binds it to its filter
+  app.search?.bind({ label: t("Search Drills"), placeholder: t("Search drill, author or target"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
   const cats = data.categories.filter((c) => (filter.cat ? c.id === filter.cat : true));
   const sections = cats.map((c) => [c, rows.filter((d) => d.cat === c.id)]).filter(([, l]) => l.length).map(([c, list]) =>
     h("section", { class: "gn-card gn-pane" },
@@ -55,8 +55,7 @@ function page(app, data, redraw, types) {
       h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h1" }, t("Drills")),
         h("span", { class: "gn-meta" }, t("{n} of {m} drills", { n: rows.length, m: data.drills.length })))),
     h("div", { class: "gn-filters" },
-      seg([["mine", t("For My Guns")], ["", t("All")], ["pistol", t("Pistol")], ["rifle", t("Rifle")]], filter.gun, set("gun"), t("Gun Type")),
-      search),
+      seg([["mine", t("For My Guns")], ["", t("All")], ["pistol", t("Pistol")], ["rifle", t("Rifle")]], filter.gun, set("gun"), t("Gun Type"))),
     h("div", { class: "gn-filters gn-dfilters" },
       h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Category")), select([["", t("All Categories")], ...data.categories.map((c) => [c.id, t(c.name)])], filter.cat, set("cat"), t("Category"))),
       h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Fire")), select([["", t("Live and Dry Fire")], ["live", t("Live Fire")], ["dry", t("Dry Fire")]], filter.fire, set("fire"), t("Fire")))),
