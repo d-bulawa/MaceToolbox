@@ -21,6 +21,7 @@ import { mountOverview } from "./ui/overview.js";
 import { mountRecurring } from "./ui/recurring.js";
 import { mountCategories } from "./ui/categories.js";
 import { DEFAULT_FILTERS } from "./model/view.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -137,6 +138,10 @@ async function start() {
       try { return await fn(); } catch (err) { console.warn(err?.name); toast(t("Something went wrong: {msg}", { msg: err?.message || String(err) }), { error: true }); return undefined; }
     },
   };
+
+  // Browser Back: "#/<tab>".
+  const nav = backHistory({ read: () => store.get().tab, apply: (tab) => app.setTab(TABS.some(([x]) => x === tab) ? tab : "overview") });
+  store.subscribe((changed) => { if (changed.has("tab")) nav.sync(); });
 
   const MOUNTS = { overview: mountOverview, recurring: mountRecurring, categories: mountCategories, import: mountImport, transactions: mountTransactions, accounts: mountAccounts };
 

@@ -84,3 +84,6 @@ Test PDFs and images are generated in the tests (`sample.js`, a zlib PNG in `e2e
 ## Header logo
 
 The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens the tool overview (Dashboard tile, favorites, all tools, list from the dashboard's `np-apps`). There is no separate Home/Back-to-Dashboard button; do not add one.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/<tab>` (`main.js`); the page chosen in Edit is not part of it.

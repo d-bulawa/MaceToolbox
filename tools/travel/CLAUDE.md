@@ -46,3 +46,6 @@ The add/edit sheet must never scroll sideways (Dennis, 0.1.1): `overflow-x: hidd
 ## Tests
 
 `node --test tools/travel/tests/*.test.mjs` (model, Immich import, sync merge). `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs travel --shots /tmp/shots`. Manual: `index.html?mock=1` (`&state=empty|loading|offline|auth`, `&immich=off`, `&view=map|trips|stats`); `window.tvApp` exposes the app.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/map|trips|stats` (`main.js`); `?view=` still works as start view.

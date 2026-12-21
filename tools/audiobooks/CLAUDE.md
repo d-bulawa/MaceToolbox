@@ -60,3 +60,6 @@ Against a real ABS (as done for 0.1.0): `docker compose --profile audiobooks up 
 ## Header logo
 
 The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens the tool overview. There is no separate Home/Back-to-Dashboard button; do not add one.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Views route by hash already; the full player carries `data-np-route` so it is not treated as an overlay.

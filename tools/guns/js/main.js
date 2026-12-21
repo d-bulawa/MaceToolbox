@@ -21,6 +21,7 @@ import { mountStats } from "./ui/stats.js";
 import { mountTargets } from "./ui/targets.js";
 import { mountDisciplines } from "./ui/disciplines.js";
 import { mountDrills } from "./ui/drills.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 let MOCK = params.get("mock") === "1";     // also true with config.json { "demo": true } (Pages demo)
@@ -46,6 +47,16 @@ async function start() {
   const store = createStore({ tab: startTab, view: {}, status: "loading", error: "", user: null, role: "read", book: null, version: "0" });
   let backend = MOCK ? new MockBackend({ state: MOCK_STATE, role: params.get("role") || "write" }) : null;
   let views = [];
+  // Browser Back: "#/<tab>" or "#/<tab>/<view>" (detail id, "library", "type:<id>", "new", "edit:<id>" …).
+  const nav = backHistory({
+    read: () => { const s = store.get(); return s.view[s.tab] ? `${s.tab}/${s.view[s.tab]}` : s.tab; },
+    apply: (path) => {
+      const [tab, ...rest] = path.split("/");
+      const id = TABS.some(([x]) => x === tab) ? tab : "sessions";
+      store.set({ tab: id, view: { ...store.get().view, [id]: rest.join("/") || null } });
+    },
+  });
+  store.subscribe((changed) => { if (changed.has("tab") || changed.has("view")) nav.sync(); });
 
   const app = {
     store, config, mock: MOCK,

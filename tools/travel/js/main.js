@@ -28,6 +28,7 @@ import { renderStats } from "./ui/stats.js";
 import { openVisitDialog } from "./ui/visit-dialog.js";
 import { openSettings } from "./ui/profile.js";
 import { pct, num } from "./i18n.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -103,6 +104,9 @@ async function start() {
     remount: () => mount(),
   };
   window.tvApp = app;
+  // Browser Back: "#/map" | "#/trips" | "#/stats".
+  const nav = backHistory({ read: () => state.get().view, apply: (v) => state.set({ view: ["map", "trips", "stats"].includes(v) ? v : "map" }) });
+  state.subscribe((changed) => { if (changed.has("view")) nav.sync(); });
 
   function setupImmich() {
     if (mock) { app.immich = params.get("immich") === "off" ? null : mockImmich(); return; }

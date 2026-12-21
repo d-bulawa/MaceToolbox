@@ -12,6 +12,7 @@ import { closePopover } from "./ui/popover.js";
 import { mountHeader } from "./ui/header.js";
 import { openProfile } from "./ui/profile.js";
 import { renderBanner, servicesCard, speedCard, updatesCard, dnsCard } from "./ui/cards.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -27,6 +28,7 @@ async function loadConfig() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "st-verbadge", "aria-hidden": "true", title: `Mace Status ${VERSION}` }, `v${VERSION}`));

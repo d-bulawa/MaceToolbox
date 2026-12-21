@@ -63,3 +63,6 @@ Filters: period (12 months, this year, all), gun, discipline (kept while the pag
 
 ## Tests
 `node --test tools/guns/tests/model.test.mjs tools/guns/tests/i18n.test.mjs tools/guns/tests/target.test.mjs tools/guns/tests/detect.test.mjs tools/guns/tests/disciplines.test.mjs tools/guns/tests/drills.test.mjs tools/guns/tests/target-library.test.mjs tools/guns/tests/bundeswehr.test.mjs`, `node tools/guns/tests/e2e.mjs [dir]` (Playwright walk-through with screenshots), `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs guns --shots DIR`, backend `node --test guns-api/tests/server.test.mjs`.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/<tab>` or `#/<tab>/<view>` (= `view[tab]`: detail id, `library`, `type:<id>`, `new`, `new:<sessionId>`, `edit:<id>`), set in `main.js`; `?tab=` still works as start tab.

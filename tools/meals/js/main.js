@@ -29,6 +29,7 @@ import { openImport } from "./ui/import.js";
 import { createTimers } from "./ui/timers.js";
 import { itemsFromRecipe, addItems } from "./model/shopping.js";
 import { newId } from "./model/recipe.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";
@@ -54,6 +55,7 @@ function parseRoute() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "ml-version", "aria-hidden": "true", title: `Mace Meals ${VERSION}` }, `v${VERSION}`));

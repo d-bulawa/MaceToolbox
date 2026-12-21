@@ -40,3 +40,6 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 ## Area charts
 
 The fill under a line is always the shared gradient: `areaPath(svg, d, cls)` from `tools/shared/chart.js` (bundle.css `.m-area`, opaque at the top, transparent at the bottom). Only the colour is set here, via `--m-area` on the svg.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Views route by hash already (`main.js`); `backHistory()` only adds the overlay part.

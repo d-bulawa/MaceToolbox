@@ -27,4 +27,5 @@
 // 0.4.3  Brand title is never translated
 // 0.5.0  Header logo opens the tool overview (shared launcher); Home button removed
 // 0.5.1  Tool overview links always open in the same window
-export const VERSION = "0.5.1";
+// 0.5.2  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
+export const VERSION = "0.5.2";

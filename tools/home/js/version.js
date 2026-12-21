@@ -67,4 +67,5 @@
 // 0.19.0 Storage places waiting to be placed (house.storagePending, created by Mace Military): listed in
 //        Place Pins under the Storage tool ("Waiting to Be Placed"); a tap on the plan places the chosen one
 //        with its id kept; a notice in the plan says how many are waiting.
-export const VERSION = "0.19.0";
+// 0.19.1  Browser Back walks back through the plan, list and editor (#/list, #/edit) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.19.1";

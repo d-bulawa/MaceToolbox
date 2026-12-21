@@ -43,4 +43,5 @@
 // 0.19.0 arrow at the top of a card folds away the branches above (ancestors and their families)
 // 0.19.1 upper fold arrow on the right as well (badge steps aside), "Unfold All" button at the top left while anything is folded
 // 0.19.2 profile photo: only the crop is kept again (now 640 × 640 px), the lightbox shows the crop
-export const VERSION = "0.19.2";
+// 0.19.3  Browser Back walks back through the views and the open person (#/<view>/<id>) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.19.3";

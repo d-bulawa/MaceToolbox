@@ -16,6 +16,7 @@ import { mountHeader } from "./ui/header.js";
 import { mountLibrary } from "./ui/library.js";
 import { mountSeries } from "./ui/series.js";
 import { openReader } from "./ui/reader.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -35,6 +36,7 @@ function deviceId() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "lb-verbadge", "aria-hidden": "true", title: `Mace Library ${VERSION}` }, `v${VERSION}`));

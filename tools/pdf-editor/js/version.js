@@ -9,4 +9,5 @@
 //        with a thin scrollbar); X/Y/Width/Height move the object live and no longer reset each other.
 // 0.2.0  Header logo opens the tool overview (shared launcher); Home button removed
 // 0.2.1  Tool overview links always open in the same window
-export const VERSION = "0.2.1";
+// 0.2.2  Browser Back walks back through the tabs (#/<tab>) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.2.2";

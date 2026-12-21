@@ -18,11 +18,12 @@ import { makeSample } from "./pdf/sample.js";
 import { h, clear, isPhone, saveBytes } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
 import { snack } from "./ui/snack.js";
-import { mountHeader } from "./ui/header.js";
+import { mountHeader, TABS } from "./ui/header.js";
 import { mountFiles } from "./ui/files.js";
 import { mountPages } from "./ui/pages.js";
 import { mountEditor } from "./ui/editor.js";
 import { mountConvert } from "./ui/convert.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";
@@ -206,6 +207,10 @@ async function start() {
     return t("{name} could not be read.", { name: e.name });
   }
   app.fileError = fileError;
+
+  // Browser Back: "#/<tab>".
+  const nav = backHistory({ read: () => store.get().tab, apply: (tab) => app.setTab(TABS.some(([x]) => x === tab) ? tab : "files") });
+  store.subscribe((changed) => { if (changed.has("tab")) nav.sync(); });
 
   const MOUNTS = { files: mountFiles, pages: mountPages, edit: mountEditor, backend: mountConvert };
 
