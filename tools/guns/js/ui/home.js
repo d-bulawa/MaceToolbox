@@ -192,24 +192,31 @@ export function mountHome(app, root) {
   }
 
   // fit the graph into the canvas, unless the person has zoomed or panned themselves
-  let zoomRaf = 0;
-  function fit(instant = false) {
-    if (state.userView || !vis || !vis.ids.size) return;
+  function targetView() {
     const lab = W < 800 ? 120 : 80;   // room for the labels left and right
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const id of vis.ids) { const p = state.pos.get(id); if (!p) continue; const r = R[graph.nodes.get(id).type] + 10; x0 = Math.min(x0, p.x - r - lab); x1 = Math.max(x1, p.x + r + lab); y0 = Math.min(y0, p.y - r - 28); y1 = Math.max(y1, p.y + r + 40); }
     const k = Math.min(1.8, Math.max(0.35, Math.min(W / (x1 - x0), H / (y1 - y0))));
-    const to = { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k };
-    cancelAnimationFrame(zoomRaf);
-    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { state.view = to; applyView(); return; }
-    // glide to the new view (ease in-out) instead of jumping when new nodes appear
-    const from = { ...state.view }, t0 = performance.now(), dur = 550;
+    return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };       // scale and the world point in the middle
+  }
+  const viewOf = (t) => ({ k: t.k, x: W / 2 - t.cx * t.k, y: H / 2 - t.cy * t.k });
+  // one glide at a time: ease in and out (slow start, slow end), zoom interpolated on a log scale so it feels
+  // even, and the target is re-read every frame, so a layout that still moves never restarts the glide
+  const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
+  let zoomRaf = 0, glide = null;
+  function fit(instant = false) {
+    if (state.userView || !vis || !vis.ids.size) return;
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { cancelAnimationFrame(zoomRaf); glide = null; state.view = viewOf(targetView()); applyView(); return; }
+    if (glide) return;                                         // already gliding towards the live target
+    const v = state.view;
+    glide = { k: v.k, cx: (W / 2 - v.x) / v.k, cy: (H / 2 - v.y) / v.k, t0: performance.now(), dur: 800 };
     const step = (now) => {
-      if (!alive || state.userView) return;
-      const u = Math.min(1, (now - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-      state.view = { k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      if (!alive || state.userView || !glide) { glide = null; return; }
+      const to = targetView(), u = Math.min(1, (now - glide.t0) / glide.dur), e = ease(u);
+      state.view = viewOf({ k: glide.k * (to.k / glide.k) ** e, cx: glide.cx + (to.cx - glide.cx) * e, cy: glide.cy + (to.cy - glide.cy) * e });
       applyView();
       if (u < 1) zoomRaf = requestAnimationFrame(step);
+      else glide = null;
     };
     zoomRaf = requestAnimationFrame(step);
   }
