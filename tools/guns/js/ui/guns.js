@@ -21,7 +21,7 @@ export const ACC_KINDS = [["optic", "Optic"], ["sight", "Sight"], ["magazine", "
 export const ACC_ICON = { optic: "eye", sight: "target", magazine: "box", suppressor: "minus", hearing: "bell", eyes: "eye", cleaning: "check", case: "box", other: "tag" };
 export const accKindLabel = (k) => kindLabel(k, ACC_KINDS);
 export const CALIBERS = ["9 mm Luger", ".223 Remington", "5.56×45 mm NATO", ".22 lr", ".38 Special", ".357 Magnum", ".45 ACP", "4.5 mm (.177)"];
-const kindLabel = (k, list) => t((list.find(([v]) => v === k) || [k, k])[1]);
+export const kindLabel = (k, list) => t((list.find(([v]) => v === k) || [k, k])[1]);
 export const gunName = (g) => [g.maker, g.model].filter(Boolean).join(" ") || t("Unnamed Gun");
 
 export function mountGuns(app, root) {

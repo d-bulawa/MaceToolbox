@@ -26,8 +26,9 @@ const lastOf = {};          // last section shown per group (kept while the page
 export function subNav(app, section) {
   const g = groupOf(section);
   if (g[3].length < 2) return null;
-  return h("nav", { class: "gn-subnav", "aria-label": t(g[1]) },
-    g[3].map((id) => h("button", { type: "button", class: "gn-subtab", "aria-current": id === section ? "page" : null, onclick: () => app.setTab(id) }, t(SECTION_LABELS[id]))));
+  // same look as the focus switch on Home (m-seg); on wide screens it sits centred in the title row
+  return h("nav", { class: "m-seg gn-subnav gn-centerseg", "aria-label": t(g[1]) },
+    g[3].map((id) => h("button", { type: "button", class: "gn-subtab", "aria-pressed": String(id === section), "aria-current": id === section ? "page" : null, onclick: () => app.setTab(id) }, t(SECTION_LABELS[id]))));
 }
 
 export function mountHeader(app, root, tabbar) {

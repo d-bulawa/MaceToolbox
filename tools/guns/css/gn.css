@@ -381,12 +381,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-schnur .gn-dsec + .gn-dsec { margin-top: var(--space-3); }
 
 /* ── 0.9.0: tab groups (sub-navigation), Log, Accessories, Home graph ── */
-.gn-subnav { display: flex; gap: var(--space-1); margin: 0 auto var(--space-3); padding: 4px; max-width: max-content; background: var(--seg-track); border-radius: var(--radius-pill); overflow-x: auto; scrollbar-width: none; }
-.gn-subnav::-webkit-scrollbar { display: none; }
-.gn-subtab { border: 0; background: none; color: var(--text-2); font: 600 13px/1 var(--font-sans); padding: 9px 16px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; min-height: 34px; }
-.gn-subtab:hover { color: var(--text); }
-.gn-subtab[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-soft); }
-.gn-subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* sub-navigation (m-seg, like the Home focus switch): centred above the section on narrow screens, centred in
+   the title row next to the title (left) and the add button (right) on wide ones */
+.gn-centerseg { display: flex; width: max-content; max-width: 100%; margin: 0 auto var(--space-3); overflow-x: auto; scrollbar-width: none; }
+.gn-centerseg::-webkit-scrollbar { display: none; }
+.gn-centerseg button { white-space: nowrap; flex: none; }
+.gn-centerseg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gn-sectionwrap { position: relative; }
+@media (min-width: 1000px) {
+  .gn-centerseg { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; }
+  .gn-home .gn-pagehead { position: relative; min-height: 40px; }
+}
 
 /* Log: colour per type from the chart palette (never red) */
 [data-kind="training"] { --kc: var(--chart-1); }
@@ -459,6 +464,7 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 .gn-gnode[data-type="discipline"] .gn-gdisc, .gn-gnode[data-type="drill"] .gn-gdisc { fill: color-mix(in srgb, var(--kc) 16%, var(--surface)); }
 .gn-gimg { pointer-events: none; }
 .gn-gicon { color: var(--kc); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.gn-gcluster { fill: var(--muted); font: 700 11px/1 var(--font-sans); letter-spacing: .08em; opacity: .75; pointer-events: none; }
 .gn-glabel { fill: var(--text); font: 600 12px/1 var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .gn-gnode[data-type="gun"] .gn-glabel { font-size: 14px; font-weight: 700; }
 .gn-gnode[data-type="discipline"] .gn-glabel, .gn-gnode[data-type="drill"] .gn-glabel { font-size: 10.5px; font-weight: 500; fill: var(--text-2); }
@@ -487,7 +493,6 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
   .gn-glayout { grid-template-columns: minmax(0, 1fr); }
   .gn-graph { height: 58vh; }
   .gn-gpanel { max-height: none; }
-  .gn-home .gn-acts { width: 100%; overflow-x: auto; }
 }
 @media (max-width: 640px) {
   .gn-graph { height: auto; aspect-ratio: 600 / 820; max-height: 72vh; }
@@ -495,4 +500,6 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
   .gn-gnode[data-type="gun"] .gn-glabel { font-size: 19px; }
   .gn-gnode[data-type="discipline"] .gn-glabel, .gn-gnode[data-type="drill"] .gn-glabel { font-size: 15px; }
   .gn-gsub { font-size: 15px; }
+  .gn-gcluster { font-size: 14px; }
 }
+@media (max-width: 999px) { .gn-focusseg { margin: 0 auto; } }

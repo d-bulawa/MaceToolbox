@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { buildGraph, visibleGraph, neighbours, layoutStep, seedPositions, NODE_R, CENTER, FOCI } from "../js/model/graph.js";
+import { buildGraph, visibleGraph, neighbours, layoutStep, seedPositions, anchorsFor, clusterLabels, NODE_R, CENTER, FOCI } from "../js/model/graph.js";
 import { sampleBook } from "../js/data/sample.js";
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url)));
@@ -63,4 +63,29 @@ test("layout settles and nodes do not overlap", () => {
     assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= min, `${ids[a]} overlaps ${ids[b]}`);
   }
   for (const p of pos.values()) assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+});
+
+test("clusters by category; the most recently used sit nearest the centre", () => {
+  const b = sampleBook();
+  const wall = data.drills.drills.find((d) => d.name === "Wall Drill");
+  b.sessions.s_wall = { id: "s_wall", date: "2026-12-20", kind: "training", gunId: Object.keys(b.guns)[0], ammoId: "", discipline: wall.name, shots: 0, series: [] };
+  const g = buildGraph(b, data);
+  assert.equal(g.nodes.get(`drill:${wall.id}`).recent, "2026-12-20");
+  const vis = visibleGraph(g, "drills");
+  const a = anchorsFor(g, vis, { focus: "drills", width: 1000, height: 700 });
+  const dist = (id) => Math.hypot(a.get(id).x - 500, a.get(id).y - 350);
+  const sameCat = [...vis.ids].filter((id) => g.nodes.get(id).group === wall.cat && id !== `drill:${wall.id}`);
+  assert.ok(sameCat.length > 1);
+  for (const id of sameCat) assert.ok(dist(`drill:${wall.id}`) <= dist(id) + 0.01, id);
+  const labels = clusterLabels(vis).filter((c) => c.type === "drill");
+  assert.equal(new Set(labels.map((c) => c.group)).size, data.drills.categories.filter((c) => data.drills.drills.some((d) => d.cat === c.id)).length);
+  // one cluster = one contiguous sector: the angles of its nodes stay within its share of the circle
+  for (const c of labels) {
+    const share = (2 * Math.PI * c.n) / vis.ids.size + 0.01;
+    for (const id of c.ids) {
+      const ang = Math.atan2(a.get(id).y - 350, a.get(id).x - 500);
+      const diff = Math.abs(((ang - c.angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      assert.ok(diff <= share / 2 + 0.01, `${id} outside its cluster`);
+    }
+  }
 });
