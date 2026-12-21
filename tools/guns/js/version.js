@@ -70,5 +70,11 @@
 //        look like the Home focus switch and sit centred in the title row, add buttons on its right.
 // 0.9.2  Graph zoom: one continuous glide (ease in and out, zoom on a log scale, target followed live) instead
 //        of two glides that restarted each other.
-// 0.10.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
-export const VERSION = "0.10.0";
+// 0.9.3  Adding an accessory to a gun offers "Existing | New": pick an existing accessory by kind (it moves to
+//        this gun, since an accessory belongs to one gun or is general gear).
+// 0.10.0 Accessory details (Dennis 2026-12-21): purchase date with age, "Requires Maintenance" with a due
+//        date or a cycle in months (due/soon tags, Mark as Maintained), kind fields (safe security class, weight,
+//        slots; suppressor shot count; optic magnification …). New kind Gun Safe (never location, code or key).
+//        Ammunition: optional ballistics (V0 maker/measured with gun, SD, BC G1/G7, OAL); energy is calculated.
+// 0.11.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
+export const VERSION = "0.11.0";

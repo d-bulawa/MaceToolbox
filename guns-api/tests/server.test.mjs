@@ -72,6 +72,27 @@ test("validation: service kinds, photos of accessories and ammunition", () => {
   assert.throws(() => checkBook({ ammo: { m_abc123: ammo({ photos: ["x"] }) } }));
 });
 
+test("validation: accessory details (purchase date, maintenance, kind fields)", () => {
+  const acc = (x) => checkBook({ accessories: { a_abc123: { id: "a_abc123", gunId: "", kind: "safe", name: "Safe", ...x } } }).accessories.a_abc123;
+  const a = acc({ acquired: "2024-03-01", maint: { on: true, mode: "cycle", every: 12, last: "2025-03-01", junk: 1 }, specs: { securityClass: "EN 1143-1 Grade I", weight: 180, empty: "", off: false } });
+  assert.equal(a.kind, "safe"); assert.equal(a.acquired, "2024-03-01");
+  assert.deepEqual(a.maint, { on: true, mode: "cycle", every: 12, last: "2025-03-01" });
+  assert.deepEqual(a.specs, { securityClass: "EN 1143-1 Grade I", weight: 180 });
+  assert.deepEqual(acc({ maint: { on: true, mode: "date", due: "2027-01-01" } }).maint, { on: true, mode: "date", due: "2027-01-01" });
+  assert.deepEqual(acc({}).maint, { on: false }); assert.deepEqual(acc({}).specs, {});
+  for (const bad of [{ specs: { safeLocation: "cellar" } }, { specs: { code: "1234" } }, { specs: { keyPlace: "x" } }, { specs: { n: { x: 1 } } }, { acquired: "2024-13-01" }, { maint: { on: true, mode: "cycle", every: 0 } }])
+    assert.throws(() => acc(bad), JSON.stringify(bad));
+});
+
+test("validation: ammunition ballistics", () => {
+  const am = (b) => checkBook({ guns: { g_abc123: gun() }, ammo: { m_abc123: { id: "m_abc123", caliber: "9mm Luger", ballistics: b } } }).ammo.m_abc123.ballistics;
+  assert.deepEqual(am(undefined), {});
+  assert.deepEqual(am({ v0: 360, v0Measured: 352, sd: 7.5, bcG1: 0.15, oal: 29.7, gunId: "g_abc123", junk: 1 }), { v0: 360, v0Measured: 352, sd: 7.5, bcG1: 0.15, oal: 29.7, gunId: "g_abc123" });
+  assert.deepEqual(am({ v0: 360, gunId: "g_abc123" }), { v0: 360 });                                 // gun only with a measurement
+  for (const bad of [{ v0: 5000 }, { bcG7: 3 }, { v0: "fast" }, { v0Measured: 350, gunId: "g_nope99" }, [1]])
+    assert.throws(() => am(bad), JSON.stringify(bad));
+});
+
 // A tiny JPEG with an EXIF/GPS block and a comment; the image data itself is fake but structurally valid.
 function seg(marker, payload) { const b = Buffer.alloc(4); b[0] = 0xff; b[1] = marker; b.writeUInt16BE(payload.length + 2, 2); return Buffer.concat([b, payload]); }
 export function fakeJpeg() {

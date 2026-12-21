@@ -15,13 +15,13 @@ export function sampleBook() {
     a_sample0001: { id: "a_sample0001", gunId: "g_sample0001", kind: "magazine", name: "Magazine 17 rds (×3)", notes: "", photos: [] },
     a_sample0002: { id: "a_sample0002", gunId: "g_sample0001", kind: "optic", name: "Vortex Venom 3 MOA", notes: "Red dot on the optics-ready slide", photos: ["sample:vortex-venom"] },
     a_sample0003: { id: "a_sample0003", gunId: "g_sample0002", kind: "optic", name: "Vortex Viper PST 4–16×50 FFP", notes: "EBR-1 MOA reticle, zeroed at 100 m", photos: ["sample:vortex-viper-pst"] },
-    a_sample0004: { id: "a_sample0004", gunId: "g_sample0002", kind: "suppressor", name: "Suppressor", notes: "Status note only", photos: [] },
+    a_sample0004: { id: "a_sample0004", gunId: "g_sample0002", kind: "suppressor", name: "Suppressor", notes: "", acquired: "2024-04-12", maint: { on: true, mode: "cycle", every: 6, last: "2026-07-01" }, specs: { shotCount: 1840, caliber: ".223 Remington", length: 165 }, photos: [] },
     a_sample0005: { id: "a_sample0005", gunId: "", kind: "cleaning", name: "Cleaning kit 9 mm / .223", notes: "", photos: [] },
-    a_sample0006: { id: "a_sample0006", gunId: "", kind: "hearing", name: "Howard Leight Impact Sport", notes: "Electronic ear muffs", photos: ["sample:impact-sport"] },
+    a_sample0006: { id: "a_sample0006", gunId: "", kind: "hearing", name: "Howard Leight Impact Sport", notes: "", acquired: "2023-02-18", maint: { on: true, mode: "date", due: "2027-01-10" }, specs: { snr: 25, electronic: true, battery: "2× AAA" }, photos: ["sample:impact-sport"] },
   };
   const ammo = {
-    m_sample0001: { id: "m_sample0001", caliber: "9 mm Luger", maker: "Sellier & Bellot", bullet: "FMJ", weight: 124, lot: "SB-24-118", notes: "", photos: ["sample:sb-9mm-fmj"], archived: false },
-    m_sample0002: { id: "m_sample0002", caliber: ".223 Remington", maker: "Winchester", bullet: "FMJ", weight: 55, lot: "W-25-07", notes: "", photos: ["sample:rifle-223-fmj"], archived: false },
+    m_sample0001: { id: "m_sample0001", caliber: "9 mm Luger", maker: "Sellier & Bellot", bullet: "FMJ", weight: 124, lot: "SB-24-118", notes: "", ballistics: { v0: 360, v0Measured: 352, sd: 7.4, gunId: "g_sample0001", oal: 29.7 }, photos: ["sample:sb-9mm-fmj"], archived: false },
+    m_sample0002: { id: "m_sample0002", caliber: ".223 Remington", maker: "Winchester", bullet: "FMJ", weight: 55, lot: "W-25-07", notes: "", ballistics: { v0: 990, bcG1: 0.243 }, photos: ["sample:rifle-223-fmj"], archived: false },
   };
   const bookings = {
     b_sample0001: { id: "b_sample0001", ammoId: "m_sample0001", date: d(200), kind: "purchase", qty: 1000, cents: 31000, sessionId: "", note: "" },

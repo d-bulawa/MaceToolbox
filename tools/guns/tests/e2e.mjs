@@ -97,6 +97,14 @@ try {
   await page.getByRole("button", { name: "Show Serial Number" }).click();
   await page.getByText("XX000000").waitFor();
   await shot(page, "phone-gun-detail");
+  // link an existing accessory (the rifle scope) to this gun
+  await page.getByRole("heading", { name: "Accessories" }).getByRole("button", { name: "Add" }).click();
+  const acc = page.getByRole("dialog", { name: "Add Accessory" });
+  await acc.getByLabel("Kind").selectOption("optic");
+  await shot(page, "phone-accessory-existing");
+  await acc.getByRole("listitem").filter({ hasText: "Vortex Viper" }).click();
+  await page.getByText("Accessory linked").waitFor();
+  await page.getByRole("button", { name: /Edit Vortex Viper/ }).waitFor();
   await page.getByRole("button", { name: "All Guns" }).click();
   await page.getByRole("button", { name: "Add Gun" }).last().click();
   const sheet = page.getByRole("dialog", { name: "Add Gun" });
@@ -293,6 +301,32 @@ try {
   await dr.getByRole("button", { name: "Log as Session" }).click();
   const ls = page.getByRole("dialog", { name: "Add Session" });
   assert.equal(await ls.getByLabel("Discipline").inputValue(), "Bill Drill");
+  await ctx.close();
+
+  // ── desktop: accessory details and ammunition ballistics (0.10.0) ──
+  ({ ctx, page } = await run({ width: 1280, height: 860 }, "details", "#/accessories/a_sample0004"));
+  await page.getByText("Shot Count").waitFor();
+  await page.getByRole("button", { name: "Mark as Maintained" }).waitFor();
+  await shot(page, "desktop-accessory-details");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const af = page.getByRole("dialog", { name: /Accessory/ });
+  await af.getByLabel("Kind").selectOption("safe");
+  await af.getByLabel("Security Class").waitFor();
+  await af.getByLabel("Every (Months)").waitFor();
+  await shot(page, "desktop-accessory-form");
+  await page.keyboard.press("Escape");
+  await page.goto(`${base}?mock=1#/ammo/m_sample0001`);
+  await page.getByRole("heading", { name: "Ballistics", exact: true }).waitFor();
+  await page.getByText(/52[0-9] J|50[0-9] J|49[0-9] J/).first().waitFor();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const mf = page.getByRole("dialog", { name: "Edit Ammunition" });
+  await mf.getByText("Ballistics (optional)").waitFor();
+  await mf.getByLabel(/Muzzle Velocity \(Measured\)/).fill("380");
+  await mf.getByText(/Muzzle Energy: 58[0-9] J/).waitFor();
+  await shot(page, "desktop-ammo-ballistics");
+  await mf.getByLabel(/Muzzle Velocity \(Maker\)/).fill("9000");
+  await mf.getByRole("button", { name: "Save" }).click();
+  await mf.getByText(/value out of range/).waitFor();
   await ctx.close();
 
   console.log(`ok: e2e (${OUT})`);

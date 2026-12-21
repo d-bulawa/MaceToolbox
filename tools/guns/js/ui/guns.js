@@ -7,6 +7,7 @@ import { newId } from "../model/ids.js";
 import { roundsOf, maintenance } from "../model/rounds.js";
 import { mentionsStorage, maskSerial } from "../model/privacy.js";
 import { todayIso } from "../model/dates.js";
+import { ACC_SPECS, cleanSpecs, cleanMaint, accAge, accMaintenance } from "../model/accessory.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 import { sessionForm } from "./sessions.js";
@@ -16,10 +17,16 @@ import { sortedSessions, seriesTotal } from "../model/sessions.js";
 
 export const GUN_KINDS = [["pistol", "Pistol"], ["revolver", "Revolver"], ["rifle", "Rifle"], ["shotgun", "Shotgun"], ["air", "Air Gun"], ["other", "Other"]];
 export const GUN_ACTIONS = [["", "Not Given"], ["semi", "Self-Loading"], ["bolt", "Bolt Action"], ["lever", "Lever Action"], ["pump", "Pump Action"], ["single", "Single Shot"], ["other", "Other"]];
-export const ACC_KINDS = [["optic", "Optic"], ["sight", "Sight"], ["magazine", "Magazine"], ["suppressor", "Suppressor (Note)"], ["hearing", "Hearing Protection"], ["eyes", "Eye Protection"], ["cleaning", "Cleaning Kit"], ["case", "Case"], ["other", "Other"]];
+export const ACC_KINDS = [["optic", "Optic"], ["sight", "Sight"], ["magazine", "Magazine"], ["suppressor", "Suppressor"], ["hearing", "Hearing Protection"], ["eyes", "Eye Protection"], ["cleaning", "Cleaning Kit"], ["case", "Case"], ["safe", "Gun Safe"], ["other", "Other"]];
 /** Icon per accessory kind (cards, graph nodes). */
-export const ACC_ICON = { optic: "eye", sight: "target", magazine: "box", suppressor: "minus", hearing: "bell", eyes: "eye", cleaning: "check", case: "box", other: "tag" };
+export const ACC_ICON = { optic: "eye", sight: "target", magazine: "box", suppressor: "minus", hearing: "bell", eyes: "eye", cleaning: "check", case: "box", safe: "lock", other: "tag" };
 export const accKindLabel = (k) => kindLabel(k, ACC_KINDS);
+/** "2 years 3 months" (or "" without a date). */
+export function ageText(age) {
+  if (!age) return "";
+  const parts = [age.years ? tn(age.years, "{n} year", "{n} years") : "", age.months || !age.years ? tn(age.months, "{n} month", "{n} months") : ""].filter(Boolean);
+  return t("Age: {age}", { age: parts.join(" ") });
+}
 export const CALIBERS = ["9 mm Luger", ".223 Remington", "5.56×45 mm NATO", ".22 lr", ".38 Special", ".357 Magnum", ".45 ACP", "4.5 mm (.177)"];
 export const kindLabel = (k, list) => t((list.find(([v]) => v === k) || [k, k])[1]);
 export const gunName = (g) => [g.maker, g.model].filter(Boolean).join(" ") || t("Unnamed Gun");
@@ -221,10 +228,16 @@ function gunSessions(app, g) {
     })) : h("p", { class: "m-hint" }, t("No sessions with this gun yet")));
 }
 
+/** Small tag for maintenance that is due or due soon (warn colour, never red), else null. */
+export function accDue(a) {
+  const m = accMaintenance(a, todayIso());
+  return m && m.state !== "ok" ? h("span", { class: "m-tag gn-duetag", "data-state": m.state }, m.state === "due" ? t("Maintenance Due") : t("Maintenance Soon")) : null;
+}
+
 function accRow(app, a) {
   return h("li", { class: "gn-li" },
     h("button", { type: "button", class: "gn-lirow", onclick: () => app.go("accessories", a.id) },
-      h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, [kindLabel(a.kind, ACC_KINDS), a.notes].filter(Boolean).join(" · ")))),
+      h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, [kindLabel(a.kind, ACC_KINDS), a.notes].filter(Boolean).join(" · ")), accDue(a))),
     app.writable ? h("span", { class: "gn-liacts" },
       iconButton("edit", t("Edit {name}", { name: a.name || kindLabel(a.kind, ACC_KINDS) }), () => accForm(app, a, a.gunId), { cls: "gn-xs" }),
       iconButton("trash", t("Delete {name}", { name: a.name || kindLabel(a.kind, ACC_KINDS) }), () => app.act(() => app.remove([["accessories", a.id]], t("Accessory deleted"), "Accessory deleted")), { cls: "gn-xs" })) : null);
@@ -326,23 +339,92 @@ export function accForm(app, a, gunId) {
   const notes = guardedNotes(a?.notes || "");
   const gunSel = h("select", { class: "m-select" }, h("option", { value: "" }, t("Not tied to a gun")),
     Object.values(app.book.guns).map((g) => h("option", { value: g.id, selected: g.id === (a?.gunId ?? gunId) }, gunName(g))));
-  const kindNote = h("p", { class: "m-hint", hidden: kind !== "suppressor" }, t("Suppressor: only a status note, no further details."));
+  // general: purchase date (age shown live), maintenance on/off with due date or cycle
+  const acquired = input(a?.acquired || "", { type: "date", max: todayIso() });
+  const age = h("p", { class: "m-hint" });
+  const showAge = () => { age.textContent = ageText(accAge(acquired.value, todayIso())); age.hidden = !age.textContent; };
+  acquired.addEventListener("input", showAge); showAge();
+  const m0 = a?.maint || {};
+  const st = { on: !!m0.on, mode: m0.mode === "date" ? "date" : "cycle" };
+  const due = input(m0.due || "", { type: "date" });
+  const every = input(m0.every ?? 12, { type: "number", min: 1, max: 240, inputmode: "numeric" });
+  const last = input(m0.last || "", { type: "date", max: todayIso() });
+  const maintBox = h("div", { class: "gn-form" });
+  const drawMaint = () => maintBox.replaceChildren(...(!st.on ? [] : [
+    seg([["cycle", t("Cycle")], ["date", t("Due Date")]], st.mode, (v) => { st.mode = v; drawMaint(); }, t("Maintenance")),
+    ...(st.mode === "date" ? [field(t("Due On"), due)]
+      : [field(t("Every (Months)"), every), field(t("Last Maintenance"), last, t("Empty: the cycle counts from the purchase date."))]),
+  ]));
+  drawMaint();
+  const maintToggle = h("label", { class: "gn-check" }, h("input", { type: "checkbox", checked: st.on, onchange: (e) => { st.on = e.target.checked; drawMaint(); } }), h("span", {}, t("Requires Maintenance")));
+  // kind-specific fields, rebuilt when the kind changes (values typed so far are kept per key)
+  const specVals = { ...(a?.specs || {}) };
+  const specBox = h("div", { class: "gn-form gn-specs" });
+  const drawSpecs = () => {
+    specBox.replaceChildren(...(ACC_SPECS[kind] || []).map(([key, label, type, extra]) => {
+      const set = (v) => { specVals[key] = v; };
+      if (type === "check") return h("label", { class: "gn-check" }, h("input", { type: "checkbox", checked: specVals[key] === true, onchange: (e) => set(e.target.checked) }), h("span", {}, t(label)));
+      if (type === "select") return field(t(label), select([["", t("Not Given")], ...extra.map((o) => [o, o])], specVals[key] || "", set, t(label)));
+      const el = input(specVals[key] ?? "", type === "number" ? { type: "number", min: extra?.min, max: extra?.max, step: "any", inputmode: "decimal" } : { maxlength: 60 });
+      el.addEventListener("input", () => set(el.value));
+      return field(extra?.unit ? `${t(label)} (${t(extra.unit)})` : t(label), el);
+    }));
+    specBox.hidden = !specBox.childElementCount;
+  };
+  drawSpecs();
+  const kindNote = h("p", { class: "m-hint", hidden: kind !== "safe" }, t("Only the class and size: never where the safe stands, its code or where the key is."));
   const form = h("form", { class: "gn-form" },
-    field(t("Kind"), h("select", { class: "m-select", onchange: (e) => { kind = e.target.value; kindNote.hidden = kind !== "suppressor"; } }, ACC_KINDS.map(([k, l]) => h("option", { value: k, selected: k === kind }, t(l))))),
-    kindNote,
+    field(t("Kind"), h("select", { class: "m-select", onchange: (e) => { kind = e.target.value; kindNote.hidden = kind !== "safe"; drawSpecs(); } }, ACC_KINDS.map(([k, l]) => h("option", { value: k, selected: k === kind }, t(l))))),
     field(t("Name"), name),
     field(t("Gun"), gunSel),
+    kindNote,
+    specBox,
+    field(t("Purchase Date"), acquired), age,
+    maintToggle, maintBox,
     ...notes.el,
     h("div", { class: "gn-endrow" }, h("button", { type: "submit", class: "m-btn" }, t(isNew ? "Add" : "Save"))));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!name.value.trim() && !notes.value.trim()) { name.focus(); return; }
     if (!notes.check()) return;
-    const data = { kind, name: name.value.trim(), gunId: gunSel.value, notes: notes.value.trim() };
+    const specs = cleanSpecs(kind, specVals);
+    if (Object.values(specs).some((v) => typeof v === "string" && mentionsStorage(v))) { app.toast(t("A detail looks like it names a storage place, a code or keys. Mace Guns must not hold that.")); return; }
+    const data = { kind, name: name.value.trim(), gunId: gunSel.value, notes: notes.value.trim(), acquired: acquired.value,
+      maint: cleanMaint({ ...st, due: due.value, every: every.value, last: last.value }), specs };
     app.act(async () => {
       await app.update((d) => { if (isNew) { const id = newId("a"); d.accessories[id] = { id, ...data, photos: [] }; } else Object.assign(d.accessories[a.id], data); }, isNew ? "Accessory added" : "Accessory changed");
       close(); app.toast(t(isNew ? "Accessory added" : "Saved"));
     });
   });
-  const { close } = openSheet({ title: t(isNew ? "Add Accessory" : "Edit Accessory"), body: () => form });
+  // adding to a gun: choose between a new accessory and one that already exists (same kind list)
+  const others = isNew && gunId ? Object.values(app.book.accessories).filter((x) => x.gunId !== gunId) : [];
+  let close;
+  if (!others.length) { ({ close } = openSheet({ title: t(isNew ? "Add Accessory" : "Edit Accessory"), body: () => form })); return; }
+  const holder = h("div", {});
+  const pick = existingPicker(app, others, gunId, kind, () => close());
+  const show = (mode) => holder.replaceChildren(mode === "existing" ? pick : form);
+  const body = h("div", { class: "gn-form" }, seg([["existing", t("Existing")], ["new", t("New")]], "existing", show, t("Accessory")), holder);
+  show("existing");
+  ({ close } = openSheet({ title: t("Add Accessory"), body: () => body }));
+}
+
+/** Pick an accessory that already exists (filtered by kind) and tie it to the gun. */
+function existingPicker(app, list, gunId, kind0, done) {
+  const kinds = ACC_KINDS.filter(([k]) => list.some((a) => a.kind === k));
+  let kind = kinds.some(([k]) => k === kind0) ? kind0 : kinds[0][0];
+  const rows = h("div", { class: "gn-pickrows", role: "list" });
+  const owner = (a) => (a.gunId ? gunName(app.book.guns[a.gunId] || {}) : t("General Gear"));
+  const draw = () => rows.replaceChildren(...list.filter((a) => a.kind === kind).sort((x, y) => (x.name || "").localeCompare(y.name || "")).map((a) =>
+    h("button", { type: "button", class: "gn-addchoice", role: "listitem", onclick: () => link(a) },
+      icon(ACC_ICON[a.kind] || "tag"),
+      h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, owner(a))))));
+  const link = (a) => app.act(async () => {
+    await app.update((d) => { d.accessories[a.id].gunId = gunId; }, "Accessory linked");
+    done(); app.toast(t("Accessory linked"));
+  });
+  draw();
+  return h("div", { class: "gn-form" },
+    field(t("Kind"), select(kinds.map(([k, l]) => [k, t(l)]), kind, (v) => { kind = v; draw(); }, t("Kind"))),
+    rows,
+    h("p", { class: "m-hint" }, t("An accessory belongs to one gun or is general gear: picking it moves it to this gun.")));
 }

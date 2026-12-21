@@ -8,7 +8,7 @@ import { uiStrings } from "./i18n-strings.mjs";
 const EXTRA = [
   "Sessions", "Guns", "Ammo", "Targets", "Statistics", "12 Months", "This Year", "All",                                                                  // header TABS
   "Pistol", "Revolver", "Rifle", "Shotgun", "Air Gun", "Other",                               // GUN_KINDS
-  "Sight", "Optic", "Magazine", "Suppressor (Note)", "Cleaning Kit", "Case",                  // ACC_KINDS
+  "Sight", "Optic", "Magazine", "Suppressor", "Cleaning Kit", "Case", "Gun Safe",                  // ACC_KINDS
   "Purchase", "Use", "Correction", "Book Purchase", "Book Use", "Count Stock",                // booking kinds and sheet titles
   "This Home Assistant user is not on the list of Mace Guns users.", "Not Signed In", "Home Assistant rejected the token", "Home Assistant Unreachable",
   "Server Unreachable", "The server did not answer", "No server address", "HTTPS page cannot use an http server address", "Could not read the photo",
@@ -28,6 +28,9 @@ const EXTRA = [
   "Hearing Protection", "Eye Protection", "Maintenance", "Cleaning", "Competition", "Purchase", "Ammunition",                              // ACC_KINDS, SERVICE_KINDS, LOG_TYPES, graph TYPE_LABEL
   "{n} accessory", "{n} accessories", "{n} ammunition type", "{n} ammunition types",
   "Session", "Training or competition", "Cleaning of a gun", "Service, parts replaced", "Ammunition Purchase", "Rounds bought",                // Log: add menu                                                                                   // home page counts (tn with variables)
+  "Magnification", "Reticle", "Zero Distance", "Battery", "Sight Type", "Capacity", "Number of Magazines", "Shot Count", "Caliber", "Length",      // ACC_SPECS labels
+  "Noise Reduction (SNR)", "Electronic", "Lens", "Standard", "Security Class", "Weight", "Gun Slots", "Calibers", "Lockable", "m", "rds", "mm", "dB", "kg",
+  "Muzzle Velocity (Maker)", "Muzzle Velocity (Measured)", "Velocity Spread (SD)", "Ballistic Coefficient G1", "Ballistic Coefficient G7", "Cartridge Length (OAL)", "m/s", // BALLISTIC_FIELDS
   "Preliminary", "Training", "Guard Duty", "Bronze", "Silver/Gold",                                                                         // Bundeswehr exercise kinds, Schützenschnur levels
 ];
 
