@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   matches, comparator, visibleGames, genreCounts, coverUrl, platformKind, playtimeShort, hoursParts,
-  isFavorite, toggleFavorite, groupFree, releaseKey, presentPlatforms,
+  isFavorite, toggleFavorite, groupFree, releaseKey, presentPlatforms, wishlistOf, daysUntil,
 } from "../js/model/library.js";
 
 const G = [
@@ -69,4 +69,25 @@ test("free games grouped by store, new first", () => {
   assert.equal(g[0][0], "Epic");
   assert.equal(g[0][1][0].title, "B");
   assert.ok(g[0][1][0].isNew);
+});
+
+test("wishlist: hidden when skipped, new sales first, releases by date", () => {
+  assert.equal(wishlistOf({}).on, false);
+  assert.equal(wishlistOf({ wishlist: { skipped: true } }).on, false);
+  const w = wishlistOf({ wishlist: {
+    sales: [{ title: "A", discount_pct: 80 }, { title: "B", discount_pct: 20, new: true }, { title: "C", discount_pct: 0 }],
+    releases: [{ title: "Late", release_date: "2027-03-01" }, { title: "Early", release_date: "2027-01-10" }, { title: "None" }],
+    error: "private",
+  } });
+  assert.deepEqual(w.sales.map((s) => s.title), ["B", "A"]);
+  assert.deepEqual(w.releases.map((r) => r.title), ["Early", "Late"]);
+  assert.equal(w.error, "private");
+});
+
+test("daysUntil counts calendar days", () => {
+  const now = new Date(2026, 11, 21, 23, 30);
+  assert.equal(daysUntil("2026-12-22", now), 1);
+  assert.equal(daysUntil("2026-12-21", now), 0);
+  assert.equal(daysUntil("2027-01-20", now), 30);
+  assert.equal(daysUntil("", now), null);
 });

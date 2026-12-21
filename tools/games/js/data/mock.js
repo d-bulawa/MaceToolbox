@@ -106,7 +106,22 @@ function buildFree(now = Date.now()) {
     { id: "luna:aga:mock garden", store: "Amazon Luna", title: "Mock Garden", systems: "PC (Amazon Games)", type: "prime_game", url: "https://luna.amazon.de/claims/home", availability: "" },
     { id: "steam:placeholder tactics", store: "Steam", title: "Placeholder Tactics", systems: "PC", type: "free_to_keep", url: "https://store.steampowered.com/", availability: "Limited time — check store page" },
   ];
-  return { updated: new Date(now - 2 * 3600000).toISOString(), count: items.length, new_count: 1, items, new_items: [items[0]], errors: [] };
+  // Steam wishlist: invented titles, no app ids (the thumbnails show the coloured fallback, never a real game's art)
+  const iso = (n) => new Date(now + n * DAY).toISOString();
+  const wishlist = {
+    total: 23,
+    sales: [
+      { id: "steam:demo-1", title: "Example Frontier", url: "https://store.steampowered.com/", discount_pct: 75, price: "4,99€", original_price: "19,99€", ends: iso(3), new: true },
+      { id: "steam:demo-2", title: "Sample Station Zero", url: "https://store.steampowered.com/", discount_pct: 40, price: "17,99€", original_price: "29,99€", ends: iso(9), new: false },
+      { id: "steam:demo-3", title: "Mock Kingdoms II", url: "https://store.steampowered.com/", discount_pct: 20, price: "31,99€", original_price: "39,99€", ends: "", new: false },
+    ],
+    releases: [
+      { id: "steam:demo-4", title: "Placeholder Depths", url: "https://store.steampowered.com/", release_date: d(4), precision: "day", preorder: true, price: "24,99€" },
+      { id: "steam:demo-5", title: "Demo Skies", url: "https://store.steampowered.com/", release_date: d(26), precision: "day", preorder: false, price: "" },
+      { id: "steam:demo-6", title: "Sample Saga Remastered", url: "https://store.steampowered.com/", release_date: d(55).slice(0, 8) + "01", precision: "month", preorder: false, price: "" },
+    ],
+  };
+  return { updated: new Date(now - 2 * 3600000).toISOString(), count: items.length, new_count: 1, items, new_items: [items[0]], errors: [], wishlist };
 }
 
 export function mockTransport({ state = "" } = {}) {

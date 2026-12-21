@@ -5,4 +5,6 @@
 // 0.2.0 Free games from Amazon Luna (Prime claims) via a public JSON feed, "With Prime" label.
 // 0.2.1  Browser Back walks back through the libraries (#/games|free|assets) and closes open sheets and dialogs first (shared/history.js).
 // 0.3.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
-export const VERSION = "0.3.0";
+// 0.4.0 Steam wishlist in the Free tab: "Wishlist Sales" (discounted games, new discounts marked) and
+//       "Wishlist Releases" (games coming out within 90 days), from games-api (IWishlistService + IStoreBrowseService).
+export const VERSION = "0.4.0";

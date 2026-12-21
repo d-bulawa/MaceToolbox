@@ -8,7 +8,7 @@ Epic/GOG/Amazon, IGDB metadata, free-games tracker) on its own schedule and serv
   GET  /api/health    no auth: {ok, auth, sources, version}
   GET  /api/summary   counts for the dashboard card (Homepage customapi)
   GET  /api/library   games_summary.json (ETag, gzip): all_games, fab_assets, totals
-  GET  /api/free      current free games (PS Plus, Epic, Steam), new ones marked
+  GET  /api/free      current free games (PS Plus, Epic, Steam, Luna), new ones marked; Steam wishlist sales and releases
   GET  /api/status    last sync / free-games run, running flag, next runs, missing credentials
   POST /api/sync      start a sync now (202, 409 while one runs)
   POST /api/heroic    upload of the Heroic export from the Windows PC (GAMES_UPLOAD_TOKEN only)
@@ -144,6 +144,10 @@ class Jobs:
                 result = {"status": "error" if d.get("errors") and not d.get("items") else "ok",
                           "updated": utcnow(), "count": d.get("count", 0), "new_count": d.get("new_count", 0),
                           "errors": [e.get("title", "") for e in d.get("errors") or []]}
+                w = d.get("wishlist") or {}
+                if not w.get("skipped"):
+                    result["wishlist"] = {"sales": len(w.get("sales") or []), "releases": len(w.get("releases") or []),
+                                          **({"error": w["error"]} if w.get("error") else {})}
         except Exception as e:
             traceback.print_exc(file=sys.stderr)
             result = {"status": "error", "updated": utcnow(), "error": f"{type(e).__name__}: {e}"}
@@ -289,6 +293,8 @@ def summary() -> dict:
         "total_assets": s.get("total_assets", 0),
         "free_now": f.get("count", 0),
         "free_new": f.get("new_count", 0),
+        "wishlist_sales": len((f.get("wishlist") or {}).get("sales") or []),
+        "wishlist_releases": len((f.get("wishlist") or {}).get("releases") or []),
         "updated": s.get("updated"),
     }
 
@@ -401,6 +407,7 @@ class Handler(BaseHTTPRequestHandler):
             if d is None:
                 return self.json(200, {"updated": None, "count": 0, "new_count": 0, "items": [], "new_items": [], "errors": []})
             d.pop("seen_ids", None)
+            d.pop("wishlist_seen", None)
             return self.json(200, d)
         if r == "/api/library":
             return self.library()

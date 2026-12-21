@@ -153,3 +153,24 @@ export function groupFree(items = [], newItems = []) {
   for (const list of by.values()) list.sort((a, b) => Number(b.isNew) - Number(a.isNew) || String(a.title).localeCompare(String(b.title)));
   return [...by.entries()];
 }
+
+/** Steam wishlist part of /api/free: sales (new ones first, then biggest discount) and releases (soonest first).
+ *  `on` is false when the backend has no Steam id (section hidden). */
+export function wishlistOf(free) {
+  const w = free?.wishlist;
+  if (!w || w.skipped) return { on: false, sales: [], releases: [], error: "" };
+  const byTitle = (a, b) => String(a.title).localeCompare(String(b.title));
+  const sales = (w.sales || []).filter((s) => s && s.title && s.discount_pct > 0)
+    .sort((a, b) => Number(!!b.new) - Number(!!a.new) || b.discount_pct - a.discount_pct || byTitle(a, b));
+  const releases = (w.releases || []).filter((r) => r && r.title && r.release_date)
+    .sort((a, b) => String(a.release_date).localeCompare(String(b.release_date)) || byTitle(a, b));
+  return { on: true, sales, releases, error: String(w.error || "") };
+}
+
+/** Whole days from today (local midnight) to an ISO day, negative when past. */
+export function daysUntil(isoDay, now = new Date()) {
+  const [y, m, d] = String(isoDay || "").split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(y, m - 1, d) - today) / 86400000);
+}

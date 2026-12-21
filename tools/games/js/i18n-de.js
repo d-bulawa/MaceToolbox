@@ -81,6 +81,13 @@ export const DE = {
   "No Free Games Right Now": "Gerade keine Gratis-Spiele",
   "PS Plus, Epic, Steam and Amazon Luna are checked every few hours.": "PS Plus, Epic, Steam und Amazon Luna werden alle paar Stunden geprüft.",
   "With Prime": "Mit Prime",
+  "Wishlist Sales": "Wunschliste im Angebot",
+  "Wishlist Releases": "Wunschliste: Erscheint bald",
+  "Games from your Steam wishlist that are on sale right now.": "Spiele von deiner Steam-Wunschliste, die gerade reduziert sind.",
+  "Games from your Steam wishlist that come out soon.": "Spiele von deiner Steam-Wunschliste, die bald erscheinen.",
+  "The Steam wishlist could not be read: {msg}": "Die Steam-Wunschliste konnte nicht gelesen werden: {msg}",
+  "Until {date}": "Bis {date}",
+  "Pre-order": "Vorbestellbar",
   "One source could not be read: {msg}": "Eine Quelle konnte nicht gelesen werden: {msg}",
 
   // assets

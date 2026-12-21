@@ -8,6 +8,9 @@ Steam:   Steam store API — games with 100% discount.
 Luna:    Amazon Luna claims (Prime). The claims page is a JavaScript app behind bot
          protection, so it is read from a public JSON feed that renders it in headless
          Chromium (GAMES_LUNA_FEED, "off" disables the source).
+Wishlist: the Steam wishlist of GAMES_STEAM_ID (must be public) with store data for each game:
+         games on sale and games releasing within GAMES_WISHLIST_SOON_DAYS. Kept apart from the
+         free games ("wishlist" in the output), so counts and the free-games notification stay as they were.
 
 Output: <data>/free_games.json (served as GET /api/free)
 """
@@ -21,7 +24,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
-from gaming_utils import write_json, FREE_GAMES_FILE
+from gaming_utils import write_json, FREE_GAMES_FILE, get_secret
 
 OUT     = FREE_GAMES_FILE
 
@@ -32,6 +35,9 @@ LUNA_HOST  = os.environ.get("GAMES_LUNA_HOST", "luna.amazon.de").strip()
 LUNA_STALE = timedelta(days=2)    # feed not updated for this long = treated as an error
 LUNA_STORES = {"epic": "Epic", "gog": "GOG", "aga": "Amazon Games", "amazon": "Amazon Games",
                "legacy": "Amazon Games", "ubisoft": "Ubisoft", "ea": "EA app", "xbox": "Xbox"}
+WISHLIST_SOON_DAYS = int(os.environ.get("GAMES_WISHLIST_SOON_DAYS") or 90)
+WISHLIST_CC = (os.environ.get("GAMES_WISHLIST_COUNTRY") or "DE").strip().upper()[:2]
+STEAM_API = "https://api.steampowered.com"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -343,6 +349,127 @@ def get_luna() -> list[dict]:
     return parse_luna(r.json())
 
 
+# ── Steam wishlist: sales and upcoming releases ──────────────────────────────
+
+# coming_soon_display of IStoreBrowseService → how precise the release date is
+RELEASE_PRECISION = {"date_full": "day", "date_month": "month", "date_quarter": "quarter", "date_year": "year"}
+
+
+def _int(v, default=0) -> int:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def _steam_get(method: str, params: dict) -> dict:
+    try:
+        params = {**params, "key": get_secret("steam_api")}   # optional for these endpoints
+    except KeyError:
+        pass
+    r = requests.get(f"{STEAM_API}/{method}/v1/", params=params, headers=HEADERS, timeout=30)
+    r.raise_for_status()
+    return r.json().get("response") or {}
+
+
+def fetch_wishlist_appids(steam_id: str) -> list[int]:
+    """App ids on the (public) wishlist, highest priority first."""
+    items = _steam_get("IWishlistService/GetWishlist", {"steamid": steam_id}).get("items") or []
+    items = [i for i in items if isinstance(i, dict) and _int(i.get("appid"))]
+    items.sort(key=lambda i: _int(i.get("priority"), 10**6))
+    return [_int(i["appid"]) for i in items]
+
+
+def fetch_store_items(appids: list[int]) -> list[dict]:
+    """Store data (name, release, best price, assets) in batches of 100."""
+    out = []
+    for i in range(0, len(appids), 100):
+        req = {
+            "ids": [{"appid": a} for a in appids[i:i + 100]],
+            "context": {"language": "english", "country_code": WISHLIST_CC},
+            "data_request": {"include_release": True, "include_assets": True, "include_best_purchase_option": True},
+        }
+        out.extend(_steam_get("IStoreBrowseService/GetItems", {"input_json": json.dumps(req)}).get("store_items") or [])
+    return out
+
+
+def _iso_day(ts) -> str:
+    ts = _int(ts)
+    return datetime.fromtimestamp(ts, timezone.utc).date().isoformat() if ts > 0 else ""
+
+
+def parse_wishlist(store_items: list, now: datetime | None = None, soon_days: int | None = None) -> dict:
+    """Split store items into games on sale and games releasing soon (pure, testable)."""
+    now = now or datetime.now(timezone.utc)
+    soon = now + timedelta(days=WISHLIST_SOON_DAYS if soon_days is None else soon_days)
+    sales, releases = [], []
+    for it in store_items or []:
+        if not isinstance(it, dict):
+            continue
+        appid = _int(it.get("appid") or it.get("id"))
+        title = str(it.get("name") or "").strip()[:200]
+        if not appid or not title or it.get("success", 1) != 1:
+            continue
+        base = {
+            "id":    f"steam:{appid}",
+            "appid": appid,
+            "title": title,
+            "url":   f"https://store.steampowered.com/app/{appid}/",
+        }
+        rel = it.get("release") or {}
+        coming = bool(rel.get("is_coming_soon"))
+        opt = it.get("best_purchase_option") or {}
+        pct = _int(opt.get("discount_pct"))
+        if pct > 0 and not coming:
+            ends = [_int(d.get("discount_end_date")) for d in opt.get("active_discounts") or [] if isinstance(d, dict)]
+            ends = [e for e in ends if e > 0]
+            sales.append({**base,
+                "discount_pct":   pct,
+                "price":          str(opt.get("formatted_final_price") or "")[:20],
+                "original_price": str(opt.get("formatted_original_price") or "")[:20],
+                "price_cents":    _int(opt.get("final_price_in_cents")),
+                "ends":           datetime.fromtimestamp(min(ends), timezone.utc).isoformat() if ends else "",
+            })
+        if coming:
+            ts = _int(rel.get("steam_release_date"))
+            precision = RELEASE_PRECISION.get(str(rel.get("coming_soon_display") or ""), "")
+            if not ts or not precision:
+                continue          # "coming soon" / "to be announced" without a date
+            when = datetime.fromtimestamp(ts, timezone.utc)
+            if when > soon:
+                continue
+            releases.append({**base,
+                "release_date": _iso_day(ts),
+                "precision":    precision,
+                "preorder":     bool(rel.get("is_preorder")),
+                "price":        str(opt.get("formatted_final_price") or "")[:20],
+            })
+    sales.sort(key=lambda s: (-s["discount_pct"], s["title"].lower()))
+    releases.sort(key=lambda r: (r["release_date"], r["title"].lower()))
+    return {"sales": sales, "releases": releases}
+
+
+def get_wishlist(old: dict) -> dict:
+    """{sales, releases, total, new_ids?, error?, skipped?}; a sale is new when its id and discount were not seen before."""
+    try:
+        steam_id = get_secret("steam_id")
+    except KeyError as e:
+        return {"skipped": True, "reason": str(e), "sales": [], "releases": []}
+    try:
+        appids = fetch_wishlist_appids(steam_id)
+        result = parse_wishlist(fetch_store_items(appids) if appids else [])
+    except Exception as e:
+        prev = old.get("wishlist") or {}
+        return {"error": f"{type(e).__name__}: {e}"[:300], "sales": prev.get("sales") or [],
+                "releases": prev.get("releases") or [], "total": prev.get("total", 0),
+                "seen": (old.get("wishlist_seen") or [])}
+    seen = set(old.get("wishlist_seen") or [])
+    keys = {f"{s['id']}:{s['discount_pct']}" for s in result["sales"]}
+    for s in result["sales"]:
+        s["new"] = f"{s['id']}:{s['discount_pct']}" not in seen
+    return {**result, "total": len(appids), "seen": sorted(keys)}
+
+
 # ── Orchestration ─────────────────────────────────────────────────────────────
 
 def main() -> None:
@@ -376,6 +503,14 @@ def main() -> None:
     new_ids       = sorted(current_ids - old_seen)
     new_items     = [dedup[i] for i in new_ids]
 
+    wishlist = get_wishlist(old)
+    wishlist_seen = wishlist.pop("seen", None) or []
+    if wishlist.get("error"):
+        print(f"  get_wishlist ERROR: {wishlist['error']}")
+    elif not wishlist.get("skipped"):
+        print(f"  get_wishlist: {wishlist['total']} on the wishlist, {len(wishlist['sales'])} on sale, "
+              f"{len(wishlist['releases'])} releasing soon")
+
     payload = {
         "updated":   datetime.now(timezone.utc).isoformat(),
         "count":     len(current_items),
@@ -385,6 +520,8 @@ def main() -> None:
         "errors":    errors,
         # A store that failed this run keeps its old ids, so its games don't all count as new next time
         "seen_ids":  sorted(current_ids | old_seen) if errors else sorted(current_ids),
+        "wishlist":  wishlist,
+        "wishlist_seen": wishlist_seen,
     }
     save(payload)
     print(
