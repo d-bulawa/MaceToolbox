@@ -107,7 +107,7 @@ export function openDrill(app, data, d, types) {
         facts(d).map((f) => h("span", { class: "m-tag" }, f))),
       h("p", { class: "gn-dprog" }, x.summary),
       sec(t("Target"), h("div", { class: "gn-drtarget" },
-        type ? h("button", { type: "button", class: "gn-drface", title: t("Open in the Target Library"), "aria-label": t("Open in the Target Library"), onclick: () => { close(); app.setTab("targets"); app.open("targets", `type:${type.id}`); } }, faceSvg(type, { label: type.name })) : null,
+        type ? h("button", { type: "button", class: "gn-drface", title: t("Open in the Target Library"), "aria-label": t("Open in the Target Library"), onclick: () => { close(); app.go("library", `type:${type.id}`); } }, faceSvg(type, { label: type.name })) : null,
         h("p", { class: "gn-meta" }, x.target))),
       sec(t("Course of Fire"), h("ol", { class: "gn-dlist" }, x.steps.map((s) => h("li", {}, s)))),
       x.standard ? sec(t("Standard"), h("p", { class: "gn-dstd" }, x.standard)) : null,
@@ -115,7 +115,7 @@ export function openDrill(app, data, d, types) {
       sec(t("Par Timer"), timer.el),
       sec(t("Your Sessions"),
         sessions.length ? h("ul", { class: "gn-list" }, sessions.slice(0, 5).map((s) => h("li", { class: "gn-li" },
-          h("button", { type: "button", class: "gn-lirow gn-drow", onclick: () => { close(); app.setTab("sessions"); app.open("sessions", s.id); } },
+          h("button", { type: "button", class: "gn-lirow gn-drow", onclick: () => { close(); app.go("sessions", s.id); } },
             h("span", { class: "gn-litext" }, h("b", {}, F.date(s.date)), h("span", { class: "gn-meta" }, [gunName(app.book.guns[s.gunId] || {}), tn(s.shots || 0, "{n} shot", "{n} shots"), s.notes].filter(Boolean).join(" · "))),
             icon("right", { cls: "gn-ico gn-chev" })))))
           : h("p", { class: "gn-meta" }, t("Not logged yet. Log a session with this drill as the discipline; times and notes go in the notes.")),

@@ -27,6 +27,12 @@ const browser = await chromium.launch();
 const errors = [];
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: false });
 
+// tab group (bottom bar on phones, tabs on desktop), then the section in the sub-navigation
+async function nav(page, group, section) {
+  await page.locator(".gn-tabbar:visible, .gn-tabs:visible").first().getByRole("button", { name: group, exact: true }).click();
+  if (section) await page.locator(".gn-subnav").getByRole("button", { name: section, exact: true }).click();
+}
+
 async function run(viewport, tag, extra = "") {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 700 });
   const page = await ctx.newPage();
@@ -40,16 +46,36 @@ async function run(viewport, tag, extra = "") {
 try {
   // ── phone, writer ──
   let { ctx, page } = await run({ width: 390, height: 844 }, "phone");
-  // sessions (start tab): add one at the range, ammunition goes down, the gun's rounds go up
-  await page.getByRole("heading", { name: /Sessions/ }).waitFor();
-  await shot(page, "phone-sessions");
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Ammo" }).click();
+  // home (start tab): the graph with the guns in the centre; a tap shows the connections, Open leads to the gun
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  await page.locator(".gn-gnode[data-type=gun]").first().waitFor();
+  assert.ok(await page.locator(".gn-gnode[data-type=accessory]").count() >= 4, "accessories in the graph");
+  await page.locator(".gn-gnode image").first().waitFor();
+  await shot(page, "phone-home");
+  await page.locator(".gn-gnode[data-type=gun]", { hasText: "CZ Shadow" }).dispatchEvent("keydown", { key: "Enter" });
+  await page.locator(".gn-gpanel").getByText("Vortex Venom 3 MOA").waitFor();
+  await page.locator(".gn-gnode[data-type=discipline]").first().waitFor();
+  await shot(page, "phone-home-selected");
+  await page.locator(".gn-gpanel").getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByText("••••••••").waitFor();
+  await page.getByRole("button", { name: "All Guns" }).click();
+  // log: compact rows with type filter
+  await nav(page, "Log");
+  await page.getByRole("heading", { name: /Log/ }).waitFor();
+  const rows0 = await page.locator(".gn-logrow").count();
+  await page.locator(".gn-logchip", { hasText: "Cleaning" }).click();
+  assert.ok((await page.locator(".gn-logrow").count()) < rows0 && (await page.locator('.gn-logrow[data-kind="cleaning"]').count()) === (await page.locator(".gn-logrow").count()), "filter by type");
+  await page.locator(".gn-logchip", { hasText: "Cleaning" }).click();
+  await shot(page, "phone-log");
+  // sessions: add one at the range, ammunition goes down, the gun's rounds go up
+  await nav(page, "Armory", "Ammo");
   const stockOf = async (name) => Number((await page.getByRole("button", { name }).locator(".gn-stock b").textContent()).replace(/\D/g, ""));
-  const stock0 = await stockOf(/Kestrel/);
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Guns" }).click();
+  const stock0 = await stockOf(/Sellier/);
+  await nav(page, "Armory", "Guns");
   const rounds0 = Number((await page.getByRole("button", { name: /CZ Shadow/ }).locator(".gn-rounds").textContent()).replace(/\D/g, ""));
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Sessions" }).click();
+  await nav(page, "Log");
   await page.locator(".gn-fab").click();
+  await page.getByRole("dialog", { name: "Add to the Log" }).getByRole("button", { name: /^Session/ }).click();
   const ss = page.getByRole("dialog", { name: "Add Session" });
   await ss.getByLabel("Gun").selectOption({ label: "CZ Shadow 2 OR · 9 mm Luger" });
   await ss.getByRole("button", { name: "30", exact: true }).click();
@@ -61,9 +87,9 @@ try {
   await ss.getByRole("button", { name: "Save Session" }).click();
   await page.getByText("Session saved").waitFor();
   await shot(page, "phone-session-detail");
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Ammo" }).click();
-  assert.equal(await stockOf(/Kestrel/), stock0 - 30, "session books the ammunition out");
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Guns" }).click();
+  await nav(page, "Armory", "Ammo");
+  assert.equal(await stockOf(/Sellier/), stock0 - 30, "session books the ammunition out");
+  await nav(page, "Armory", "Guns");
   assert.equal(Number((await page.getByRole("button", { name: /CZ Shadow/ }).locator(".gn-rounds").textContent()).replace(/\D/g, "")), rounds0 + 30, "rounds counted");
   await page.getByRole("button", { name: /CZ Shadow 2 OR/ }).click();
   await page.getByText("••••••••").waitFor();
@@ -89,9 +115,15 @@ try {
   await page.locator(".m-snack-btn").click();
   await page.getByRole("heading", { name: "Testwerk T1" }).waitFor({ state: "detached" }).catch(() => {});
   await page.getByRole("button", { name: /Testwerk T1/ }).waitFor();          // back in the list after Undo
+  // accessories: grouped by kind, product photo in the detail
+  await nav(page, "Armory", "Accessories");
+  await page.getByRole("heading", { name: /Accessories/ }).waitFor();
+  await page.getByRole("button", { name: /Howard Leight Impact Sport/ }).click();
+  await page.locator(".gn-photo img").first().waitFor();
+  await shot(page, "phone-accessory");
   // ammunition: purchase 500 for 165,00 → stock rises, price per shot shown
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Ammo" }).click();
-  await page.getByRole("button", { name: /Kestrel/ }).click();
+  await nav(page, "Armory", "Ammo");
+  await page.getByRole("button", { name: /Sellier/ }).click();
   const before = Number((await page.locator(".m-kpi b").first().textContent()).replace(/\D/g, ""));
   await page.getByRole("button", { name: "Purchase" }).click();
   const bs = page.getByRole("dialog", { name: "Book Purchase" });
@@ -111,23 +143,23 @@ try {
   await page.waitForFunction((n) => document.querySelector(".m-kpi b")?.textContent.replace(/\D/g, "") === String(n), after - 3);
   await shot(page, "phone-ammo-detail");
   // statistics: charts with table twins, maintenance
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Statistics" }).click();
+  await nav(page, "Statistics");
   await page.locator("svg.m-chart").first().waitFor();
   assert.ok(await page.locator("svg.m-chart[role=img][aria-label]").count() >= 3, "charts with description");
   await shot(page, "phone-stats");
   await page.getByText("Show as Table").first().click();
   await page.locator(".gn-twin[open] table").waitFor();
   // log a service on the rifle (interval 1000): meter text changes
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Guns" }).click();
+  await nav(page, "Armory", "Guns");
   await page.getByRole("button", { name: /Schmeisser/ }).click();
   await page.getByRole("button", { name: "Log Service" }).click();
-  await page.getByRole("dialog", { name: "Log Service" }).getByRole("button", { name: "Log Service" }).click();
+  await page.getByRole("dialog", { name: "Log Service" }).getByRole("button", { name: "Save", exact: true }).click();
   await page.getByText(/^0 of 1,000 rounds/).waitFor();
   await ctx.close();
 
   // ── phone, writer: targets (sample overlay, detail, evaluate a generated photo) ──
   ({ ctx, page } = await run({ width: 390, height: 844 }, "phone-targets", "&tab=targets"));
-  await page.getByRole("heading", { name: /Targets/ }).waitFor();
+  await page.getByRole("heading", { name: /Evaluated Targets/ }).waitFor();
   await page.locator(".gn-overlay svg.m-target").waitFor();
   await shot(page, "phone-targets");
   const targets0 = await page.locator(".gn-targetcard").count();
@@ -190,8 +222,8 @@ try {
   await page.reload();
   await page.getByText("Nur Lesen").first().waitFor();
   assert.equal(await page.getByRole("button", { name: "Waffe hinzufügen" }).count(), 0, "no add button for readers");
-  await shot(page, "desktop-de-sessions");
-  await page.locator(".gn-tabs").getByRole("button", { name: "Waffen" }).click();
+  await shot(page, "desktop-de-home");
+  await nav(page, "Waffenkammer", "Waffen");
   await page.getByRole("button", { name: /Schmeisser/ }).click();
   assert.equal(await page.getByRole("button", { name: "Bearbeiten", exact: true }).count(), 0, "no edit for readers");
   await shot(page, "desktop-de-readonly");
@@ -201,23 +233,27 @@ try {
   ({ ctx, page } = await run({ width: 1280, height: 860 }, "desktop-dark"));
   await page.evaluate(() => { localStorage.setItem("theme-mode", "dark"); localStorage.setItem("np-lang", "en"); });
   await page.reload();
-  await page.locator(".gn-tabs").getByRole("button", { name: "Guns" }).click();
+  await shot(page, "desktop-dark-home");
+  await nav(page, "Armory", "Guns");
   await page.getByRole("button", { name: /CZ Shadow/ }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await shot(page, "desktop-dark-edit");
   await page.keyboard.press("Escape");
-  await page.locator(".gn-tabs").getByRole("button", { name: "Statistics" }).click();
+  await nav(page, "Statistics");
   await page.locator("svg.m-chart").first().waitFor();
   await shot(page, "desktop-dark-stats");
-  await page.locator(".gn-tabs").getByRole("button", { name: "Targets" }).click();
+  await nav(page, "Statistics", "Evaluated Targets");
+  await nav(page, "Log");
+  await page.locator(".gn-logrow").first().waitFor();
+  await shot(page, "desktop-dark-log");
+  await nav(page, "Statistics", "Evaluated Targets");
   await page.locator(".gn-targetcard").first().click();
   await page.getByText("Group Centre").first().waitFor();
   await shot(page, "desktop-dark-target");
   await ctx.close();
   assert.deepEqual(errors, []);
   // ── phone, writer: target library and drills ──
-  ({ ctx, page } = await run({ width: 390, height: 844 }, "phone-lib", "&tab=targets"));
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  ({ ctx, page } = await run({ width: 390, height: 844 }, "phone-lib", "&tab=library"));
   await page.getByText(/38 of 38 target types/).waitFor();
   await page.getByLabel("Rulebook").selectOption("ipsc");
   assert.equal(await page.locator(".gn-libcard").count(), 3);
@@ -231,7 +267,7 @@ try {
   await page.locator(".gn-libcard", { hasText: "Precision Pistol" }).click();
   await page.getByText("Used in Disciplines").first().waitFor();
   await shot(page, "phone-target-type");
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Disciplines" }).click();
+  await nav(page, "Library", "Disciplines");
   await page.getByRole("button", { name: "Bundeswehr", exact: true }).click();
   await page.getByText(/56 of 56 exercises/).waitFor();
   await page.getByRole("button", { name: "Qualification", exact: true }).click();
@@ -242,7 +278,7 @@ try {
   await shot(page, "phone-bw-exercise");
   await ex.getByRole("button", { name: "Open in the Target Library" }).click();
   await page.getByRole("heading", { name: /Nr\. 7/ }).waitFor();
-  await page.locator(".gn-tabbar").getByRole("button", { name: "Drills" }).click();
+  await nav(page, "Library", "Drills");
   await page.getByRole("heading", { name: "Drills" }).waitFor();
   await page.getByLabel("Category").selectOption("dry");
   assert.ok((await page.locator(".gn-drow").count()) >= 3);

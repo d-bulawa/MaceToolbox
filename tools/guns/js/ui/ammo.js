@@ -3,6 +3,7 @@
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { openSheet, field, input } from "./sheet.js";
 import { fab, guardedNotes, CALIBERS } from "./guns.js";
+import { thumb, photoSection } from "./photo-strip.js";
 import { newId } from "../model/ids.js";
 import { ammoRows, ledger, stockOf, costPerShot, makeBooking, correctionTo } from "../model/stock.js";
 import { todayIso } from "../model/dates.js";
@@ -45,6 +46,7 @@ function list(app) {
 
 function ammoCard(app, m) {
   return h("button", { type: "button", class: "gn-card gn-ammocard", onclick: () => app.open("ammo", m.id) },
+    thumb(app, m, "box", "gn-ammothumb"),
     h("span", { class: "gn-cardtext" },
       h("span", { class: "gn-caliber" }, m.caliber),
       h("b", {}, ammoName(m)),
@@ -92,7 +94,8 @@ function detail(app, m) {
       btn(t("Count"), () => bookingForm(app, m, "count"), { iconName: "check", variant: "ghost" })) : null,
     h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("History")),
       rows.length ? h("div", { class: "gn-tablebox" }, table) : h("p", { class: "m-hint" }, t("No bookings yet")),
-      m.notes ? h("p", { class: "gn-notes" }, m.notes) : null));
+      m.notes ? h("p", { class: "gn-notes" }, m.notes) : null),
+    photoSection(app, "ammo", m, `${m.caliber} ${ammoName(m)}`));
 }
 
 function ammoForm(app, m) {
@@ -118,7 +121,7 @@ function ammoForm(app, m) {
     if (!notes.check()) return;
     const data = { caliber: caliber.value.trim(), maker: maker.value.trim(), bullet: bullet.value.trim(), weight: w, lot: lot.value.trim(), notes: notes.value.trim() };
     app.act(async () => {
-      const id = await app.update((d) => { if (isNew) { const nid = newId("m"); d.ammo[nid] = { id: nid, ...data, archived: false }; return nid; } Object.assign(d.ammo[m.id], data); return m.id; }, isNew ? "Ammunition added" : "Ammunition changed");
+      const id = await app.update((d) => { if (isNew) { const nid = newId("m"); d.ammo[nid] = { id: nid, ...data, photos: [], archived: false }; return nid; } Object.assign(d.ammo[m.id], data); return m.id; }, isNew ? "Ammunition added" : "Ammunition changed");
       close(); app.toast(t(isNew ? "Ammunition added" : "Saved"));
       if (isNew) app.open("ammo", id);
     });

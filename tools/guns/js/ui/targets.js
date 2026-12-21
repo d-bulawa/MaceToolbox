@@ -16,7 +16,7 @@ let overlay = { typeId: "", gunId: "", period: "12m" };       // kept while the 
 
 export function mountTargets(app, root) {
   const { store } = app;
-  let types = null, refs = null, failed = false, editor = null;
+  let types = null, failed = false, editor = null;
   const draw = () => {
     if (editor) return;
     if (!types) { clear(root, failed ? h("div", { class: "gn-empty" }, icon("warn", { cls: "gn-emptyico" }), h("b", {}, t("Target types could not be loaded"))) : h("div", { class: "gn-empty" }, h("span", { class: "gn-spinner", "aria-hidden": "true" }), t("Loading…"))); return; }
@@ -29,19 +29,11 @@ export function mountTargets(app, root) {
       editor = openEditor(app, root, types, { target: id ? s.book.targets[id] : null, sessionId, onDone: (savedId) => { editor = null; app.open("targets", savedId || null); draw(); } });
       return;
     }
-    const all = refs ? new Map([...types, ...refs]) : types;          // library: evaluable types + reference faces
-    if (v === "library") { clear(root, libraryWrap(app, all, draw)); return; }
-    if (typeof v === "string" && v.startsWith("type:")) {
-      const type = all.get(v.slice(5));
-      if (!type) { if (refs) app.open("targets", "library"); return; }
-      clear(root, typePage(app, all, type));
-      return;
-    }
+    if (v === "library" || String(v || "").startsWith("type:")) { app.go("library", v === "library" ? null : v); return; }   // old links
     const tg = v && s.book.targets[v];
     clear(root, tg ? detail(app, types, tg) : list(app, types, draw));
   };
   loadTypes().then((m) => { types = m; draw(); }, () => { failed = true; draw(); });
-  loadRefTypes().then((m) => { refs = m; draw(); }, () => { refs = new Map(); draw(); });
   draw();
   const unsub = store.subscribe((changed) => {
     if (changed.has("view") && editor && !String(store.get().view.targets || "").match(/^(new|edit:)/)) { editor.destroy(); editor = null; }
@@ -67,17 +59,32 @@ export function correctionText(g) {
   return t("Move the point of impact {dirs} (hint, check with a further group).", { dirs });
 }
 
-/** Switch between your evaluated targets and the library of target types. */
-function modeSeg(app, mode) {
-  const el = seg([["mine", t("Evaluated")], ["library", t("Library")]], mode, (v) => app.open("targets", v === "library" ? "library" : null), t("Show"));
-  el.classList.add("gn-modeseg");
-  return el;
-}
-function libraryWrap(app, types, redraw) {
-  return h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" }, h("h2", { class: "gn-h2" }, t("Targets"), h("span", { class: "gn-count" }, F.int(types.size)))),
-    modeSeg(app, "library"),
-    libraryPage(app, types, redraw));
+/**
+ * Library → Targets: every target type (evaluable types + reference faces of targets/ref) as a grid
+ * (view null) or one type (view "type:<id>").
+ */
+export function mountLibrary(app, root) {
+  const { store } = app;
+  let types = null, refs = null, failed = false;
+  const draw = () => {
+    if (!types || !refs) { clear(root, failed ? h("div", { class: "gn-empty" }, icon("warn", { cls: "gn-emptyico" }), h("b", {}, t("Target types could not be loaded"))) : h("div", { class: "gn-empty" }, h("span", { class: "gn-spinner", "aria-hidden": "true" }), t("Loading…"))); return; }
+    const all = new Map([...types, ...refs]);
+    const v = store.get().view.library;
+    if (typeof v === "string" && v.startsWith("type:")) {
+      const type = all.get(v.slice(5));
+      if (!type) { app.open("library", null); return; }
+      clear(root, typePage(app, all, type));
+      return;
+    }
+    clear(root, h("div", { class: "gn-page" },
+      h("div", { class: "gn-pagehead" }, h("h2", { class: "gn-h2" }, t("Target Library"), h("span", { class: "gn-count" }, F.int(all.size)))),
+      libraryPage(app, all, draw)));
+  };
+  loadTypes().then((m) => { types = m; draw(); }, () => { failed = true; draw(); });
+  loadRefTypes().then((m) => { refs = m; draw(); }, () => { refs = new Map(); draw(); });
+  draw();
+  const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("view") || changed.has("role")) draw(); });
+  return { destroy: unsub };
 }
 
 function sessionOf(app, tg) { return tg.sessionId ? app.book.sessions[tg.sessionId] : null; }
@@ -88,15 +95,14 @@ function list(app, types, redraw) {
   const start = () => app.open("targets", "new");
   const wrap = h("div", { class: "gn-page" },
     h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Targets"), h("span", { class: "gn-count" }, F.int(all.length))),
+      h("h2", { class: "gn-h2" }, t("Evaluated Targets"), h("span", { class: "gn-count" }, F.int(all.length))),
       app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera", cls: "gn-addbtn" }) : null),
-    modeSeg(app, "mine"),
     h("p", { class: "gn-meta gn-privacy" }, icon("lock", { cls: "gn-ico gn-inline" }), t("Photos are evaluated on this device and never saved or uploaded; only the hits are stored.")));
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("No targets yet")),
       h("p", {}, t("Take a photo of a target after shooting: mark it, check the hits, and see score and group.")),
       app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera" }) : null,
-      btn(t("Browse the Target Library"), () => app.open("targets", "library"), { iconName: "list", variant: "ghost" })));
+      btn(t("Browse the Target Library"), () => app.go("library"), { iconName: "list", variant: "ghost" })));
     return wrap;
   }
   wrap.append(overlayCard(app, types, all, redraw));
@@ -178,7 +184,7 @@ function detail(app, types, tg) {
         sums.length ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Series")),
           h("ol", { class: "gn-series" }, sums.map((x) => h("li", {}, h("span", {}, `${t("Series {n}", { n: x.s + 1 })} · ${tn(x.count, "{n} hit", "{n} hits")}`), h("b", {}, `${F.int(x.rings)} · ${F.dec(x.decimal, 1)}`))))) : null,
         sess ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Session")),
-          h("button", { type: "button", class: "gn-link", onclick: () => { app.open("sessions", sess.id); app.setTab("sessions"); } }, `${F.date(sess.date)} · ${sess.discipline || t("Training")}`)) : null)),
+          h("button", { type: "button", class: "gn-link", onclick: () => { app.go("sessions", sess.id); } }, `${F.date(sess.date)} · ${sess.discipline || t("Training")}`)) : null)),
     hitsTable(type, tg));
 }
 
@@ -213,11 +219,11 @@ export function sessionTargets(app, sessionId) {
       const type = types.get(tg.typeId);
       if (!type) continue;
       const sc = scoreAll(type, tg.hits, tg.caliber);
-      row.append(h("button", { type: "button", class: "gn-sthumb", "aria-label": `${t("Target")} ${F.int(sc.rings)}`, onclick: () => { app.open("targets", tg.id); app.setTab("targets"); } },
+      row.append(h("button", { type: "button", class: "gn-sthumb", "aria-label": `${t("Target")} ${F.int(sc.rings)}`, onclick: () => { app.go("targets", tg.id); } },
         targetSvg(type, { hits: tg.hits, gauge: tg.caliber, numbers: false, series: false }), h("span", {}, `${F.int(sc.rings)} · ${F.dec(sc.decimal, 1)}`)));
     }
   }).catch(() => {});
-  if (app.writable) box.append(h("div", {}, btn(t("Evaluate Target"), () => { app.setTab("targets"); app.open("targets", `new:${sessionId}`); }, { iconName: "camera", variant: "ghost", cls: "gn-small" })));
+  if (app.writable) box.append(h("div", {}, btn(t("Evaluate Target"), () => app.go("targets", `new:${sessionId}`), { iconName: "camera", variant: "ghost", cls: "gn-small" })));
   if (!list.length && !app.writable) return null;
   return box;
 }

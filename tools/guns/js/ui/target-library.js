@@ -42,7 +42,7 @@ export function libraryPage(app, types, redraw) {
 function typeCard(app, type) {
   const code = bdsCode(type);
   const n = targetsOfType(app.book, type.id).length;
-  return h("button", { type: "button", class: "gn-card gn-libcard", onclick: () => app.open("targets", `type:${type.id}`) },
+  return h("button", { type: "button", class: "gn-card gn-libcard", onclick: () => app.open("library", `type:${type.id}`) },
     h("span", { class: "gn-libface", "aria-hidden": "true" }, faceSvg(type)),
     h("span", { class: "gn-libtext" },
       h("span", { class: "gn-chips" },
@@ -75,7 +75,7 @@ function bwBox(app, types, type) {
 
 /** Reference face (IPSC, USPSA, IDPA, Bundeswehr figure, service target): scoring table, note, sources. */
 function refPage(app, types, type) {
-  const back = h("div", { class: "gn-back" }, btn(t("Target Library"), () => app.open("targets", "library"), { iconName: "left", variant: "ghost", cls: "gn-small" }));
+  const back = h("div", { class: "gn-back" }, btn(t("Target Library"), () => app.open("library", null), { iconName: "left", variant: "ghost", cls: "gn-small" }));
   const facts = [
     type.distance ? [t("Distance"), type.distance] : null,
     [t("Rulebook"), famLabel(type)],
@@ -107,7 +107,7 @@ function refPage(app, types, type) {
 /** One target type in detail. */
 export function typePage(app, types, type) {
   if (type.ref) return refPage(app, types, type);
-  const back = h("div", { class: "gn-back" }, btn(t("Target Library"), () => app.open("targets", "library"), { iconName: "left", variant: "ghost", cls: "gn-small" }));
+  const back = h("div", { class: "gn-back" }, btn(t("Target Library"), () => app.open("library", null), { iconName: "left", variant: "ghost", cls: "gn-small" }));
   const code = bdsCode(type);
   const z = sizes(type);
   const kind = scoringKind(type);
@@ -136,7 +136,7 @@ export function typePage(app, types, type) {
     z.sheet ? [t("Sheet"), `${F.int(z.sheet.w)} × ${F.int(z.sheet.h)} mm`] : null,
     [t("Status"), type.verified ? t("Verified from the rulebook") : t("Unverified")],
   ].filter(Boolean);
-  const start = () => { S.set("last-type", type.id); app.open("targets", "new"); };
+  const start = () => { S.set("last-type", type.id); app.go("targets", "new"); };
   return h("div", { class: "gn-page gn-detail" }, back,
     h("div", { class: "gn-pagehead" },
       h("div", { class: "gn-titleblock" },
@@ -152,7 +152,7 @@ export function typePage(app, types, type) {
           h("dl", { class: "m-facts gn-facts" }, facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
         mine.length ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Your Targets"), h("span", { class: "gn-meta" }, String(mine.length))),
           h("div", { class: "gn-thumbrow" }, mine.slice(0, 8).map((tg) => { const sc = scoreAll(type, tg.hits, tg.caliber);
-            return h("button", { type: "button", class: "gn-sthumb", "aria-label": `${F.date(tg.date)} ${F.int(sc.rings)}`, onclick: () => app.open("targets", tg.id) },
+            return h("button", { type: "button", class: "gn-sthumb", "aria-label": `${F.date(tg.date)} ${F.int(sc.rings)}`, onclick: () => app.go("targets", tg.id) },
               targetSvg(type, { hits: tg.hits, gauge: tg.caliber, numbers: false, series: false }), h("span", {}, `${F.date(tg.date)} · ${F.int(sc.rings)}`)); }))) : null)),
     family(type) === "bw" ? bwBox(app, types, type) : discBox,
     kind !== "hit" ? h("details", { class: "gn-card gn-pane gn-table" }, h("summary", {}, t("All Zones")),

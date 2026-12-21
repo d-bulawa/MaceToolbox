@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseUsers, roleOf, can } from "../access.mjs";
-import { checkBook } from "../validate.mjs";
+import { checkBook, fileRefs } from "../validate.mjs";
 import { cleanImage, stripJpeg, stripPng } from "../images.mjs";
 
 test("user list and roles", () => {
@@ -59,6 +59,17 @@ test("validation: references, quantities, dates", () => {
   assert.throws(() => checkBook({ ...base, sessions: { s_abc123: { id: "s_abc123", date: "2026-01-02", gunId: "g_nope00", shots: 10 } } }));
   const s = checkBook({ ...base, sessions: { s_abc123: { id: "s_abc123", date: "2026-01-02", kind: "training", gunId: "g_abc123", shots: 30, series: [91.2, 88], place: 3, organizer: "Club" } } }).sessions.s_abc123;
   assert.equal(s.place, null); assert.equal(s.organizer, "");                                           // only for competitions
+});
+
+test("validation: service kinds, photos of accessories and ammunition", () => {
+  const H = "a".repeat(64), H2 = "b".repeat(64);
+  const b = checkBook({ guns: { g_abc123: gun({ services: [{ id: "v1", date: "2026-01-02", rounds: 10, kind: "cleaning" }, { id: "v2", date: "2026-01-03", rounds: 20 }, { id: "v3", date: "2026-01-04", rounds: 30, kind: "polish" }] }) },
+    ammo: { m_abc123: ammo({ photos: [H, H] }) }, accessories: { a_abc123: { id: "a_abc123", gunId: "", kind: "hearing", name: "Ear pro", photos: [H2] } } });
+  assert.deepEqual(b.guns.g_abc123.services.map((x) => x.kind), ["cleaning", "maintenance", "maintenance"]);
+  assert.deepEqual(b.ammo.m_abc123.photos, [H]);
+  assert.equal(b.accessories.a_abc123.kind, "hearing");
+  assert.deepEqual([...fileRefs(b)].sort(), [H, H2]);
+  assert.throws(() => checkBook({ ammo: { m_abc123: ammo({ photos: ["x"] }) } }));
 });
 
 // A tiny JPEG with an EXIF/GPS block and a comment; the image data itself is fake but structurally valid.

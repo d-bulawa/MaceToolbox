@@ -83,7 +83,7 @@ export function openExercise(app, data, e, types) {
         const type = x.type && types?.get ? types.get(x.type) : null;
         const fig = h("figure", { class: "gn-dface" }, type ? faceSvg(type, { label: data.targets[x.nr] }) : h("div", { class: "gn-dnoface" }, `Nr. ${x.nr}`),
           h("figcaption", {}, h("b", {}, `Nr. ${x.nr}`), h("span", {}, data.targets[x.nr] || ""), type && !type.verified ? h("span", { class: "gn-meta" }, t("unverified")) : null));
-        return type ? h("button", { type: "button", class: "gn-drtarget", "aria-label": t("Open in the Target Library"), onclick: () => { closeSheet(); app.setTab("targets"); app.open("targets", `type:${type.id}`); } }, fig) : fig;
+        return type ? h("button", { type: "button", class: "gn-drtarget", "aria-label": t("Open in the Target Library"), onclick: () => { closeSheet(); app.go("library", `type:${type.id}`); } }, fig) : fig;
       }))) : null,
       e.notes?.length ? sec(t("Notes"), h("ul", { class: "gn-dlist" }, e.notes.map((x) => h("li", {}, x)))) : null,
       sec(t("References"), h("ul", { class: "gn-refs" }, (e.refs || []).map((r) => h("li", {}, h("b", {}, [r.sec, r.page && t("page {p}", { p: r.page })].filter(Boolean).join(" · ")), r.what ? h("span", { class: "gn-meta" }, ` – ${r.what}`) : null)))),

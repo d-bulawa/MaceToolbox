@@ -16,7 +16,10 @@ import { sortedSessions, seriesTotal } from "../model/sessions.js";
 
 export const GUN_KINDS = [["pistol", "Pistol"], ["revolver", "Revolver"], ["rifle", "Rifle"], ["shotgun", "Shotgun"], ["air", "Air Gun"], ["other", "Other"]];
 export const GUN_ACTIONS = [["", "Not Given"], ["semi", "Self-Loading"], ["bolt", "Bolt Action"], ["lever", "Lever Action"], ["pump", "Pump Action"], ["single", "Single Shot"], ["other", "Other"]];
-export const ACC_KINDS = [["sight", "Sight"], ["optic", "Optic"], ["magazine", "Magazine"], ["suppressor", "Suppressor (Note)"], ["cleaning", "Cleaning Kit"], ["case", "Case"], ["other", "Other"]];
+export const ACC_KINDS = [["optic", "Optic"], ["sight", "Sight"], ["magazine", "Magazine"], ["suppressor", "Suppressor (Note)"], ["hearing", "Hearing Protection"], ["eyes", "Eye Protection"], ["cleaning", "Cleaning Kit"], ["case", "Case"], ["other", "Other"]];
+/** Icon per accessory kind (cards, graph nodes). */
+export const ACC_ICON = { optic: "eye", sight: "target", magazine: "box", suppressor: "minus", hearing: "bell", eyes: "eye", cleaning: "check", case: "box", other: "tag" };
+export const accKindLabel = (k) => kindLabel(k, ACC_KINDS);
 export const CALIBERS = ["9 mm Luger", ".223 Remington", "5.56×45 mm NATO", ".22 lr", ".38 Special", ".357 Magnum", ".45 ACP", "4.5 mm (.177)"];
 const kindLabel = (k, list) => t((list.find(([v]) => v === k) || [k, k])[1]);
 export const gunName = (g) => [g.maker, g.model].filter(Boolean).join(" ") || t("Unnamed Gun");
@@ -165,33 +168,44 @@ function serviceSection(app, g) {
   const m = maintenance(app.book, g.id);
   const list = [...g.services].sort((a, b) => b.date.localeCompare(a.date) || b.rounds - a.rounds);
   return h("section", { class: "gn-card gn-pane" },
-    h("h3", { class: "m-section-title" }, t("Maintenance"), app.writable ? btn(t("Log Service"), () => serviceForm(app, g), { iconName: "wrench", variant: "ghost", cls: "gn-small" }) : null),
+    h("h3", { class: "m-section-title" }, t("Maintenance"), app.writable ? h("span", { class: "gn-acts" }, btn(t("Log Cleaning"), () => serviceForm(app, g, "cleaning"), { iconName: "check", variant: "ghost", cls: "gn-small" }), btn(t("Log Service"), () => serviceForm(app, g), { iconName: "wrench", variant: "ghost", cls: "gn-small" })) : null),
     m.interval ? meter(m) : h("p", { class: "m-hint" }, t("No service interval set. Set one under Edit to get a reminder.")),
     list.length ? h("ul", { class: "gn-list" }, list.map((v) => h("li", { class: "gn-li" },
-      h("span", { class: "gn-litext" }, h("b", {}, F.date(v.date)), h("span", { class: "gn-meta" }, [t("at {n} rounds", { n: F.int(v.rounds) }), v.note].filter(Boolean).join(" · "))),
+      h("span", { class: "gn-litext" }, h("b", {}, F.date(v.date)), h("span", { class: "gn-meta" }, [t(v.kind === "cleaning" ? "Cleaning" : "Maintenance"), t("at {n} rounds", { n: F.int(v.rounds) }), v.note].filter(Boolean).join(" · "))),
       app.writable ? h("span", { class: "gn-liacts" }, iconButton("trash", t("Delete Service Entry"), () => app.act(async () => {
         await app.update((d) => { d.guns[g.id].services = d.guns[g.id].services.filter((x) => x.id !== v.id); }, "Service entry deleted");
         snack(t("Service entry deleted"), { action: t("Undo"), onAction: () => app.act(() => app.update((d) => { if (d.guns[g.id] && !d.guns[g.id].services.some((x) => x.id === v.id)) d.guns[g.id].services.push(v); }, "Service entry deleted undone")) });
       }), { cls: "gn-xs" })) : null))) : null);
 }
 
-function serviceForm(app, g) {
+export const SERVICE_KINDS = [["maintenance", "Maintenance"], ["cleaning", "Cleaning"]];
+
+/** Log a cleaning or a maintenance (g null: pick the gun in the form). */
+export function serviceForm(app, g, kind0 = "maintenance") {
+  let kind = kind0;
+  const guns = Object.values(app.book.guns).filter((x) => !x.archived || x.id === g?.id).sort((a, b) => gunName(a).localeCompare(gunName(b)));
+  if (!guns.length) { app.toast(t("Add a gun first."), { error: true }); return; }
+  const gunSel = h("select", { class: "m-select" }, guns.map((x) => h("option", { value: x.id, selected: x.id === g?.id }, gunName(x))));
   const date = input(todayIso(), { type: "date", max: todayIso() });
   const note = input("", { maxlength: 200, placeholder: t("e.g. full clean, spring replaced"), "data-autofocus": "" });
   const info = h("p", { class: "m-hint", "aria-live": "polite" });
-  const upd = () => { info.textContent = t("Round count on that day: {n}", { n: F.int(roundsOf(app.book, g.id, { until: date.value || todayIso() })) }); };
-  date.addEventListener("input", upd); upd();
-  const form = h("form", { class: "gn-form" }, h("p", { class: "gn-meta" }, gunName(g)), field(t("Date"), date), info, field(t("Note"), note),
-    h("div", { class: "gn-endrow" }, h("button", { type: "submit", class: "m-btn" }, t("Log Service"))));
+  const upd = () => { info.textContent = t("Round count on that day: {n}", { n: F.int(roundsOf(app.book, gunSel.value, { until: date.value || todayIso() })) }); };
+  date.addEventListener("input", upd); gunSel.addEventListener("change", upd); upd();
+  const form = h("form", { class: "gn-form" },
+    field(t("Kind"), seg(SERVICE_KINDS.map(([k, l]) => [k, t(l)]), kind, (x) => { kind = x; }, t("Kind"))),
+    g ? h("p", { class: "gn-meta" }, gunName(g)) : field(t("Gun"), gunSel),
+    field(t("Date"), date), info, field(t("Note"), note),
+    h("div", { class: "gn-endrow" }, h("button", { type: "submit", class: "m-btn" }, t("Save"))));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const d0 = date.value || todayIso();
+    const gid = g?.id || gunSel.value;
     app.act(async () => {
-      await app.update((d) => { d.guns[g.id].services.push({ id: newId("v"), date: d0, rounds: roundsOf(d, g.id, { until: d0 }), note: note.value.trim() }); }, "Service logged");
-      close(); app.toast(t("Service logged"));
+      await app.update((d) => { d.guns[gid].services.push({ id: newId("v"), kind, date: d0, rounds: roundsOf(d, gid, { until: d0 }), note: note.value.trim() }); }, kind === "cleaning" ? "Cleaning logged" : "Service logged");
+      close(); app.toast(t(kind === "cleaning" ? "Cleaning logged" : "Service logged"));
     });
   });
-  const { close } = openSheet({ title: t("Log Service"), body: () => form });
+  const { close } = openSheet({ title: t(kind0 === "cleaning" ? "Log Cleaning" : "Log Service"), body: () => form });
 }
 
 /** The last sessions with this gun, and "Add Session" with the gun preset. */
@@ -201,7 +215,7 @@ function gunSessions(app, g) {
     h("h3", { class: "m-section-title" }, tn(list.length, "{n} session", "{n} sessions"), app.writable && !g.archived ? btn(t("Add Session"), () => sessionForm(app, null, { gunId: g.id }), { iconName: "plus", variant: "ghost", cls: "gn-small" }) : null),
     list.length ? h("ul", { class: "gn-list" }, list.slice(0, 5).map((s) => {
       const tot = seriesTotal(s);
-      return h("li", { class: "gn-li" }, h("button", { type: "button", class: "gn-lirow", onclick: () => { app.open("sessions", s.id); app.setTab("sessions"); } },
+      return h("li", { class: "gn-li" }, h("button", { type: "button", class: "gn-lirow", onclick: () => { app.go("sessions", s.id); } },
         h("span", { class: "gn-litext" }, h("b", {}, s.discipline || F.date(s.date)), h("span", { class: "gn-meta" }, [F.date(s.date), s.venue].filter(Boolean).join(" · "))),
         h("span", { class: "gn-sessnums" }, tot != null ? h("b", {}, F.dec(tot, tot % 1 ? 1 : 0)) : null, h("span", {}, tn(s.shots, "{n} shot", "{n} shots")))));
     })) : h("p", { class: "m-hint" }, t("No sessions with this gun yet")));
@@ -209,7 +223,8 @@ function gunSessions(app, g) {
 
 function accRow(app, a) {
   return h("li", { class: "gn-li" },
-    h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, [kindLabel(a.kind, ACC_KINDS), a.notes].filter(Boolean).join(" · "))),
+    h("button", { type: "button", class: "gn-lirow", onclick: () => app.go("accessories", a.id) },
+      h("span", { class: "gn-litext" }, h("b", {}, a.name || kindLabel(a.kind, ACC_KINDS)), h("span", { class: "gn-meta" }, [kindLabel(a.kind, ACC_KINDS), a.notes].filter(Boolean).join(" · ")))),
     app.writable ? h("span", { class: "gn-liacts" },
       iconButton("edit", t("Edit {name}", { name: a.name || kindLabel(a.kind, ACC_KINDS) }), () => accForm(app, a, a.gunId), { cls: "gn-xs" }),
       iconButton("trash", t("Delete {name}", { name: a.name || kindLabel(a.kind, ACC_KINDS) }), () => app.act(() => app.remove([["accessories", a.id]], t("Accessory deleted"), "Accessory deleted")), { cls: "gn-xs" })) : null);
@@ -304,7 +319,7 @@ function gunForm(app, g) {
   const { close } = openSheet({ title: t(isNew ? "Add Gun" : "Edit Gun"), body: () => form, wide: true });
 }
 
-function accForm(app, a, gunId) {
+export function accForm(app, a, gunId) {
   const isNew = !a;
   let kind = a?.kind || "magazine";
   const name = input(a?.name || "", { maxlength: 80, "data-autofocus": "" });
@@ -325,7 +340,7 @@ function accForm(app, a, gunId) {
     if (!notes.check()) return;
     const data = { kind, name: name.value.trim(), gunId: gunSel.value, notes: notes.value.trim() };
     app.act(async () => {
-      await app.update((d) => { if (isNew) { const id = newId("a"); d.accessories[id] = { id, ...data }; } else Object.assign(d.accessories[a.id], data); }, isNew ? "Accessory added" : "Accessory changed");
+      await app.update((d) => { if (isNew) { const id = newId("a"); d.accessories[id] = { id, ...data, photos: [] }; } else Object.assign(d.accessories[a.id], data); }, isNew ? "Accessory added" : "Accessory changed");
       close(); app.toast(t(isNew ? "Accessory added" : "Saved"));
     });
   });

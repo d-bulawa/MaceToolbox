@@ -1,5 +1,6 @@
-// Page header: brand ("Mace Guns", subtitle), the section tabs (in the header on wide screens, as a bottom
-// tab bar on phones: thumb reach at the range) and the profile button.
+// Page header: brand ("Mace Guns", subtitle), the tabs (in the header on wide screens, as a bottom tab bar on
+// phones: thumb reach at the range) and the profile button. A tab is a GROUP of sections (store.tab is always a
+// section id); groups with several sections get a sub-navigation above the content (subNav).
 import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { openProfile } from "./profile.js";
@@ -7,7 +8,27 @@ import { canWrite } from "../model/access.js";
 import { maintenance } from "../model/rounds.js";
 import { t, tn } from "../i18n.js";
 
-export const TABS = [["sessions", "Sessions", "calendar"], ["guns", "Guns", "gun"], ["ammo", "Ammo", "box"], ["targets", "Targets", "target"], ["disciplines", "Disciplines", "list"], ["drills", "Drills", "timer"], ["stats", "Statistics", "chart"]];
+/** [group id, label, icon, sections[]] in tab order. */
+export const GROUPS = [
+  ["home", "Home", "share", ["home"]],
+  ["log", "Log", "calendar", ["sessions"]],
+  ["armory", "Armory", "gun", ["guns", "ammo", "accessories"]],
+  ["library", "Library", "list", ["library", "disciplines", "drills"]],
+  ["stats", "Statistics", "chart", ["stats", "targets"]],
+];
+/** Section id → label of its sub-navigation entry. */
+export const SECTION_LABELS = { home: "Home", sessions: "Log", guns: "Guns", ammo: "Ammo", accessories: "Accessories", library: "Targets", disciplines: "Disciplines", drills: "Drills", stats: "Overview", targets: "Evaluated Targets" };
+export const SECTIONS = GROUPS.flatMap((g) => g[3]);
+export const groupOf = (section) => GROUPS.find((g) => g[3].includes(section)) || GROUPS[0];
+const lastOf = {};          // last section shown per group (kept while the page is open)
+
+/** Sub-navigation of the group of the current section (null for single-section groups). */
+export function subNav(app, section) {
+  const g = groupOf(section);
+  if (g[3].length < 2) return null;
+  return h("nav", { class: "gn-subnav", "aria-label": t(g[1]) },
+    g[3].map((id) => h("button", { type: "button", class: "gn-subtab", "aria-current": id === section ? "page" : null, onclick: () => app.setTab(id) }, t(SECTION_LABELS[id]))));
+}
 
 export function mountHeader(app, root, tabbar) {
   const { store } = app;
@@ -17,9 +38,9 @@ export function mountHeader(app, root, tabbar) {
   const ro = h("span", { class: "m-tag gn-ro", hidden: true }, t("Read Only"));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile and Settings"), title: t("Profile and Settings"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
   const tabs = h("nav", { class: "m-tabs gn-tabs", "aria-label": t("Sections") },
-    TABS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tab", dataset: { tab: id }, onclick: () => app.setTab(id) }, icon(ic, { cls: "gn-tabico" }), h("span", {}, t(label)))));
+    GROUPS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tab", dataset: { tab: id }, onclick: () => openGroup(app, id) }, icon(ic, { cls: "gn-tabico" }), h("span", {}, t(label)))));
   const bar = h("nav", { class: "m-tabbar gn-tabbar", "aria-label": t("Sections") },
-    TABS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tabbar-item", dataset: { tab: id }, onclick: () => app.setTab(id) },
+    GROUPS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tabbar-item", dataset: { tab: id }, onclick: () => openGroup(app, id) },
       h("span", { class: "m-tabbar-icon" }, icon(ic, { cls: "" }), h("span", { class: "m-badge gn-tabbadge", hidden: true })), h("span", {}, t(label)))));
   clear(root,
     h("div", { class: "m-brand gn-brand" },
@@ -37,11 +58,20 @@ export function mountHeader(app, root, tabbar) {
     subtitle.textContent = s.status !== "ready" ? (app.mock ? t("Sample data (demo)") : t("Not connected"))
       : `${tn(guns, "{n} gun", "{n} guns")}${due ? " · " + tn(due, "{n} service due", "{n} services due") : ""}`;
     ro.hidden = s.status !== "ready" || canWrite(s.role);
-    for (const b of [...tabs.querySelectorAll(".m-tab")]) b.setAttribute("aria-current", String(b.dataset.tab === s.tab));
-    for (const b of [...bar.querySelectorAll(".m-tabbar-item")]) { if (b.dataset.tab === s.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+    const grp = groupOf(s.tab)[0];
+    lastOf[grp] = s.tab;
+    for (const b of [...tabs.querySelectorAll(".m-tab")]) b.setAttribute("aria-current", String(b.dataset.tab === grp));
+    for (const b of [...bar.querySelectorAll(".m-tabbar-item")]) { if (b.dataset.tab === grp) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
     tabs.hidden = bar.hidden = s.status !== "ready";
   }
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("tab") || changed.has("status") || changed.has("role")) render(); });
   render();
   return { destroy() { unsub(); } };
+}
+
+/** Tab tap: the section last shown in that group (its list again when it is already open). */
+function openGroup(app, id) {
+  const g = GROUPS.find((x) => x[0] === id);
+  const cur = app.store.get().tab;
+  app.setTab(g[3].includes(cur) ? cur : lastOf[id] || g[3][0]);
 }

@@ -1,4 +1,4 @@
-// Sessions section: trainings and competitions, newest first by month. Adding one is meant for the range:
+// Sessions (trainings and competitions; listed in the Log, ui/log.js): detail and form. Adding one is meant for the range:
 // gun, ammunition, discipline and venue come from the last session, shots and series are big number fields.
 // The session books its ammunition out (model/sessions.js) and counts towards the gun's rounds.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
@@ -15,60 +15,9 @@ import { t, tn, getLang } from "../i18n.js";
 
 export const KINDS = [["training", "Training"], ["competition", "Competition"]];
 
-export function mountSessions(app, root) {
-  const { store } = app;
-  const draw = () => {
-    const s = store.get();
-    const id = s.view.sessions;
-    clear(root, id && s.book.sessions[id] ? detail(app, s.book.sessions[id]) : list(app));
-  };
-  draw();
-  const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("view") || changed.has("role")) draw(); });
-  return { destroy: unsub };
-}
-
-function list(app) {
-  const book = app.book;
-  const all = sortedSessions(book);
-  const canAdd = app.writable && Object.values(book.guns).some((g) => !g.archived);
-  const year = todayIso().slice(0, 4);
-  const thisYear = all.filter((s) => s.date.startsWith(year));
-  const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Sessions"), h("span", { class: "gn-count" }, F.int(all.length))),
-      canAdd ? btn(t("Add Session"), () => sessionForm(app, null), { iconName: "plus", cls: "gn-addbtn" }) : null));
-  if (!all.length) {
-    wrap.append(h("div", { class: "gn-empty" }, icon("calendar", { cls: "gn-emptyico" }), h("b", {}, t("No sessions yet")),
-      h("p", {}, Object.keys(book.guns).length ? t("Log a training or competition: the shots are booked out of the ammunition and counted for the gun.") : t("Add a gun first, then log your sessions.")),
-      canAdd ? btn(t("Add Session"), () => sessionForm(app, null), { iconName: "plus" }) : null));
-    return wrap;
-  }
-  wrap.append(h("div", { class: "m-kpis gn-kpis" },
-    h("div", { class: "m-kpi" }, h("b", {}, F.int(thisYear.length)), h("span", {}, t("Sessions {year}", { year }))),
-    h("div", { class: "m-kpi" }, h("b", {}, F.int(thisYear.reduce((a, s) => a + s.shots, 0))), h("span", {}, t("Shots {year}", { year }))),
-    h("div", { class: "m-kpi" }, h("b", {}, F.int(thisYear.filter((s) => s.kind === "competition").length)), h("span", {}, t("Competitions")))));
-  let month = "", group = null;
-  const groups = h("div", { class: "gn-months" });
-  for (const s of all) {
-    const m = monthOf(s.date);
-    if (m !== month) { month = m; group = h("ul", { class: "gn-card gn-sesslist" }); groups.append(h("section", { class: "gn-month" }, h("h3", { class: "m-section-title" }, F.month(m)), group)); }
-    group.append(h("li", {}, sessionRow(app, s)));
-  }
-  wrap.append(groups);
-  if (canAdd) wrap.append(fab(t("Add Session"), () => sessionForm(app, null)));
-  return wrap;
-}
-
-function sessionRow(app, s) {
-  const g = app.book.guns[s.gunId];
-  const tot = seriesTotal(s);
-  return h("button", { type: "button", class: "gn-sessrow", onclick: () => app.open("sessions", s.id) },
-    h("span", { class: "gn-sessdate" }, h("b", {}, new Date(`${s.date}T12:00:00`).getDate()), h("span", {}, F.monthShort(s.date))),
-    h("span", { class: "gn-litext" },
-      h("b", {}, s.discipline || t(KINDS.find(([k]) => k === s.kind)[1])),
-      h("span", { class: "gn-meta" }, [g ? gunName(g) : "", s.venue].filter(Boolean).join(" · "))),
-    s.kind === "competition" ? h("span", { class: "m-tag", "data-accent": "" }, s.place ? t("Place {n}", { n: F.int(s.place) }) : t("Competition")) : null,
-    h("span", { class: "gn-sessnums" }, tot != null ? h("b", {}, F.dec(tot, tot % 1 ? 1 : 0)) : null, h("span", {}, tn(s.shots, "{n} shot", "{n} shots"))));
+/** One session (Log → tap on a training or competition). */
+export function sessionDetail(app, s) {
+  return detail(app, s);
 }
 
 function detail(app, s) {
@@ -78,7 +27,7 @@ function detail(app, s) {
   const tot = seriesTotal(s), avg = seriesAverage(s);
   const row = (k, v) => [h("dt", {}, k), h("dd", {}, v)];
   return h("div", { class: "gn-page gn-detail" },
-    h("div", { class: "gn-back" }, btn(t("All Sessions"), () => app.open("sessions", null), { iconName: "left", variant: "ghost", cls: "gn-small" })),
+    h("div", { class: "gn-back" }, btn(t("Log"), () => app.open("sessions", null), { iconName: "left", variant: "ghost", cls: "gn-small" })),
     h("div", { class: "gn-pagehead" },
       h("div", { class: "gn-titleblock" },
         h("span", { class: "gn-caliber" }, t(KINDS.find(([k]) => k === s.kind)[1])),
@@ -96,8 +45,8 @@ function detail(app, s) {
       h("ol", { class: "gn-series" }, s.series.map((v, i) => h("li", {}, h("span", {}, t("Series {n}", { n: i + 1 })), h("b", {}, F.dec(v, v % 1 ? 1 : 0)))))) : null,
     h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Details")),
       h("dl", { class: "m-facts gn-facts" },
-        row(t("Gun"), g ? h("button", { type: "button", class: "gn-link", onclick: () => { app.open("guns", g.id); app.setTab("guns"); } }, gunName(g)) : "–"),
-        row(t("Ammunition"), m ? h("button", { type: "button", class: "gn-link", onclick: () => { app.open("ammo", m.id); app.setTab("ammo"); } }, `${m.caliber} · ${ammoName(m)}`) : t("Not booked out")),
+        row(t("Gun"), g ? h("button", { type: "button", class: "gn-link", onclick: () => { app.go("guns", g.id); } }, gunName(g)) : "–"),
+        row(t("Ammunition"), m ? h("button", { type: "button", class: "gn-link", onclick: () => { app.go("ammo", m.id); } }, `${m.caliber} · ${ammoName(m)}`) : t("Not booked out")),
         s.kind === "competition" ? [row(t("Event"), s.event || "–"), row(t("Organizer"), s.organizer || "–")] : null,
         row(t("Weather"), s.weather || "–"),
         s.notes ? row(t("Notes"), h("span", { class: "gn-notes" }, s.notes)) : null)),

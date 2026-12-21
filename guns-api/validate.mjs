@@ -17,7 +17,8 @@ export const HASH = /^[a-f0-9]{64}$/;
 
 export const GUN_KINDS = ["pistol", "revolver", "rifle", "shotgun", "air", "other"];
 export const GUN_ACTIONS = ["", "semi", "bolt", "lever", "pump", "single", "other"];   // "" = not given
-export const ACC_KINDS = ["sight", "optic", "magazine", "suppressor", "cleaning", "case", "other"];
+export const ACC_KINDS = ["sight", "optic", "magazine", "suppressor", "cleaning", "case", "hearing", "eyes", "other"];
+export const SERVICE_KINDS = ["maintenance", "cleaning"];
 export const BOOKING_KINDS = ["purchase", "use", "correction"];
 export const SESSION_KINDS = ["training", "competition"];
 export const LIMITS = { guns: 100, accessories: 1000, ammo: 300, bookings: 50_000, sessions: 20_000, targets: 10_000, photos: 8, services: 300, series: 60, hits: 600 };
@@ -47,23 +48,29 @@ export function checkGun(g) {
     serial: str(g.serial, 40), acquired: date(g.acquired, "Acquired", { optional: true }), permit: str(g.permit, 80),
     disciplines: [...new Set(disc)], notes: text(g.notes, 2000), photos: [...new Set(photos)],
     roundsBefore: int(g.roundsBefore ?? 0, 0, 10_000_000, "Rounds before"), serviceInterval: int(g.serviceInterval ?? 0, 0, 1_000_000, "Service interval"),
-    services: services.map((s) => ({ id: str(s?.id, 30), date: date(s?.date, "Service"), rounds: int(s?.rounds ?? 0, 0, 20_000_000, "Service rounds"), note: str(s?.note, 200) })),
+    services: services.map((s) => ({ id: str(s?.id, 30), kind: oneOf(s?.kind, SERVICE_KINDS, "maintenance"), date: date(s?.date, "Service"), rounds: int(s?.rounds ?? 0, 0, 20_000_000, "Service rounds"), note: str(s?.note, 200) })),
     archived: g.archived === true,
   };
   if (!out.maker && !out.model) throw new Error("A gun needs a maker or a model");
   return out;
 }
 
+const photoList = (p, what) => {
+  const photos = Array.isArray(p) ? p : [];
+  if (photos.length > LIMITS.photos || photos.some((x) => !HASH.test(x))) throw new Error(`${what} photos: bad list`);
+  return [...new Set(photos)];
+};
+
 export function checkAccessory(a, guns) {
   const gunId = str(a.gunId, 30);
   if (gunId && !guns[gunId]) throw new Error("Accessory points to an unknown gun");
-  const out = { id: a.id, gunId, kind: oneOf(a.kind, ACC_KINDS, "other"), name: str(a.name, 80), notes: text(a.notes, 1000) };
+  const out = { id: a.id, gunId, kind: oneOf(a.kind, ACC_KINDS, "other"), name: str(a.name, 80), notes: text(a.notes, 1000), photos: photoList(a.photos, "Accessory") };
   if (!out.name && !out.notes) throw new Error("An accessory needs a name");
   return out;
 }
 
 export function checkAmmo(m) {
-  const out = { id: m.id, caliber: str(m.caliber, 30), maker: str(m.maker, 60), bullet: str(m.bullet, 60), weight: m.weight == null || m.weight === "" ? null : num(m.weight, 0, 5000, "Bullet weight"), lot: str(m.lot, 40), notes: text(m.notes, 1000), archived: m.archived === true };
+  const out = { id: m.id, caliber: str(m.caliber, 30), maker: str(m.maker, 60), bullet: str(m.bullet, 60), weight: m.weight == null || m.weight === "" ? null : num(m.weight, 0, 5000, "Bullet weight"), lot: str(m.lot, 40), notes: text(m.notes, 1000), photos: photoList(m.photos, "Ammunition"), archived: m.archived === true };
   if (!out.caliber) throw new Error("Ammunition needs a caliber");
   return out;
 }
@@ -121,5 +128,5 @@ export function checkBook(b) {
   return { guns, accessories, ammo, bookings, sessions, targets };
 }
 export const emptyBook = () => Object.fromEntries(SECTIONS.map((k) => [k, {}]));
-/** Every file hash the book refers to (gun photos). */
-export const fileRefs = (book) => new Set(Object.values(book.guns || {}).flatMap((g) => g.photos || []));
+/** Every file hash the book refers to (photos of guns, accessories and ammunition). */
+export const fileRefs = (book) => new Set(["guns", "accessories", "ammo"].flatMap((k) => Object.values(book[k] || {}).flatMap((x) => x.photos || [])));

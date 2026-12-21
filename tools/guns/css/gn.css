@@ -379,3 +379,120 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-wue { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
 .gn-bwcond { color: var(--text-2); }
 .gn-schnur .gn-dsec + .gn-dsec { margin-top: var(--space-3); }
+
+/* ── 0.9.0: tab groups (sub-navigation), Log, Accessories, Home graph ── */
+.gn-subnav { display: flex; gap: var(--space-1); margin: 0 auto var(--space-3); padding: 4px; max-width: max-content; background: var(--seg-track); border-radius: var(--radius-pill); overflow-x: auto; scrollbar-width: none; }
+.gn-subnav::-webkit-scrollbar { display: none; }
+.gn-subtab { border: 0; background: none; color: var(--text-2); font: 600 13px/1 var(--font-sans); padding: 9px 16px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.gn-subtab:hover { color: var(--text); }
+.gn-subtab[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-soft); }
+.gn-subtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Log: colour per type from the chart palette (never red) */
+[data-kind="training"] { --kc: var(--chart-1); }
+[data-kind="competition"] { --kc: var(--chart-2); }
+[data-kind="cleaning"] { --kc: var(--chart-3); }
+[data-kind="maintenance"] { --kc: var(--chart-4); }
+[data-kind="purchase"] { --kc: var(--chart-5); }
+.gn-logmark { flex: none; width: 26px; height: 26px; border-radius: var(--radius-round); display: grid; place-items: center; background: color-mix(in srgb, var(--kc) 18%, transparent); color: var(--kc); }
+.gn-logmark svg { width: 15px; height: 15px; }
+.gn-logfilters { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+.gn-logfilters .m-select { width: auto; min-width: 160px; }
+.gn-logchips { flex-wrap: wrap; }
+.gn-logchip small { margin-left: 4px; opacity: .7; font-weight: 600; }
+.gn-logdot { display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--kc); margin-right: 6px; }
+.gn-logcard { padding: var(--space-1) 0; overflow: hidden; }
+.gn-logmonth { margin: 0; padding: 10px var(--space-4) 4px; font: 700 11px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gn-loglist { list-style: none; margin: 0; padding: 0; }
+.gn-logrow { display: grid; grid-template-columns: 26px 52px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: 5px var(--space-4); border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.gn-loglist li:first-child .gn-logrow { border-top: 0; }
+.gn-logrow:hover { background: var(--surface-2); }
+.gn-logrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gn-logdate { font: 600 12px/1.2 var(--font-sans); color: var(--text-2); white-space: nowrap; }
+.gn-logtext { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.gn-logtext b { font: 600 14px/1.3 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; flex: none; }
+.gn-logtext .gn-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gn-lognums { display: flex; flex-direction: column; align-items: flex-end; font: 500 12px/1.25 var(--font-sans); color: var(--text-2); white-space: nowrap; }
+.gn-lognums b { font: 700 14px/1.2 var(--font-sans); color: var(--text); }
+.gn-addchoices { display: flex; flex-direction: column; gap: var(--space-2); }
+.gn-addchoice { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; min-height: 56px; }
+.gn-addchoice:hover { border-color: var(--accent); }
+@media (max-width: 560px) {
+  .gn-logrow { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "m t n" "m d n"; row-gap: 0; padding: 6px var(--space-3); }
+  .gn-logrow .gn-logmark { grid-area: m; }
+  .gn-logrow .gn-logdate { grid-area: d; font-weight: 500; font-size: 11px; }
+  .gn-logrow .gn-logtext { grid-area: t; }
+  .gn-logrow .gn-lognums { grid-area: n; }
+  .gn-logtext b { max-width: 100%; }
+  .gn-logtext .gn-meta { display: none; }
+  .gn-logfilters .m-select { width: 100%; }
+  .gn-logchips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  .gn-logchip { flex: none; }
+}
+
+/* Accessories, ammunition thumbnails */
+.gn-ammothumb { flex: none; width: 72px; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; color: var(--text-2); }
+.gn-ammothumb img, .gn-cardthumb img { width: 100%; height: 100%; object-fit: contain; }
+.gn-ammocard { align-items: center; }
+.gn-accgroup { margin-bottom: var(--space-4); }
+.gn-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+span.gn-gunhero { display: grid; place-items: center; color: var(--text-2); }
+span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Home graph */
+.gn-glayout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-3); align-items: start; }
+.gn-gstage { position: relative; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.gn-graph { display: block; width: 100%; height: min(70vh, 640px); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gn-graph:active { cursor: grabbing; }
+.gn-gzoom { position: absolute; right: var(--space-2); bottom: var(--space-2); display: flex; gap: 4px; }
+.gn-gedge { stroke: var(--border); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.gn-gedge[data-kind="general"] { stroke-dasharray: 4 4; opacity: .6; }
+.gn-gedge[data-hot] { stroke: var(--accent); stroke-width: 2.5; opacity: 1; }
+.gn-gedge[data-dim] { opacity: .2; }
+.gn-gnode { cursor: pointer; outline: none; }
+.gn-gnode[data-type="gun"] { --kc: var(--accent); }
+.gn-gnode[data-type="accessory"] { --kc: var(--chart-1); }
+.gn-gnode[data-type="ammo"] { --kc: var(--chart-5); }
+.gn-gnode[data-type="discipline"] { --kc: var(--chart-3); }
+.gn-gnode[data-type="drill"] { --kc: var(--chart-4); }
+.gn-gdisc { fill: var(--surface); stroke: var(--kc); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.gn-gnode[data-type="discipline"] .gn-gdisc, .gn-gnode[data-type="drill"] .gn-gdisc { fill: color-mix(in srgb, var(--kc) 16%, var(--surface)); }
+.gn-gimg { pointer-events: none; }
+.gn-gicon { color: var(--kc); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.gn-glabel { fill: var(--text); font: 600 12px/1 var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.gn-gnode[data-type="gun"] .gn-glabel { font-size: 14px; font-weight: 700; }
+.gn-gnode[data-type="discipline"] .gn-glabel, .gn-gnode[data-type="drill"] .gn-glabel { font-size: 10.5px; font-weight: 500; fill: var(--text-2); }
+.gn-gsub { fill: var(--text-2); font: 500 11px/1 var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; pointer-events: none; }
+.gn-gnode:hover .gn-gdisc, .gn-gnode:focus-visible .gn-gdisc { stroke-width: 4; }
+.gn-gnode:focus-visible .gn-gdisc { stroke: var(--accent); }
+.gn-gnode[data-selected] .gn-gdisc { stroke-width: 5; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--kc) 60%, transparent)); }
+.gn-gnode[data-dim] { opacity: .3; }
+.gn-gpanel { padding: var(--space-3); max-height: min(70vh, 640px); overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.gn-gphead { display: flex; gap: var(--space-3); align-items: center; }
+.gn-gpthumb { flex: none; width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; color: var(--text-2); }
+.gn-gpthumb img { width: 100%; height: 100%; object-fit: contain; }
+.gn-gptitle { margin: 0 0 4px; display: flex; justify-content: space-between; font: 700 11px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gn-glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gn-glink { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 40px; padding: 4px var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.gn-glink:hover { background: var(--surface-2); }
+.gn-glink b { font: 600 13px/1.3 var(--font-sans); }
+.gn-gdot { flex: none; width: 10px; height: 10px; border-radius: var(--radius-round); background: var(--kc); }
+.gn-gdot[data-type="gun"] { --kc: var(--accent); }
+.gn-gdot[data-type="accessory"] { --kc: var(--chart-1); }
+.gn-gdot[data-type="ammo"] { --kc: var(--chart-5); }
+.gn-gdot[data-type="discipline"] { --kc: var(--chart-3); }
+.gn-gdot[data-type="drill"] { --kc: var(--chart-4); }
+.gn-home .gn-pagehead { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .gn-glayout { grid-template-columns: minmax(0, 1fr); }
+  .gn-graph { height: 58vh; }
+  .gn-gpanel { max-height: none; }
+  .gn-home .gn-acts { width: 100%; overflow-x: auto; }
+}
+@media (max-width: 640px) {
+  .gn-graph { height: auto; aspect-ratio: 600 / 820; max-height: 72vh; }
+  .gn-glabel { font-size: 17px; }
+  .gn-gnode[data-type="gun"] .gn-glabel { font-size: 19px; }
+  .gn-gnode[data-type="discipline"] .gn-glabel, .gn-gnode[data-type="drill"] .gn-glabel { font-size: 15px; }
+  .gn-gsub { font-size: 15px; }
+}
