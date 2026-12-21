@@ -32,6 +32,8 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-menuitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; color: var(--text); }
 .ml-menuitem:hover, .ml-menuitem:focus-visible, .ml-menuitem[aria-selected="true"] { background: var(--surface-2); }
 .ml-menuitem[aria-current="true"] { color: var(--accent-text); }
+.ml-mi { display: inline-flex; align-items: center; gap: 10px; }
+.ml-mi svg { width: 18px; height: 18px; color: var(--text-2); }
 .ml-pophint { margin: 0; padding: 0 12px 8px; }
 .ml-connform { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 10px; }
 .ml-formbar { display: flex; justify-content: flex-end; }

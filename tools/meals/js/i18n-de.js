@@ -156,7 +156,7 @@ export const DE = {
 
   // phase 2: views, shopping list, week plan, cooking mode, timers, import
   "Recipes": "Rezepte", "Views": "Ansichten", "Week Plan": "Wochenplan", "Shopping List": "Einkaufsliste",
-  "More: Import, Changes, Backups, Export": "Mehr: Import, Änderungen, Sicherungen, Export",
+  "More: Import Recipe": "Mehr: Rezept importieren",
   "More: Week Plan, Shopping List, Duplicate, Delete": "Mehr: Wochenplan, Einkaufsliste, Duplizieren, Löschen",
   "{n} Open Item": "{n} offener Eintrag", "{n} Open Items": "{n} offene Einträge", "{n} Checked": "{n} abgehakt",
   "Add": "Hinzufügen", "Add an Item": "Eintrag hinzufügen", "e.g. 2 l milk": "z. B. 2 l Milch",
