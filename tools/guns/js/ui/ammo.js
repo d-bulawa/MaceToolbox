@@ -2,11 +2,12 @@
 // correction) and quick bookings. The stock is never typed in directly: "Count" books the difference.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { openSheet, field, input } from "./sheet.js";
-import { fab, guardedNotes, CALIBERS } from "./guns.js";
+import { fab, guardedNotes, CALIBERS, gunName } from "./guns.js";
 import { thumb, photoSection } from "./photo-strip.js";
 import { newId } from "../model/ids.js";
 import { ammoRows, ledger, stockOf, costPerShot, makeBooking, correctionTo } from "../model/stock.js";
 import { todayIso } from "../model/dates.js";
+import { BALLISTIC_FIELDS, energyJ, bestV0, cleanBallistics } from "../model/ballistics.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
@@ -92,10 +93,28 @@ function detail(app, m) {
       btn(t("Purchase"), () => bookingForm(app, m, "purchase"), { iconName: "plus" }),
       btn(t("Use"), () => bookingForm(app, m, "use"), { iconName: "minus", variant: "ghost" }),
       btn(t("Count"), () => bookingForm(app, m, "count"), { iconName: "check", variant: "ghost" })) : null,
+    ballisticsSection(app, m),
     h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("History")),
       rows.length ? h("div", { class: "gn-tablebox" }, table) : h("p", { class: "m-hint" }, t("No bookings yet")),
       m.notes ? h("p", { class: "gn-notes" }, m.notes) : null),
     photoSection(app, "ammo", m, `${m.caliber} ${ammoName(m)}`));
+}
+
+const fmtBal = (key, v) => {
+  const f = BALLISTIC_FIELDS.find((x) => x[0] === key);
+  return `${F.dec(v, f[5])}${f[2] ? ` ${t(f[2])}` : ""}`;
+};
+
+function ballisticsSection(app, m) {
+  const b = m.ballistics || {};
+  const keys = BALLISTIC_FIELDS.filter(([k]) => b[k] != null);
+  if (!keys.length) return null;
+  const e = energyJ(m.weight, bestV0(b));
+  const gun = b.gunId && app.book.guns[b.gunId];
+  return h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Ballistics")),
+    h("dl", { class: "m-facts gn-facts" },
+      keys.flatMap(([k, label]) => [h("dt", {}, t(label)), h("dd", {}, fmtBal(k, b[k]), k === "v0Measured" && gun ? h("span", { class: "gn-meta" }, ` · ${gunName(gun)}`) : null)]),
+      e != null ? [h("dt", {}, t("Muzzle Energy")), h("dd", {}, `${F.int(Math.round(e))} ${t("J")}`, h("span", { class: "gn-meta" }, ` · ${t("calculated")}`))] : []));
 }
 
 function ammoForm(app, m) {
@@ -106,10 +125,27 @@ function ammoForm(app, m) {
   const weight = input(m?.weight ?? "", { type: "text", inputmode: "decimal", maxlength: 8, placeholder: "124" });
   const lot = input(m?.lot || "", { maxlength: 40 });
   const notes = guardedNotes(m?.notes || "");
+  const bal = m?.ballistics || {};
+  const balIn = Object.fromEntries(BALLISTIC_FIELDS.map(([k]) => [k, input(bal[k] ?? "", { type: "text", inputmode: "decimal", maxlength: 8, "data-bal": k })]));
+  const guns = Object.values(app.book.guns).filter((g) => !g.archived || g.id === bal.gunId);
+  const balGun = h("select", { class: "m-input" }, h("option", { value: "" }, t("No Gun")), guns.map((g) => h("option", { value: g.id, selected: g.id === bal.gunId ? "" : null }, [gunName(g), g.caliber].filter(Boolean).join(" · "))));
+  const energy = h("p", { class: "m-hint", "aria-live": "polite" });
+  const showEnergy = () => {
+    const vals = cleanBallistics(Object.fromEntries(Object.entries(balIn).map(([k, el]) => [k, el.value.trim()])));
+    const e = energyJ(F.parseNum(weight.value), bestV0(vals));
+    energy.textContent = e == null ? t("Muzzle energy appears with bullet weight and velocity.") : t("Muzzle Energy: {e} J", { e: F.int(Math.round(e)) });
+  };
+  for (const el of [...Object.values(balIn), weight]) el.addEventListener("input", showEnergy);
+  showEnergy();
+  const balBox = h("details", { class: "gn-baldetails", open: Object.keys(bal).length ? "" : null },
+    h("summary", {}, t("Ballistics (optional)")),
+    h("div", { class: "gn-formgrid" }, BALLISTIC_FIELDS.map(([k, label, unit]) => field(unit ? `${t(label)} (${t(unit)})` : t(label), balIn[k])), field(t("Measured With"), balGun)),
+    energy);
   const err = h("div", { class: "m-notice", "data-level": "error", role: "alert", hidden: true });
   const form = h("form", { class: "gn-form" },
     h("datalist", { id: "gn-calibers2" }, [...new Set([...CALIBERS, ...Object.values(app.book.guns).map((x) => x.caliber)])].filter(Boolean).map((c) => h("option", { value: c }))),
     h("div", { class: "gn-formgrid" }, field(t("Caliber"), caliber), field(t("Maker"), maker), field(t("Bullet"), bullet), field(t("Bullet Weight (gr)"), weight), field(t("Lot"), lot)),
+    balBox,
     ...notes.el, err,
     h("div", { class: "gn-endrow" }, h("button", { type: "submit", class: "m-btn" }, t(isNew ? "Add Ammunition" : "Save"))));
   form.addEventListener("submit", (e) => {
@@ -118,8 +154,12 @@ function ammoForm(app, m) {
     if (!caliber.value.trim()) { err.textContent = t("Enter the caliber."); err.hidden = false; return; }
     const w = F.parseNum(weight.value);
     if (weight.value.trim() && (w == null || w < 0 || w > 5000)) { err.textContent = t("The bullet weight must be a number."); err.hidden = false; return; }
+    const balVals = Object.fromEntries(Object.entries(balIn).map(([k, el]) => [k, el.value.trim()]));
+    const ballistics = cleanBallistics({ ...balVals, gunId: balGun.value }, app.book.guns);
+    const bad = BALLISTIC_FIELDS.find(([k]) => balVals[k] && ballistics[k] == null);
+    if (bad) { err.textContent = t("{field}: value out of range ({min}–{max}).", { field: t(bad[1]), min: bad[3], max: bad[4] }); err.hidden = false; balBox.open = true; return; }
     if (!notes.check()) return;
-    const data = { caliber: caliber.value.trim(), maker: maker.value.trim(), bullet: bullet.value.trim(), weight: w, lot: lot.value.trim(), notes: notes.value.trim() };
+    const data = { caliber: caliber.value.trim(), maker: maker.value.trim(), bullet: bullet.value.trim(), weight: w, lot: lot.value.trim(), notes: notes.value.trim(), ballistics };
     app.act(async () => {
       const id = await app.update((d) => { if (isNew) { const nid = newId("m"); d.ammo[nid] = { id: nid, ...data, photos: [], archived: false }; return nid; } Object.assign(d.ammo[m.id], data); return m.id; }, isNew ? "Ammunition added" : "Ammunition changed");
       close(); app.toast(t(isNew ? "Ammunition added" : "Saved"));

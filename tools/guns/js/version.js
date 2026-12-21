@@ -72,4 +72,8 @@
 //        of two glides that restarted each other.
 // 0.9.3  Adding an accessory to a gun offers "Existing | New": pick an existing accessory by kind (it moves to
 //        this gun, since an accessory belongs to one gun or is general gear).
-export const VERSION = "0.9.3";
+// 0.10.0 Accessory details (Dennis 2026-12-21): purchase date with age, "Requires Maintenance" with a due
+//        date or a cycle in months (due/soon tags, Mark as Maintained), kind fields (safe security class, weight,
+//        slots; suppressor shot count; optic magnification …). New kind Gun Safe (never location, code or key).
+//        Ammunition: optional ballistics (V0 maker/measured with gun, SD, BC G1/G7, OAL); energy is calculated.
+export const VERSION = "0.10.0";
