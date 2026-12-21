@@ -18,6 +18,7 @@ import { mountLibrary } from "./ui/library.js";
 import { mountBook } from "./ui/book.js";
 import { mountImport } from "./ui/import.js";
 import { mountMini, openFullPlayer } from "./ui/player-ui.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -37,6 +38,7 @@ function deviceId() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "ab-verbadge", "aria-hidden": "true", title: `Mace Audiobooks ${VERSION}` }, `v${VERSION}`));

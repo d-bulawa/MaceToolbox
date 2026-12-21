@@ -36,4 +36,5 @@
 // 0.7.2  Area under the balance line is a gradient (opaque top, transparent bottom).
 // 0.7.3  German: "Share" button and dialog say "Teilen"/"teilen" (was "Anteil"/"freigeben"); the
 //        category table column keeps "Anteil" via its own key "Share %".
-export const VERSION = "0.7.3";
+// 0.7.4  Browser Back walks back through the tabs (#/<tab>) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.7.4";

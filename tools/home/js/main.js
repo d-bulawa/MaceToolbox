@@ -29,6 +29,7 @@ import { MOODS, MOOD_NAMES, currentMood, lampColor, lampLevel } from "./view/moo
 import { kindOf } from "./ha/entities.js";
 import { normalizeHouse } from "./model/house.js";
 import { createStorageLayer, openStorage, renderStorageList } from "./ui/storage.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -156,6 +157,16 @@ async function start() {
     toggleEditor() { if (state.editing) app.exitEditor(); else { state.editing = true; mount(); } },
     exitEditor() { const id = editor?.floorId; if (id && livingFloors(app.house).some((f) => f.id === id)) state.floor = id; state.editing = false; mount(); },
   };
+  // Browser Back: "#/" plan, "#/list" device list, "#/edit" editor (Back = its Done button).
+  const nav = backHistory({
+    read: () => (state.editing ? "edit" : state.list ? "list" : ""),
+    apply: (path) => {
+      if (!app.house) { state.editing = path === "edit"; state.list = path === "list"; return; }   // not loaded yet: load() mounts
+      if (state.editing && path !== "edit") app.exitEditor();
+      else if (!state.editing && path === "edit") app.toggleEditor();
+      if (path !== "edit" && state.list !== (path === "list")) app.setMode(path === "list" ? "list" : state.mode);
+    },
+  });
 
   function makeStore() {
     if (mock) return createMockStore({ seed: { ...SAMPLE_HOUSE, devices: [...mockDevices(), ...stressDevices(STRESS)], storage: SAMPLE_STORAGE } });
@@ -391,6 +402,7 @@ async function start() {
   }
 
   function mount() {
+    nav.sync();
     closePopover({ restoreFocus: false });
     statusHost = null; listHost = null; labelVals.clear();
     view?.dispose(); view = null;

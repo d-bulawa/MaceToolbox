@@ -14,6 +14,7 @@ import { mountHeader } from "./ui/header.js";
 import { openProfile, errorText } from "./ui/profile.js";
 import { openDetail, closeDetail } from "./ui/detail.js";
 import { filterPanel, gamesView, freeView, assetsView, emptyState, loadingState } from "./ui/views.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -72,6 +73,10 @@ async function start() {
       store.set(patch);
     },
   };
+
+  // Browser Back: "#/games" | "#/free" | "#/assets" (the game dialog is an overlay of its own).
+  const nav = backHistory({ read: () => store.get().lib, apply: (lib) => { const id = ["games", "free", "assets"].includes(lib) ? lib : "games"; S.set("lib", id); store.set({ lib: id }); } });
+  store.subscribe((changed) => { if (changed.has("lib")) nav.sync(); });
 
   function mount() {
     closePopover({ restoreFocus: false });

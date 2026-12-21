@@ -30,4 +30,5 @@
 // 0.8.0  File backend (music-api on the NAS): edits, covers and lyrics are written into the
 //        MP3 files themselves, "Analyze" measures BPM over the whole file, AI Sync (Whisper)
 //        times the lyrics; without the backend everything works as in 0.7.0.
-export const VERSION = "0.8.0";
+// 0.8.1  Browser Back walks back through the library tabs and the player (#/<tab>, #/playback[/lyrics|info]) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.8.1";

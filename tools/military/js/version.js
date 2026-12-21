@@ -19,4 +19,5 @@
 //        search fields and notices on the page get the card surface; equipment groups collapse one by one or all
 //        at once (stored per device, a search opens all); sheets keep their button footer visible while only the
 //        content scrolls (also fixes the knowledge Edit sheet, which did not open).
-export const VERSION = "0.3.2";
+// 0.3.3  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
+export const VERSION = "0.3.3";

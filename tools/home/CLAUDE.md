@@ -104,3 +104,5 @@ The npm build ships no minified files any more: they were minified with esbuild 
 - Floors with a stair opening; roofs other than gable/hip/flat bodies (dormers, valleys).
 - Furniture for Dennis's other rooms (only the office so far, from photos); kitchen run, bath, WC and lamps as kinds; a furniture tool in Place Devices.
 
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/` plan, `#/list`, `#/edit` (`main.js`, synced in `mount()`); Back from the editor = its Done button.

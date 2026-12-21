@@ -18,6 +18,7 @@ import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet } from "./ui/sheet.js";
 import { snack } from "./ui/snack.js";
 import { mountHeader } from "./ui/header.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 let MOCK = params.get("mock") === "1";
@@ -37,6 +38,7 @@ function parseRoute() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "mi-verbadge", "aria-hidden": "true", title: `Mace Military ${VERSION}` }, `v${VERSION}`));

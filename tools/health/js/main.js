@@ -14,6 +14,7 @@ import { openProfile } from "./ui/profile.js";
 import { overviewTab } from "./ui/overview.js";
 import { coachTab } from "./ui/coach.js";
 import { achievementsTab } from "./ui/achievements.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -29,6 +30,7 @@ async function loadConfig() {
 }
 
 async function start() {
+  backHistory();      // Browser Back closes open sheets and dialogs (views already route by hash)
   initLang();
   initTheme();
   document.body.append(h("div", { class: "hl-verbadge", "aria-hidden": "true", title: `Mace Health ${VERSION}` }, `v${VERSION}`));

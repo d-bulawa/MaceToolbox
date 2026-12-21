@@ -9,3 +9,6 @@ Frontend modules: `js/model/*` (pure: `model.js` tree ops and relationship queri
 ## Header logo
 
 The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens the tool overview (Dashboard tile, favorites, all tools, list from the dashboard's `np-apps`). There is no separate Home/Back-to-Dashboard button; do not add one.
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/<tree|list|stats>` plus `/<person id>` while the details panel is open (`main.js`).

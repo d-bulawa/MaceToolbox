@@ -25,6 +25,7 @@ import { mountStats } from "./ui/stats.js";
 import { mountPanel } from "./ui/panel.js";
 import { openAddDialog } from "./ui/add-dialog.js";
 import { openHistory, exportArchive, importArchive } from "./ui/history.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";
@@ -138,6 +139,18 @@ async function start() {
   stageEl.id = "fam-stage";
 
   let stageView = null, stageKind = null;
+  // Browser Back: "#/<tree|list|stats>" plus "/<person id>" while the details panel is open.
+  const nav = backHistory({
+    read: () => { const s = store.get(); return s.panel && s.selected ? `${s.view}/${s.selected}` : s.view; },
+    apply: (path) => {
+      const [v, id] = path.split("/");
+      const view = ["tree", "list", "stats"].includes(v) ? v : "tree";
+      if (id) store.set({ view, selected: id, panel: true, ...(store.get().selected !== id ? { panelMode: "view" } : {}) });
+      else store.set({ view, panel: false });
+    },
+  });
+  store.subscribe((changed) => { if (changed.has("view") || changed.has("panel") || changed.has("selected")) nav.sync(); });
+
   function mount() {
     views.forEach((v) => v.destroy?.());
     stageView?.destroy?.(); stageView = null; stageKind = null;

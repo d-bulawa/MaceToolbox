@@ -58,7 +58,7 @@ export function mountMini(app, root) {
 
 export function openFullPlayer(app, host) {
   const { store } = app;
-  const root = h("div", { class: "ab-full", role: "dialog", "aria-modal": "true", "aria-label": t("Player"), tabindex: "-1" });
+  const root = h("div", { class: "ab-full", role: "dialog", "aria-modal": "true", "data-np-route": "", "aria-label": t("Player"), tabindex: "-1" });
   const coverBox = h("div", { class: "ab-fullcover" });
   const title = h("h2", { class: "ab-fulltitle" });
   const author = h("p", { class: "ab-fullauthor" });

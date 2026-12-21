@@ -15,6 +15,7 @@ import { mountLibrary } from "./ui/library.js";
 import { mountQueue } from "./ui/queue.js";
 import { mountPlayback } from "./ui/playback.js";
 import { VERSION } from "./version.js";
+import { backHistory } from "../../shared/history.js";
 
 const params = new URLSearchParams(location.search);
 const MOCK_PARAM = params.get("mock") === "1";
@@ -117,6 +118,19 @@ async function start() {
   const mini = h("div", { class: "mp-mini" });
   const mainEl = h("main", { class: "mp-main" }, leftCard, rightCard);
   clear(document.getElementById("app"), headerEl, bannerEl, viewSeg, mainEl, mini);
+
+  // Browser Back: "#/<library tab>" in the list, "#/playback" (phone) and "#/playback/lyrics|info".
+  const PANELS = ["lyrics", "info"];
+  const nav = backHistory({
+    read: () => { const s = store.get(); return s.view === "playback" ? (PANELS.includes(s.overlay) ? `playback/${s.overlay}` : "playback") : s.tab; },
+    apply: (path) => {
+      const [a, b] = path.split("/");
+      const s = store.get();
+      if (a === "playback") store.set({ view: "playback", overlay: PANELS.includes(b) ? b : PANELS.includes(s.overlay) ? null : s.overlay });
+      else store.set({ view: "list", ...(a ? { tab: a } : {}), ...(PANELS.includes(s.overlay) ? { overlay: null } : {}) });
+    },
+  });
+  store.subscribe((changed) => { if (changed.has("view") || changed.has("tab") || changed.has("overlay")) nav.sync(); });
 
   function mount() {
     views.forEach((v) => v.destroy?.());

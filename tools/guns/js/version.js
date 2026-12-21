@@ -57,4 +57,5 @@
 //        unverified). Disciplines: rulebook switch BDS | Bundeswehr with 56 exercises of the Zentralrichtlinie
 //        A2-222/0-0-4750 (Vor-, Schul-, Wachschießübungen, Wertungsübungen marked) and the Schützenschnur
 //        then and now. Drills: 47 more (70 in all).
-export const VERSION = "0.8.0";
+// 0.8.1  Browser Back walks back through the views (#/<tab>/<view>) and closes open sheets and dialogs first (shared/history.js).
+export const VERSION = "0.8.1";

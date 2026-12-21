@@ -28,3 +28,6 @@ Overview of all games and playtime from several libraries (Steam, PlayStation, E
 
 ## Tests
 `node --test tools/games/tests/*.test.mjs` (model). `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs games --shots /tmp/shots`. Manual: `index.html?mock=1` (`&state=empty|loading|offline`).
+
+## Browser Back
+`backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Path `#/games|free|assets` (`main.js`); the game dialog is a modal, so Back closes it.

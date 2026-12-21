@@ -16,7 +16,7 @@ const MODE_LABELS = { paged: "Paged", webtoon: "Webtoon", scroll: "Text" };
 
 export function openReader(app, bookId, { onClosed } = {}) {
   let client = null;
-  const root = h("div", { class: "lb-reader", role: "dialog", "aria-modal": "true", "aria-label": t("Reader"), tabindex: "-1", dataset: { bars: "on" } });
+  const root = h("div", { class: "lb-reader", role: "dialog", "aria-modal": "true", "data-np-route": "", "aria-label": t("Reader"), tabindex: "-1", dataset: { bars: "on" } });
   const title = h("div", { class: "lb-rtitle" }, h("b", { text: t("Loading…") }), h("small", {}));
   const label = h("span", { class: "lb-rlabel", "aria-live": "polite" });
   const slider = h("input", { type: "range", class: "lb-slider", min: "1", max: "1", value: "1", "aria-label": t("Page") });
