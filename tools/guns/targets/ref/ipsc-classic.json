@@ -1,0 +1,66 @@
+{
+ "id": "ipsc-classic",
+ "name": "IPSC Target (Classic)",
+ "family": "ipsc",
+ "distance": "",
+ "sheet": {
+  "w": 460,
+  "h": 580
+ },
+ "source": "IPSC Handgun Competition Rules (target \"IPSC Target\", 58 × 46 cm). Outline and zones traced from the owner's own reference drawing (300 dpi, to scale); zone lines NOT checked against the rulebook.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "A",
+   "value": "5"
+  },
+  {
+   "zone": "C",
+   "value": "4 Major / 3 Minor"
+  },
+  {
+   "zone": "D",
+   "value": "2 Major / 1 Minor"
+  },
+  {
+   "zone": "Miss / No-Shoot",
+   "value": "−10"
+  }
+ ],
+ "note": "Cardboard target of practical shooting. In Germany used in the BDS IPSC disciplines under their rules.",
+ "face": {
+  "paper": "M152.4 0L0 192.4L0 387.4L152.4 579.8L305.5 579.8L459.9 387.4L459.9 192.4L307.2 0Z",
+  "fill": "card",
+  "dashed": [
+   "M203.2 31.2L199.5 34.5L156.8 191.3L155.8 276.4L157.1 281.8L201.2 353.2L252.3 353.6L261.5 343.7L303.8 279.1L303.4 195.1L254.7 32.9L251.3 30.8Z",
+   "M155.4 6.8L150.7 11.9L151 19L82 192.4L80.6 212L81.3 339L180.8 453.5L279.1 453.5L378.6 338.7L377.6 191.3L307.8 16.9L306.5 8.5L303.8 6.4Z"
+  ],
+  "labels": [
+   {
+    "t": "A",
+    "x": 229.2,
+    "y": 202.0
+   },
+   {
+    "t": "C",
+    "x": 115,
+    "y": 230
+   },
+   {
+    "t": "C",
+    "x": 345,
+    "y": 230
+   },
+   {
+    "t": "D",
+    "x": 40,
+    "y": 230
+   },
+   {
+    "t": "D",
+    "x": 420,
+    "y": 230
+   }
+  ]
+ }
+}

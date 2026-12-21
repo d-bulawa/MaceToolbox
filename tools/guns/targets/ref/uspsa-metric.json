@@ -1,0 +1,72 @@
+{
+ "id": "uspsa-metric",
+ "name": "USPSA Metric Target",
+ "family": "uspsa",
+ "distance": "",
+ "sheet": {
+  "w": 460,
+  "h": 760
+ },
+ "source": "USPSA Competition Rules (USPSA Metric Target with head A zone). Outline and zones traced from the owner's own reference drawing (300 dpi, to scale); zone lines NOT checked against the rulebook.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "A",
+   "value": "5"
+  },
+  {
+   "zone": "C",
+   "value": "4 Major / 3 Minor"
+  },
+  {
+   "zone": "D",
+   "value": "2 Major / 1 Minor"
+  },
+  {
+   "zone": "Miss / No-Shoot",
+   "value": "−10"
+  }
+ ],
+ "note": "Cardboard target of USPSA (USA). Shows a head, so in Germany not allowed for sport shooting (§ 7 AWaffV); reference only.",
+ "face": {
+  "paper": "M150 0L150 149.7L54.9 150L0 204.9L0 605.2L74.8 760L384.7 760L459.9 605.2L459.9 204.9L405 150L309.9 149.7L309.9 0Z",
+  "fill": "card",
+  "dashed": [
+   "M182.5 35.2L180.8 46.4L181.2 69.4L182.5 74.5L186.9 78.2L271.3 78.6L277.7 74.2L279.1 40.3L277.7 35.2L273 31.5L195.1 30.8L187.3 31.5Z",
+   "M159.9 207.6L156.1 213L155.8 467.7L157.5 479.9L161.9 483.3L299 482.9L303.8 475.5L303.1 211.3L298.7 206.9L292.3 205.9L165.3 205.9Z",
+   "M157.8 6.8L156.1 9.1L155.8 30.8L156.1 155.4L83.7 203.5L80.9 208.3L81.6 486.3L131.7 603.5L333.9 603.5L378.6 483.6L378.3 206.6L304.1 155.1L304.1 10.8L302.4 6.8Z"
+  ],
+  "labels": [
+   {
+    "t": "A",
+    "x": 230.1,
+    "y": 54.8
+   },
+   {
+    "t": "A",
+    "x": 230.1,
+    "y": 345.0
+   },
+   {
+    "t": "C",
+    "x": 115,
+    "y": 320
+   },
+   {
+    "t": "C",
+    "x": 345,
+    "y": 320
+   },
+   {
+    "t": "D",
+    "x": 40,
+    "y": 320
+   },
+   {
+    "t": "D",
+    "x": 420,
+    "y": 320
+   }
+  ]
+ }
+}

@@ -13,3 +13,19 @@ export function loadTypes() {
   }
   return cache;
 }
+
+// Reference faces (targets/ref/*.json: IPSC, USPSA, IDPA, Bundeswehr figures, service target): library only, never
+// offered for evaluation. Each gets ref: true. Static rule data like the types above.
+let refCache = null;
+export function loadRefTypes() {
+  if (!refCache) {
+    refCache = (async () => {
+      const idx = await (await fetch("./targets/ref/index.json", { cache: "no-cache" })).json();
+      const list = await Promise.all(idx.types.map(async (id) => {
+        try { const r = await fetch(`./targets/ref/${id}.json`, { cache: "no-cache" }); return r.ok ? { ...(await r.json()), ref: true } : null; } catch { return null; }
+      }));
+      return new Map(list.filter(Boolean).map((t) => [t.id, t]));
+    })().catch((err) => { refCache = null; throw err; });
+  }
+  return refCache;
+}

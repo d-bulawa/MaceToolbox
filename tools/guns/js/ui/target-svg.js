@@ -28,6 +28,7 @@ function shape(sh) {
  * (Z 6) show every symbol, the rest the face. → svg
  */
 export function faceSvg(type, { label } = {}) {
+  if (type.ref) return refFaceSvg(type, { label });
   if (type.shapes?.length) {
     const xs = type.shapes.flatMap((q) => { const w = (q.d || q.w) / 2, hh = (q.d || q.h) / 2; return [[q.x - w, -q.y - hh], [q.x + w, -q.y + hh]]; });
     const pad = 20, x0 = Math.min(...xs.map((p) => p[0])) - pad, y0 = Math.min(...xs.map((p) => p[1])) - pad;
@@ -102,5 +103,27 @@ export function targetSvg(type, o = {}) {
   (o.hits || []).forEach((p, i) => {
     svg.append(s("circle", { class: "m-target-hit", cx: p.x, cy: -p.y, r, "data-c": o.series === false ? null : seriesColor(p.s || 0), "data-selected": o.selected === i || null, "data-i": i }));
   });
+  return svg;
+}
+
+const REF_FILL = { body: "gn-ref-body", skin: "gn-ref-skin", dark: "m-target-black", light: "m-target-paper" };
+/**
+ * Reference face (targets/ref): paths in mm, origin top left, y down. face.paper = outline (cardboard or paper),
+ * fills = figure parts, lines = solid lines, dashed = zone lines, labels = zone letters. → svg
+ */
+export function refFaceSvg(type, { label } = {}) {
+  const { w, h } = type.sheet, f = type.face || {};
+  const pad = Math.max(w, h) * 0.04;
+  const svg = s("svg", { class: "m-target gn-ref", viewBox: `${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`, role: "img", "aria-label": label || type.name });
+  const g = s("g", { class: "m-target-face" });
+  const cls = f.fill === "card" ? "gn-ref-card" : f.fill === "paper" ? "m-target-paper" : null;
+  if (cls) g.append(f.paper ? s("path", { class: cls, d: f.paper }) : s("rect", { class: cls, width: w, height: h }));
+  for (const x of f.fills || []) g.append(s("path", { class: REF_FILL[x.cls] || "gn-ref-body", d: x.d }));
+  for (const d of f.lines || []) g.append(s("path", { class: "gn-ref-line", d }));
+  for (const d of f.dashed || []) g.append(s("path", { class: "gn-ref-line", "data-dashed": true, d }));
+  if (f.paper && cls) g.append(s("path", { class: "gn-ref-line", d: f.paper }));
+  const fs = Math.min(w, h) / 12;
+  for (const l of f.labels || []) g.append(s("text", { class: "gn-ref-label", x: l.x, y: l.y, "font-size": fs, "text-anchor": "middle", "dominant-baseline": "central" }, l.t));
+  svg.append(g);
   return svg;
 }

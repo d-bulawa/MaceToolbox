@@ -1,0 +1,67 @@
+{
+ "id": "bw-nr2-klein",
+ "name": "Bundeswehr Nr. 2 klein · Zehnerringscheibe",
+ "distance": "50–100 m",
+ "source": "Zentralrichtlinie A2-222/0-0-4750 \"Schießen mit Handwaffen\" (Stand Juni 2015, Einstufung offen), Anlage 17.1 Scheibenmuster (p. 202–206): Scheibe Nr. 2 klein, 50 × 50 cm, 10 rings with 2.5 cm spacing (ring 10 Ø 5 cm, ring 1 Ø 50 cm). Black area estimated like Nr. 2: NOT checked.",
+ "verified": false,
+ "rings": [
+  {
+   "value": 10,
+   "d": 50
+  },
+  {
+   "value": 9,
+   "d": 100
+  },
+  {
+   "value": 8,
+   "d": 150
+  },
+  {
+   "value": 7,
+   "d": 200
+  },
+  {
+   "value": 6,
+   "d": 250
+  },
+  {
+   "value": 5,
+   "d": 300
+  },
+  {
+   "value": 4,
+   "d": 350
+  },
+  {
+   "value": 3,
+   "d": 400
+  },
+  {
+   "value": 2,
+   "d": 450
+  },
+  {
+   "value": 1,
+   "d": 500
+  }
+ ],
+ "black": {
+  "d": 150,
+  "inner": 50,
+  "rings": "8–9 (estimated)"
+ },
+ "scoring": "touch-higher",
+ "scoringSource": "Assumed: a hole touching a ring line counts the higher ring (not stated in the source)",
+ "gauges": {},
+ "gaugeSource": "Bullet diameter (unverified)",
+ "tenths": false,
+ "sheet": {
+  "w": 500,
+  "h": 500,
+  "cx": 250.0,
+  "cy": 250.0,
+  "note": "Sheet 50 × 50 cm; the rings fill the sheet"
+ },
+ "family": "bw"
+}

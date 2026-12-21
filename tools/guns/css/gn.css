@@ -368,3 +368,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .gn-modeseg { align-self: stretch; width: 100%; }
   .gn-modeseg button { flex: 1; }
 }
+
+/* Reference faces (targets/ref): cardboard, figure body and skin from the paper/plan tokens, zone lines dashed. */
+.gn-ref-card { fill: var(--plan-wood); }
+.gn-ref-body { fill: var(--paper-sepia-text); }
+.gn-ref-skin { fill: var(--paper-sepia); }
+.gn-ref-line { fill: none; stroke: var(--paper-light-text); stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: .75; }
+.gn-ref-line[data-dashed] { stroke-dasharray: 5 4; }
+.gn-ref-label { fill: var(--paper-light-text); font-family: var(--font-sans); font-weight: 700; opacity: .7; }
+.gn-wue { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+.gn-bwcond { color: var(--text-2); }
+.gn-schnur .gn-dsec + .gn-dsec { margin-top: var(--space-3); }

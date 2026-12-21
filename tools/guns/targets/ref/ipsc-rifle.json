@@ -1,0 +1,66 @@
+{
+ "id": "ipsc-rifle",
+ "name": "IPSC Rifle Target",
+ "family": "ipsc",
+ "distance": "",
+ "sheet": {
+  "w": 460,
+  "h": 770
+ },
+ "source": "IPSC Rifle Competition Rules (target \"IPSC Rifle Target\"). Outline and zones traced from the owner's own reference drawing (300 dpi, to scale); zone lines NOT checked against the rulebook.",
+ "verified": false,
+ "scoring": [
+  {
+   "zone": "A",
+   "value": "5"
+  },
+  {
+   "zone": "C",
+   "value": "4 Major / 3 Minor"
+  },
+  {
+   "zone": "D",
+   "value": "2 Major / 1 Minor"
+  },
+  {
+   "zone": "Miss / No-Shoot",
+   "value": "−10"
+  }
+ ],
+ "note": "Cardboard target of practical shooting. In Germany used in the BDS IPSC disciplines under their rules.",
+ "face": {
+  "paper": "M150 0L0 191.7L0 385.7L149.7 769.5L309.2 769.8L459.9 385.1L459.9 191.7L309.9 0Z",
+  "fill": "card",
+  "dashed": [
+   "M208.6 31.2L204.6 35.2L156.5 223.2L156.8 310.9L205.9 432.1L212.3 433.8L247.9 434.2L253 433.2L257.7 425.7L303.4 311.2L303.4 223.9L255.4 35.9L251.3 31.5Z",
+   "M158.8 5.8L152.4 10.2L152.7 16.9L81.6 213L81.6 335.3L179.5 581.2L184.6 583.9L277 583.5L280.8 580.8L378.6 335.3L378.3 213L307.8 18.6L308.2 12.2L305.8 7.5L300.1 5.8Z"
+  ],
+  "labels": [
+   {
+    "t": "A",
+    "x": 230.0,
+    "y": 240.3
+   },
+   {
+    "t": "C",
+    "x": 115,
+    "y": 330
+   },
+   {
+    "t": "C",
+    "x": 345,
+    "y": 330
+   },
+   {
+    "t": "D",
+    "x": 40,
+    "y": 330
+   },
+   {
+    "t": "D",
+    "x": 420,
+    "y": 330
+   }
+  ]
+ }
+}

@@ -51,4 +51,10 @@
 //        with sizes, zones, sources, the disciplines that use it and your evaluated targets. New tab Drills:
 //        23 well-known drills in 9 categories (own-word summaries, English and German), filters for your guns,
 //        live/dry fire; drill sheet with course, standard, tips, target, par timer and "Log as Session".
-export const VERSION = "0.7.0";
+// 0.8.0  Reference faces in the library: IPSC (classic, mini, rifle), USPSA metric, IDPA, Bundeswehr figure
+//        targets Nr. 4/7/8/9/10 and the service T-Scheibe, traced from the owner's drawings to the official sizes
+//        (library only, § 7 AWaffV note on human figures); Bundeswehr ring targets Nr. 2, 2 klein, 3 (evaluable,
+//        unverified). Disciplines: rulebook switch BDS | Bundeswehr with 56 exercises of the Zentralrichtlinie
+//        A2-222/0-0-4750 (Vor-, Schul-, Wachschießübungen, Wertungsübungen marked) and the Schützenschnur
+//        then and now. Drills: 47 more (70 in all).
+export const VERSION = "0.8.0";
