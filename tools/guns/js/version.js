@@ -82,4 +82,8 @@
 //        as icon buttons, chips for active filters, collapsible groups with Collapse All; sort, group and closed
 //        groups are kept per device. The BDS | Bundeswehr switch and "With My Guns" are filter options now.
 //        Page titles level with the sub-section tabs, more room below them. Home: graph in full screen.
-export const VERSION = "0.12.0";
+// 0.13.0 Evaluated Targets, step 3: zoom (wheel, pinch, buttons, + − 0) and pan, sharper photo when zoomed in, hits
+//        can be placed right beside or over each other (a tap selects only on the marker itself), a dragged hit no
+//        longer jumps to the finger, markers let the hole show through. Home: the focus tabs stay in full screen,
+//        the graph fits the window on wide screens (no page scrollbar).
+export const VERSION = "0.13.0";

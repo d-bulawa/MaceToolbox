@@ -237,7 +237,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-edithits { display: flex; flex-direction: column; gap: var(--space-3); }
 .gn-editlayout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--space-4); align-items: start; }
 .gn-editfig { position: sticky; top: 88px; display: flex; justify-content: center; }
-.gn-editsvg { width: min(100%, calc(100dvh - 150px)); touch-action: none; cursor: crosshair; border-radius: var(--radius-md); background: var(--surface-2); }
+.gn-editfig { flex-direction: column; align-items: center; gap: var(--space-2); }
+.gn-editsvg { width: min(100%, calc(100dvh - 200px)); touch-action: none; cursor: crosshair; border-radius: var(--radius-md); background: var(--surface-2); }
+.gn-editsvg .m-target-hit { fill-opacity: .4; stroke-width: 2; }       /* the hole and close neighbours stay visible */
+.gn-editsvg .m-target-hit[data-selected] { fill-opacity: .55; stroke: var(--chart-3); stroke-width: 3.5; }      /* visible on paper and on the black */
+.gn-editzoom { display: flex; align-items: center; gap: 4px; }
+.gn-editzoom output { min-width: 52px; text-align: center; font: 600 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .gn-editpanel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .gn-editkpis { margin: 0; }
 .gn-serieschip[aria-pressed="true"] { background: var(--c); color: var(--paper-light); border-color: transparent; }
@@ -260,7 +265,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .gn-editfig { position: static; }
 }
 @media (max-width: 760px) {
-  .gn-editsvg { width: min(100%, calc(100dvh - 120px)); }
+  .gn-editsvg { width: min(100%, calc(100dvh - 170px)); }
   .gn-targetthumb { width: 80px; height: 80px; }
 }
 
@@ -449,6 +454,19 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 .gn-gdot[data-type="ammo"] { --kc: var(--chart-5); }
 .gn-gdot[data-type="discipline"] { --kc: var(--chart-3); }
 .gn-gdot[data-type="drill"] { --kc: var(--chart-4); }
+/* wide screens: Home takes exactly the window, the graph gets the space that is left (no page scrollbar) */
+@media (min-width: 901px) {
+  #app:has(.gn-home) { display: flex; flex-direction: column; height: 100dvh; min-height: 600px; }
+  .gn-main:has(.gn-home) { flex: 1; min-height: 0; box-sizing: border-box; width: 100%; max-width: calc(1180px + 2 * var(--space-8)); padding-bottom: var(--space-4); }
+  .gn-main:has(.gn-home), .gn-main :has(.gn-home), .gn-home { display: flex; flex-direction: column; }
+  .gn-main :has(.gn-home), .gn-home { flex: 1; min-height: 0; }
+  .gn-home { gap: var(--space-3); }
+  .gn-home > .m-hint { margin: 0; }
+  .gn-home > .gn-glayout:not([data-full]) { flex: 1; min-height: 0; max-height: 900px; grid-template-rows: minmax(0, 1fr); }
+  .gn-home > .gn-glayout:not([data-full]) .gn-gstage { height: 100%; box-sizing: border-box; }
+  .gn-home > .gn-glayout:not([data-full]) .gn-graph { height: 100%; }
+  .gn-home > .gn-glayout:not([data-full]) .gn-gpanel { max-height: 100%; box-sizing: border-box; }
+}
 @media (max-width: 900px) {
   .gn-glayout { grid-template-columns: minmax(0, 1fr); }
   .gn-graph { height: 58vh; }
@@ -465,7 +483,8 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 /* full screen: graph and panel over the page, below the sheets (90) */
 .gn-glayout[data-full] { position: fixed; inset: 0; z-index: 85; gap: 0; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); align-items: stretch; background: var(--surface); }
 .gn-glayout[data-full] .gn-gstage { border: 0; border-radius: 0; min-height: 0; }
-.gn-glayout[data-full] .gn-graph { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+.gn-glayout[data-full] .m-subnav { position: absolute; top: calc(var(--space-3) + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100% - 2 * var(--space-3)); z-index: 2; }
+.gn-glayout[data-full] .gn-graph { position: absolute; inset: calc(56px + env(safe-area-inset-top)) 0 0; width: 100%; height: calc(100% - 56px - env(safe-area-inset-top)); max-height: none; aspect-ratio: auto; }
 .gn-glayout[data-full] .gn-gzoom { right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
 .gn-glayout[data-full] .gn-gpanel { max-height: none; border-width: 0 0 0 1px; border-radius: 0; box-shadow: none; padding: var(--space-4); }
 @media (max-width: 900px) {
