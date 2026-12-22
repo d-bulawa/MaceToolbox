@@ -6,6 +6,7 @@ import { relationTag } from "../model/kinship.js";
 import { translateText } from "../model/glossary.js";
 import { confirmInline, openCrop, openLightbox } from "./dialogs.js";
 import { field, input, textarea, select, dateInput, keyDate } from "./forms.js";
+import { enhanceControls } from "../../../shared/controls.js";
 import { attachmentsSection, attachmentImages } from "./attachments.js";
 import { immichSection } from "./immich-ui.js";
 import { photo } from "./person.js";
@@ -39,7 +40,11 @@ export function mountPanel(app, root) {
     // keep keyboard focus across re-renders: by data-k, else by position among focusable controls
     const FOCUSABLE = "button, input, select, textarea, a[href], [tabindex='0']";
     const ae = document.activeElement?.closest?.(".fam-panel") ? document.activeElement : null;
-    const activeKey = ae?.dataset.k || null;
+    // a Mace dropdown has the focus on its button, the key is on the hidden <select> before it
+    const native = ae?.previousElementSibling?.__mace === ae ? ae.previousElementSibling : null;
+    // Tab selects the whole text of the field it enters; keep that and the caret position
+    const range = ae?.matches("input, textarea") && ae.selectionStart != null ? { all: ae.selectionEnd > 0 && ae.selectionStart === 0 && ae.selectionEnd === ae.value.length, from: ae.selectionStart, to: ae.selectionEnd } : null;
+    const activeKey = (native || ae)?.dataset.k || null;
     const activeIdx = ae && !activeKey && lastId === p.id ? [...panel.querySelectorAll(FOCUSABLE)].indexOf(ae) : -1;
     const edit = s.panelMode === "edit" && !app.readOnly;
     panel.classList.toggle("m-sheet", isPhone());
@@ -50,8 +55,10 @@ export function mountPanel(app, root) {
       bar(p, edit));
     const body = panel.querySelector(".m-panel-body");
     if (body) body.scrollTop = keepScroll || 0;
-    if (activeKey) panel.querySelector(`[data-k="${CSS.escape(activeKey)}"]`)?.focus({ preventScroll: true });
-    else if (activeIdx >= 0) panel.querySelectorAll(FOCUSABLE)[activeIdx]?.focus({ preventScroll: true });
+    if (ae) enhanceControls(panel); // the dropdown buttons must exist before one can take the focus
+    const back = activeKey ? panel.querySelector(`[data-k="${CSS.escape(activeKey)}"]`) : activeIdx >= 0 ? panel.querySelectorAll(FOCUSABLE)[activeIdx] : null;
+    back?.focus({ preventScroll: true });
+    if (range && back?.matches("input, textarea")) { if (range.all) back.select(); else back.setSelectionRange(range.from, range.to); }
     lastId = p.id;
   }
 
