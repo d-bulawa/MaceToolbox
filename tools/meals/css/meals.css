@@ -238,7 +238,7 @@ form.ml-dialogbody .ml-dialogbar { margin: 4px -22px -18px; }
 
 
 /* ── phase 2: views, shopping list, week plan, cooking mode, import, timers ── */
-.ml-viewbtn { text-decoration: none; }
+.ml-plantab .m-badge { position: static; box-shadow: none; }
 .ml-tabbar { display: none; }
 .ml-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin: 8px 0 18px; }
 .ml-pagetitle .m-hint { margin: 4px 0 0; }
@@ -340,7 +340,7 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   body[data-page="recipe"] #ml-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
   body[data-page="cook"] #ml-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
   body:is([data-page="edit"]) #ml-toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
-  .ml-viewbtn { display: none; }
+  .m-header .ml-plantab { display: none; } /* Plan is in the bottom tab bar */
   .ml-tabbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; }
   body[data-page="edit"] .ml-tabbar, body[data-page="cook"] .ml-tabbar { display: none; }
   .ml-h1 { font-size: 24px; }
