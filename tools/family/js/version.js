@@ -49,4 +49,5 @@
 // 0.20.2 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add Person is in the header on phones too (no floating button); undo/redo float at the bottom right on phones while there is something to undo.
 // 0.20.3 Undo/Redo moved from the header into the focus bar (shared editButtons, icon + text). Profile menu: no name field (change log: signed-in person, else Dennis), storage info and last export in the footer above the version, Delete All Data below Log Out.
 // 0.20.4 Tab (and Shift+Tab) moves on from a changed date field: the panel saves after the focus has moved and also restores it on dropdowns.
-export const VERSION = "0.20.4";
+// 0.20.5 A click right after typing in the panel counts the first time (month dropdown, buttons); typing a number picks the month again.
+export const VERSION = "0.20.5";
