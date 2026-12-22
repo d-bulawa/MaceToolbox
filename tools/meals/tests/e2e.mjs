@@ -88,6 +88,11 @@ await test("search finds recipes by ingredient in any word form", async (ctx) =>
   const titles = await page.locator(".ml-rcard .m-card-title").allInnerTexts();
   assert.ok(titles.includes("Rindergulasch") && titles.includes("Schwäbischer Kartoffelsalat"), titles.join(","));
   assert.ok(!titles.includes("Tiramisu"));
+  // "dazugeben" is only in the text of the steps: not searched
+  await page.fill(".m-hsearch-input", "dazugeben");
+  await page.waitForSelector("text=No Matching Recipes");
+  await page.fill(".m-hsearch-input", "zwiebeln");
+  await page.waitForSelector(".ml-rcard");
   await page.fill(".m-hsearch-input", "kein-treffer-xyz");
   await page.waitForSelector("text=No Matching Recipes");
   return page;
