@@ -13,8 +13,8 @@ android {
         // 34 ignoriert den Weckruf an den Bildschirm ohne Sonderrecht TURN_SCREEN_ON,
         // 35 verbietet zusätzlich den Start des Wiedergabe-Dienstes beim Einschalten
         targetSdk = 33
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     signingConfigs {
         // Offener Testschlüssel: nur dafür da, dass eine neue Testversion über die alte installiert werden kann.

@@ -30,7 +30,7 @@ class Lyrics(val lines: List<LyricLine>, val plain: String) {
 
     companion object {
         private val STAMP = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
-        private val TAG = Regex("""\[[^]]*]""")
+        private val TAG = Regex("""\[[^]]*]|<\d+:\d+(?:[.:]\d+)?>""")   // also the times of single words
 
         fun parseLrc(lrc: String): List<LyricLine> = lrc.lines().flatMap { row ->
             val text = row.replace(TAG, "").trim()
@@ -43,7 +43,7 @@ class Lyrics(val lines: List<LyricLine>, val plain: String) {
 }
 
 /**
- * Finds lyrics at lrclib.net, the source Mace Music's lyrics editor uses. Only title and artist are sent.
+ * Finds lyrics at lrclib.net for songs without lyrics of their own, the source Mace Music's lyrics editor uses. Only title and artist are sent.
  * Times are taken only from a version of the same length, otherwise the lines would run away from the song.
  */
 class LyricsFinder(private val http: OkHttpClient, private val base: String = "https://lrclib.net") {

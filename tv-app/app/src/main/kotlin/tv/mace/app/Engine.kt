@@ -24,6 +24,8 @@ object Engine {
     @Volatile var playing = false
     @Volatile var link = Link.SEARCHING
     @Volatile var server = ""
+    /** Host the music comes from, without a port. */
+    @Volatile var host = ""
     @Volatile var playerName = ""
     @Volatile var track: TrackInfo? = null
     @Volatile var colors: TrackColors? = null

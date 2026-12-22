@@ -27,4 +27,16 @@
     <string name="lyrics_none">No lyrics found for this song</string>
     <string name="lyrics_offline">The lyrics service cannot be reached</string>
     <string name="lyrics_untimed">Lyrics without timing</string>
+    <string name="sign_in">Use Lyrics from My Music Files</string>
+    <string name="sign_in_why">Music Assistant reads the lyrics in your files. Sign in with your Music Assistant account. The TV keeps a token, not the password.</string>
+    <string name="sign_in_user">Username (empty = use an access token)</string>
+    <string name="sign_in_secret">Password or access token</string>
+    <string name="sign_in_address">Address of Music Assistant</string>
+    <string name="sign_in_ok">Sign In</string>
+    <string name="sign_in_busy">Signing in …</string>
+    <string name="sign_in_done">Signed in. Lyrics now come from your files first.</string>
+    <string name="sign_in_wrong">Music Assistant refused this. Check name and password.</string>
+    <string name="sign_in_unreachable">Music Assistant does not answer at this address.</string>
+    <string name="lyrics_sign_in">Lyrics from the internet. Sign in on the start screen to use the ones in your files.</string>
+    <string name="lyrics_online_only">Lyrics from the internet. Music Assistant could not be asked for the ones in the file.</string>
 </resources>
