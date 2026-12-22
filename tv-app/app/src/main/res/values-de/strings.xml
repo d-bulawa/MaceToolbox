@@ -16,4 +16,14 @@
     <string name="stats">Bilder pro Sekunde: %1$s\nVerpasste Bilder: %2$d von %3$d\nLängstes Bild: %4$d ms\nTonaussetzer: %5$d\nTon-Timing: %6$s ms\nPuffer: %7$s s\nBeat: %8$s\nBildversatz: %9$+d ms\nBildgröße: %10$s\nVersion %11$s</string>
     <string name="beat_server">Music Assistant</string>
     <string name="beat_local">aus dem Ton</string>
+    <string name="paused">Pause</string>
+    <string name="keys">OK\u2002%1$s\u2003\u2003▲\u2002%2$s\u2003\u2003▼\u2002Info</string>
+    <string name="key_pause">Pause</string>
+    <string name="key_play">Weiter</string>
+    <string name="key_lyrics">Liedtext</string>
+    <string name="key_lyrics_off">Liedtext aus</string>
+    <string name="lyrics_searching">Suche Liedtext …</string>
+    <string name="lyrics_none">Kein Liedtext zu diesem Titel gefunden</string>
+    <string name="lyrics_offline">Der Liedtext-Dienst ist nicht erreichbar</string>
+    <string name="lyrics_untimed">Liedtext ohne Zeiten</string>
 </resources>

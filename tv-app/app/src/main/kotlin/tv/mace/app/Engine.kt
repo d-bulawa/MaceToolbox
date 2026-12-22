@@ -30,6 +30,19 @@ object Engine {
     @Volatile var cover: ByteArray? = null
     @Volatile var coverId = 0
     @Volatile var screenVisible = false
+    /** Something ran since the last idle screen: a track that stands still now is a pause, not an old entry. */
+    @Volatile var resumable = false
+    /** Pause was pressed here; the server's own word (speed 0) follows a moment later. */
+    @Volatile var pausing = false
+    val paused: Boolean get() = !playing && resumable && link == Link.READY && track.let { it != null && it.title.isNotBlank() && (it.speed == 0 || pausing) }
+
+    /** Position in the track that is heard now, in ms. */
+    fun positionMs(): Long {
+        val t = track ?: return 0
+        val p = t.progressMs + (heardAt(System.nanoTime() / 1000) - t.atServerUs) / 1000 * t.speed / 1000
+        return p.coerceIn(0, if (t.durationMs > 0) t.durationMs else Long.MAX_VALUE)
+    }
+
     /** Sends a playback command to Music Assistant; set by the service while connected. */
     @Volatile var command: (String) -> Unit = {}
 

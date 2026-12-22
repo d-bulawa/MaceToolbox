@@ -16,9 +16,11 @@ class PcmQueue {
     private val q = ArrayDeque<PcmChunk>()
     private var pos = 0
     private var total = 0
+    /** Empty because it was cleared (seek, new track), not because the network was too slow. */
+    @get:Synchronized var cleared = false; private set
 
     @Synchronized fun add(c: PcmChunk) { if (c.frames > 0) { q.addLast(c); total += c.frames } }
-    @Synchronized fun clear() { q.clear(); pos = 0; total = 0 }
+    @Synchronized fun clear() { q.clear(); pos = 0; total = 0; cleared = true }
 
     /** Drops every chunk that starts at or after [from] (spec: `stream/clear` with `from_timestamp`). */
     @Synchronized fun clearFrom(from: Long) {
@@ -26,7 +28,7 @@ class PcmQueue {
             val c = q.removeLast()
             total -= c.frames - if (q.isEmpty()) pos else 0
         }
-        if (q.isEmpty()) { pos = 0; total = 0 }
+        if (q.isEmpty()) { pos = 0; total = 0; cleared = true }
     }
 
     /** Server time of the next frame, or null when empty. */
@@ -54,7 +56,7 @@ class PcmQueue {
     }
 
     private fun advance(n: Int) {
-        pos += n; total -= n
+        pos += n; total -= n; cleared = false
         if (pos >= q.peekFirst()!!.frames) { q.removeFirst(); pos = 0 }
     }
 }

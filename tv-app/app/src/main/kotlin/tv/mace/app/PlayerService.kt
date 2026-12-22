@@ -19,6 +19,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import tv.mace.core.Identity
@@ -94,11 +95,20 @@ class PlayerService : Service(), SessionHost {
         super.onDestroy()
     }
 
+    /** Total time the device was suspended since its start. */
+    private fun sleptMs() = SystemClock.elapsedRealtime() - SystemClock.uptimeMillis()
+    private var offAt = 0L
+
     private val system = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
-                Intent.ACTION_SCREEN_OFF -> if (Engine.playing) session?.let { if (!it.command("pause")) it.leave() }
-                Intent.ACTION_SCREEN_ON -> if (session == null) { tries = 0; reconnectIn(0) }
+                Intent.ACTION_SCREEN_OFF -> { offAt = sleptMs(); if (Engine.playing) session?.let { if (!it.command("pause")) it.leave() } }
+                Intent.ACTION_SCREEN_ON -> {
+                    tries = 0
+                    // the TV really slept: that connection is dead and the clock stood still, so start over at once
+                    if (session != null && !Engine.playing && sleptMs() - offAt > 3000) session?.close("restart")
+                    if (session == null) reconnectIn(0) else main.postDelayed({ if (session == null) reconnectIn(0) }, 300)
+                }
                 VOLUME_CHANGED -> session?.let { s -> io { s.sendState() } }
             }
         }
@@ -181,6 +191,7 @@ class PlayerService : Service(), SessionHost {
     override fun onStream(on: Boolean) {
         Log.i(TAG, "stream ${if (on) "start" else "end"}")
         Engine.playing = on
+        if (on) { Engine.resumable = true; Engine.pausing = false }
         if (on) {
             cpuLock.acquire(6 * 3600_000L); wifiLock.acquire()
             Engine.audio.start()

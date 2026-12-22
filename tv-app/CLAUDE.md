@@ -14,9 +14,11 @@ Android TV app (Kotlin, no UI library, minSdk 26). Test version for Dennis' Sony
 - **Client-initiated connection** (`_sendspin-server._tcp`, port 8927), because a typed address then works where mDNS does not.
 - **Unpaired access** (guest): Music Assistant 2.11 approves such players by itself. Pairing (`pairing_psk`) is not implemented; the server library logs that as non-compliant and tolerates it (option "allow legacy clients", on by default). Implement it before that tolerance ends.
 - **Beat:** Music Assistant's `beat` events exist only with its Smart Fades analysis; otherwise the bass hits from the samples. Spectrum always comes from the samples.
-- **No stutter:** the drawing thread only looks values up; analysis runs seconds ahead on its own thread. Surface at most 1080p, falls to 720p/540p after 5 bad seconds. OK on the remote shows missed frames.
-- **Opening by itself** needs "display over other apps" (`SYSTEM_ALERT_WINDOW`), the only exemption for starting an activity from the background. targetSdk stays 34: 35 forbids starting a mediaPlayback service at boot.
-- **TV off:** not solved in the app. Music Assistant can switch the TV on through a Home Assistant power control ("cuts the power of this player" keeps it selectable); see the handbook.
+- **No stutter:** the drawing thread only looks values up; analysis runs seconds ahead on its own thread. Surface at most 1080p, falls to 720p/540p after 5 bad seconds. Down on the remote shows missed frames.
+- **Opening by itself** needs "display over other apps" (`SYSTEM_ALERT_WINDOW`), the only exemption for starting an activity from the background. targetSdk stays 33: from 34 on `ACQUIRE_CAUSES_WAKEUP` is ignored without the special permission `TURN_SCREEN_ON` (Android 14 `PowerManagerService`), 35 also forbids starting a mediaPlayback service at boot.
+- **Remote:** OK pause/play, up (or the subtitle key) lyrics, down stats, left/right picture offset; a key legend shows for 6 s after a start or key and all the time while paused. A pause ends the Sendspin stream, so `Engine.paused` = something ran before + the track stands still (speed 0); 10 minutes later the idle screen comes back.
+- **Lyrics** (`core/Lyrics.kt`, `LyricsView`): Sendspin carries none, and Music Assistant's API needs a token, so the TV asks lrclib.net (title and artist only, only while lyrics are on). Times only from a version within 3 s of the song's length; otherwise the plain text scrolls with the song. Fill curve and look as in the karaoke view of Mace Music. Not yet: lyrics edited in Mace Music or in the MP3 (would need a Music Assistant token on the TV, e.g. via its join code).
+- **TV off:** the wake lock turns the panel on while the connection lives in standby (Sony: "Remote start" on); after a real sleep the app reconnects at once on screen on. If the TV drops the network, only the way through Home Assistant works: Music Assistant can switch the TV on through a Home Assistant power control ("cuts the power of this player" keeps it selectable); see the handbook.
 - `app/test.keystore` is a public test key, only so that updates install over each other. Use a private key (GitHub secret) before the app is more than a test; that needs one uninstall.
 
 ## Build and test
@@ -25,8 +27,9 @@ No Android SDK in the cloud container (`dl.google.com` is blocked there): `gradl
 
 ## Unverified
 
-Real TV: stutter, picture/sound offset (`PIPELINE_US`), volume with a soundbar (`isVolumeFixed`), staying connected in standby, the overlay setting on Sony's Google TV. Real Music Assistant server: only its library was tested. The emulator draws in software, so its frame rate says nothing about the TV.
+Checked by Dennis on the Bravia 7 II with a real Music Assistant (0.1.0, 2026-12-22): plays, no stutter, title and artist. Open: turning on from standby, volume with a soundbar (`isVolumeFixed`), lyrics and pause on the real TV and server. The emulator draws in software, so its frame rate says nothing about the TV.
 
 ## Version
 
+- 0.2.0 OK pauses, lyrics (up), stats moved to down, wakes the TV, reconnects at once after sleep, a seek no longer counts as a sound dropout.
 - 0.1.0 First test version: player, one visualizer (rings), stats, picture offset.

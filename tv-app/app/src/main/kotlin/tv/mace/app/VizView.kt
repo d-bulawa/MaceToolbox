@@ -38,6 +38,8 @@ class VizView(ctx: Context) : GLSurfaceView(ctx) {
     val stats = FrameStats()
     /** Shift of the picture against the sound in ms, set with left/right on the remote. */
     @Volatile var offsetMs = 0
+    /** Step back behind the lyrics. */
+    @Volatile var dim = false
     private val ui = Handler(Looper.getMainLooper())
 
     init {
@@ -47,13 +49,14 @@ class VizView(ctx: Context) : GLSurfaceView(ctx) {
         val d = ctx.getSystemService(WindowManager::class.java).defaultDisplay
         // the panel scales 1080p up itself; drawing 4K would only cost frames
         if (d.mode.physicalHeight > 1080) holder.setFixedSize(1920, 1080)
-        setRenderer(VizRenderer(stats, d.refreshRate, { offsetMs }) { w, h -> ui.post { holder.setFixedSize(w, h) } })
+        setRenderer(VizRenderer(stats, d.refreshRate, { offsetMs }, { dim }) { w, h -> ui.post { holder.setFixedSize(w, h) } })
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 }
 
 private class VizRenderer(
-    private val stats: FrameStats, hz: Float, private val offsetMs: () -> Int, private val resize: (Int, Int) -> Unit,
+    private val stats: FrameStats, hz: Float, private val offsetMs: () -> Int, private val dim: () -> Boolean,
+    private val resize: (Int, Int) -> Unit,
 ) : GLSurfaceView.Renderer {
     private val period = 1e9 / hz.coerceIn(24f, 144f)
     private var w = 1; private var h = 1
@@ -69,7 +72,7 @@ private class VizRenderer(
     private var n = 0
 
     private val bands = FloatArray(BANDS); private val shown = FloatArray(BANDS); private val extra = FloatArray(2)
-    private var bass = 0f; private var level = 0f; private var kick = 0f; private var flow = 0f; private var idle = 1f
+    private var bass = 0f; private var level = 0f; private var kick = 0f; private var flow = 0f; private var idle = 1f; private var back = 0f
     private val c1 = floatArrayOf(1f, .54f, .12f); private val c2 = floatArrayOf(1f, .30f, .42f); private val c0 = floatArrayOf(.05f, .07f, .09f)
     private val t1 = c1.copyOf(); private val t2 = c2.copyOf(); private val t0 = c0.copyOf()
 
@@ -144,7 +147,8 @@ private class VizRenderer(
 
     private fun listen(localUs: Long, dt: Float) {
         val on = Engine.playing
-        idle += ((if (on) 0f else 1f) - idle) * min(1f, dt * 2)
+        idle += ((if (on || Engine.paused) 0f else 1f) - idle) * min(1f, dt * 2)
+        back += ((if (dim()) 1f else 0f) - back) * min(1f, dt * 4)
         if (on) {
             val at = Engine.heardAt(localUs)
             Engine.timeline.sample(at, bands, extra)
@@ -225,7 +229,8 @@ private class VizRenderer(
         if (vis < 0.01f) return
         glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE)
         n = 0
-        rings(vis); bars(vis); sparks(vis)
+        val v = vis * (1f - 0.62f * back)
+        rings(v); bars(v); sparks(v)
         if (n > 0) {
             buf.clear(); buf.put(verts, 0, n * STRIDE); buf.position(0)
             glUseProgram(geo); glUniform1f(loc(geo, "aspect"), w.toFloat() / h)
@@ -242,7 +247,7 @@ private class VizRenderer(
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         glUseProgram(pic); glBindTexture(GL_TEXTURE_2D, coverTex); glUniform1i(loc(pic, "tex"), 0)
         glUniform1f(loc(pic, "aspect"), w.toFloat() / h); glUniform1f(loc(pic, "size"), (RADIUS - 0.035f) * (1f + 0.045f * bass + 0.05f * kick))
-        glUniform1f(loc(pic, "alpha"), vis); glUniform1f(loc(pic, "has"), if (hasCover) coverFade else 0f)
+        glUniform1f(loc(pic, "alpha"), vis * (1f - 0.8f * back)); glUniform1f(loc(pic, "has"), if (hasCover) coverFade else 0f)
         glUniform3fv(loc(pic, "c0"), 1, c0, 0); glUniform3fv(loc(pic, "c1"), 1, c1, 0)
         fullQuad()
     }

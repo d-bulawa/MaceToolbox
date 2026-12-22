@@ -155,19 +155,30 @@ Eigene Oberfläche für Music Assistant im Look des Dashboards: links Titelliste
 
 | Taste | Wirkung |
 |---|---|
-| OK | Messwerte ein/aus: verpasste Bilder, Tonaussetzer, Ton-Timing |
+| OK | Pause und weiter |
+| Pfeil hoch (oder die Untertitel-Taste) | Liedtext ein/aus, wie im Karaoke von Mace Music |
+| Pfeil runter | Messwerte ein/aus: verpasste Bilder, Tonaussetzer, Ton-Timing |
 | Links / Rechts | Bild 10 ms früher oder später, falls Bild und Ton nicht zusammenpassen |
 | Wiedergabe, Pause, Vor, Zurück | steuert die Musik |
 | Zurück | schließt das Bild, die Musik läuft weiter |
 
-**Fernseher ist aus (optional, ungetestet):** Ist der Fernseher in Home Assistant eingebunden, kann Music Assistant ihn einschalten. In Music Assistant beim Player des Fernsehers als **Einschaltsteuerung** (Power control) den Fernseher aus Home Assistant wählen, „Power control cuts the power of this player“ einschalten und die Startzeit auf etwa 20 Sekunden setzen. Dann bleibt er auch ausgeschaltet in der Liste und geht beim Abspielen an.
+**Liedtext:** Er kommt von lrclib.net (derselbe Dienst wie im Liedtext-Editor von Mace Music); dorthin gehen nur Titel und Interpret, und nur, wenn der Liedtext eingeschaltet ist. Zeiten übernimmt die App nur von einer Fassung mit derselben Länge. Gibt es keine, läuft der Text ohne Zeiten langsam mit. Liedtexte, die du in Mace Music bearbeitet hast oder die in der MP3 stehen, kennt der Fernseher noch nicht.
+
+**Fernseher geht nicht an, wenn Musik startet**
+
+1. Am Fernseher **Einstellungen › Netzwerk & Internet › Fernstart** (Remote start) auf **Ein (durch Apps einschalten)** stellen. Bei manchen Modellen heißt es **Remote-Geräteeinstellungen › Fernsteuerung**. Sonst trennt der Fernseher im Standby das Netz und die App ist nicht erreichbar.
+2. Verschwindet der Fernseher im Standby trotzdem aus der Player-Liste, schaltet ihn Music Assistant über Home Assistant ein (ungetestet):
+   - In Home Assistant die Integration **Android TV Remote** für den Fernseher einrichten.
+   - In Music Assistant beim Plugin **Home Assistant** unter „Player power control entities“ den Fernseher auswählen.
+   - In Music Assistant beim Player des Fernsehers als **Einschaltsteuerung** (Power control) diesen Eintrag wählen, „Power control cuts the power of this player“ einschalten und die Startzeit auf etwa 20 Sekunden setzen. Dann bleibt er auch ausgeschaltet in der Liste.
 
 **Gut zu wissen**
 
 - Schalter in Schritt 5 fehlt: am PC mit adb `adb shell appops set tv.mace.app SYSTEM_ALERT_WINDOW allow`.
 - Der Beat kommt aus dem Ton selbst. Schickt Music Assistant ein Taktraster (Zusatz „Smart Fades“), nimmt die App dieses.
 - Schafft der Fernseher die Bilder nicht, zeichnet die App von selbst kleiner statt zu ruckeln.
-- Ungetestet: der echte Bravia 7 II (Ruckeln, Bild-Ton-Versatz, Lautstärke mit Soundbar, Standby) und ein echter Music-Assistant-Server. Geprüft ist das Zusammenspiel mit der Sendspin-Bibliothek, die Music Assistant benutzt.
+- Auf dem Bravia 7 II mit echtem Music Assistant geprüft (22.12.2026): spielt, Bild ohne Ruckeln, Titel und Interpret. Noch offen: Einschalten aus dem Standby und Lautstärke mit Soundbar.
+- Aktualisieren: in Downloader dieselbe Adresse noch einmal öffnen und installieren.
 
 ---
 
