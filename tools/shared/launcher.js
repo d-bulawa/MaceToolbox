@@ -1,6 +1,6 @@
 // Shared by every tool: the header logo opens the tool overview (app launcher), the same grid the
 // dashboard shows when its logo is clicked. Dashboard tile first, then the favorites in their order
-// ("np-favorites"), then all other cards in dashboard order. The list comes from the dashboard
+// ("np-favorites"), then all other cards alphabetically by the shown name. The list comes from the dashboard
 // (custom.js writes "np-apps" to localStorage on the same origin); before the dashboard has been
 // opened once (or on GitHub Pages without it), a built-in list of the own tools is used.
 // Styles: launcher.css next to this file (loaded once by launcherLogo, tokens only).
@@ -36,6 +36,7 @@ function readApps() {
     dashboard: null,
     items: OWN.map(([name, de, dir, slug]) => ({
       name, de, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.${SVG_TILES.has(slug) ? "svg" : "webp"}`), titled: !SVG_TILES.has(slug),
+      icon: here(`../../images/icons/${slug}.webp`),
     })),
   };
 }
@@ -50,10 +51,11 @@ function ensureCss() {
   document.head.append(h("link", { rel: "stylesheet", href: here("./launcher.css") }));
 }
 
-function tile({ name, label, href, img, titled, colors, current, logo }) {
+function tile({ name, label, href, img, icon: cut, titled, colors, current, logo }) {
   const icon = h("span", { class: "lx-icon", "aria-hidden": "true" });
   if (colors) { icon.style.setProperty("--lx-g1", colors[0]); icon.style.setProperty("--lx-g2", colors[1]); }
   if (logo) { icon.classList.add("lx-logo"); icon.append(h("img", { src: logo, alt: "" })); }
+  else if (cut) { icon.classList.add("lx-cut"); icon.append(h("img", { src: cut, alt: "" })); }
   else if (img) {
     // only show the picture once it really loads (the fallback list may name a file that is missing)
     const probe = new Image();
@@ -88,9 +90,11 @@ function content(current, dashboardUrl) {
   const de = getLang() === "de";
   const favs = readFavorites();
   const byName = new Map(data.items.map((it) => [it.name, it]));
-  const mk = (it) => tile({ ...it, label: de ? it.de || it.name : it.name, current: it.name === current });
+  const labelOf = (it) => (de ? it.de || it.name : it.name);
+  const mk = (it) => tile({ ...it, label: labelOf(it), current: it.name === current });
   const favItems = favs.filter((n) => byName.has(n)).map((n) => byName.get(n));
-  const rest = data.items.filter((it) => !favs.includes(it.name));
+  const rest = data.items.filter((it) => !favs.includes(it.name))
+    .sort((a, b) => labelOf(a).localeCompare(labelOf(b), "de"));
   const dash = data.dashboard || dashboardUrl || here("../../");
   const root = h("div", { class: "lx-root" },
     h("div", { class: "lx-grid lx-top" }, tile({ label: tx("dashboard"), href: dash, logo: here("../../images/logo.png") })));

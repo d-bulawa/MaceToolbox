@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.25.0 Tool-Übersicht: freigestellte Symbole ohne Hintergrund (images/icons), übrige Tools alphabetisch, Favoriten behalten ihre Reihenfolge
   // 0.24.1 Profilmenü: Hinweis zur Anmeldung aus der Fußzeile entfernt (Standard aller Tools)
   // 0.24.0 Einheitlicher Header: Dashboard und alle Tools mit gleichen Rändern, Größen und mittigen Tabs; Hinzufügen-Knöpfe im Header
   // 0.23.1 Wort des Tages: neue Liste mit 514 seltenen C1/C2-Wörtern statt Grundwortschatz
@@ -58,7 +59,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.24.1";
+  const VERSION = "0.25.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -148,6 +149,9 @@
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
     titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
+    // Karten mit freigestelltem Symbol images/icons/<slug>.webp für die Tool-Übersicht
+    // (scripts/build-icons.py); alle anderen zeigen dort den Bildausschnitt der Karte.
+    toolIcons: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
   };
   // ═══ SPRACHE ═══════════════════════════════════════════════════════════════
   // Quelle der Wahrheit ist Englisch: services.yaml / bookmarks.yaml / settings.yaml sind englisch.
@@ -1128,18 +1132,26 @@
     ]));
   }
 
-  // Tool-Übersicht (Klick aufs Logo): kleine Kacheln mit demselben Bildausschnitt wie die Favoriten.
-  // Favoriten in ihrer Reihenfolge oben, darunter alle übrigen Karten in Dashboard-Reihenfolge.
+  // Tool-Übersicht (Klick aufs Logo): freigestellte Symbole (toolIcons), sonst der Bildausschnitt der Karte.
+  // Favoriten in ihrer Reihenfolge oben, darunter alle übrigen Karten alphabetisch nach dem
+  // angezeigten Namen (je nach Sprache).
   // Ohne ausgeblendete Karten, Platzhalter (kein Ziel) und reine Überwachungs-Karten.
+  const iconUrl = (name) => CONFIG.toolIcons.includes(name) ? `images/icons/${slug(name)}.webp` : null;
   function appTile(it) {
     const icon = el("span", { class: "np-app-icon", "aria-hidden": "true" });
-    applyGradient(icon, it.name);
-    if (CONFIG.titledImages.includes(it.name)) icon.classList.add("np-fav-titled");
-    heroUrl(it.name).then((url) => {
-      if (!url) return;
-      icon.classList.add("np-has-hero");
-      icon.style.setProperty("--np-hero", `url("${url}")`);
-    });
+    const cut = iconUrl(it.name);
+    if (cut) {
+      icon.classList.add("np-app-cut");
+      icon.appendChild(el("img", { src: cut, alt: "" }));
+    } else {
+      applyGradient(icon, it.name);
+      if (CONFIG.titledImages.includes(it.name)) icon.classList.add("np-fav-titled");
+      heroUrl(it.name).then((url) => {
+        if (!url) return;
+        icon.classList.add("np-has-hero");
+        icon.style.setProperty("--np-hero", `url("${url}")`);
+      });
+    }
     return el("a", { class: "np-app", href: it.href, target: it.target, rel: "noreferrer", title: tr(it.name) }, [
       icon, el("span", { class: "np-app-name", text: tr(it.name) }),
     ]);
@@ -1156,7 +1168,7 @@
         v: 1, dashboard: abs(location.pathname + location.search),
         items: usable.map((it, i) => ({
           name: it.name, de: I18N.de[it.name] || it.name, href: abs(it.href),
-          img: urls[i] ? abs(urls[i]) : null, titled: CONFIG.titledImages.includes(it.name), colors: gradientFor(it.name),
+          img: urls[i] ? abs(urls[i]) : null, icon: iconUrl(it.name) ? abs(iconUrl(it.name)) : null, titled: CONFIG.titledImages.includes(it.name), colors: gradientFor(it.name),
         })),
       });
       if (json === appsJson) return;
@@ -1172,7 +1184,8 @@
     const usable = collectItems().filter((it) => it.href && !isGone(it.li) && !isPlaceholder(it.li));
     const byName = new Map(usable.map((it) => [it.name, it]));
     const favs = favorites.filter((n) => byName.has(n)).map((n) => byName.get(n));
-    const rest = usable.filter((it) => !favorites.includes(it.name));
+    const rest = usable.filter((it) => !favorites.includes(it.name))
+      .sort((a, b) => tr(a.name).localeCompare(tr(b.name), "de"));
     [[S("favorites"), favs], [S("allTools"), rest]].forEach(([title, list]) => {
       if (!list.length) return;
       pop.appendChild(el("div", { class: "np-pop-title", text: title }));
