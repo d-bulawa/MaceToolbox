@@ -93,7 +93,7 @@ try {
   check(true, "exercise badge counts up after Add to Exercise");
 
   // add an item with a new storage place inside "Keller"
-  await page.click(".mi-addbtn");
+  await page.click(".m-headadd");
   await page.fill(".mi-dialog input[data-autofocus]", "Wärmflasche");
   await page.click(".mi-dialog .mi-placebox .m-btn");
   await page.fill(".mi-newplace input", "Kiste 7");
@@ -182,7 +182,7 @@ try {
   // new checklist from a template
   await page.goto(fresh("mock=1", "#/checklists"));
   await page.waitForSelector(".mi-clcard");
-  await page.click(".mi-addbtn");
+  await page.click(".m-headadd");
   await page.selectOption(".mi-dialog select", "tpl-abc", { force: true });
   await page.click("button[type=submit]:visible");
   await page.waitForSelector(".mi-checklist");
@@ -340,7 +340,7 @@ try {
   await p2.goto(fresh("mock=1", "#/equipment"));
   await p2.waitForSelector(".mi-irow:not(.mi-ihead)");
   await p2.screenshot({ path: `${OUT}/12-phone-list.png` });
-  await p2.click(".mi-fab");
+  await p2.click(".m-headadd");
   await p2.waitForSelector(".mi-sheetpanel");
   await p2.screenshot({ path: `${OUT}/13-phone-item.png` });
   check(errors.length === 0, `no JS errors (${errors.slice(0, 3).join(" | ")})`);

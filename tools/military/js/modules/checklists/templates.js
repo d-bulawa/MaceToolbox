@@ -14,11 +14,11 @@ export function mountTemplates(app, root, id) {
   if (id) return mountEditor(app, root, id);
   const draw = () => keepFocus(root, () => {
     const list = live(app.kit.templates).sort((a, b) => a.name.localeCompare(b.name));
+    app.headAdd?.bind({ label: t("New Template"), onClick: () => create(app) });
     clear(root, h("div", { class: "mi-page" },
       h("div", { class: "mi-back" }, btn(t("Checklists"), () => app.go("checklists"), { iconName: "left", variant: "ghost" })),
       h("div", { class: "mi-pagehead" },
-        h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Templates")), h("span", { class: "mi-meta" }, t("One per kind of exercise. Your own data: change, add and delete them freely."))),
-        h("div", { class: "mi-acts" }, btn(t("New Template"), () => create(app), { iconName: "plus" }))),
+        h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Templates")), h("span", { class: "mi-meta" }, t("One per kind of exercise. Your own data: change, add and delete them freely.")))),
       list.length ? h("section", { class: "mi-card mi-pane" }, h("ul", { class: "mi-list" }, list.map((x) => h("li", { class: "mi-li" },
         h("a", { class: "mi-litext mi-lilink", href: `#/checklists/templates/${encodeURIComponent(x.id)}`, "data-fk": `tpl-${x.id}` }, h("b", {}, x.name), h("span", { class: "mi-meta" }, tn(x.positions.length, "{n} position", "{n} positions"), x.note ? ` · ${x.note}` : "")),
         btn(t("Use"), () => newChecklist(app, { templateId: x.id }), { variant: "ghost", cls: "mi-small" })))))

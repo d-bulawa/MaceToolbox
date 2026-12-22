@@ -136,9 +136,8 @@ async function start() {
   const focusEl = h("nav", { class: "m-focusbar fam-focusbar", "aria-label": t("Focus") });
   const stageEl = h("div", { class: "fam-stage" });
   const panelEl = h("div", { class: "fam-panelwrap" });
-  const fab = h("button", { type: "button", class: "m-btn fam-fab", "aria-label": t("Add Person"), onclick: () => app.openAdd(store.get().selected, null) }, icon("plus"));
   const mainEl = h("main", { class: "fam-main" }, stageEl, panelEl);
-  clear(document.getElementById("app"), h("a", { class: "fam-skip", href: "#fam-stage" }, t("Skip to the Family Tree")), headerEl, bannerEl, focusEl, mainEl, fab);
+  clear(document.getElementById("app"), h("a", { class: "fam-skip", href: "#fam-stage" }, t("Skip to the Family Tree")), headerEl, bannerEl, focusEl, mainEl);
   stageEl.id = "fam-stage";
 
   let stageView = null, stageKind = null;
@@ -170,7 +169,6 @@ async function start() {
   function renderStage(force = false) {
     const s = store.get();
     const kind = s.status === "ready" ? s.view : s.status;
-    fab.hidden = !(s.status === "ready" || s.status === "empty");
     if (kind === stageKind && !force) return;
     stageView?.destroy?.(); stageView = null; app.tree = null; app.list = null;
     stageKind = kind;

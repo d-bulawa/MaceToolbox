@@ -2,7 +2,7 @@
 // cases …) grouped by kind, with the gun it belongs to ("general" when not tied to a gun), a detail page with
 // photos, and the same form as on the gun page. Storage places are never stored (guardedNotes).
 import { h, icon, btn, clear, select } from "./dom.js";
-import { fab, gunName, accForm, accKindLabel, ageText, accDue, ACC_KINDS, ACC_ICON } from "./guns.js";
+import { gunName, accForm, accKindLabel, ageText, accDue, ACC_KINDS, ACC_ICON } from "./guns.js";
 import { ACC_SPECS, accAge, accMaintenance } from "../model/accessory.js";
 import { todayIso } from "../model/dates.js";
 import { thumb, photoSection } from "./photo-strip.js";
@@ -23,6 +23,7 @@ export function mountAccessories(app, root) {
   const draw = () => {
     const s = store.get();
     const id = s.view.accessories;
+    app.headAdd?.bind(null);
     clear(root, id && s.book.accessories[id] ? detail(app, s.book.accessories[id]) : list(app, draw));
   };
   draw();
@@ -39,8 +40,8 @@ function list(app, redraw) {
   const guns = Object.values(book.guns).sort((a, b) => gunName(a).localeCompare(gunName(b)));
   const wrap = h("div", { class: "gn-page" },
     h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Accessories"), h("span", { class: "gn-count" }, F.int(all.length))),
-      app.writable ? btn(t("Add Accessory"), () => accForm(app, null, ""), { iconName: "plus", cls: "gn-addbtn" }) : null));
+      h("h2", { class: "gn-h2" }, t("Accessories"), h("span", { class: "gn-count" }, F.int(all.length)))));
+  if (app.writable) app.headAdd?.bind({ label: t("Add Accessory"), onClick: () => accForm(app, null, "") });
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("tag", { cls: "gn-emptyico" }), h("b", {}, t("No accessories yet")),
       h("p", {}, t("Optics, magazines, hearing protection and more: tie them to a gun or keep them as general gear.")),
@@ -57,7 +58,6 @@ function list(app, redraw) {
       h("div", { class: "gn-grid" }, items.map((a) => card(app, a)))));
   }
   if (!rows.length) wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter.")));
-  if (app.writable) wrap.append(fab(t("Add Accessory"), () => accForm(app, null, "")));
   return wrap;
 }
 

@@ -2,7 +2,7 @@
 // correction) and quick bookings. The stock is never typed in directly: "Count" books the difference.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { openSheet, field, input } from "./sheet.js";
-import { fab, guardedNotes, CALIBERS, gunName } from "./guns.js";
+import { guardedNotes, CALIBERS, gunName } from "./guns.js";
 import { thumb, photoSection } from "./photo-strip.js";
 import { newId } from "../model/ids.js";
 import { ammoRows, ledger, stockOf, costPerShot, makeBooking, correctionTo } from "../model/stock.js";
@@ -19,6 +19,7 @@ export function mountAmmo(app, root) {
   const draw = () => {
     const s = store.get();
     const id = s.view.ammo;
+    app.headAdd?.bind(null);
     clear(root, id && s.book.ammo[id] ? detail(app, s.book.ammo[id]) : list(app));
   };
   draw();
@@ -31,8 +32,8 @@ function list(app) {
   const active = rows.filter((m) => !m.archived), archived = rows.filter((m) => m.archived);
   const wrap = h("div", { class: "gn-page" },
     h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Ammunition"), h("span", { class: "gn-count" }, F.int(active.length))),
-      app.writable ? btn(t("Add Ammunition"), () => ammoForm(app, null), { iconName: "plus", cls: "gn-addbtn" }) : null));
+      h("h2", { class: "gn-h2" }, t("Ammunition"), h("span", { class: "gn-count" }, F.int(active.length)))));
+  if (app.writable) app.headAdd?.bind({ label: t("Add Ammunition"), onClick: () => ammoForm(app, null) });
   if (!rows.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("box", { cls: "gn-emptyico" }), h("b", {}, t("No ammunition yet")),
       h("p", {}, t("Add a kind of ammunition, then book purchases. The stock follows from the bookings.")),
@@ -41,7 +42,6 @@ function list(app) {
   }
   wrap.append(h("div", { class: "gn-grid" }, active.map((m) => ammoCard(app, m))));
   if (archived.length) wrap.append(h("details", { class: "gn-archived" }, h("summary", {}, tn(archived.length, "{n} archived", "{n} archived")), h("div", { class: "gn-grid" }, archived.map((m) => ammoCard(app, m)))));
-  if (app.writable) wrap.append(fab(t("Add Ammunition"), () => ammoForm(app, null)));
   return wrap;
 }
 

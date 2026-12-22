@@ -1,9 +1,8 @@
 // Page header like the dashboard: brand ("Mace Meals" + subtitle), section tabs of the
 // overview with scrollspy and a hamburger for tabs that do not fit, a search button that
-// expands into a field (filters the overview as you type), undo/redo and save state,
-// "Add Recipe", week plan and shopping list (count of open items), the more menu (import a
-// recipe, changes and backups, export, import), the link back to the dashboard and the avatar
-// with the profile popover (dark mode, EN/DE, units, connection). Phones get the views in the
+// expands into a field (filters the overview as you type), week plan and shopping list (count of
+// open items), undo/redo (a floating pill on phones), "Add Recipe" (the new recipe form also offers the import) and the
+// avatar with the profile popover. The save state shows only while something is unsaved. Phones get the views in the
 // bottom tab bar (viewTabs) instead.
 
 import { h, icon, iconButton, clear, nextId } from "./dom.js";
@@ -13,6 +12,7 @@ import { openPopover, closePopover, menuKeys } from "./popover.js";
 import { confirmInline } from "./dialogs.js";
 import { profileMenu } from "../../../shared/profile.js";
 import { headerSearch } from "../../../shared/search.js";
+import { headerAdd } from "../../../shared/header.js";
 import { VERSION } from "../version.js";
 import { t, tn, formatStamp } from "../i18n.js";
 import { openCount } from "../model/shopping.js";
@@ -41,8 +41,9 @@ export function mountHeader(app, root) {
     items.forEach((x) => { x.hidden = false; });
     burger.hidden = true;
     if (center.hidden) return;
-    const avail = center.clientWidth - 8;
-    if (tabs.scrollWidth <= avail) return;
+    tabs.hidden = false;
+    if (tabs.scrollWidth <= tabs.clientWidth + 1) return;
+    const avail = center.clientWidth;
     burger.hidden = false;
     const room = avail - burger.offsetWidth - 8;
     // keep the current tab visible; hide from the end
@@ -72,14 +73,15 @@ export function mountHeader(app, root) {
   const openSearch = () => search.open();
 
   // ── edit state ──
-  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { size: "sm", cls: "ml-undo" });
-  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { size: "sm", cls: "ml-redo" });
-  const save = h("button", { type: "button", class: "m-save ml-save", "aria-live": "polite", onclick: () => { const s = store.get(); if (s.save === "error") app.retrySave(); else if (s.save === "conflict") app.showConflicts(); } });
-  const addBtn = h("a", { class: "m-btn ml-addbtn", href: "#/new" }, icon("plus"), h("span", {}, t("Add Recipe")));
-  const viewLink = (href, ic, label, cls) => h("a", { class: `m-circle ml-viewbtn ${cls}`, "data-size": "sm", href, "aria-label": label, title: label }, icon(ic, { cls: "" }));
+  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { cls: "ml-undo" });
+  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { cls: "ml-redo" });
+  // save state: only while something is not saved yet, left of the search
+  const save = h("button", { type: "button", class: "m-save ml-save", "aria-live": "polite", hidden: true, onclick: () => { const s = store.get(); if (s.save === "error") app.retrySave(); else if (s.save === "conflict") app.showConflicts(); } });
+  const addBtn = headerAdd({ label: t("Add Recipe"), onClick: () => { location.hash = "#/new"; } }).el;
+  addBtn.classList.add("ml-addbtn");
+  const viewLink = (href, ic, label, cls) => h("a", { class: `m-circle ml-viewbtn ${cls}`, href, "aria-label": label, title: label }, icon(ic, { cls: "" }));
   const planBtn = viewLink("#/plan", "calendar", t("Week Plan"), "ml-planbtn");
   const shopBtn = viewLink("#/shopping", "basket", t("Shopping List"), "ml-shopbtn");
-  const moreBtn = iconButton("more", t("More: Import Recipe"), (e) => openMore(e.currentTarget), { size: "sm", haspopup: "menu", expanded: false });
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
 
   clear(root,
@@ -88,9 +90,11 @@ export function mountHeader(app, root) {
       h("div", { class: "ml-brandtext" }, h("h1", { class: "m-title" }, h("b", {}, "Mace"), " Meals"), subtitle)),
     center,
     h("div", { class: "m-actions" },
+      save,
       search.el,
-      h("div", { class: "ml-editgroup" }, undoBtn, redoBtn, save),
-      addBtn, planBtn, shopBtn, moreBtn,
+      planBtn, shopBtn,
+      h("div", { class: "m-editgroup", role: "group", "aria-label": t("Undo and Redo") }, undoBtn, redoBtn),
+      addBtn,
       avatar));
 
   function renderSubtitle() {
@@ -122,7 +126,8 @@ export function mountHeader(app, root) {
     save.textContent = st === "saved" ? t("All Changes Saved") : st === "error" ? t("Not Saved") : st === "conflict" ? t("Conflict") : t("Saving…");
     save.title = st === "error" ? t("Not saved: {msg}. Select to try again.", { msg: s.saveError || "" }) : save.textContent;
     const ready = s.status === "ready" || s.status === "empty";
-    for (const el of [undoBtn, redoBtn, save, addBtn, moreBtn, planBtn, shopBtn]) el.hidden = !ready;
+    for (const el of [undoBtn, redoBtn, addBtn, planBtn, shopBtn]) el.hidden = !ready;
+    save.hidden = !ready || st === "saved";
     renderViews();
     search.hidden = s.status !== "ready";
   }
@@ -138,17 +143,6 @@ export function mountHeader(app, root) {
     const base = t("Profile: Dark Mode, Language, Units and Connection");
     avatar.setAttribute("aria-label", u?.name ? `${base} (${u.name})` : base);
     avatar.title = base;
-  }
-
-  function openMore(anchor) {
-    openPopover({ id: "more", anchor, label: t("More"), role: "menu", width: 260, content: (close) => {
-      const item = (ic, text, fn) => h("button", { type: "button", role: "menuitem", class: "m-item ml-menuitem", onclick: () => { close(); fn(); } }, icon(ic), h("span", { class: "m-item-name" }, text));
-      const m = h("div", { role: "none" },
-        window.matchMedia("(max-width: 900px)").matches && store.get().canRedo ? item("redo", t("Redo"), () => app.redo()) : null,
-        item("globe", t("Import Recipe"), () => app.openImport()));
-      menuKeys(m);
-      return m;
-    } });
   }
 
   function openProfile(anchor) {

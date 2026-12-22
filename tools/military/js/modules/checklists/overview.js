@@ -19,17 +19,16 @@ function render(app, root) {
   const all = live(kit.checklists);
   const upcoming = all.filter((c) => !c.date || c.date >= today).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   const past = all.filter((c) => c.date && c.date < today).sort((a, b) => b.date.localeCompare(a.date));
+  app.headAdd?.bind({ label: t("New Checklist"), onClick: () => newChecklist(app) });
   clear(root, h("div", { class: "mi-page" },
     h("div", { class: "mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Checklists")), h("span", { class: "mi-meta" }, tn(upcoming.length, "{n} upcoming", "{n} upcoming"), " · ", tn(past.length, "{n} past", "{n} past"))),
       h("div", { class: "mi-acts" },
-        btn(t("Templates"), () => app.go("checklists/templates"), { iconName: "list", variant: "ghost" }),
-        btn(t("New Checklist"), () => newChecklist(app), { iconName: "plus", cls: "mi-addbtn" }))),
+        btn(t("Templates"), () => app.go("checklists/templates"), { iconName: "list", variant: "ghost" }))),
     all.length ? null : h("div", { class: "mi-empty" }, icon("checklist", { cls: "mi-emptyico" }), h("b", {}, t("No checklists yet")),
       h("p", {}, t("Make a checklist for your next exercise from a template. It compares what you need with what you have.")), btn(t("New Checklist"), () => newChecklist(app), { iconName: "plus" })),
     upcoming.length ? section(app, t("Upcoming"), upcoming, today) : null,
-    past.length ? section(app, t("Past"), past, today) : null),
-  h("button", { type: "button", class: "mi-fab", onclick: () => newChecklist(app) }, icon("plus", { cls: "" }), h("span", {}, t("New Checklist"))));
+    past.length ? section(app, t("Past"), past, today) : null));
 }
 
 function section(app, title, list, today) {

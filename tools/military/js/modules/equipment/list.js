@@ -52,18 +52,17 @@ function render(app, root, redraw) {
   const bar = searchBar({ search, count: active.filter(Boolean).length,
     open: () => openFilters({ title: t("Filter and Group"), build: options, onReset: () => { Object.assign(F, { origin: "all", cat: "", group: "category" }); redraw(); } }) });
 
+  app.headAdd?.bind({ label: t("Add Item"), onClick: () => openItem(app, null) });
   clear(root, h("div", { class: "mi-page" },
     h("div", { class: "mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Equipment")), h("span", { class: "mi-meta" }, tn(all.length, "{n} item", "{n} items"), " · ",
         tn(all.filter((x) => x.origin === "issued").length, "{n} issued", "{n} issued"))),
       h("div", { class: "mi-acts" },
         btn(t("Storage Places"), () => app.go("equipment/places"), { iconName: "pin", variant: "ghost" }),
-        btn(t("Import BAN"), () => app.go("equipment/import"), { iconName: "import", variant: "ghost" }),
-        btn(t("Add Item"), () => openItem(app, null), { iconName: "plus", cls: "mi-addbtn" }))),
+        btn(t("Import BAN"), () => app.go("equipment/import"), { iconName: "import", variant: "ghost" }))),
     due.length ? dueNotice(app, due) : null,
     bar, activeChips(active),
-    items.length ? groups(app, items, today, redraw) : empty(app, all.length)),
-  h("button", { type: "button", class: "mi-fab", onclick: () => openItem(app, null) }, icon("plus", { cls: "" }), h("span", {}, t("Add Item"))));
+    items.length ? groups(app, items, today, redraw) : empty(app, all.length)));
 }
 
 function dueNotice(app, due) {

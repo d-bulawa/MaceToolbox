@@ -221,7 +221,7 @@ try {
   await shot(page, "phone-sheet");
   await page.getByRole("menuitem", { name: "Nach rechts drehen" }).click();
   assert.equal(await page.locator(".pe-page").nth(1).locator(".m-tag").textContent(), "90°");
-  await page.locator(".pe-tabrow").getByRole("button", { name: "Bearbeiten" }).click();
+  await page.locator(".pe-tabs").getByRole("button", { name: "Bearbeiten" }).click();
   await page.waitForSelector(".pe-sheetpage canvas");
   await shot(page, "phone-edit");
   await ctx.close();

@@ -235,7 +235,10 @@ await test("new recipe, duplicate, delete with inline confirmation and undo", as
   const page = await open(ctx);
   await page.click(".ml-addbtn");
   await page.waitForSelector("[data-k=title]");
+  // the import sits in the new recipe form until something is typed
+  assert.equal(await page.locator(".ml-importbtn").isVisible(), true);
   await page.keyboard.type("Testsuppe");
+  assert.equal(await page.locator(".ml-importbtn").isVisible(), false);
   await page.click(".ml-donebtn");
   await page.waitForSelector(".ml-rtitle:has-text('Testsuppe')");
   await page.click(".ml-rtop .m-circle[aria-haspopup=menu]");

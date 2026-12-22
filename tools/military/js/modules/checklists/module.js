@@ -18,6 +18,7 @@ export default {
     let view = null;
     const show = (r = "") => {
       view?.destroy?.();
+      app.headAdd?.bind(null);
       root.replaceChildren();
       const [a, b] = r.split("/");
       view = a === "templates" ? mountTemplates(app, root, b || "") : a ? mountChecklist(app, root, a) : mountOverview(app, root);

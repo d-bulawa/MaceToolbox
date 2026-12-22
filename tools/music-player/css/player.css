@@ -17,18 +17,13 @@ button:disabled { cursor: default; opacity: .45; }
 .mp-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── page ── */
+.mp-header { flex: none; }
 #app { height: 100%; display: flex; flex-direction: column; }
-.mp-header { min-height: 84px; padding: 12px 32px; flex: none; }
-.mp-header .m-title { margin: 0; }
-.mp-brandtext { min-width: 0; }
-.mp-subtitle { overflow: hidden; text-overflow: ellipsis; }
 .mp-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-actions a.m-circle { text-decoration: none; }
-.m-avatar svg { width: 20px; height: 20px; }
 .m-avatar { overflow: hidden; }
 .m-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .mp-formhead { padding: 6px 4px 0; font: 700 12px/1.2 var(--font-sans); letter-spacing: .04em; color: var(--text); }
-.mp-main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 32px 28px; }
+.mp-main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 var(--space-8) 28px; }
 .mp-card { min-height: 0; overflow: hidden; }
 .mp-card:hover { border-color: var(--line); }
 .mp-viewseg { display: none; }
@@ -460,12 +455,9 @@ body.mp-fs .mp-fshint { display: block; position: relative; z-index: 2; margin: 
 @media (max-width: 760px) {
   .mp-desk { display: none !important; }
   .mp-phone-only { display: grid; }
-  .mp-header { min-height: 64px; padding: 10px 16px; column-gap: 12px; grid-template-columns: minmax(0, 1fr) 0 auto; }
-  .mp-header .m-brand { --t: 18px; --s: 12px; gap: 10px; }
-  .mp-header .m-circle, .mp-header .m-avatar { width: 40px; height: 40px; }
   .mp-banner { margin: 0 16px 10px; flex-wrap: wrap; }
-  .mp-viewseg { display: flex; margin: 0 16px 10px; align-self: stretch; }
-  .mp-viewseg button { flex: 1; padding: 9px 12px; font-size: 12px; }
+  .mp-viewseg { display: flex; margin: 0 12px 10px; align-self: stretch; }
+  .mp-viewseg button { flex: 1; }
   .mp-main { grid-template-columns: 1fr; padding: 0 12px 12px; }
   body[data-view="list"] .mp-right { display: none; }
   body[data-view="playback"] .mp-left { display: none; }

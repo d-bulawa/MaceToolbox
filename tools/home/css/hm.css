@@ -12,13 +12,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 /* ── header ── */
-.hm-header { flex: none; padding: 14px var(--space-8); min-height: 84px; }
-.hm-header .m-title { margin: 0; }
-.hm-brandtext { min-width: 0; }
-.hm-subtitle { overflow: hidden; text-overflow: ellipsis; }
+.hm-header { flex: none; }
 .hm-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-avatar svg, .m-actions .m-circle svg { width: 20px; height: 20px; }
-.hm-viewseg button { padding: 7px 14px; }
 .hm-viewseg button:disabled { opacity: .45; cursor: default; }
 
 /* ── stage: the view fills the rest of the screen ── */
@@ -145,11 +140,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 /* ── phones ── */
 @media (max-width: 760px) {
   .hm-verbadge { display: none; }
-  .hm-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "center center"; row-gap: 10px; padding: 10px 12px; min-height: 0; }
-  .hm-header .m-brand { grid-area: brand; --t: 19px; --s: 12px; }
-  .hm-header .m-actions { grid-area: actions; gap: 8px; }
-  .hm-header .m-center { grid-area: center; justify-content: flex-start; }
-  .hm-header .m-actions .m-circle, .hm-header .m-avatar { width: 40px; height: 40px; }
   .hm-noticehost { padding: 0 12px; }
   .hm-main { padding: 0; }
   .hm-view, .hm-layer { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }

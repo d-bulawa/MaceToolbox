@@ -113,7 +113,7 @@ async function start() {
   // ── layout ──
   const headerEl = h("header", { class: "m-header mp-header" });
   const bannerEl = h("div", { class: "mp-bannerhost" });
-  const viewSeg = h("div", { class: "m-seg mp-viewseg", role: "group" });
+  const viewSeg = h("div", { class: "m-seg mp-viewseg", "data-tabs": "", role: "group" });
   const libEl = h("div", { class: "mp-lib" });
   const queueEl = h("div", { class: "mp-queuewrap" });
   const leftCard = h("section", { class: "m-card mp-card mp-left", "aria-labelledby": "mp-left-h" }, h("h2", { id: "mp-left-h", class: "mp-sr" }), libEl, queueEl);

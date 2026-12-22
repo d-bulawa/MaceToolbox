@@ -49,7 +49,7 @@ export function mountHeader(app, root) {
     clear(tabs, [["comics", "Comics"], ["ebooks", "Ebooks"]].map(([id, label]) => h("button", {
       type: "button", class: "m-tab", "aria-current": String(s.tab === id && s.route.name !== "read"),
       onclick: () => app.setTab(id),
-    }, t(label), s.series.length ? h("span", { class: "lb-tabcount", text: num(count(id)) }) : null)));
+    }, icon(id === "ebooks" ? "book" : "comic", { cls: "" }), t(label), s.series.length ? h("span", { class: "lb-tabcount", text: num(count(id)) }) : null)));
   }
   function renderSubtitle() {
     const s = store.get();

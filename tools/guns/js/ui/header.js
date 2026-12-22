@@ -5,6 +5,7 @@ import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { headerSearch } from "../../../shared/search.js";
+import { headerAdd } from "../../../shared/header.js";
 import { openProfile } from "./profile.js";
 import { canWrite } from "../model/access.js";
 import { maintenance } from "../model/rounds.js";
@@ -45,6 +46,9 @@ export function mountHeader(app, root, tabbar) {
   const search = headerSearch({ label: t("Search") });
   search.hidden = true;
   app.search = search;
+  // primary button (shared): a section with something to add binds it, null hides it
+  const add = headerAdd();
+  app.headAdd = add;
   const tabs = h("nav", { class: "m-tabs gn-tabs", "aria-label": t("Sections") },
     GROUPS.map(([id, label, ic]) => h("button", { type: "button", class: "m-tab", dataset: { tab: id }, onclick: () => openGroup(app, id) }, icon(ic, { cls: "gn-tabico" }), h("span", {}, t(label)))));
   const bar = h("nav", { class: "m-tabbar gn-tabbar", "aria-label": t("Sections") },
@@ -55,7 +59,7 @@ export function mountHeader(app, root, tabbar) {
       launcherLogo(logo, { current: "Guns", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "gn-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Guns"), subtitle)),
     h("div", { class: "m-center gn-center" }, tabs),
-    h("div", { class: "m-actions" }, ro, search.el, avatar));
+    h("div", { class: "m-actions" }, ro, search.el, add.el, avatar));
   clear(tabbar, bar);
 
   function render() {

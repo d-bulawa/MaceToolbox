@@ -69,4 +69,5 @@
 //        with its id kept; a notice in the plan says how many are waiting.
 // 0.19.1  Browser Back walks back through the plan, list and editor (#/list, #/edit) and closes open sheets and dialogs first (shared/history.js).
 // 0.20.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
-export const VERSION = "0.20.0";
+// 0.20.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. View and layer switch look like the tabs of the other tools.
+export const VERSION = "0.20.1";

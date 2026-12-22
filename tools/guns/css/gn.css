@@ -13,16 +13,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── header ── */
-.gn-header { padding: 14px var(--space-8); }
-.gn-header .m-title { margin: 0; white-space: nowrap; }
-.gn-brandtext { min-width: 0; }
-.gn-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
 .gn-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-avatar svg, .m-actions .m-circle svg { width: 20px; height: 20px; }
 .m-circle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.gn-tabs .m-tab { display: inline-flex; align-items: center; gap: 7px; }
-.gn-tabico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gn-tabbarwrap { display: none; }
+@media (max-width: 760px) { .m-header .gn-center { display: none; } }   /* phones: bottom tab bar */
 .gn-tabbar .m-tabbar-item { border: 0; background: transparent; cursor: pointer; min-height: 52px; }
 .gn-ro { margin-right: 4px; }
 
@@ -76,7 +70,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-stock b[data-neg] { color: var(--alert); }
 .gn-stock span { font: 600 10px/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .gn-stock small { font: 500 11.5px/1.2 var(--font-sans); color: var(--text-2); }
-.gn-fab { display: none; }
 
 /* ── detail ── */
 .gn-detail { max-width: 920px; width: 100%; margin: 0 auto; }
@@ -157,14 +150,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* ── phone ── */
 @media (max-width: 760px) {
   .gn-verbadge { display: none; }
-  .gn-header { padding: 10px 14px; }
-  .gn-center { display: none; }
-  .gn-main { padding: 0 12px calc(96px + env(safe-area-inset-bottom)); }
+  .gn-main { padding: 6px 12px calc(96px + env(safe-area-inset-bottom)); }
   .gn-tabbarwrap { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
   .gn-grid { grid-template-columns: 1fr; gap: var(--space-3); }
-  .gn-addbtn { display: none; }
-  .gn-fab { display: grid; place-items: center; position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 41; width: 60px; height: 60px; border: 0; border-radius: var(--radius-round); background: linear-gradient(135deg, var(--accent-from), var(--accent-to)); color: var(--accent-ink); box-shadow: var(--shadow-pop); cursor: pointer; }
-  .gn-fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   .gn-cardthumb { width: 88px; }
   .gn-facts { grid-template-columns: 112px minmax(0, 1fr); }
   .gn-h1 { font-size: 21px; }
