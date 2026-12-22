@@ -266,7 +266,7 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
     const figBox = h("div", { class: "gn-editfig" });
     const panel = h("div", { class: "gn-editpanel" });
     let svg = null;
-    // zoom: kept over redraws; the buttons sit below the target, so they never cover a hit
+    // zoom: kept over redraws; the buttons sit above the target, so they never cover a hit
     const half = viewHalf(tp);
     let view = { k: 1, x: 0, y: 0 };
     const level = h("output", { "aria-label": t("Zoom") });
@@ -290,7 +290,7 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
       svg = targetSvg(tp, { hits: st.hits, gauge: st.gauge, group, suggestions: st.suggestions, selected: st.selected, photo: st.rect?.url, photoHalf: st.rect?.half, showPhoto: st.showPhoto && !!st.rect, numbers: !st.rect || !st.showPhoto, cls: "gn-editsvg", label: t("Target: tap to add a hit, drag to move it") });
       svg.setAttribute("tabindex", "0");
       bind(svg);
-      clear(figBox, svg, zoomBar);
+      clear(figBox, zoomBar, svg);
       setView(view);
     }
 
