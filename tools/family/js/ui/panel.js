@@ -5,7 +5,7 @@ import { h, icon, iconButton, clear, isPhone, nextId } from "./dom.js";
 import { relationTag } from "../model/kinship.js";
 import { translateText } from "../model/glossary.js";
 import { confirmInline, openCrop, openLightbox } from "./dialogs.js";
-import { field, input, textarea, select, dateInput, keyDate } from "./forms.js";
+import { field, input, textarea, select, dateInput, keyDate, afterInput } from "./forms.js";
 import { enhanceControls } from "../../../shared/controls.js";
 import { attachmentsSection, attachmentImages } from "./attachments.js";
 import { immichSection } from "./immich-ui.js";
@@ -58,6 +58,8 @@ export function mountPanel(app, root) {
     if (ae) enhanceControls(panel); // the dropdown buttons must exist before one can take the focus
     const back = activeKey ? panel.querySelector(`[data-k="${CSS.escape(activeKey)}"]`) : activeIdx >= 0 ? panel.querySelectorAll(FOCUSABLE)[activeIdx] : null;
     back?.focus({ preventScroll: true });
+    // a list opened by the click that also saved: open it again on the new button (after the scroll event, which closes lists)
+    if (native && ae.getAttribute("aria-expanded") === "true") requestAnimationFrame(() => { if (back?.isConnected) back.__mace?.click(); });
     if (range && back?.matches("input, textarea")) { if (range.all) back.select(); else back.setSelectionRange(range.from, range.to); }
     lastId = p.id;
   }
@@ -212,13 +214,12 @@ export function mountPanel(app, root) {
     const set = (patch, label = { code: "Edited {name}", vars: { name } }) => app.ctl.edit(label, (d) => updatePerson(d, p.id, { ...patch, updatedBy: app.userName }));
     const text = (label, key, value, setter, attrs = {}, hint = "") => {
       const el = input(value || "", { "data-k": key, ...attrs });
-      // deferred, so that Tab has moved focus before the panel re-renders (focus is then restored)
-      el.addEventListener("change", () => setTimeout(() => setter(el.value.trim())));
+      el.addEventListener("change", () => afterInput(() => setter(el.value.trim())));
       return field(label, el, hint ? { hint } : undefined);
     };
     const area = (label, key, value, setter) => {
       const el = textarea(value || "", { "data-k": key, rows: "4" });
-      el.addEventListener("change", () => setTimeout(() => setter(el.value.trim())));
+      el.addEventListener("change", () => afterInput(() => setter(el.value.trim())));
       return field(label, el);
     };
     const out = [];

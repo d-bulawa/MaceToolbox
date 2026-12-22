@@ -27,6 +27,22 @@ export function select(options, value, attrs = {}) {
   return el;
 }
 
+// Runs a save after the current key press or click is through: Tab has moved the focus and a click has
+// reached its button before the panel re-renders (it would replace the button between press and release).
+let pressed = false;
+addEventListener("pointerdown", () => { pressed = true; }, true);
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { pressed = false; }, true);
+export function afterInput(fn) {
+  setTimeout(() => {
+    if (!pressed) { fn(); return; }
+    const done = () => {
+      for (const ev of ["pointerup", "pointercancel"]) removeEventListener(ev, done, true);
+      setTimeout(fn);
+    };
+    for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, done, true);
+  });
+}
+
 const QLABEL = { exact: "Exact", about: "About", before: "Before", after: "After", between: "Between" };
 // short month names for the closed month field (the full name does not fit), full names in the list
 const MONTHS_SHORT = {
@@ -42,9 +58,10 @@ function dmy(value, { label, second = false } = {}) {
   const day = input(p.d ? String(p.d) : "", { inputmode: "numeric", maxlength: "2", placeholder: lang === "de" ? "TT" : "DD", "aria-label": t(second ? "{label}: Second Date, Day" : "{label}: Day", { label }), class: "m-input fam-dd" });
   const month = select([["", lang === "de" ? "Monat" : "Month"], ...MONTHS(lang).map((n, i) => [String(i + 1), n])], p.m ? String(p.m) : "",
     { "aria-label": t(second ? "{label}: Second Date, Month" : "{label}: Month", { label }), class: "m-select fam-mm" });
-  monthField(month, lang);
   const year = input(p.y ? String(p.y) : "", { inputmode: "numeric", maxlength: "4", placeholder: lang === "de" ? "JJJJ" : "YYYY", "aria-label": t(second ? "{label}: Second Date, Year" : "{label}: Year", { label }), class: "m-input fam-yy" });
   const parts = lang === "en" ? [month, day, year] : [day, month, year];
+  const box = h("div", { class: "fam-dmy" }, parts);
+  monthField(month, lang, box);
   const raw = () => ({ d: day.value.trim(), m: month.value, y: year.value.trim() });
   const empty = () => { const r = raw(); return !r.d && !r.m && !r.y; };
   const get = () => {
@@ -53,14 +70,15 @@ function dmy(value, { label, second = false } = {}) {
     if (r.y && !/^\d{1,4}$/.test(r.y)) return null;
     return buildDateValue({ d: r.d || null, m: r.m || null, y: r.y || null });
   };
-  return { el: h("div", { class: "fam-dmy" }, parts), controls: [day, month, year], get, empty, focus: () => parts[0].focus() };
+  return { el: box, controls: [day, month, year], get, empty, focus: () => parts[0].focus() };
 }
 
 /**
  * The month select shows the short name while closed and full names in the opened list.
+ * The focus is on the Mace dropdown button next to the select, so keys are read on their box.
  * Typing a number picks the month ("5" or "05" is May; "1" waits briefly for "10"-"12").
  */
-function monthField(sel, lang) {
+function monthField(sel, lang, box) {
   const long = MONTHS(lang), short = MONTHS_SHORT[lang === "de" ? "de" : "en"];
   const opts = [...sel.options].slice(1);
   const setNames = (full) => opts.forEach((o, i) => { o.textContent = full ? long[i] : short[i]; });
@@ -76,7 +94,10 @@ function monthField(sel, lang) {
     buf = "";
     if (n >= 1 && n <= 12 && sel.value !== String(n)) { sel.value = String(n); sel.dispatchEvent(new Event("change", { bubbles: true })); }
   };
-  sel.addEventListener("keydown", (e) => {
+  const onMonth = (e) => e.target === sel || e.target === sel.__mace;
+  box.addEventListener("focusout", (e) => { if (buf && onMonth(e)) commit(); });
+  box.addEventListener("keydown", (e) => {
+    if (!onMonth(e) || sel.__mace?.getAttribute("aria-expanded") === "true") return;
     if (e.key === " " || e.key === "Enter" || e.key === "F4" || (e.altKey && e.key === "ArrowDown")) { open(); return; }
     if (e.key === "Escape") { close(); return; }
     if (!/^\d$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -109,8 +130,7 @@ export function dateInput(date, { label, onChange } = {}) {
     if (!v1) return null;
     return makeDate(q.value, v1, b.get());
   };
-  // deferred, so that Tab has moved focus before the panel re-renders (focus is then restored)
-  const send = (d) => { if (onChange) setTimeout(() => onChange(d)); };
+  const send = (d) => { if (onChange) afterInput(() => onChange(d)); };
   const check = (commit) => {
     sync();
     if (a.empty()) { hint.textContent = t("Day, month and year are each optional, e.g. only the year or only day and month."); a.controls.forEach((c) => c.removeAttribute("aria-invalid")); if (commit) send(null); return; }
