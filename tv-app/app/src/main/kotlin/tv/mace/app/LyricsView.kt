@@ -6,6 +6,7 @@ import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.text.LineBreaker
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -46,7 +47,7 @@ class LyricsView(ctx: Context) : View(ctx) {
     private fun layout(s: String, p: TextPaint, spacing: Float = 1f) =
         StaticLayout.Builder.obtain(s, 0, s.length, p, width.coerceAtMost((860 * d).toInt()))
             .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, spacing)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED).build()
+            .setBreakStrategy(LineBreaker.BREAK_STRATEGY_BALANCED).build()
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         index = Int.MIN_VALUE; body = null

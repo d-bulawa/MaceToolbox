@@ -41,7 +41,7 @@ wait $SERVER && RC=0 || RC=$?
 sleep 2; shot 9-ended
 adb shell cmd media_session volume --stream 3 --get > "$OUT/volume-after.txt" 2>&1 || true
 adb logcat -d > "$OUT/logcat.txt"
-grep -E "MaceTV|AndroidRuntime|FATAL" "$OUT/logcat.txt" | tail -40 || true
+grep -E "MaceTV|AndroidRuntime|FATAL|device wake-up" "$OUT/logcat.txt" | tail -40 || true
 cat "$OUT/server.log" "$OUT/audio.txt" "$OUT/volume-before.txt" "$OUT/volume-after.txt"
 [ $RC = 0 ] || { echo "server test failed"; exit 1; }
 if grep "before:" "$OUT/top.txt" | grep -q tv.mace.app; then echo "app was still in front after HOME"; exit 1; fi

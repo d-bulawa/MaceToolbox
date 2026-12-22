@@ -28,7 +28,7 @@ class SyncWriter(private val queue: PcmQueue, private val toLocalUs: (Long) -> L
         val head = queue.headTs()
         if (head == null) {
             out.fill(0, 0, frames * CHANNELS)
-            if (synced) { synced = false; starved = true }
+            if (synced) { synced = false; starved = !queue.cleared }
             return 0
         }
         val err = (presentUs - toLocalUs(head)).toDouble()   // > 0: we are late

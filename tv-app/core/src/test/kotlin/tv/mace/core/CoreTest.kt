@@ -72,6 +72,11 @@ class CoreTest {
         for (i in 30 until 45) w.fill(out, 480, i * 10_000L)
         assertEquals(1, w.underruns)
         assertTrue(abs(q.headTs()!! - 450_000) < 50)
+        q.clear()                                                 // a seek: silence on purpose, not a dropout
+        for (i in 45 until 50) w.fill(out, 480, i * 10_000L)
+        q.add(chunk(500_000, 0, 4800))
+        for (i in 50 until 55) w.fill(out, 480, i * 10_000L)
+        assertEquals(1, w.underruns)
     }
 
     /** 120 bpm kick with hi-hats and a bass line: every kick is found, close to its real time, few others. */
