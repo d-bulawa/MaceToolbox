@@ -166,7 +166,7 @@ services:
   # nur eingebaute Module), eigener Datenordner ./money-data (Konten, Backups, Papierkorb, Änderungsprotokoll
   # ohne Inhalte), gitignored. Kontoauszüge werden im Browser gelesen und nie hochgeladen; nur die
   # fertigen Buchungen landen hier. Rechte (Eigentümer/bearbeiten/lesen) werden serverseitig durchgesetzt.
-  # Ruhende Daten: ./money-data auf einem verschlüsselten Synology-Freigabeordner ablegen (siehe README).
+  # Ruhende Daten: ./money-data auf einem verschlüsselten Synology-Freigabeordner ablegen (siehe docs/HANDBUCH.md).
   money-api:
     image: node:22-alpine
     container_name: money-api
@@ -372,7 +372,7 @@ services:
   # EXIF/GPS, Backups, Änderungsprotokoll ohne Inhalte), gitignored. Anmeldung über Home Assistant, nur die
   # Benutzer aus GUNS_USERS (Rollen write/read), kein Notfall-Passwort. Zielscheibenfotos werden nie
   # hochgeladen (Auswertung im Browser). Ruhende Daten: ./guns-data auf einem verschlüsselten
-  # Synology-Freigabeordner ablegen (siehe README).
+  # Synology-Freigabeordner ablegen (siehe docs/HANDBUCH.md).
   guns-api:
     image: node:22-alpine
     container_name: guns-api
@@ -454,7 +454,7 @@ services:
   # ── Optional: Komga zum Testen der Mace Library (tools/library) ─────────────
   # Standardmäßig aus; starten mit:  docker compose --profile komga up -d komga
   # Bücher aus ./library-sample (python3 scripts/make-library-sample.py erzeugt Beispiele, gitignored),
-  # Komga-Daten in ./komga-config. Auf dem NAS läuft Komga später mit eigener Bibliothek, siehe README.
+  # Komga-Daten in ./komga-config. Auf dem NAS läuft Komga später mit eigener Bibliothek, siehe docs/HANDBUCH.md.
   komga:
     image: gotson/komga:${KOMGA_VERSION:-1.30.2}
     container_name: komga
