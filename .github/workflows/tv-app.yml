@@ -67,6 +67,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: tv-app
           script: ./e2e/emulator.sh out/mace-music-tv.apk "$PWD/shots"
+      # kleine Übersicht der Bilder als base64-JPEG im Protokoll: Cloud-Sitzungen von Claude können
+      # Protokolle lesen, aber keine Artefakte laden
+      - name: Bilder ins Protokoll
+        if: always() && github.event_name == 'pull_request'
+        run: python e2e/sheet.py shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: emulator, path: tv-app/shots }

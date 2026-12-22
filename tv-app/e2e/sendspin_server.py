@@ -120,7 +120,8 @@ async def main() -> int:
     if a.report:
         open(a.report, "w").write(json.dumps(report, default=str))
     await server.close()
-    return 0 if report["volume"] == 37 and report["connected_after_stop"] else 1
+    # Fernseher haben grobe Lautstärkestufen (der Emulator 15) und melden die Stufe, die wirklich gilt
+    return 0 if abs(report["volume"] - 37) <= 4 and report["connected_after_stop"] else 1
 
 
 sys.exit(asyncio.run(main()))
