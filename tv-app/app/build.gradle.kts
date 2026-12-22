@@ -11,8 +11,8 @@ android {
         applicationId = "tv.mace.app"
         minSdk = 26
         targetSdk = 34          // 35 verbietet den Start des Wiedergabe-Dienstes beim Einschalten
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     signingConfigs {
         // Offener Testschlüssel: nur dafür da, dass eine neue Testversion über die alte installiert werden kann.

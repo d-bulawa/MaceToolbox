@@ -24,7 +24,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import okhttp3.OkHttpClient
+import tv.mace.core.LyricsFinder
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity() {
     private lateinit var viz: VizView
@@ -36,6 +39,9 @@ class MainActivity : Activity() {
     private lateinit var artist: TextView
     private lateinit var stats: TextView
     private lateinit var hint: TextView
+    private lateinit var keys: TextView
+    private lateinit var words: LyricsView
+    private lateinit var wordsNote: TextView
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("mace", MODE_PRIVATE) }
     private val refresh: () -> Unit = { main.post { update() } }
@@ -70,12 +76,22 @@ class MainActivity : Activity() {
             visibility = View.GONE; setPadding(dp(22), dp(10), dp(22), dp(10))
             background = GradientDrawable().apply { cornerRadius = dp(30).toFloat(); setColor(0xB3141B20.toInt()) }
         }
+        keys = text(17f, false).apply {
+            visibility = View.GONE; setPadding(dp(20), dp(10), dp(20), dp(10))
+            background = GradientDrawable().apply { cornerRadius = dp(30).toFloat(); setColor(0xB3141B20.toInt()) }
+        }
+        words = LyricsView(this).apply { position = { Engine.positionMs() + viz.offsetMs }; visibility = View.GONE }
+        wordsNote = text(17f, false).apply { alpha = 0.75f; gravity = Gravity.CENTER; visibility = View.GONE }
+        lyricsOn = prefs.getBoolean("lyrics", false)
         setContentView(FrameLayout(this).apply {
             addView(viz, FrameLayout.LayoutParams(-1, -1))
+            addView(words, FrameLayout.LayoutParams(-1, -1))
+            addView(wordsNote, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(34) })
             // 5 % margin: some TVs cut the edges
             addView(track, FrameLayout.LayoutParams(dp(420), -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(48), 0, 0, dp(34)) })
             addView(idle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             addView(stats, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, dp(30), dp(48), 0) })
+            addView(keys, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(48), dp(34)) })
             addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(34) })
         })
         update()
@@ -88,19 +104,31 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); viz.onResume(); if (android.os.Build.VERSION.SDK_INT >= 30) window.insetsController?.hide(WindowInsets.Type.systemBars()) }
     override fun onPause() { super.onPause(); viz.onPause() }
 
-    private val goBack = Runnable { if (!Engine.playing && auto) { auto = false; moveTaskToBack(true) } }
+    private val goBack = Runnable {
+        if (Engine.playing) return@Runnable
+        Engine.resumable = false
+        update(); viz.dim = false
+        if (auto) { auto = false; moveTaskToBack(true) }
+    }
+    private var waitingPaused: Boolean? = null
 
     private fun update() {
         val on = Engine.playing
-        if (on && !wasPlaying) { viz.stats.reset = true; Engine.audio.sync.clearStats() }
+        val paused = Engine.paused
+        val show = on || paused
+        if (on && !wasPlaying) { showKeys(); viz.stats.reset = true; Engine.audio.sync.clearStats() }
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // opened by the music itself: a minute after the end give the TV back to what was on before
-        main.removeCallbacks(goBack)
-        if (!on && auto) main.postDelayed(goBack, 60_000)
+        // opened by the music itself: a minute after the end (ten after a pause) give the TV back to what was on before
+        val waiting = if (on) null else paused
+        if (waiting != waitingPaused) {
+            waitingPaused = waiting
+            main.removeCallbacks(goBack)
+            if (waiting != null) main.postDelayed(goBack, if (paused) 600_000 else 60_000)
+        }
         val t = Engine.track
-        setText(title, if (on) t?.title?.ifBlank { null } ?: getString(R.string.playing) else "")
-        setText(artist, if (on) t?.artist.orEmpty() else "")
-        idle.visibility = if (on) View.GONE else View.VISIBLE
+        setText(title, if (show) t?.title?.ifBlank { null } ?: getString(R.string.playing) else "")
+        setText(artist, if (!show) "" else if (paused) listOf(t?.artist.orEmpty(), getString(R.string.paused)).filter { it.isNotBlank() }.joinToString(" · ") else t?.artist.orEmpty())
+        idle.visibility = if (show) View.GONE else View.VISIBLE
         val link = Engine.link
         setText(status, when (link) {
             Engine.Link.SEARCHING -> getString(R.string.searching)
@@ -111,7 +139,74 @@ class MainActivity : Activity() {
         })
         address.visibility = if (link == Engine.Link.READY || link == Engine.Link.WAITING) View.GONE else View.VISIBLE
         allow.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
-        wasPlaying = on
+        if (!show) keys.visibility = View.GONE else if (paused != wasPaused) showKeys()
+        wasPlaying = on; wasPaused = paused
+        updateLyrics(show)
+    }
+
+    // ── lyrics ──────────────────────────────────────────────────────────────
+
+    private var lyricsOn = false
+    private var lyricsFor = ""
+    private var wasPaused = false
+    private val finder by lazy { LyricsFinder(OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()) }
+
+    private fun updateLyrics(show: Boolean) {
+        val t = Engine.track
+        if (!lyricsOn || !show || t == null || t.title.isBlank()) {
+            words.visibility = View.GONE; wordsNote.visibility = View.GONE; viz.dim = false
+            return
+        }
+        words.durationMs = t.durationMs
+        val key = "${t.title}\n${t.artist}\n${t.durationMs / 1000}"
+        if (key != lyricsFor) {
+            lyricsFor = key; words.lyrics = null
+            setText(wordsNote, getString(R.string.lyrics_searching))
+            Thread {
+                val r = runCatching { finder.find(t.title, t.artist, t.durationMs) }
+                main.post {
+                    if (key != lyricsFor || isDestroyed) return@post
+                    val l = r.getOrNull()
+                    words.lyrics = l
+                    setText(wordsNote, when {
+                        r.isFailure -> getString(R.string.lyrics_offline)
+                        l == null -> getString(R.string.lyrics_none)
+                        !l.timed -> getString(R.string.lyrics_untimed)
+                        else -> ""
+                    })
+                    if (r.isFailure) main.postDelayed({ if (key == lyricsFor) lyricsFor = "" }, 10_000)   // the next change tries again
+                    updateLyrics(Engine.playing || Engine.paused)
+                }
+            }.start()
+        }
+        words.visibility = if (words.lyrics != null) View.VISIBLE else View.GONE
+        words.invalidate()
+        wordsNote.visibility = if (wordsNote.text.isEmpty()) View.GONE else View.VISIBLE
+        viz.dim = words.lyrics != null
+    }
+
+    private fun toggleLyrics() {
+        lyricsOn = !lyricsOn
+        prefs.edit().putBoolean("lyrics", lyricsOn).apply()
+        if (lyricsOn && words.lyrics == null) lyricsFor = ""       // switching on again searches again
+        updateLyrics(Engine.playing || Engine.paused)
+        showKeys()
+    }
+
+    /** What the remote does: a few seconds after a start or a key, all the time while paused. */
+    private val hideKeys = Runnable { if (!Engine.paused) keys.visibility = View.GONE }
+    private fun showKeys() {
+        keys.text = getString(R.string.keys, getString(if (Engine.playing) R.string.key_pause else R.string.key_play),
+            getString(if (lyricsOn) R.string.key_lyrics_off else R.string.key_lyrics))
+        keys.visibility = View.VISIBLE
+        main.removeCallbacks(hideKeys); main.postDelayed(hideKeys, 6000)
+    }
+
+    private fun playPause() {
+        if (!Engine.playing) return Engine.command("play")
+        Engine.pausing = true
+        Engine.command("pause")
+        main.postDelayed({ Engine.pausing = false; Engine.changed() }, 3000)   // from then on only the server's word counts
     }
 
     private fun setText(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
@@ -132,16 +227,18 @@ class MainActivity : Activity() {
 
     override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
         when (code) {
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> Engine.command(if (Engine.playing) "pause" else "play")
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (e.repeatCount == 0) playPause()
             KeyEvent.KEYCODE_MEDIA_PLAY -> Engine.command("play")
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> Engine.command("pause")
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> if (Engine.playing) playPause()
             KeyEvent.KEYCODE_MEDIA_STOP -> Engine.command("stop")
             KeyEvent.KEYCODE_MEDIA_NEXT -> Engine.command("next")
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> Engine.command("previous")
             else -> {
-                if (!Engine.playing) return super.onKeyDown(code, e)
+                if (!Engine.playing && !Engine.paused) return super.onKeyDown(code, e)
                 when (code) {
-                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_INFO -> {
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (e.repeatCount == 0) playPause()
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CAPTIONS -> if (e.repeatCount == 0) toggleLyrics()
+                    KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_INFO -> if (e.repeatCount == 0) {
                         stats.text = statsText()
                         stats.visibility = if (stats.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                     }

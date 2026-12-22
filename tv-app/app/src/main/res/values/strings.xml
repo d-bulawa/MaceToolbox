@@ -17,4 +17,14 @@
     <string name="stats">Frames per second: %1$s\nMissed frames: %2$d of %3$d\nLongest frame: %4$d ms\nSound dropouts: %5$d\nSound timing: %6$s ms\nBuffer: %7$s s\nBeat: %8$s\nPicture offset: %9$+d ms\nPicture size: %10$s\nVersion %11$s</string>
     <string name="beat_server">Music Assistant</string>
     <string name="beat_local">from the sound</string>
+    <string name="paused">Paused</string>
+    <string name="keys">OK  %1$s     ▲  %2$s     ▼  Info</string>
+    <string name="key_pause">Pause</string>
+    <string name="key_play">Play</string>
+    <string name="key_lyrics">Lyrics</string>
+    <string name="key_lyrics_off">Hide Lyrics</string>
+    <string name="lyrics_searching">Looking for lyrics …</string>
+    <string name="lyrics_none">No lyrics found for this song</string>
+    <string name="lyrics_offline">The lyrics service cannot be reached</string>
+    <string name="lyrics_untimed">Lyrics without timing</string>
 </resources>
