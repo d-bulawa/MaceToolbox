@@ -10,7 +10,6 @@ import { recipeCard } from "./card.js";
 import { t, tn, getLang } from "../i18n.js";
 import { groupRecipes, vocabulary, CATEGORY_LABELS, TIME_BUCKETS } from "../model/recipe.js";
 import { filterRecipes, activeFilterCount } from "../model/search.js";
-import { plainText } from "../model/match.js";
 import { emptyFilters } from "../state.js";
 
 const MAX_TIMES = [[30, "Under 30 Min"], [60, "Up to 1 Hour"], [120, "Up to 2 Hours"]];
@@ -139,8 +138,7 @@ export function mountOverview(app, root) {
   function renderList() {
     const s = store.get();
     const recipes = Object.values(app.ctl.book.recipes);
-    const stepWords = (r) => r.steps.map((st) => plainText(st.text));
-    const hits = filterRecipes(recipes, s.filters, stepWords);
+    const hits = filterRecipes(recipes, s.filters);
     const wanted = s.filters.have.filter(Boolean).length;
     const uses = new Map(hits.map((x) => [x.recipe.id, x.uses]));
     const collator = new Intl.Collator(getLang());
