@@ -188,19 +188,29 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-kpis .m-kpi[data-hot] b { color: var(--accent-ink); }
 
 /* ── statistics (stage 3) ── */
-.gn-statgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.gn-statgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .gn-wide2 { grid-column: 1 / -1; }
+.gn-stathead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--space-4); min-height: 24px; }
+.gn-stathead .gn-meta { font-variant-numeric: tabular-nums; }
+.gn-stat .m-section-title { min-height: 24px; }
+.gn-stat .m-hint { margin: 0; }
+.gn-stat .gn-twin { margin: auto 0 calc(-1 * var(--space-2)); }       /* level at the bottom of both cards of a row */
+.gn-stat .gn-li:last-child, .gn-stat > .gn-tablebox .m-table tbody tr:last-child td { border-bottom: 0; }
 .gn-chartbox { width: 100%; min-height: 200px; }
 .gn-twin summary { cursor: pointer; font: 600 12.5px/1.3 var(--font-sans); color: var(--text-2); min-height: 32px; display: flex; align-items: center; }
 .gn-twin .gn-tablebox { margin-top: var(--space-3); }
 .gn-stat .gn-tablebox { margin: 0 calc(-1 * var(--space-5)); }
 .gn-stat .m-table td:first-child, .gn-stat .m-table th:first-child { padding-left: var(--space-5); }
+.gn-stat .m-table td:last-child, .gn-stat .m-table th:last-child { padding-right: var(--space-5); }
 .gn-whiskerkey { display: inline-flex; align-items: center; gap: 6px; }
 .gn-whiskerkey::before { content: ""; width: 2px; height: 12px; border-radius: 1px; background: var(--chart-1); opacity: .45; }
 .gn-meterbox { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .gn-mrow { gap: var(--space-4); }
 @media (max-width: 760px) {
   .gn-statgrid { grid-template-columns: 1fr; }
+  .gn-stat > .gn-tablebox .m-table :is(th, td):not(:first-child) { padding-left: 5px; }
+  .gn-stat > .gn-tablebox .m-table :is(th, td):not(:last-child) { padding-right: 5px; }      /* all columns fit a phone */
+  .gn-stat > .gn-tablebox .m-table th { white-space: normal; letter-spacing: .02em; vertical-align: bottom; }
 }
 
 /* ── targets (stage 4) ── */

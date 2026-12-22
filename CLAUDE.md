@@ -62,7 +62,7 @@ Every own tool, its state and what it offers to the others. **Exists** = code on
 | Mace Library | `library` | Library · Media | 0.3.1 | mock Komga | none (Komga, profile `komga`) | Komga access pattern; deep links `#/series/<id>`, `#/read/<id>` | Komga |
 | Mace PDF | `pdf-editor` | PDF Editor · Media | 0.3.2 | **fully working** (all in the browser; only Stirling off) | optional Stirling-PDF (profile `pdf`) | Fill and place AcroForm fields, text/image/signature/stamp, combine, page ops, Office→PDF and certificate signing via Stirling; pure modules (`js/model/forms.js`, `js/pdf/*`) and the vendored pdf.js/pdf-lib (copied into Money and Military). No hand-over of a file from another tool yet | Stirling-PDF |
 | Mace Money | `money` | Money · Lifestyle | 0.8.1 | sample data | `money-api` | KPIs `/api/summary` | Paperless-ngx, PayPal/Amazon exports (unverified) |
-| Mace Guns | `guns` | Guns · Lifestyle (hidden) | 0.13.0 | sample data | `guns-api` | — | — |
+| Mace Guns | `guns` | Guns · Lifestyle (hidden) | 0.13.1 | sample data | `guns-api` | — | — |
 | Mace Health | `health` | Health · Lifestyle | 0.5.1 | mock | planned `health-api` (not built) | .ics export of the coach plan | Garmin (unverified) |
 | Mace Travel | `travel` | Travel · Lifestyle | 0.2.1 | invented people and trips, sample Immich | `travel-api` | KPIs `/api/summary` (countries, visits, people) | Immich (photo places of linked people, albums; via the server proxy) |
 | Mace Status | `status` | Status · Network & Security | 0.3.1 | mock | none | — | Uptime Kuma, Speedtest Tracker, WUD, AdGuard (unverified) |
