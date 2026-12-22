@@ -48,6 +48,8 @@ export function mountHome(app, root) {
       iconButton("repeat", t("Reset View"), () => { state.userView = false; fit(); }, { cls: "gn-xs" }),
       fullBtn));
   const layout = h("div", { class: "gn-glayout" }, stage, panel);      // kept over redraws, so full screen survives them
+  let wrap = null, focusEl = null;      // the page and its focus switch, which moves onto the graph in full screen
+  const placeFocus = () => { if (focusEl) (full ? stage : wrap).prepend(focusEl); };
 
   // ── full screen ── the graph and its panel lie over the page (a modal for Back and Escape), plus the browser's own
   // full screen where there is one (not on iPhones). Sheets opened from here (discipline, drill) lie above it.
@@ -67,6 +69,7 @@ export function mountHome(app, root) {
     const label = t(on ? "Exit Full Screen" : "Full Screen");
     fullBtn.setAttribute("aria-label", label); fullBtn.title = label;
     fullBtn.replaceChildren(icon(on ? "shrink" : "expand", { cls: "" }));
+    placeFocus();
     mute();
     fit();
   }
@@ -110,13 +113,16 @@ export function mountHome(app, root) {
   function page() {
     const book = app.book;
     const counts = [[Object.values(book.guns).filter((g) => !g.archived).length, "{n} gun", "{n} guns"], [Object.keys(book.accessories).length, "{n} accessory", "{n} accessories"], [Object.values(book.ammo).filter((m) => !m.archived).length, "{n} ammunition type", "{n} ammunition types"]];
-    return h("div", { class: "m-subnavwrap" }, focusSeg(), h("div", { class: "gn-page gn-home" },
+    focusEl = focusSeg();
+    wrap = h("div", { class: "m-subnavwrap gn-homewrap" }, h("div", { class: "gn-page gn-home" },
       h("div", { class: "m-pagehead gn-pagehead" },
         h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Overview")), h("span", { class: "gn-meta" }, counts.map(([n, a, b]) => tn(n, a, b)).join(" · ")))),
       Object.keys(book.guns).length ? layout
         : h("div", { class: "gn-empty" }, icon("share", { cls: "gn-emptyico" }), h("b", {}, t("No guns yet")), h("p", {}, t("Add a gun: the graph shows it with its accessories, ammunition, disciplines and drills.")),
           btn(t("Go to Guns"), () => app.go("guns"), { iconName: "gun" })),
       h("p", { class: "m-hint" }, t("Tap a node to see its connections; drag to move, scroll or use the buttons to zoom. Disciplines are the BDS classes that probably fit (help only)."))));
+    placeFocus();
+    return wrap;
   }
 
   // ── drawing ──

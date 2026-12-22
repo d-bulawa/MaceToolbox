@@ -233,6 +233,31 @@ try {
   await page.locator("svg.gn-editsvg").click({ position: { x: sv.width * 0.8, y: sv.height * 0.2 } });
   assert.equal(Number(await page.locator(".gn-editkpis .m-kpi").nth(2).locator("b").textContent()), HOLES.length + 1);
   await page.getByRole("button", { name: "Delete Hit" }).click();
+  // zoom in (0.13.0): two hits less than a gauge apart, then drag the second one, pan, reset
+  {
+    const count = async () => Number(await page.locator(".gn-editkpis .m-kpi").nth(2).locator("b").textContent());
+    const ed = page.locator("svg.gn-editsvg"), width = () => ed.evaluate((el) => el.viewBox.baseVal.width);
+    const w0 = await width();
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom In" }).click();
+    assert.ok(Math.abs(w0 / await width() - 1.5 ** 4) < 0.01, "zoomed in");
+    await ed.scrollIntoViewIfNeeded();
+    const b = await ed.boundingBox(), px = b.width / await width(), cx = b.x + b.width * 0.7, cy = b.y + b.height * 0.7;
+    await page.mouse.click(cx, cy);
+    await page.mouse.click(cx + 6 * px, cy);
+    assert.equal(await count(), HOLES.length + 2, "hits 6 mm apart are two hits");
+    await shot(page, "phone-target-zoom");
+    const last = () => ed.locator(`[data-i="${HOLES.length + 1}"]`).evaluate((c) => Number(c.getAttribute("cx")));
+    const x0 = await last();
+    await page.mouse.move(cx + 6 * px + 5, cy); await page.mouse.down(); await page.mouse.move(cx + 3 * px + 5, cy, { steps: 6 }); await page.mouse.up();
+    assert.ok(Math.abs(x0 - await last() - 3) < 0.3, "the dragged hit moves with the pointer, without a jump");
+    const v0 = await ed.getAttribute("viewBox");
+    await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + 60, { steps: 4 }); await page.mouse.up();
+    assert.notEqual(await ed.getAttribute("viewBox"), v0, "dragging beside a hit moves the view");
+    assert.equal(await count(), HOLES.length + 2);
+    for (let i = 0; i < 2; i++) { await page.locator(".gn-hitlist").evaluate((el) => { el.closest("details").open = true; }); await page.getByRole("button", { name: `Delete hit ${HOLES.length + 2 - i}`, exact: true }).click(); }
+    await page.getByRole("button", { name: "Reset View" }).click();
+    assert.equal(await width(), w0);
+  }
   await page.getByRole("button", { name: "Save Target" }).click();
   await page.getByRole("button", { name: "Edit Hits" }).waitFor();
   await shot(page, "phone-target-saved");
@@ -350,11 +375,16 @@ try {
   // ── view tools on every page: tabs level with the title, sort, group, collapse; full screen on Home (0.12.0) ──
   ({ ctx, page } = await run({ width: 1280, height: 860 }, "view"));
   await page.locator(".gn-gnode[data-type=gun]").first().waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "Home fits the window");
   await page.getByRole("button", { name: "Full Screen", exact: true }).click();
   await page.locator(".gn-glayout[data-full]").waitFor();
   await page.waitForTimeout(400);
   const fb = await page.locator(".gn-glayout").boundingBox();
   assert.deepEqual([fb.x, fb.y, fb.width], [0, 0, 1280], "the graph fills the window");
+  await page.locator(".gn-gstage .m-subnav").getByRole("button", { name: "Drills" }).click();      // the focus tabs stay
+  await page.locator(".gn-gnode[data-type=drill]").first().waitFor();
+  await page.locator(".gn-gstage .m-subnav").getByRole("button", { name: "Guns" }).click();
+  await page.locator(".gn-gnode[data-type=gun]").first().waitFor();
   await page.locator(".gn-gnode[data-type=gun]", { hasText: "CZ Shadow" }).dispatchEvent("keydown", { key: "Enter" });
   await page.locator(".gn-gnode[data-type=discipline]").first().waitFor();
   await page.waitForTimeout(1200);

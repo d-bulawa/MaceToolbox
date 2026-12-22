@@ -1,7 +1,8 @@
 // Target evaluation (stage 4), phone first: 1 Setup (target type, gauge, session, photo from camera or file,
 // or without photo) → 2 Mark (four points on a ring, or the four sheet corners; the rings are drawn back onto
-// the photo so a bad mark shows at once) → 3 Hits (rectified photo under the vector rings: tap to add, drag
-// to move, select and delete; series; live score and group; automatic suggestions only on request and only
+// the photo so a bad mark shows at once) → 3 Hits (rectified photo under the vector rings: tap to add, also
+// right beside another hit; drag to move, select and delete; zoom by wheel, pinch or buttons, model/zoom.js;
+// series; live score and group; automatic suggestions only on request and only
 // as dashed circles the shooter accepts one by one or all at once).
 //
 // PRIVACY: the photo stays in this page's memory (canvas + object URLs). It is never uploaded or stored and is
@@ -15,6 +16,7 @@ import { gunName } from "./guns.js";
 import { newId } from "../model/ids.js";
 import { scoreAll, scoreHit, groupStats, seriesSums, defaultGauge, markRings, photoToTarget, invertH, applyH } from "../model/target.js";
 import { frame, warp, toGray } from "../model/warp.js";
+import { zoomAt, panBy, viewBoxOf, pickHit, ZOOM_MAX } from "../model/zoom.js";
 import { detectHits } from "../model/detect.js";
 import { sortedSessions } from "../model/sessions.js";
 import { todayIso } from "../model/dates.js";
@@ -22,8 +24,10 @@ import * as S from "../settings.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
-const MAX_SIDE = 1600;        // photo is scaled down to this in memory
-const RECT_SIZE = 900;        // rectified image in px
+const MAX_SIDE = 3000;        // photo is scaled down to this in memory (sharp when zoomed in)
+const DETECT_SIDE = 1600;     // the suggestions are tuned on photos of this size
+const RECT_SIZE = 900;        // rectified image for the suggestions in px
+const SHOW_SIZE = 2000;       // rectified image on the screen in px
 const POINT_NAMES = { ring: ["Top", "Right", "Bottom", "Left"], corners: ["Top Left", "Top Right", "Bottom Right", "Bottom Left"] };
 
 async function readPhoto(file) {
@@ -225,16 +229,24 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
     const tp = type();
     const half = viewHalf(tp);
     const fr = frame(half, RECT_SIZE);
-    const src = st.photo.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, st.photo.width, st.photo.height);
-    const out = warp(src.data, src.width, src.height, 4, invertH(H), fr, { outside: 0 });
-    const gray = toGray(out, RECT_SIZE, RECT_SIZE);
+    const Hmp = invertH(H);
+    // suggestions: from the photo at the size they are tuned for
+    const k = Math.min(1, DETECT_SIDE / Math.max(st.photo.width, st.photo.height));
+    const small = document.createElement("canvas");
+    small.width = Math.round(st.photo.width * k); small.height = Math.round(st.photo.height * k);
+    small.getContext("2d", { willReadFrequently: true }).drawImage(st.photo, 0, 0, small.width, small.height);
+    const pix = (c) => c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+    const kx = small.width / st.photo.width, ky = small.height / st.photo.height;
+    const gray = toGray(warp(pix(small).data, small.width, small.height, 4, Hmp.map((v, i) => (i < 3 ? v * kx : i < 6 ? v * ky : v)), fr, { outside: 0 }), RECT_SIZE, RECT_SIZE);
+    wipe(small);
     if (st.which === "ref") {
       st.ref = { gray };
       st.which = "main";
     } else {
       const c = document.createElement("canvas");
-      c.width = c.height = RECT_SIZE;
-      c.getContext("2d").putImageData(new ImageData(out, RECT_SIZE, RECT_SIZE), 0, 0);
+      c.width = c.height = SHOW_SIZE;
+      const out = warp(pix(st.photo).data, st.photo.width, st.photo.height, 4, Hmp, frame(half, SHOW_SIZE), { outside: 0 });
+      c.getContext("2d").putImageData(new ImageData(out, SHOW_SIZE, SHOW_SIZE), 0, 0);
       c.toBlob((blob) => {
         const url = URL.createObjectURL(blob);
         urls.add(url);
@@ -254,13 +266,32 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
     const figBox = h("div", { class: "gn-editfig" });
     const panel = h("div", { class: "gn-editpanel" });
     let svg = null;
+    // zoom: kept over redraws; the buttons sit below the target, so they never cover a hit
+    const half = viewHalf(tp);
+    let view = { k: 1, x: 0, y: 0 };
+    const level = h("output", { "aria-label": t("Zoom") });
+    const zoomBar = h("div", { class: "gn-editzoom" },
+      iconButton("minus", t("Zoom Out"), () => zoomStep(1 / 1.5), { cls: "gn-xs" }), level,
+      iconButton("plus", t("Zoom In"), () => zoomStep(1.5), { cls: "gn-xs" }),
+      iconButton("repeat", t("Reset View"), () => setView({ k: 1, x: 0, y: 0 }), { cls: "gn-xs" }));
+    const [outBtn, inBtn, resetBtn] = zoomBar.querySelectorAll("button");
+    function setView(v) {
+      view = v;
+      svg?.setAttribute("viewBox", viewBoxOf(view, half));
+      level.textContent = `${Math.round(view.k * 100)} %`;
+      outBtn.disabled = resetBtn.disabled = view.k <= 1;
+      inBtn.disabled = view.k >= ZOOM_MAX;
+    }
+    // the buttons zoom towards the selected hit, else the middle of the view
+    function zoomStep(f) { const q = st.hits[st.selected]; setView(zoomAt(q && f > 1 ? { ...view, x: q.x, y: -q.y } : view, f, null, half)); }
 
     function drawFig() {
       const group = st.hits.length ? groupStats(st.hits, st.gauge) : null;
       svg = targetSvg(tp, { hits: st.hits, gauge: st.gauge, group, suggestions: st.suggestions, selected: st.selected, photo: st.rect?.url, photoHalf: st.rect?.half, showPhoto: st.showPhoto && !!st.rect, numbers: !st.rect || !st.showPhoto, cls: "gn-editsvg", label: t("Target: tap to add a hit, drag to move it") });
       svg.setAttribute("tabindex", "0");
       bind(svg);
-      clear(figBox, svg);
+      clear(figBox, svg, zoomBar);
+      setView(view);
     }
 
     function mm(e) {
@@ -269,38 +300,69 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
       return { x: q.x, y: -q.y };
     }
     function bind(el) {
-      let drag = -1, down = null, moved = false;
-      const tolOf = () => Math.max(st.gauge * 0.7, 16 * (el.viewBox.baseVal.width / el.getBoundingClientRect().width));
+      // one finger or the mouse: tap = add or select, drag on a hit = move it, drag elsewhere = move the view;
+      // two fingers = zoom and move the view
+      const fingers = new Map();
+      let drag = -1, down = null, moved = false, pinch = null;
+      const mmPerPx = () => el.viewBox.baseVal.width / el.getBoundingClientRect().width;
+      const pinchOf = () => { const [a, b] = [...fingers.values()]; return { d: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), mid: { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 } }; };
+      const svgPoint = (e) => { const p = mm(e); return { x: p.x, y: -p.y }; };
       el.addEventListener("pointerdown", (e) => {
-        const p = mm(e), tol = tolOf();
-        down = { x: e.clientX, y: e.clientY }; moved = false;
-        let bi = -1, bd = Infinity;
-        st.hits.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bi = i; } });
-        if (bi >= 0 && bd < tol) { drag = bi; st.selected = bi; el.setPointerCapture(e.pointerId); e.preventDefault(); return; }
-        drag = -1;
+        if (e.button) return;
+        fingers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+        el.setPointerCapture(e.pointerId);
+        if (fingers.size === 2) {
+          if (drag >= 0 && moved) { st.hits[drag] = down.hit; moveMark(drag); }      // the first finger only began the pinch
+          drag = -1; down = null; pinch = pinchOf();
+          return;
+        }
+        if (fingers.size > 2) return;
+        const p = mm(e);
+        drag = pickHit(st.hits, p, Math.max(st.gauge * 0.7, 16 * mmPerPx()), st.selected);
+        down = { x: e.clientX, y: e.clientY, p, view, hit: st.hits[drag] };
+        moved = false;
       });
+      const moveMark = (i) => { const c = el.querySelector(`[data-i="${i}"]`); c?.setAttribute("cx", st.hits[i].x); c?.setAttribute("cy", -st.hits[i].y); };
       el.addEventListener("pointermove", (e) => {
+        if (!fingers.has(e.pointerId)) return;
+        fingers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+        if (pinch && fingers.size >= 2) {
+          const now = pinchOf(), a = svgPoint(pinch.mid), b = svgPoint(now.mid);
+          setView(zoomAt(panBy(view, a.x - b.x, a.y - b.y, half), now.d / pinch.d, a, half));
+          pinch = now;
+          return;
+        }
         if (!down) return;
         if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) moved = true;
-        if (drag < 0 || !moved) return;
-        const p = mm(e);
-        st.hits[drag] = { ...st.hits[drag], x: round1(p.x), y: round1(p.y) };
-        const c = el.querySelector(`[data-i="${drag}"]`);
-        c?.setAttribute("cx", p.x); c?.setAttribute("cy", -p.y);
+        if (!moved) return;
+        if (drag < 0) { const u = mmPerPx(); setView(panBy(down.view, (down.x - e.clientX) * u, (down.y - e.clientY) * u, half)); return; }
+        const p = mm(e);                       // the hit keeps its distance to the finger, so it never jumps
+        st.hits[drag] = { ...down.hit, x: round1(down.hit.x + p.x - down.p.x), y: round1(down.hit.y + p.y - down.p.y) };
+        moveMark(drag);
       });
-      el.addEventListener("pointerup", (e) => {
+      const lift = (e, tapped) => {
+        if (!fingers.delete(e.pointerId)) return;
+        if (pinch) { if (!fingers.size) pinch = null; return; }
         if (!down) return;
-        const p = mm(e), tol = tolOf();
-        if (drag < 0 && !moved) {
-          const si = st.suggestions.findIndex((q) => Math.hypot(q.x - p.x, q.y - p.y) < tol);
-          if (si >= 0) { const [q] = st.suggestions.splice(si, 1); st.hits.push({ x: q.x, y: q.y, s: st.series }); st.selected = st.hits.length - 1; }
-          else { st.hits.push({ x: round1(p.x), y: round1(p.y), s: st.series }); st.selected = st.hits.length - 1; }
-        }
+        const p = down.p;
+        if (tapped && !moved) {
+          // on a marker = select it; anywhere else = a new hit, however close the next one is
+          const on = pickHit(st.hits, p, st.gauge / 2, -1), si = on < 0 ? pickHit(st.suggestions, p, Math.max(st.gauge / 2, 12 * mmPerPx()), -1) : -1;
+          if (on >= 0) st.selected = on;
+          else {
+            const q = si >= 0 ? st.suggestions.splice(si, 1)[0] : { x: round1(p.x), y: round1(p.y) };
+            st.hits.push({ x: q.x, y: q.y, s: st.series }); st.selected = st.hits.length - 1;
+          }
+        } else if (drag >= 0) { if (tapped) st.selected = drag; else st.hits[drag] = down.hit; }
+        const redraw = !moved || drag >= 0;
         down = null; drag = -1;
-        update();
-      });
-      el.addEventListener("pointercancel", () => { down = null; drag = -1; update(); });
+        if (redraw) update();
+      };
+      el.addEventListener("pointerup", (e) => lift(e, true));
+      el.addEventListener("pointercancel", (e) => lift(e, false));
+      el.addEventListener("wheel", (e) => { e.preventDefault(); setView(zoomAt(view, Math.exp(-Math.max(-100, Math.min(100, e.deltaMode ? e.deltaY * 33 : e.deltaY)) / 400), svgPoint(e), half)); }, { passive: false });
       el.addEventListener("keydown", (e) => {
+        if (!e.ctrlKey && !e.metaKey && (e.key === "+" || e.key === "-" || e.key === "0")) { e.preventDefault(); if (e.key === "0") setView({ k: 1, x: 0, y: 0 }); else zoomStep(e.key === "+" ? 1.5 : 1 / 1.5); return; }
         const i = st.selected;
         if (i < 0 || !st.hits[i]) return;
         const step = e.shiftKey ? 2 : 0.5;
@@ -406,7 +468,7 @@ export function openEditor(app, root, types, { target = null, sessionId = "", on
     }));
 
     const ui = h("div", { class: "gn-edithits" },
-      h("p", { class: "gn-meta gn-markprompt" }, st.rect ? t("Tap a hole to mark a hit, drag a hit to move it. Suggestions are only shown when you ask for them.") : t("Without a photo: tap where the hits are on the target.")),
+      h("p", { class: "gn-meta gn-markprompt" }, st.rect ? t("Tap a hole to mark a hit, drag a hit to move it. Suggestions are only shown when you ask for them. Zoom in (wheel, two fingers or the buttons) to place hits that are close together or overlap.") : t("Without a photo: tap where the hits are on the target. Zoom in (wheel, two fingers or the buttons) to place hits that are close together or overlap.")),
       h("div", { class: "gn-editlayout" }, figBox, panel), refPick);
     update();
     return ui;
