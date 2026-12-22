@@ -11,19 +11,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── header ── */
-.mn-header { padding: 14px var(--space-8); }
-.mn-header .m-title { margin: 0; white-space: nowrap; }
-.mn-brandtext { min-width: 0; }
-.mn-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
 .mn-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-actions a.m-circle { text-decoration: none; }
-.m-avatar svg, .m-actions .m-circle svg { width: 20px; height: 20px; }
 .m-circle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.mn-tabs .m-tab { display: inline-flex; align-items: center; gap: 7px; }
-.mn-tabico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.mn-tabrow { display: none; padding: 0 12px 10px; }
-.mn-tabrow .m-tabs { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
-.mn-tabrow .m-tab { flex: 1 0 auto; justify-content: center; }
 
 /* ── layout ── */
 .mn-main { padding: 0 var(--space-8) 56px; outline: none; max-width: 1240px; margin: 0 auto; }
@@ -35,7 +24,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-endrow { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 6px 0 2px; }
 .mn-small { height: 32px; padding: 0 13px; font-size: 12px; }
 .mn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.mn-toolrow { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: var(--space-4); }
 .mn-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 64px 16px; text-align: center; color: var(--text-2); font: 500 13px/1.45 var(--font-sans); }
 .mn-empty b { color: var(--text); font: 700 17px/1.3 var(--font-sans); }
 .mn-empty p { margin: 0; max-width: 46ch; }
@@ -265,25 +253,10 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
 .m-notice > span { min-width: 0; }
 
 /* ── medium screens ── */
-@media (max-width: 1100px) {
-  .mn-center { display: none; }
-  .mn-tabrow { display: block; padding: 0 var(--space-8) 12px; }
-  .mn-tabrow .m-tabs { width: auto; display: inline-flex; }
-}
 
 /* ── phones: tables become cards ── */
 @media (max-width: 760px) {
   .mn-verbadge { display: none; }
-  .mn-header { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; min-height: 0; }
-  .mn-header .m-brand { --t: 19px; --s: 12px; }
-  .mn-header .m-actions { gap: 6px; }
-  .mn-header .m-actions .m-circle, .mn-header .m-avatar { width: 38px; height: 38px; }
-  .mn-header .m-actions a.m-circle { display: none; }
-  .mn-subtitle { max-width: 24ch; }
-  .mn-tabrow { padding: 0 12px 10px; }
-  .mn-tabrow .m-tabs { display: flex; width: 100%; }
-  .mn-tabrow .m-tab { padding-left: 8px; padding-right: 8px; font-size: 12px; }
-  .mn-tabrow .mn-tabico { display: none; }
   .mn-main { padding: 0 12px 96px; }
   .mn-acctrow, .mn-newacct { grid-template-columns: minmax(0, 1fr); }
   .mn-savebar { border-radius: var(--radius-lg); flex-wrap: wrap; }
@@ -356,7 +329,6 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
 .mn-belldot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); box-sizing: content-box; }
 .mn-alerts .mn-hist li .m-btn { flex: none; }
 @media (max-width: 760px) {
-  .mn-header .m-actions .mn-bell { width: 38px; height: 38px; }
   .mn-alert { grid-template-columns: minmax(0, 1fr); }
   .mn-alertacts { width: 100%; }
 }

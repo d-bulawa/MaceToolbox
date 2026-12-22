@@ -154,10 +154,9 @@ async function start() {
     views = [];
     document.title = "Mace Money";
     const header = h("header", { class: "m-header mn-header" });
-    const tabRow = h("div", { class: "mn-tabrow" });
     const main = h("main", { class: "mn-main", id: "mn-main", tabindex: "-1" });
-    clear(root, header, tabRow, main);
-    views.push(mountHeader(app, header, tabRow));
+    clear(root, header, main);
+    views.push(mountHeader(app, header));
     let tabView = null, shown = "";
     const show = () => {
       const s = store.get();
@@ -166,6 +165,7 @@ async function start() {
       shown = key;
       tabView?.destroy?.();
       clear(main);
+      app.headAdd?.bind(null);
       app.search?.bind(null);   // a tab with a search binds the header search again
       main.dataset.tab = s.status === "ready" ? s.tab : "status";
       tabView = s.status === "ready" ? MOUNTS[s.tab](app, main) : mountStatus(app, main);
@@ -173,8 +173,6 @@ async function start() {
     views.push({ destroy: store.subscribe((changed) => { if (changed.has("tab") || changed.has("status")) show(); }) });
     views.push({ destroy: () => tabView?.destroy?.() });
     show();
-    tabRow.hidden = store.get().status !== "ready";
-    views.push({ destroy: store.subscribe((changed) => { if (changed.has("status")) tabRow.hidden = store.get().status !== "ready"; }) });
   }
 
   window.addEventListener("storage", (e) => {

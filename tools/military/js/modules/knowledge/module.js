@@ -21,6 +21,7 @@ export default {
       const next = a === "add" ? "add" : a === "view" && b ? "view" : "search";
       if (next === "view" && kind === "view" && view?.route) { view.route(b, Number(c) || 1); return; }
       view?.destroy?.();
+      app.headAdd?.bind(null);
       root.replaceChildren();
       kind = next;
       view = next === "add" ? mountUpload(app, root) : next === "view" ? mountViewer(app, root, b, Number(c) || 1) : mountSearch(app, root);

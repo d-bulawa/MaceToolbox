@@ -16,10 +16,11 @@ export function mountAccounts(app, root) {
   loadUsers(app).then((u) => { users = u; draw(); });
   const wrap = h("div", { class: "mn-accounts" });
   clear(root, wrap);
+  app.headAdd?.bind({ label: t("Add Account"), onClick: () => { adding = !adding; draw(); if (adding) window.scrollTo({ top: 0 }); } });
 
   function draw() {
     const accounts = store.get().accounts;
-    clear(wrap, h("div", { class: "mn-toolrow" }, btn(t("Add Account"), () => { adding = !adding; draw(); }, { iconName: "plus", variant: adding ? "ghost" : undefined })));
+    clear(wrap);
     if (adding) wrap.append(accountForm({ title: t("New Account"), onSave: async (meta) => { await app.act(async () => { await app.createAccount(meta); adding = false; draw(); }); }, onCancel: () => { adding = false; draw(); } }));
     if (!accounts.length && !adding) wrap.append(h("div", { class: "mn-empty" }, icon("bank", { cls: "mn-emptyico" }), h("b", {}, t("No accounts yet")), h("p", {}, t("Import a statement to create your first account, or add an account here.")), btn(t("Import a Statement"), () => app.setTab("import"), { iconName: "upload" })));
     for (const a of accounts) wrap.append(card(store.get().docs[a.id] || a));

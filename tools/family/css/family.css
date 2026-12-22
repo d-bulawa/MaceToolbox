@@ -13,38 +13,33 @@ body { margin: 0; overflow: hidden; }
 .fam-flex { flex: 1; }
 [hidden] { display: none !important; }
 
-/* ── header ── */
-.fam-header { flex: none; min-height: 84px; padding: 12px 28px; column-gap: 20px; }
-.fam-brandtext { min-width: 0; overflow: hidden; }
-.fam-brandtext .m-title, .fam-subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ── header (layout: .m-header in the design bundle) ── */
+.fam-header { flex: none; }
+.fam-viewtabs .m-tab[data-view="tree"] svg { transform: rotate(180deg); }
+@media (max-width: 760px) { body.fam-has-panel .fam-header .m-editgroup { display: none; } }
 .fam-logofallback { display: block; width: 100%; height: 100%; border-radius: var(--radius-round); }
-.fam-viewtabs .m-tab { display: inline-flex; align-items: center; gap: 7px; }
-.fam-viewtabs svg { width: 17px; height: 17px; }
-.fam-header .m-actions { gap: 8px; }
-.fam-editgroup { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: var(--radius-pill); }
 .fam-save { height: 34px; border: 0; padding: 0 12px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-soft); cursor: pointer; white-space: nowrap; }
 .fam-mi { display: inline-flex; align-items: center; gap: 10px; }
 .fam-mi svg { width: 18px; height: 18px; color: var(--text-2); }
 .fam-save[data-state=""] { cursor: default; }
-.fam-addbtn { height: 40px; }
 
 /* search: a round button that expands into a field */
 
 /* ── banners and focus bar ── */
-.fam-banners { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 28px; }
+.fam-banners { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 var(--space-8); }
 .fam-banners:empty { display: none; }
 .fam-banner { align-items: center; box-shadow: var(--shadow-soft); background: var(--surface); }
 .fam-banner > span, .fam-banner > div { flex: 1; }
 .fam-conflictlist { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .fam-conflictlist li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fam-conflictlist li > span { flex: 1; font-weight: 600; }
-.fam-focusbar { flex: none; margin: 0 28px 14px; }
+.fam-focusbar { flex: none; margin: 0 var(--space-8) 14px; }
 .fam-chips, .fam-others { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .fam-chiplabel { padding: 0 4px 0 8px; font: 600 10px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .fam-others { margin-left: auto; }
 
 /* ── main area ── */
-.fam-main { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 28px 24px; }
+.fam-main { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 var(--space-8) 24px; }
 .fam-stage { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; }
 .fam-panelwrap { display: none; flex: none; width: 400px; min-height: 0; }
 .fam-panelwrap.is-open { display: flex; }
@@ -268,37 +263,18 @@ body { margin: 0; overflow: hidden; }
 .fam-pop { position: absolute; z-index: 70; overflow: auto; }
 .fam-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85dvh; overflow: auto; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .fam-backdrop { position: fixed; inset: 0; z-index: 69; background: var(--scrim); }
-.fam-fab { display: none; }
 
 /* ── phone ── */
 /* Tablet (iPad portrait/landscape): compact header so brand, tabs and actions fit */
 @media (min-width: 761px) and (max-width: 1280px) {
-  .fam-header { padding: 10px 18px; column-gap: 12px; }
-  .fam-header .m-actions { gap: 6px; }
-  .fam-viewtabs .m-tab { padding: 8px 12px; }
-  .fam-viewtabs .m-tab span, .fam-addbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .fam-addbtn { width: 46px; padding: 0; }
   .fam-save { font-size: 0; gap: 0; padding: 0 10px; }
 }
 /* small tablets (iPad mini portrait): the home link goes */
-@media (min-width: 761px) and (max-width: 900px) {
-  .fam-header .m-actions > a { display: none; }
-}
 
 @media (max-width: 760px) {
   .fam-date, .fam-daterow2 { grid-template-columns: minmax(0, 1fr); }
   .fam-daterow2 > .m-hint { text-align: left; }
-  .fam-header { min-height: 64px; padding: 8px 12px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-  .fam-header .m-brand { --t: 18px; --s: 11px; gap: 10px; }
-  .fam-header { row-gap: 6px; }
-  .fam-header .m-center { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
-  .fam-viewtabs .m-tab { padding: 7px 12px; font-size: 12px; }
-  .fam-header .m-actions { gap: 6px; }
-  .fam-addbtn, .fam-header .m-actions > a { display: none; }
-  .fam-header .m-hsearch { --m-hs: 40px; }
   .fam-save { font-size: 0; gap: 0; padding: 0 6px; }
-  .fam-editgroup .m-circle { width: 38px; height: 38px; }
-  .fam-header .m-avatar { width: 40px; height: 40px; }
   .fam-banners { padding: 0 10px; }
   .fam-focusbar { margin: 0 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: var(--radius-pill); }
   .fam-focusbar > * { flex: none; }
@@ -320,9 +296,6 @@ body { margin: 0; overflow: hidden; }
   .m-textarea { font-size: 16px; }
   .fam-panel .m-panel-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .fam-panel .m-panel-bar .m-btn { height: 44px; }
-  .fam-fab { display: inline-flex; position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30; width: 56px; height: 56px; padding: 0; border-radius: var(--radius-round); box-shadow: var(--shadow-pop); }
-  .fam-fab svg { width: 24px; height: 24px; }
-  body.fam-has-panel .fam-fab { display: none; }
   .fam-modal { padding: 0; align-items: end; }
   .fam-dialog, .fam-dialog.fam-wide { width: 100%; max-height: 94dvh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .fam-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -341,7 +314,6 @@ body { margin: 0; overflow: hidden; }
 }
 
 /* tree icon in the Tree/List toggle: two boxes on top, one below (ancestors above) */
-.fam-viewtabs .m-tab[data-view="tree"] svg { transform: rotate(180deg); }
 
 /* lines: wide invisible hit area for the tooltip; hover lights up a line and the people it joins */
 /* solid lines (no transparency), so lines that run on top of each other do not get darker */

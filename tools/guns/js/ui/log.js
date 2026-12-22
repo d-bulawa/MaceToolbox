@@ -4,7 +4,7 @@
 // ammunition purchase the ammunition. "Add" asks what to log.
 import { h, icon, btn, clear, select } from "./dom.js";
 import { openSheet } from "./sheet.js";
-import { fab, gunName, serviceForm } from "./guns.js";
+import { gunName, serviceForm } from "./guns.js";
 import { ammoName, bookingForm } from "./ammo.js";
 import { sessionForm, sessionDetail } from "./sessions.js";
 import { logEntries, filterLog, logCounts, LOG_KINDS } from "../model/log.js";
@@ -24,6 +24,7 @@ export function mountLog(app, root) {
   const draw = () => {
     const s = store.get();
     const id = s.view.sessions;
+    app.headAdd?.bind(null);
     clear(root, id && s.book.sessions[id] ? sessionDetail(app, s.book.sessions[id]) : page(app, draw));
   };
   draw();
@@ -49,8 +50,8 @@ function page(app, redraw) {
   const wrap = h("div", { class: "gn-page gn-logpage" },
     h("div", { class: "gn-pagehead" },
       h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Log"), h("span", { class: "gn-count" }, F.int(all.length))),
-        h("span", { class: "gn-meta" }, `${t("Sessions {year}", { year })}: ${F.int(sessYear.length)} · ${t("Shots {year}", { year })}: ${F.int(sessYear.reduce((a, e) => a + e.shots, 0))}`)),
-      canAdd ? btn(t("Add"), () => addMenu(app), { iconName: "plus", cls: "gn-addbtn" }) : null));
+        h("span", { class: "gn-meta" }, `${t("Sessions {year}", { year })}: ${F.int(sessYear.length)} · ${t("Shots {year}", { year })}: ${F.int(sessYear.reduce((a, e) => a + e.shots, 0))}`))));
+  if (canAdd) app.headAdd?.bind({ label: t("Add"), onClick: () => addMenu(app) });
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("calendar", { cls: "gn-emptyico" }), h("b", {}, t("Nothing logged yet")),
       h("p", {}, Object.keys(book.guns).length ? t("Log a training or competition: the shots are booked out of the ammunition and counted for the gun.") : t("Add a gun first, then log your sessions.")),
@@ -72,7 +73,6 @@ function page(app, redraw) {
     list.append(h("li", {}, logRow(app, e)));
   }
   if (rows.length) wrap.append(box);
-  if (canAdd) wrap.append(fab(t("Add"), () => addMenu(app)));
   return wrap;
 }
 

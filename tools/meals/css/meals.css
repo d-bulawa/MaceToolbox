@@ -17,18 +17,18 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .m-input[aria-invalid] { box-shadow: inset 0 0 0 1.5px var(--alert); }
 
 /* ── header (sticky, like the dashboard) ── */
-.ml-header { position: sticky; top: 0; z-index: 20; min-height: 84px; padding: 12px 28px; column-gap: 20px; background: color-mix(in srgb, var(--bg-top) 86%, transparent); backdrop-filter: blur(12px); }
-.ml-brandtext { min-width: 0; overflow: hidden; }
-.ml-brandtext .m-title, .ml-subtitle { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the blur sits on ::before: on the header itself it would catch the floating undo pill (position: fixed) on phones */
+.ml-header { position: sticky; top: 0; z-index: 20; --m-edit-bottom: 84px; }
+.ml-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg-top) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+body[data-page="recipe"] .ml-header { --m-edit-bottom: 144px; }
+body[data-page="edit"] .ml-header { --m-edit-bottom: 18px; }
+@media (max-width: 760px) { .ml-rtop .ml-importbtn { order: 1; width: 100%; } }
+.ml-header .ml-tabs { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+@media (max-width: 900px) { .ml-header .m-headadd { width: 46px; padding: 0; } .ml-header .m-headadd span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 760px) { .ml-header .ml-center { display: none; } }
 .ml-logofallback { display: block; width: 100%; height: 100%; border-radius: var(--radius-round); }
-.ml-center { overflow: hidden; }
-.ml-tabs { flex: 0 1 auto; min-width: 0; overflow: hidden; }
-.ml-tabs .m-tab { text-decoration: none; white-space: nowrap; }
-.ml-header .m-actions { gap: 8px; }
-.ml-editgroup { display: flex; align-items: center; gap: 4px; }
 .ml-save { border: 0; background: none; padding: 0 8px; cursor: pointer; white-space: nowrap; }
 .ml-save[data-state=""] { cursor: default; }
-.ml-addbtn { height: 40px; }
 .ml-menuitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; color: var(--text); }
 .ml-menuitem:hover, .ml-menuitem:focus-visible, .ml-menuitem[aria-selected="true"] { background: var(--surface-2); }
 .ml-menuitem[aria-current="true"] { color: var(--accent-text); }
@@ -42,14 +42,14 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-wipe { align-self: flex-start; }
 
 /* ── banners, stage ── */
-.ml-banners { display: flex; flex-direction: column; gap: 8px; padding: 0 28px 10px; }
+.ml-banners { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--space-8) 10px; }
 .ml-banners:empty { display: none; }
 .ml-banner { align-items: center; box-shadow: var(--shadow-soft); background: var(--surface); }
 .ml-banner > span, .ml-banner > div { flex: 1; }
 .ml-conflictlist { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .ml-conflictlist li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ml-conflictlist li > span { flex: 1; font-weight: 600; }
-.ml-stage { display: block; padding: 4px 28px 56px; outline: none; max-width: 1480px; margin: 0 auto; box-sizing: border-box; }
+.ml-stage { display: block; padding: 4px var(--space-8) 56px; outline: none; max-width: 1480px; margin: 0 auto; box-sizing: border-box; }
 .ml-state { max-width: 560px; margin: 40px auto; padding: 36px 28px; }
 .ml-state .m-hint { margin: 0; }
 .ml-setup { display: flex; flex-direction: column; gap: 14px; text-align: left; }
@@ -66,7 +66,6 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-skelline.ml-short { width: 50%; }
 .ml-skelrow { height: 40px; margin-bottom: 8px; }
 .ml-version { position: fixed; right: 12px; bottom: 5px; z-index: 1; font: 500 10px/1 var(--font-sans); letter-spacing: .04em; color: var(--text-2); opacity: .55; pointer-events: none; user-select: none; }
-.ml-fab { display: none; }
 
 /* ── overview ── */
 .ml-overview { display: flex; flex-direction: column; gap: 14px; }
@@ -307,9 +306,7 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
 
 /* ── narrower screens ── */
 @media (max-width: 1100px) {
-  .ml-header { padding: 10px 18px; column-gap: 12px; }
   .ml-stage, .ml-banners { padding-left: 18px; padding-right: 18px; }
-  .ml-redo, .ml-header .m-actions > a.ml-home { display: none; }
   .ml-rhead { grid-template-columns: 1fr; }
   .ml-ecols { grid-template-columns: 1fr; }
 }
@@ -319,11 +316,6 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .ml-save { display: none; }
 }
 @media (max-width: 760px) {
-  .ml-header { min-height: 64px; padding: 8px 12px; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-  .ml-header .m-brand { --t: 18px; --s: 11px; gap: 10px; }
-  .ml-center { display: none; }
-  .ml-addbtn, .ml-header .m-actions > a.ml-home, .ml-redo { display: none; }
-  .ml-header .m-avatar { width: 40px; height: 40px; }
   .ml-stage { padding: 0 12px 150px; }
   #ml-toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
   body[data-page="recipe"] #ml-toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
@@ -360,8 +352,6 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .ml-groupby, .ml-barlabel { display: none; }
   .ml-groupsel { display: block; height: 34px; }
   .ml-grid { grid-template-columns: 1fr; gap: 14px; }
-  .ml-fab { display: inline-flex; position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 15; width: 58px; height: 58px; padding: 0; border-radius: 50%; box-shadow: var(--shadow-pop); }
-  .ml-fab svg { width: 24px; height: 24px; }
   .ml-rtitle { font-size: 26px; }
   .ml-pagehero { margin: 0 -12px; border-radius: 0; }
   .ml-ingcard, .ml-stepcard, .ml-notes, .ml-esec { padding: 14px; border-radius: var(--radius-lg); }

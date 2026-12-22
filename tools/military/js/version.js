@@ -24,4 +24,5 @@
 // 0.5.0  Knowledge: documents get a category; the library groups by category or tag (or not), groups collapse
 //        like in Equipment; category filter; category and tags are picked in the Mace tag picker (shared
 //        tagPicker: earlier values in a dropdown, new ones typed and added to the list).
-export const VERSION = "0.5.0";
+// 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add buttons (item, place, checklist, template, documents) moved from the pages and the floating button into the header; title and sync button no longer overlap on phones.
+export const VERSION = "0.5.1";

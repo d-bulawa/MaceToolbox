@@ -36,6 +36,7 @@ export function mountEditor(app, root, id) {
       }, { merge: key ? `${id}:${key}` : undefined });
     } finally { writing = false; }
     seen = JSON.stringify(R());
+    showNew();
   }
 
   // ── field builders ──
@@ -509,6 +510,9 @@ export function mountEditor(app, root, id) {
   }
 
   // ── page ──
+  // a new recipe with nothing in it yet also offers the import; the first entry hides it
+  const importBtn = h("button", { type: "button", class: "m-btn ml-importbtn", "data-variant": "ghost", onclick: () => app.openImport() }, icon("globe"), t("Import Recipe"));
+  function showNew() { importBtn.hidden = !isEmptyNew(R()); }
   function render() {
     const r = R();
     closeMention();
@@ -520,10 +524,12 @@ export function mountEditor(app, root, id) {
       text: t("Delete “{title}”? It stays in the backups, and Undo brings it back.", { title: r.title || t("Untitled Recipe") }),
       confirm: t("Delete"), onConfirm: () => app.deleteRecipe(id),
     }));
+    showNew();
     clear(root, h("div", { class: "ml-editor" },
       h("div", { class: "ml-rtop" },
         h("a", { class: "m-pill ml-back", onclick: (e) => { if (isEmptyNew(R())) e.currentTarget.setAttribute("href", "#/"); }, href: `#/r/${encodeURIComponent(id)}` }, icon("arrowLeft"), t("Back to Recipe")),
-        h("h1", { class: "ml-edittitle" }, t("Edit Recipe")),
+        h("h1", { class: "ml-edittitle" }, t(isEmptyNew(r) ? "New Recipe" : "Edit Recipe")),
+        importBtn,
         h("span", { class: "ml-flex" }),
         h("span", { class: "m-hint ml-autosave" }, t("Changes are saved automatically.")),
         h("a", { class: "m-btn ml-donebtn", onclick: (e) => { if (isEmptyNew(R())) e.currentTarget.setAttribute("href", "#/"); }, href: `#/r/${encodeURIComponent(id)}` }, icon("check"), t("Done"))),

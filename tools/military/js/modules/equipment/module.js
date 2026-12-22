@@ -18,6 +18,7 @@ export default {
       const page = r.startsWith("places") ? "places" : r.startsWith("import") ? "import" : "list";
       if (page === shown && view?.route) { view.route(r); return; }
       view?.destroy?.();
+      app.headAdd?.bind(null);
       root.replaceChildren();
       shown = page;
       view = page === "places" ? mountPlaces(app, root, r) : page === "import" ? mountImport(app, root) : mountList(app, root, r);

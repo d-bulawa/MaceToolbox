@@ -31,11 +31,11 @@ export function mountHeader(app, root) {
     const s = store.get();
     search.setValue(app.view().q || "");
     const cur = s.route.name === "import" ? "import" : "library";
-    const list = [["library", t("Library"), "#/"]];
-    if (app.canImport()) list.push(["import", t("Import"), "#/import"]);
-    clear(tabs, list.map(([id, label, hash]) => h("button", {
+    const list = [["library", t("Library"), "#/", "headphones"]];
+    if (app.canImport()) list.push(["import", t("Import"), "#/import", "upload"]);
+    clear(tabs, list.map(([id, label, hash, ic]) => h("button", {
       type: "button", class: "m-tab", "aria-current": String(cur === id), onclick: () => app.go(hash),
-    }, label)));
+    }, icon(ic, { cls: "" }), label)));
     tabs.hidden = list.length < 2;
   }
   function renderSubtitle() {

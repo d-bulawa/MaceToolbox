@@ -12,6 +12,7 @@ import { openPopover, closePopover } from "./popover.js";
 import { currentUser, rememberUser, paintAvatar } from "../../../shared/account.js";
 import { profileMenu } from "../../../shared/profile.js";
 import { headerSearch } from "../../../shared/search.js";
+import { headerAdd } from "../../../shared/header.js";
 import { focusSet } from "../model/focus.js";
 import { VERSION } from "../version.js";
 import { t, tn, getLang, setLang, setTheme, formatStamp, formatBytes } from "../i18n.js";
@@ -57,11 +58,11 @@ export function mountHeader(app, root) {
   const openSearch = () => search.open();
 
   // undo / redo / save state
-  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { size: "sm", cls: "fam-undo" });
-  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { size: "sm", cls: "fam-redo" });
+  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { cls: "fam-undo" });
+  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { cls: "fam-redo" });
   // save state: only while something is not saved yet, left of the search (the page warns before closing then)
   const save = h("button", { type: "button", class: "m-save fam-save", "aria-live": "polite", hidden: true, onclick: () => onSaveClick() });
-  const addBtn = h("button", { type: "button", class: "m-btn fam-addbtn", onclick: () => app.openAdd(store.get().selected, null) }, icon("plus"), h("span", {}, t("Add Person")));
+  const addBtn = headerAdd({ label: t("Add Person"), onClick: () => app.openAdd(store.get().selected, null) }).el;
 
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
   function renderAvatar() {
@@ -81,7 +82,7 @@ export function mountHeader(app, root) {
     h("div", { class: "m-actions" },
       save,
       search.el,
-      h("div", { class: "fam-editgroup" }, undoBtn, redoBtn),
+      h("div", { class: "m-editgroup" }, undoBtn, redoBtn),
       addBtn,
       avatar));
 

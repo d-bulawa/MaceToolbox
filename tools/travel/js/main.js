@@ -19,7 +19,7 @@ import { syncImmich } from "./data/immich-sync.js";
 import { h, clear } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet } from "./ui/sheet.js";
-import { mountHeader, viewTabs } from "./ui/header.js";
+import { mountHeader } from "./ui/header.js";
 import { toolbar } from "./ui/toolbar.js";
 import { mountMap } from "./ui/map.js";
 import { renderPanel } from "./ui/panel.js";
@@ -141,7 +141,6 @@ async function start() {
   // ── layout ──
   let headerRef = null, unsubs = [];
   const headerEl = h("header", { class: "m-header tv-header" });
-  const phoneTabs = h("div", { class: "tv-phonetabs" });
   const toolbarEl = h("div", { class: "tv-toolbarhost" });
   const viewEl = h("main", { class: "tv-main", tabindex: "-1" });
 
@@ -151,12 +150,10 @@ async function start() {
     unsubs.forEach((u) => u()); unsubs = [];
     app.mapView?.destroy(); app.mapView = null;
     document.title = "Mace Travel";
-    clear(root, headerEl, phoneTabs, toolbarEl, viewEl);
+    clear(root, headerEl, toolbarEl, viewEl);
     headerRef = mountHeader(app, headerEl);
-    const pt = viewTabs(app, "tv-phonetabsnav");
-    clear(phoneTabs, pt.el);
     unsubs.push(state.subscribe((changed) => {
-      if (changed.has("view")) { pt.draw(); headerRef.render(); renderView(); }
+      if (changed.has("view")) { headerRef.render(); renderView(); }
       else if (changed.has("visible") || changed.has("level")) renderView();
       else if (changed.has("selected")) { app.mapView?.update(); const p = viewEl.querySelector(".tv-panel"); if (p) renderPanel(app, p); }
     }));

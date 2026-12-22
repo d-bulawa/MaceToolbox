@@ -74,7 +74,7 @@ try {
   await nav(page, "Armory", "Guns");
   const rounds0 = Number((await page.getByRole("button", { name: /CZ Shadow/ }).locator(".gn-rounds").textContent()).replace(/\D/g, ""));
   await nav(page, "Log");
-  await page.locator(".gn-fab").click();
+  await page.locator(".m-headadd").click();
   await page.getByRole("dialog", { name: "Add to the Log" }).getByRole("button", { name: /^Session/ }).click();
   const ss = page.getByRole("dialog", { name: "Add Session" });
   await ss.getByLabel("Gun").selectOption({ label: "CZ Shadow 2 OR · 9 mm Luger" });

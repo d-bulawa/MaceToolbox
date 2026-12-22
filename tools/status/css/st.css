@@ -11,13 +11,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .st-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── header ── */
-.st-header { padding: 14px var(--space-8); }
-.st-header .m-title { margin: 0; }
-.st-brandtext { min-width: 0; }
-.st-subtitle { overflow: hidden; text-overflow: ellipsis; }
 .st-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-actions a.m-circle { text-decoration: none; }
-.m-avatar svg, .m-actions .m-circle svg { width: 20px; height: 20px; }
 .st-refresh[data-busy] svg { animation: st-spin 1s linear infinite; }
 @keyframes st-spin { to { transform: rotate(360deg); } }
 
@@ -108,11 +102,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 /* ── phones ── */
 @media (max-width: 760px) {
   .st-verbadge { display: none; }
-  .st-header { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; min-height: 0; }
-  .st-header .m-brand { --t: 19px; --s: 12px; }
-  .st-header .m-actions { gap: 8px; }
-  .st-header .m-actions .m-circle, .st-header .m-avatar { width: 40px; height: 40px; }
-  .st-center { display: none; }
   .st-bannerhost, .st-main { padding-left: 12px; padding-right: 12px; }
   .st-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .st-card { padding: var(--space-4); }

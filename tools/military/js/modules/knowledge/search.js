@@ -81,16 +81,15 @@ function render(app, root, base, redraw) {
   const status = st.building ? h("p", { class: "m-hint", role: "status" }, h("span", { class: "mi-spinner", "aria-hidden": "true" }), " ", t("Building the search index… {done} of {total}", { done: st.done, total: st.total }))
     : st.errors.size ? h("div", { class: "m-notice", "data-level": "warn" }, h("div", {}, tn(st.errors.size, "The text of {n} document could not be loaded (no connection?). It is left out of the search.", "The texts of {n} documents could not be loaded (no connection?). They are left out of the search."))) : null;
 
+  app.headAdd?.bind({ label: t("Add Documents"), onClick: () => app.go("knowledge/add") });
   clear(root, h("div", { class: "mi-page mi-knowledge" },
     h("div", { class: "mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Knowledge")),
-        h("span", { class: "mi-meta" }, tn(docs.length, "{n} document", "{n} documents"), " · ", tn(base.ix.size(), "{n} section", "{n} sections"))),
-      h("div", { class: "mi-acts" }, btn(t("Add Documents"), () => app.go("knowledge/add"), { iconName: "plus", cls: "mi-addbtn" }))),
+        h("span", { class: "mi-meta" }, tn(docs.length, "{n} document", "{n} documents"), " · ", tn(base.ix.size(), "{n} section", "{n} sections")))),
     bar, activeChips(active),
     status,
     Q.q.trim() ? results(app, base, byId) : library(app, docs.filter(shownDoc), redraw),
-  ),
-  h("button", { type: "button", class: "mi-fab", onclick: () => app.go("knowledge/add") }, icon("plus", { cls: "" }), h("span", {}, t("Add Documents"))));
+  ));
 }
 
 /** The category, tag and document filters also apply to the library list. */

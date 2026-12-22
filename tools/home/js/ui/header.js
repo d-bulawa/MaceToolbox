@@ -17,9 +17,11 @@ export function mountHeader(app, root) {
   // two switches (0.16.0, Dennis): how (Top View / 3D, or the list) and what (Devices / Storage)
   const viewSeg = seg([["top", t("Top View")], ["3d", "3D"]], app.state.mode, (v) => app.setMode(v), t("View"));
   viewSeg.classList.add("hm-viewseg");
+  viewSeg.dataset.tabs = "";
   const listBtn = iconButton("list", t("List"), () => app.setMode(app.state.list ? app.state.mode : "list"), { cls: "hm-listbtn", size: "sm" });
   const layerSeg = seg([["devices", t("Devices")], ["storage", t("Storage")]], app.state.layer, (v) => app.setLayer(v), t("Layer"));
   layerSeg.classList.add("hm-viewseg", "hm-layerseg");
+  layerSeg.dataset.tabs = "";
   const reset = iconButton("reset", t("Reset View"), () => app.resetView(), { cls: "hm-reset" });
   const edit = iconButton("edit", t("Place Pins"), () => app.toggleEditor(), { cls: "hm-editbtn" });
   // link to Home Assistant itself (same window, like every link between the tools and services)

@@ -149,10 +149,9 @@ async function start() {
   const headerEl = h("header", { class: "m-header ml-header" });
   const bannerEl = h("div", { class: "ml-banners" });
   const stageEl = h("main", { class: "ml-stage", id: "ml-stage", tabindex: "-1" });
-  const fab = h("a", { class: "m-btn ml-fab", href: "#/new", "aria-label": t("Add Recipe") }, icon("plus"));
   const tabbarEl = h("div", { class: "ml-tabbar" });
   const timersEl = h("div", {});
-  clear(document.getElementById("app"), h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, bannerEl, stageEl, fab, timersEl, tabbarEl);
+  clear(document.getElementById("app"), h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, bannerEl, stageEl, timersEl, tabbarEl);
   app.timers = createTimers(timersEl);
 
   let page = null, pageKey = null;
@@ -163,7 +162,6 @@ async function start() {
     app.header = mountHeader(app, headerEl);
     app.tabbar = mountViewTabs(app, tabbarEl);
     app.timers.relabel();
-    fab.setAttribute("aria-label", t("Add Recipe"));
     renderStage(true); renderBanners();
   }
 
@@ -175,7 +173,6 @@ async function start() {
     const kind = !ready ? s.status : p === "list" && s.status === "empty" ? "empty" : p;
     const key = `${kind}:${id || ""}`;
     document.body.dataset.page = kind;
-    fab.hidden = !(ready && (kind === "list" || kind === "empty"));
     app.tabbar?.render();
     if (key === pageKey && !force) return;
     page?.destroy?.(); page = null; pageKey = key;

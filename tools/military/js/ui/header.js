@@ -4,6 +4,7 @@ import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { headerSearch } from "../../../shared/search.js";
+import { headerAdd } from "../../../shared/header.js";
 import { openProfile } from "./profile.js";
 import { openSync, syncLabel } from "./syncpop.js";
 import { MODULES } from "../registry.js";
@@ -20,6 +21,9 @@ export function mountHeader(app, root, tabbar) {
   const search = headerSearch({ label: t("Search") });
   search.hidden = true;
   app.search = search;
+  // primary button (shared): a page with something to add binds it, null hides it
+  const add = headerAdd();
+  app.headAdd = add;
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile and Settings"), title: t("Profile and Settings"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
   paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
   const tabs = h("nav", { class: "m-tabs mi-tabs", "aria-label": t("Sections") },
@@ -32,7 +36,7 @@ export function mountHeader(app, root, tabbar) {
       launcherLogo(logo, { current: "Military", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "mi-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Military"), subtitle)),
     h("div", { class: "m-center mi-center" }, tabs),
-    h("div", { class: "m-actions" }, syncBtn, search.el, avatar));
+    h("div", { class: "m-actions" }, syncBtn, search.el, add.el, avatar));
   clear(tabbar, bar);
 
   function render() {

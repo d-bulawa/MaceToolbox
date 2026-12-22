@@ -13,20 +13,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .pe-err { color: var(--alert); }
 
 /* ── header ── */
-.pe-header { padding: 14px var(--space-8); }
-.pe-header .m-title { margin: 0; white-space: nowrap; }
-.pe-brandtext { min-width: 0; }
-.pe-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
 .pe-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
-.m-actions a.m-circle { text-decoration: none; }
-.m-avatar svg, .m-actions .m-circle svg { width: 20px; height: 20px; }
 .m-circle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.pe-tabs .m-tab { display: inline-flex; align-items: center; gap: 7px; }
-.pe-tabico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pe-tabrow { display: none; padding: 0 12px 10px; }
-.pe-tabrow .m-tabs { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
-.pe-tabrow .m-tab { flex: 1 0 auto; justify-content: center; }
-.pe-dl { white-space: nowrap; }
 
 /* ── layout ── */
 .pe-main { padding: 0 var(--space-8) 56px; outline: none; }
@@ -132,7 +120,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (min-width: 761px) {
   body[data-tab="edit"] { height: 100vh; height: 100dvh; overflow: hidden; }
   body[data-tab="edit"] #app { display: flex; flex-direction: column; height: 100%; }
-  body[data-tab="edit"] .pe-header, body[data-tab="edit"] .pe-tabrow { flex: none; }
+  body[data-tab="edit"] .pe-header { flex: none; }
   body[data-tab="edit"] .pe-main { flex: 1 1 auto; min-height: 0; padding-bottom: var(--space-4); }
   body[data-tab="edit"] .pe-edit { height: 100%; align-items: stretch; }
   body[data-tab="edit"] .pe-editmain { min-height: 0; overflow: auto; }
@@ -188,33 +176,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #pe-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 #pe-toast[data-error="true"] { box-shadow: var(--shadow-pop), inset 4px 0 0 var(--alert); }
 #pe-snack { bottom: 84px; } /* .m-snack from bundle.css; lifted above the phone FAB row */
-.pe-fab { display: none; position: fixed; z-index: 60; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); gap: 8px; padding: 6px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-pop); }
-.pe-fab .m-circle { width: 42px; height: 42px; }
 .pe-verbadge { position: fixed; right: 12px; bottom: 5px; z-index: 1; font: 500 10px/1 var(--font-sans); letter-spacing: .04em; color: var(--text-2); opacity: .55; pointer-events: none; user-select: none; }
 
 /* ── medium screens ── */
-@media (max-width: 1100px) {
-  .pe-center { display: none; }
-  .pe-tabrow { display: block; padding: 0 var(--space-8) 12px; }
-  .pe-tabrow .m-tabs { width: auto; display: inline-flex; }
-}
 
 /* ── phones ── */
 @media (max-width: 760px) {
   .pe-verbadge { display: none; }
-  .pe-header { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; min-height: 0; }
-  .pe-header .m-brand { --t: 19px; --s: 12px; }
-  .pe-header .m-actions { gap: 6px; }
-  .pe-header .m-actions .m-circle, .pe-header .m-avatar { width: 38px; height: 38px; }
-  .pe-header .m-actions a.m-circle, .pe-header .pe-hundo { display: none; }
-  .pe-fab { display: flex; }
-  .pe-dl { width: 38px; height: 38px; padding: 0; }
-  .pe-dl span { display: none; }
-  .pe-subtitle { max-width: 22ch; }
-  .pe-tabrow { padding: 0 12px 10px; }
-  .pe-tabrow .m-tabs { display: flex; width: 100%; }
-  .pe-tabrow .m-tab { padding-left: 8px; padding-right: 8px; font-size: 12px; }
-  .pe-tabrow .pe-tabico { display: none; }
   .pe-main { padding: 0 12px 96px; }
   .pe-files, .pe-edit { grid-template-columns: minmax(0, 1fr); }
   .pe-side { position: static; max-height: none; overflow: visible; }

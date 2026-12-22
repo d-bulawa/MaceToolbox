@@ -42,14 +42,14 @@ export function mountHeader(app, root) {
   });
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Connection"), title: t("Profile: Settings and Connection"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
   paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
-  const tools = h("div", { class: "gm-tools" }, search.el, filterBtn, sortBtn, viewBtn);
+  const tools = h("div", { class: "gm-tools" }, filterBtn, sortBtn, viewBtn);
 
   clear(root,
     h("div", { class: "m-brand gm-brand" },
       launcherLogo(logo, { current: "Games", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "gm-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " Games"), subtitle)),
     h("div", { class: "m-center gm-center" }, tabbar),
-    h("div", { class: "m-actions gm-actions" }, tools, avatar));
+    h("div", { class: "m-actions gm-actions" }, search.el, tools, avatar));
 
   function render() {
     const s = store.get();

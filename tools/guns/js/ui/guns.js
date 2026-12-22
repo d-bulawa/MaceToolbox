@@ -37,6 +37,7 @@ export function mountGuns(app, root) {
   const draw = () => {
     const s = store.get();
     const id = s.view.guns;
+    app.headAdd?.bind(null);
     clear(root, id && s.book.guns[id] ? detail(app, s.book.guns[id], photoUrls) : list(app, photoUrls));
   };
   draw();
@@ -51,8 +52,8 @@ function list(app, photoUrls) {
   const active = guns.filter((g) => !g.archived), archived = guns.filter((g) => g.archived);
   const wrap = h("div", { class: "gn-page" },
     h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Guns"), h("span", { class: "gn-count" }, F.int(active.length))),
-      app.writable ? btn(t("Add Gun"), () => gunForm(app, null), { iconName: "plus", cls: "gn-addbtn" }) : null));
+      h("h2", { class: "gn-h2" }, t("Guns"), h("span", { class: "gn-count" }, F.int(active.length)))));
+  if (app.writable) app.headAdd?.bind({ label: t("Add Gun"), onClick: () => gunForm(app, null) });
   if (!guns.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("gun", { cls: "gn-emptyico" }), h("b", {}, t("No guns yet")),
       h("p", {}, t("Add your first gun with maker, model and caliber. Storage places, safe codes and key hiding places are never stored.")),
@@ -61,12 +62,7 @@ function list(app, photoUrls) {
   }
   wrap.append(h("div", { class: "gn-grid" }, active.map((g) => gunCard(app, g, photoUrls))));
   if (archived.length) wrap.append(h("details", { class: "gn-archived" }, h("summary", {}, tn(archived.length, "{n} archived gun", "{n} archived guns")), h("div", { class: "gn-grid" }, archived.map((g) => gunCard(app, g, photoUrls)))));
-  if (app.writable) wrap.append(fab(t("Add Gun"), () => gunForm(app, null)));
   return wrap;
-}
-
-export function fab(label, onClick) {
-  return h("button", { type: "button", class: "gn-fab", "aria-label": label, title: label, onclick: onClick }, icon("plus", { cls: "" }));
 }
 
 function gunCard(app, g, photoUrls) {

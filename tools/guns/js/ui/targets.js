@@ -93,10 +93,10 @@ function list(app, types, redraw) {
   const book = app.book;
   const all = Object.values(book.targets).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const start = () => app.open("targets", "new");
+  if (app.writable) app.headAdd?.bind({ label: t("Evaluate Target"), onClick: start, icon: icon("camera", { cls: "" }) });
   const wrap = h("div", { class: "gn-page" },
     h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Evaluated Targets"), h("span", { class: "gn-count" }, F.int(all.length))),
-      app.writable ? btn(t("Evaluate Target"), start, { iconName: "camera", cls: "gn-addbtn" }) : null),
+      h("h2", { class: "gn-h2" }, t("Evaluated Targets"), h("span", { class: "gn-count" }, F.int(all.length)))),
     h("p", { class: "gn-meta gn-privacy" }, icon("lock", { cls: "gn-ico gn-inline" }), t("Photos are evaluated on this device and never saved or uploaded; only the hits are stored.")));
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("No targets yet")),
@@ -107,7 +107,6 @@ function list(app, types, redraw) {
   }
   wrap.append(overlayCard(app, types, all, redraw));
   wrap.append(h("div", { class: "gn-grid gn-targetgrid" }, all.map((tg) => targetCard(app, types, tg))));
-  if (app.writable) wrap.append(h("button", { type: "button", class: "gn-fab", "aria-label": t("Evaluate Target"), title: t("Evaluate Target"), onclick: start }, icon("camera", { cls: "" })));
   return wrap;
 }
 

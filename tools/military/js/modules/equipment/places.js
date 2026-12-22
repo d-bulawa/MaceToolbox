@@ -22,11 +22,11 @@ const homeUrl = "../home/index.html";
 function render(app, root) {
   const kit = app.kit;
   const tree = placeTree(kit);
+  app.headAdd?.bind({ label: t("Add Place"), onClick: () => openPlace(app, null) });
   clear(root, h("div", { class: "mi-page" },
     h("div", { class: "mi-back" }, btn(t("Equipment"), () => app.go("equipment"), { iconName: "left", variant: "ghost" })),
     h("div", { class: "mi-pagehead" },
-      h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Storage Places")), h("span", { class: "mi-meta" }, tn(tree.length, "{n} place", "{n} places"))),
-      h("div", { class: "mi-acts" }, btn(t("Add Place"), () => openPlace(app, null), { iconName: "plus" }))),
+      h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Storage Places")), h("span", { class: "mi-meta" }, tn(tree.length, "{n} place", "{n} places")))),
     tree.length
       ? h("section", { class: "mi-card mi-pane" }, h("ul", { class: "mi-list mi-tree" }, tree.map(({ place, depth }) => {
         const n = itemsIn(kit, place.id).length;

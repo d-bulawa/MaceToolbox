@@ -29,14 +29,14 @@ function render(app, root, id) {
 
   const toggle = (posId) => app.act(() => app.repo.change((k) => { k.checklists[id] = setCheck(k.checklists[id], posId, !isChecked(k.checklists[id], posId)); return k; }, "Checklist ticked"));
 
+  app.headAdd?.bind({ label: t("Add Item"), onClick: () => addItem(app, id) });
   clear(root, h("div", { class: "mi-page mi-clpage" }, back,
     h("div", { class: "mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, cl.title),
         h("span", { class: "mi-meta" }, cl.date ? date(cl.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : t("No Date"), tpl && !tpl.deleted && tpl.name !== cl.title ? ` · ${tpl.name}` : "")),
       h("div", { class: "mi-acts mi-noprint" },
         btn(t("Print"), () => window.print(), { iconName: "print", variant: "ghost" }),
-        btn(t("Edit"), () => editChecklist(app, id), { iconName: "edit", variant: "ghost" }),
-        btn(t("Add Item"), () => addItem(app, id), { iconName: "plus" }))),
+        btn(t("Edit"), () => editChecklist(app, id), { iconName: "edit", variant: "ghost" }))),
     h("div", { class: "m-kpis mi-kpis" },
       kpi(t("Packed"), `${p.done}/${p.total}`, p.done === p.total && p.total),
       kpi(t("Required Open"), String(p.requiredOpen)),

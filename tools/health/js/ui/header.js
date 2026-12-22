@@ -8,6 +8,7 @@ import { openProfile } from "./profile.js";
 import { t, fmtTime } from "../i18n.js";
 
 export const TABS = [["overview", "Overview"], ["coach", "Coach"], ["achievements", "Achievements"]];
+const TAB_ICON = { overview: "grid", coach: "target", achievements: "medal" };
 const TAB_LABEL = { overview: () => t("Overview"), coach: () => t("Coach"), achievements: () => t("Achievements") };
 
 export function mountHeader(app, root) {
@@ -19,7 +20,7 @@ export function mountHeader(app, root) {
   paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
   const refresh = iconButton("refresh", t("Refresh"), () => app.refresh(), { cls: "hl-refresh" });
   const tabs = h("nav", { class: "m-tabs hl-tabs", "aria-label": t("Sections") },
-    TABS.map(([id]) => h("a", { class: "m-tab", href: `#${id}`, dataset: { tab: id }, text: TAB_LABEL[id]() })));
+    TABS.map(([id]) => h("a", { class: "m-tab", href: `#${id}`, dataset: { tab: id } }, icon(TAB_ICON[id], { cls: "" }), h("span", {}, TAB_LABEL[id]()))));
 
   clear(root,
     h("div", { class: "m-brand hl-brand" },

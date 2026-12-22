@@ -3,7 +3,7 @@
 // The session books its ammunition out (model/sessions.js) and counts towards the gun's rounds.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { openSheet, field, input } from "./sheet.js";
-import { fab, guardedNotes, gunName } from "./guns.js";
+import { guardedNotes, gunName } from "./guns.js";
 import { ammoName } from "./ammo.js";
 import { sessionTargets } from "./targets.js";
 import { newId } from "../model/ids.js";

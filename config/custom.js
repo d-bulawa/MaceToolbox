@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.24.0 Einheitlicher Header: Dashboard und alle Tools mit gleichen Rändern, Größen und mittigen Tabs; Hinzufügen-Knöpfe im Header
   // 0.23.1 Wort des Tages: neue Liste mit 514 seltenen C1/C2-Wörtern statt Grundwortschatz
   // 0.23.0 Profil-Menü wie in allen Tools (Person, globale Einstellungen, Dashboard, Konto wechseln/Abmelden, Version), Demo-Person Dennis mit Bild
   // 0.22.0 New tool Games (extracted from Home Assistant: games-api backend, Games card KPIs)
@@ -56,7 +57,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.23.1";
+  const VERSION = "0.24.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -778,7 +779,7 @@
     const widths = tabs.map((t) => t.offsetWidth);
     const full = trackPad + widths.reduce((a, w) => a + w, 0) + gap * Math.max(0, widths.length - 1);
     let visible = widths.length;
-    if (full > avail) {
+    if (full > avail + 3) {   // die Spalte ist genau so breit wie die Tabs: Rundung zulassen
       visible = 0;
       let used = trackPad;
       while (visible < widths.length - 1 && used + widths[visible] + (visible ? gap : 0) + moreW <= avail) {

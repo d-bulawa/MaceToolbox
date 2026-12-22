@@ -223,11 +223,10 @@ async function start() {
     views = [];
     document.title = "Mace PDF";
     const header = h("header", { class: "m-header pe-header" });
-    const tabRow = h("div", { class: "pe-tabrow" });
     const main = h("main", { class: "pe-main", id: "pe-main", tabindex: "-1" });
     const busy = h("div", { class: "pe-busy", role: "status", "aria-live": "polite", hidden: true }, h("div", { class: "pe-busycard" }, h("span", { class: "pe-spinner", "aria-hidden": "true" }), h("span", { class: "pe-busytext" })));
-    clear(root, header, tabRow, main, busy);
-    views.push(mountHeader(app, header, tabRow));
+    clear(root, header, main, busy);
+    views.push(mountHeader(app, header));
     let tabView = null;
     const showTab = () => {
       tabView?.destroy?.();

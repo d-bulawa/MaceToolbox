@@ -320,9 +320,10 @@ body.np-has-header .information-widget-datetime { display: none !important; }
   color: var(--text);
 }
 .np-header-inner {
-  box-sizing: border-box; max-width: 1536px; margin: 0 auto;
-  min-height: 92px; padding: 14px clamp(16px, 2.6vw, 40px);
-  display: grid; align-items: center; column-gap: clamp(10px, 2vw, 28px);
+  /* gleicher Header-Standard wie .m-header der Tools (tools/design/bundle.css): volle Breite, 32 px Rand */
+  box-sizing: border-box;
+  min-height: 92px; padding: 14px 32px;
+  display: grid; align-items: center; column-gap: 24px;
   grid-template-columns: minmax(0, auto) minmax(46px, 1fr) auto;   /* Marke darf kürzen, Mitte hat Platz für mind. den Hamburger */
   grid-template-areas: "brand tabs actions";
 }
@@ -766,7 +767,7 @@ body.np-drag-active * { cursor: grabbing !important; }
 @media (max-width: 640px) {
   :root { --r-card: 24px; --r-inner: 18px; }
   .np-header-inner { padding: 10px 12px; min-height: 0; }
-  .np-brand { gap: 10px; --np-t: 17px; --np-s: 12px; }
+  .np-brand { gap: 10px; --np-t: 19px; --np-s: 12px; }
   .np-actions { gap: 8px; }
   .np-circle, .np-avatar { width: 40px; height: 40px; }
   .np-search:not(.open) { width: 40px; }
@@ -796,37 +797,24 @@ body.np-drag-active * { cursor: grabbing !important; }
   .np-searching .np-search-wrap { flex: 1; min-width: 0; }
   .np-searching .np-search.open { width: 100%; }
 }
-/* Kleine Handys: alles etwas kompakter, damit Marke + Begrüßung neben den Aktionen Platz haben */
+/* Breite Bildschirme: Tabs mittig auf der Seite (wie in den Tools), nicht zwischen Marke und Aktionen */
+@media (min-width: 1241px) {
+  .np-header-inner { grid-template-columns: minmax(205px, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+}
+/* Handys: Maße wie in den Tools (Titel 19 px, Knöpfe 40 px), Tabs in eigener Zeile, Wetter als runder Knopf */
 @media (max-width: 480px) {
   .np-app-icon { width: 54px; }
-  .np-header-inner { padding-inline: 10px; }
-  .np-brand { gap: 8px; --np-t: 16px; --np-s: 11.5px; --np-gap: 1px; }
-  .np-actions { gap: 6px; }
-  .np-circle, .np-avatar { width: 36px; height: 36px; }
-  .np-search:not(.open) { width: 36px; }
-  .np-search { height: 36px; }
-  .np-search-btn { width: 36px; height: 36px; }
-  .np-circle svg { width: 18px; height: 18px; }
-  .np-bell-dot { top: 6px; right: 8px; width: 10px; height: 10px; }
-  .np-weather { height: 36px; padding: 0 10px 0 6px; gap: 3px; }
-  .np-weather-icon { width: 22px; height: 22px; }
-  .np-weather-temp { font-size: 14px; }
-}
-@media (max-width: 420px) {
-  .np-header-inner { padding-inline: 8px; column-gap: 6px; grid-template-columns: minmax(0, auto) minmax(34px, 1fr) auto; }
-  .np-brand { gap: 7px; --np-t: 15px; --np-s: 11px; }
+  .np-header-inner:not(.np-searching) { column-gap: 8px; row-gap: 10px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "tabs tabs"; }
   .np-title { letter-spacing: -0.03em; }
-  .np-actions { gap: 5px; }
-  .np-circle, .np-avatar { width: 34px; height: 34px; }
-  .np-search:not(.open) { width: 34px; }
-  .np-search { height: 34px; }
-  .np-search-btn { width: 34px; height: 34px; }
-  .np-weather { height: 34px; padding: 0 9px 0 5px; }
-  .np-bell-dot { top: 5px; right: 7px; }
+  .np-tabs-wrap { justify-content: stretch; }
+  .np-tabs { flex: 1 1 auto; }
+  .np-tab { flex: 1 0 auto; padding: 10px 8px; }
+  .np-weather { flex-direction: column; justify-content: center; width: 40px; padding: 0; gap: 0; }
+  .np-weather-icon { width: 18px; height: 18px; }
+  .np-weather-temp { font-size: 11px; line-height: 1.1; }
 }
-@media (max-width: 380px) {
-  .np-search-wrap { display: none; }   /* kein Platz neben Marke, Hamburger und Wetter */
-}
+@media (max-width: 380px) { .np-brand { gap: 8px; --np-t: 16px; --np-s: 11.5px; } .np-actions { gap: 6px; } }
+@media (max-width: 340px) { .np-search-wrap { display: none; } }   /* kein Platz neben Marke und Wetter */
 
 /* ── 8d. Karten ausblenden (custom.js: applyHidden) ───────────────────────────── */
 /* Ausgeblendet: nur im Bearbeiten-Modus sichtbar (abgeblendet, Auge zum Wiedereinblenden).
