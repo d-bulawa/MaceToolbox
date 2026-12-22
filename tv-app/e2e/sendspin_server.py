@@ -10,6 +10,7 @@ stellt Lautstärke und prüft die Rückmeldungen. Exit 1, wenn kein Client kam o
 import argparse, asyncio, json, re, sys, urllib.parse, urllib.request
 
 import numpy as np
+from aiohttp import web
 from PIL import Image, ImageDraw
 from aiosendspin.models.visualizer import BeatAvailability, BeatTiming
 from aiosendspin.noise.keys import Identity
@@ -54,6 +55,39 @@ def real_song() -> tuple[str, str, int, int] | None:
     return None
 
 
+FILE_SONG = "Song With Lyrics in the File"
+
+
+async def fake_music_assistant(now: dict, asked: list[str]) -> None:
+    """Die paar API-Befehle von Music Assistant (Port 8095), die die App für den Liedtext aus der Datei nutzt.
+    Antworten nach dem Quelltext von 2.11.1; Anmeldung mit tester/secret."""
+    async def api(req: web.Request) -> web.Response:
+        m = await req.json()
+        cmd, args, who = m["command"], m.get("args") or {}, req.headers.get("Authorization")
+        asked.append(cmd)
+        print("api:", cmd, flush=True)
+        if cmd == "auth/login":
+            ok = args.get("username") == "tester" and args.get("password") == "secret"
+            return web.json_response({"success": True, "access_token": "short"} if ok else {"success": False, "error": "wrong"})
+        if who == "Bearer short" and cmd in ("auth/token/create", "auth/logout"):
+            return web.json_response("long" if cmd == "auth/token/create" else None)
+        if who != "Bearer long":
+            return web.json_response({"message_id": "tv", "error_code": 20}, status=401)
+        if cmd == "player_queues/all":
+            item = {"media_type": "track", "name": now["title"], "version": ""}
+            return web.json_response([{"queue_id": "tv", "state": "playing", "current_item": {"media_item": item}}])
+        if cmd == "metadata/get_track_lyrics":
+            lrc = "\n".join(f"[{t // 60:02}:{t % 60:02}.00]Line at {t} seconds, from the file" for t in range(0, 240, 4))
+            return web.json_response([None, lrc if args["track"]["name"] == FILE_SONG else None])
+        return web.json_response({"error_code": 1}, status=400)
+
+    app = web.Application()
+    app.router.add_post("/api", api)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "0.0.0.0", 8095).start()
+
+
 def cover() -> Image.Image:
     im = Image.new("RGB", (640, 640), (30, 18, 60))
     d = ImageDraw.Draw(im)
@@ -70,12 +104,15 @@ async def main() -> int:
     ap.add_argument("--wait", type=float, default=60)
     ap.add_argument("--delay", type=float, default=4, help="Pause zwischen Verbindung und Musik")
     ap.add_argument("--beats", action="store_true")
-    ap.add_argument("--remote", action="store_true", help="Pause/Weiter von der Fernbedienung erwarten, echtes Lied für den Liedtext")
+    ap.add_argument("--remote", action="store_true", help="Pause/Weiter von der Fernbedienung erwarten, Liedtext erst aus der Datei, nach der Pause echtes Lied ohne Text in der Datei")
     ap.add_argument("--report")
     a = ap.parse_args()
 
     server = SendspinServer(asyncio.get_running_loop(), Identity.generate(), "Test Server", pairing_store=InMemoryServerPairingStore())
     await server.start_server(port=a.port, host=a.host, advertise_addresses=[])
+    now, asked = {"title": ""}, []
+    if a.remote:
+        await fake_music_assistant(now, asked)
     print("waiting for the TV app", flush=True)
     report = {}
     client = None
@@ -99,11 +136,12 @@ async def main() -> int:
     print("play", flush=True)
     meta = group.group_role("metadata")
     song = real_song() if a.remote else None
-    title, artist, length, first = song or ("Test Pattern", "Mace Toolbox", 240_000, 0)
-    report["song"] = title if song else None
-    begin = max(0, first - 9000)
+    title, artist, length = FILE_SONG if a.remote else "Test Pattern", "Mace Toolbox", 240_000
+    report["song"] = song[0] if song else None
+    begin = 0
 
     def tell(progress: int, speed: int) -> None:
+        now["title"] = title
         meta.set_metadata(Metadata(title=title, artist=artist, album="120 bpm",
                                    track_duration=length, track_progress=progress, playback_speed=speed))
 
@@ -136,6 +174,11 @@ async def main() -> int:
             tell(at, 0)
             while not wish["playing"] and asyncio.get_running_loop().time() < t_end:
                 await asyncio.sleep(0.1)
+            if song:                            # weiter mit einem Lied, dessen Datei keinen Text hat
+                title, artist, length, first = song
+                begin, pos = max(0, first - 4000), 0
+                at = begin
+                song = None
             tell(at, 1000)
             stream = group.start_stream()
             continue
@@ -168,7 +211,8 @@ async def main() -> int:
         open(a.report, "w").write(json.dumps(report, default=str))
     await server.close()
     # Fernseher haben grobe Lautstärkestufen (der Emulator 15) und melden die Stufe, die wirklich gilt
-    remote_ok = not a.remote or (report["pause"] == 1 and report["resume"] == 1)
+    remote_ok = not a.remote or (report["pause"] == 1 and report["resume"] == 1
+                                 and "auth/token/create" in asked and asked.count("metadata/get_track_lyrics") >= 1)
     return 0 if abs(report["volume"] - 37) <= 4 and report["connected_after_stop"] and remote_ok else 1
 
 

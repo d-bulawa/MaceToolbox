@@ -25,7 +25,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import okhttp3.OkHttpClient
+import tv.mace.core.FileCheck
 import tv.mace.core.LyricsFinder
+import tv.mace.core.MusicAssistant
+import tv.mace.core.SignInException
+import tv.mace.core.findLyrics
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -35,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var allow: Button
     private lateinit var address: Button
+    private lateinit var signIn: Button
     private lateinit var title: TextView
     private lateinit var artist: TextView
     private lateinit var stats: TextView
@@ -61,11 +66,13 @@ class MainActivity : Activity() {
         }
         status = text(24f, false).apply { gravity = Gravity.CENTER; maxWidth = dp(620); setShadowLayer(12f, 0f, 2f, 0x99000000.toInt()) }
         address = pill(R.string.address) { askAddress() }
+        signIn = pill(R.string.sign_in) { askSignIn() }
         allow = pill(R.string.allow_open) { openOverlaySetting() }
         idle = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             addView(status, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(28) })
             addView(allow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(12) })
+            addView(signIn, LinearLayout.LayoutParams(-2, -2))
             addView(address, LinearLayout.LayoutParams(-2, -2))
         }
         stats = text(15f, false).apply {
@@ -138,6 +145,7 @@ class MainActivity : Activity() {
             Engine.Link.READY -> getString(R.string.ready, Engine.playerName)
         })
         address.visibility = if (link == Engine.Link.READY || link == Engine.Link.WAITING) View.GONE else View.VISIBLE
+        signIn.visibility = if (link != Engine.Link.READY || token() != null) View.GONE else View.VISIBLE
         allow.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
         if (!show) keys.visibility = View.GONE else if (paused != wasPaused) showKeys()
         wasPlaying = on; wasPaused = paused
@@ -149,7 +157,11 @@ class MainActivity : Activity() {
     private var lyricsOn = false
     private var lyricsFor = ""
     private var wasPaused = false
-    private val finder by lazy { LyricsFinder(OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()) }
+    private val http by lazy { OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).followRedirects(false).build() }
+    private val finder by lazy { LyricsFinder(http) }
+
+    /** The token goes only to the address it was made at, never to another server that turns up in the network. */
+    private fun token() = prefs.getString("ma-token", null)?.takeIf { prefs.getString("ma-host", null) == Engine.host }
 
     private fun updateLyrics(show: Boolean) {
         val t = Engine.track
@@ -163,17 +175,23 @@ class MainActivity : Activity() {
             lyricsFor = key; words.lyrics = null
             setText(wordsNote, getString(R.string.lyrics_searching))
             Thread {
-                val r = runCatching { finder.find(t.title, t.artist, t.durationMs) }
+                val ma = token()?.let { k -> prefs.getString("ma-base", null)?.let { b -> runCatching { MusicAssistant(http, b, k) }.getOrNull() } }
+                val r = runCatching { findLyrics(ma, finder, t.title, t.artist, t.durationMs) }
                 main.post {
                     if (key != lyricsFor || isDestroyed) return@post
-                    val l = r.getOrNull()
+                    val l = r.getOrNull()?.lyrics
+                    val file = r.getOrNull()?.file
+                    if (file == FileCheck.SIGNED_OUT && ma != null) prefs.edit().remove("ma-token").apply()   // expired: the start screen offers it again
                     words.lyrics = l
                     setText(wordsNote, when {
                         r.isFailure -> getString(R.string.lyrics_offline)
                         l == null -> getString(R.string.lyrics_none)
+                        file == FileCheck.SIGNED_OUT -> getString(R.string.lyrics_sign_in)
+                        file == FileCheck.UNREACHABLE -> getString(R.string.lyrics_online_only)
                         !l.timed -> getString(R.string.lyrics_untimed)
                         else -> ""
                     })
+                    if (file != null && l != null) main.postDelayed({ if (key == lyricsFor && l.timed) { setText(wordsNote, ""); wordsNote.visibility = View.GONE } }, 8000)
                     if (r.isFailure) main.postDelayed({ if (key == lyricsFor) lyricsFor = "" }, 10_000)   // the next change tries again
                     updateLyrics(Engine.playing || Engine.paused)
                 }
@@ -273,6 +291,46 @@ class MainActivity : Activity() {
         input.setOnEditorActionListener { _, _, _ -> save(); d.dismiss(); true }
         d.show()
         input.requestFocus()
+    }
+
+    /** For the lyrics inside the music files: only Music Assistant can read those, and it wants to know who asks. */
+    private fun askSignIn() {
+        fun field(label: Int, type: Int, action: Int) = EditText(this).apply {
+            setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or type; imeOptions = action; hint = getString(label)
+        }
+        val user = field(R.string.sign_in_user, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, EditorInfo.IME_ACTION_NEXT)
+        val secret = field(R.string.sign_in_secret, InputType.TYPE_TEXT_VARIATION_PASSWORD, EditorInfo.IME_ACTION_DONE)
+        val where = field(R.string.sign_in_address, InputType.TYPE_TEXT_VARIATION_URI, EditorInfo.IME_ACTION_DONE)
+        val host = Engine.host
+        where.setText(prefs.getString("ma-base", null)?.takeIf { prefs.getString("ma-host", null) == host } ?: "$host:8095")
+        val note = text(15f, false).apply { setText(R.string.sign_in_why) }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), 0)
+            for (v in listOf(note, user, secret, where)) addView(v)
+        }
+        val d = AlertDialog.Builder(this).setTitle(R.string.sign_in).setView(box)
+            .setPositiveButton(R.string.sign_in_ok, null).setNegativeButton(android.R.string.cancel, null).create()
+        var busy = false
+        fun send() {
+            if (busy) return
+            if (secret.text.isEmpty()) { secret.requestFocus(); return }
+            busy = true; note.setText(R.string.sign_in_busy)
+            val base = MusicAssistant.base(where.text.toString()); val name = user.text.toString(); val word = secret.text.toString()
+            Thread {
+                val r = runCatching { MusicAssistant.signIn(http, base, name, word) }
+                main.post {
+                    busy = false
+                    r.onSuccess {
+                        prefs.edit().putString("ma-token", it).putString("ma-base", base).putString("ma-host", host).apply()
+                        if (!isDestroyed) { d.dismiss(); lyricsFor = ""; update(); Toast.makeText(this, R.string.sign_in_done, Toast.LENGTH_LONG).show() }
+                    }.onFailure { note.setText(if (it is SignInException) R.string.sign_in_wrong else R.string.sign_in_unreachable) }
+                }
+            }.start()
+        }
+        for (f in listOf(secret, where)) f.setOnEditorActionListener { _, _, _ -> send(); true }
+        d.show()
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { send() }     // stays open until it worked
+        user.requestFocus()
     }
 
     private fun openOverlaySetting() {

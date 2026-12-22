@@ -162,7 +162,15 @@ Eigene Oberfläche für Music Assistant im Look des Dashboards: links Titelliste
 | Wiedergabe, Pause, Vor, Zurück | steuert die Musik |
 | Zurück | schließt das Bild, die Musik läuft weiter |
 
-**Liedtext:** Er kommt von lrclib.net (derselbe Dienst wie im Liedtext-Editor von Mace Music); dorthin gehen nur Titel und Interpret, und nur, wenn der Liedtext eingeschaltet ist. Zeiten übernimmt die App nur von einer Fassung mit derselben Länge. Gibt es keine, läuft der Text ohne Zeiten langsam mit. Liedtexte, die du in Mace Music bearbeitet hast oder die in der MP3 stehen, kennt der Fernseher noch nicht.
+**Liedtext:** Zuerst nimmt der Fernseher den Liedtext aus der Musikdatei (Tag in der MP3 oder eine `.lrc`-Datei daneben). Nur wenn dort keiner steht, sucht er im Internet: erst über die Liedtext-Dienste von Music Assistant (falls dort eingerichtet), dann bei lrclib.net. An lrclib.net gehen nur Titel und Interpret. Steht in der Datei ein Text ohne Zeiten, läuft er langsam mit.
+
+Die Dateien kann nur Music Assistant lesen, deshalb einmal anmelden:
+
+1. Auf dem Startbildschirm der App (keine Musik läuft) **Liedtexte aus meinen Musikdateien** wählen.
+2. Benutzername und Passwort von Music Assistant eingeben und **Anmelden** wählen. Mit der Google-TV-App auf dem Handy tippt es sich leichter.
+3. Meldest du dich bei Music Assistant sonst über Home Assistant an und hast dort kein eigenes Passwort: Benutzername leer lassen und ein Zugriffstoken aus deinem Profil in Music Assistant eingeben.
+
+Der Fernseher speichert nur ein Token (gilt ein Jahr, in Music Assistant unter „Mace Music TV“ löschbar), nicht das Passwort. Ohne Anmeldung kommt der Liedtext weiter aus dem Internet; ein Hinweis auf dem Bildschirm sagt das.
 
 **Fernseher geht nicht an, wenn Musik startet**
 

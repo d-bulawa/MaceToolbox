@@ -26,4 +26,16 @@
     <string name="lyrics_none">Kein Liedtext zu diesem Titel gefunden</string>
     <string name="lyrics_offline">Der Liedtext-Dienst ist nicht erreichbar</string>
     <string name="lyrics_untimed">Liedtext ohne Zeiten</string>
+    <string name="sign_in">Liedtexte aus meinen Musikdateien</string>
+    <string name="sign_in_why">Music Assistant liest die Liedtexte in deinen Dateien. Melde dich mit deinem Konto von Music Assistant an. Der Fernseher behält ein Token, nicht das Passwort.</string>
+    <string name="sign_in_user">Benutzername (leer = Zugriffstoken verwenden)</string>
+    <string name="sign_in_secret">Passwort oder Zugriffstoken</string>
+    <string name="sign_in_address">Adresse von Music Assistant</string>
+    <string name="sign_in_ok">Anmelden</string>
+    <string name="sign_in_busy">Anmeldung läuft …</string>
+    <string name="sign_in_done">Angemeldet. Liedtexte kommen jetzt zuerst aus deinen Dateien.</string>
+    <string name="sign_in_wrong">Music Assistant lehnt das ab. Prüfe Name und Passwort.</string>
+    <string name="sign_in_unreachable">Unter dieser Adresse antwortet Music Assistant nicht.</string>
+    <string name="lyrics_sign_in">Liedtext aus dem Internet. Für die aus deinen Dateien auf dem Startbildschirm anmelden.</string>
+    <string name="lyrics_online_only">Liedtext aus dem Internet. Music Assistant war nach dem aus der Datei nicht zu fragen.</string>
 </resources>

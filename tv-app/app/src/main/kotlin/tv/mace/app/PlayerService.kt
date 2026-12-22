@@ -123,6 +123,7 @@ class PlayerService : Service(), SessionHost {
         if (session != null) return
         val url = manualUrl(prefs.getString("address", "").orEmpty()) ?: foundUrl ?: return
         Engine.server = url.removePrefix("ws://").substringBefore("/")
+        Engine.host = Engine.server.replace(Regex(":\\d+$"), "")
         Engine.link = Engine.Link.CONNECTING
         Engine.clock.reset()
         Engine.changed()
