@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="searching">Suche Music Assistant …</string>
+    <string name="connecting">Verbinde mit %1$s …</string>
+    <string name="waiting">Mit %1$s verbunden, aber dieser Fernseher darf noch nicht abspielen. In Music Assistant unter Einstellungen › Player erlauben.</string>
+    <string name="ready">Bereit. In Mace Music „%1$s“ auswählen.</string>
+    <string name="not_found">Music Assistant wurde nicht gefunden. Ist der Fernseher im selben Netz? Die Adresse lässt sich auch von Hand eingeben.</string>
+    <string name="address">Adresse eingeben</string>
+    <string name="address_hint">Adresse von Music Assistant, z. B. 192.168.178.20 (leer = suchen)</string>
+    <string name="save">Speichern</string>
+    <string name="allow_open">Bei Musik von selbst öffnen</string>
+    <string name="allow_open_missing">Dieser Fernseher hat die Einstellung nicht. Der andere Weg steht in der Anleitung.</string>
+    <string name="playing">Läuft auf diesem Fernseher</string>
+    <string name="offset">Bild %1$+d ms</string>
+    <string name="notif">Bereit für Mace Music</string>
+    <string name="stats">Bilder pro Sekunde: %1$s\nVerpasste Bilder: %2$d von %3$d\nLängstes Bild: %4$d ms\nTonaussetzer: %5$d\nTon-Timing: %6$s ms\nPuffer: %7$s s\nBeat: %8$s\nBildversatz: %9$+d ms\nBildgröße: %10$s\nVersion %11$s</string>
+    <string name="beat_server">Music Assistant</string>
+    <string name="beat_local">aus dem Ton</string>
+</resources>

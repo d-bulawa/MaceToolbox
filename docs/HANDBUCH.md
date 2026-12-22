@@ -8,6 +8,7 @@ Ausführliche Beschreibung aller Funktionen, Einstellungen und Tests. Installati
 - [Look und Cards](#look-und-cards)
 - [Header und Favoriten (custom.js)](#header-und-favoriten-customjs)
 - [Music Player (tools/music-player/)](#music-player-toolsmusic-player)
+- [Mace Music TV (tv-app/, Fernseher als Player)](#mace-music-tv-tv-app-fernseher-als-player)
 - [Mace Family (tools/family/ + family-api/)](#mace-family-toolsfamily--family-api)
 - [Von unterwegs per HTTPS (kostenlos, ohne Port-Freigabe)](#von-unterwegs-per-https-kostenlos-ohne-port-freigabe)
 - [Versionsnummer der Toolbox](#versionsnummer-der-toolbox)
@@ -130,6 +131,43 @@ Eigene Oberfläche für Music Assistant im Look des Dashboards: links Titelliste
   3. Im Player ist nichts einzustellen: er findet das Backend über das Gateway (`/music-api`) und meldet sich mit seinem Music-Assistant-Token an. Andere Adresse: `musicApiUrl` in `config.json` oder `mp-files-url` im localStorage.
   - Läuft das Backend nicht, arbeitet der Player wie vorher (nur Bibliothek). Nur MP3 aus Dateisystem-Quellen (lokal oder SMB) wird geschrieben; bei mehreren Quellen `MUSIC_ROOTS` setzen. Ungeprüft bis zum Go-live: Laufzeit von AI Sync auf der DS225+, `music/refresh_item` gegen den echten Server, der Image-Build.
 - **Design:** `tools/design/tokens.css` und `bundle.css` stammen aus dem Design System (siehe CLAUDE.md). Token-Werte nur zusammen mit `config/custom.css` und dem Design System ändern.
+
+---
+
+## Mace Music TV (`tv-app/`, Fernseher als Player)
+
+**Testversion.** Eine kleine App für Fernseher mit Google TV oder Android TV (gedacht für den Sony Bravia 7 II). Sie meldet den Fernseher als Player bei Music Assistant an. Danach steht er in Mace Music in derselben Liste wie alle anderen Lautsprecher. Beim Abspielen zeigt er Cover, Titel und eine Visualisierung, die auf den echten Ton reagiert.
+
+**Voraussetzung:** Music Assistant 2.11 oder neuer im selben Netz, und Mace Music ist damit verbunden.
+
+**Installieren (einmalig, am Fernseher)**
+
+1. Im Play Store die App **Downloader** (von AFTVnews) installieren.
+2. **Einstellungen › Apps › Sicherheit & Einschränkungen › Unbekannte Quellen** öffnen und **Downloader** erlauben. Der Menüpunkt kann je nach Version etwas anders heißen.
+3. Downloader öffnen und diese Adresse eingeben: `d-bulawa.github.io/MaceToolbox/tv.apk`
+4. **Installieren** und danach **Öffnen** wählen.
+5. In der App **Bei Musik von selbst öffnen** wählen und den Schalter für Mace Music TV einschalten.
+6. Warten, bis **Bereit** auf dem Bildschirm steht. Findet die App Music Assistant nicht, über **Adresse eingeben** die IP-Adresse eintragen.
+
+**Benutzen:** In Mace Music unter „Wiedergabe auf“ den Fernseher wählen (sein Name endet auf „(Mace)“) und Musik starten.
+
+**Fernbedienung während der Musik**
+
+| Taste | Wirkung |
+|---|---|
+| OK | Messwerte ein/aus: verpasste Bilder, Tonaussetzer, Ton-Timing |
+| Links / Rechts | Bild 10 ms früher oder später, falls Bild und Ton nicht zusammenpassen |
+| Wiedergabe, Pause, Vor, Zurück | steuert die Musik |
+| Zurück | schließt das Bild, die Musik läuft weiter |
+
+**Fernseher ist aus (optional, ungetestet):** Ist der Fernseher in Home Assistant eingebunden, kann Music Assistant ihn einschalten. In Music Assistant beim Player des Fernsehers als **Einschaltsteuerung** (Power control) den Fernseher aus Home Assistant wählen, „Power control cuts the power of this player“ einschalten und die Startzeit auf etwa 20 Sekunden setzen. Dann bleibt er auch ausgeschaltet in der Liste und geht beim Abspielen an.
+
+**Gut zu wissen**
+
+- Schalter in Schritt 5 fehlt: am PC mit adb `adb shell appops set tv.mace.app SYSTEM_ALERT_WINDOW allow`.
+- Der Beat kommt aus dem Ton selbst. Schickt Music Assistant ein Taktraster (Zusatz „Smart Fades“), nimmt die App dieses.
+- Schafft der Fernseher die Bilder nicht, zeichnet die App von selbst kleiner statt zu ruckeln.
+- Ungetestet: der echte Bravia 7 II (Ruckeln, Bild-Ton-Versatz, Lautstärke mit Soundbar, Standby) und ein echter Music-Assistant-Server. Geprüft ist das Zusammenspiel mit der Sendspin-Bibliothek, die Music Assistant benutzt.
 
 ---
 
