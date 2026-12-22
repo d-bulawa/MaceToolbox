@@ -68,7 +68,8 @@
 .m-tab[aria-current="true"] { background: var(--surface); color: var(--accent-text); box-shadow: 0 2px 10px rgba(30, 36, 60, 0.10); }
 
 /* Header: one standard for every tool (and the dashboard's #np-header). Brand left, tabs centred on the page,
-   actions right in this order: save or sync state, search, tool buttons, undo/redo, primary (Add …), avatar.
+   actions right in this order: save or sync state, search, bell, tool buttons, primary (Add …), avatar.
+   Undo/Redo never sit here (m-editgroup in the page toolbar).
    Tools add no own header sizes or paddings; narrower screens are handled at the end of this file. */
 .m-header {
   box-sizing: border-box; display: grid; align-items: center; column-gap: 24px; min-height: 92px; padding: 14px var(--space-8);
