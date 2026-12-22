@@ -8,7 +8,7 @@
 //   node scripts/bump-version.mjs --check        Exit 1, wenn Dashboard-Dateien seit der letzten Erhöhung geändert wurden
 //
 // Als Dashboard-Änderung zählen: config/{custom.js,custom.css,services.yaml,settings.yaml,widgets.yaml,bookmarks.yaml},
-// images/tiles, images/fav-icons, images/logo.png, images/vocab. Tools (tools/…) haben eigene Versionen.
+// images/tiles, images/icons, images/fav-icons, images/logo.png, images/vocab. Tools (tools/…) haben eigene Versionen.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ const FILE = "config/custom.js";
 const WATCHED = [
   "config/custom.js", "config/custom.css", "config/services.yaml", "config/settings.yaml",
   "config/widgets.yaml", "config/bookmarks.yaml",
-  "images/tiles", "images/fav-icons", "images/logo.png", "images/vocab",
+  "images/tiles", "images/icons", "images/fav-icons", "images/logo.png", "images/vocab",
 ];
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
 const VER_RE = /(const VERSION = ")(\d+)\.(\d+)\.(\d+)(")/;
@@ -46,7 +46,7 @@ if (arg === "--auto") {
   if (!staged.length) process.exit(0);
   const diff = git("diff", "--cached", "-U0", "--", FILE);
   if (/^\+\s*const VERSION = /m.test(diff)) process.exit(0);   // schon von Hand erhöht
-  const names = [...new Set(staged.map((f) => f.replace(/^config\//, "").replace(/^images\/(tiles|fav-icons|vocab)\/.*/, "images/$1")))];
+  const names = [...new Set(staged.map((f) => f.replace(/^config\//, "").replace(/^images\/(tiles|icons|fav-icons|vocab)\/.*/, "images/$1")))];
   const next = bump("patch", `Anpassungen (automatisch): ${names.join(", ")}`);
   git("add", FILE);
   console.log(`Toolbox-Version → ${next} (Dashboard-Dateien im Commit)`);
