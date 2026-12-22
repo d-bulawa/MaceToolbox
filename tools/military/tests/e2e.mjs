@@ -162,6 +162,31 @@ try {
   await page.waitForSelector(".mi-prow:not(.mi-ihead)");
   check((await page.innerText(".mi-import .mi-pane > .mi-meta")).includes("0 new"), "re-import of the same BAN finds nothing new");
 
+  // alerts: bell with a dot in the header, no counters on the tabs; an entry opens the item
+  await page.goto(fresh("mock=1", "#/knowledge"));
+  await page.waitForSelector(".mi-doc");
+  check((await page.locator(".m-tabs .m-badge, .m-tabbar .m-badge").count()) === 0, "no counters on the tabs");
+  check(await page.locator(".m-alertdot").isVisible(), "the alerts button shows a dot");
+  await page.click(".m-alertbtn");
+  check((await page.locator(".m-alert").count()) === 2, "both deadlines are listed");
+  await page.locator(".m-alert", { hasText: "Maskenfilter" }).click();
+  await page.waitForSelector(".mi-dialog");
+  check((await page.inputValue(".mi-dialog input >> nth=0")).includes("Maskenfilter"), "an alert opens its item");
+  await page.keyboard.press("Escape");
+  // Import BAN sits in the settings menu
+  await page.click(".m-header .m-avatar");
+  await page.click(".m-menu-item:has-text('Import BAN')");
+  await page.waitForSelector(".mi-dropbox");
+  check(true, "Import BAN opens from the settings menu");
+  // sub-section tabs Events | Templates
+  await page.goto(fresh("mock=1", "#/checklists"));
+  await page.waitForSelector(".mi-clcard");
+  await page.click(".m-subnav button:has-text('Templates')");
+  await page.waitForFunction(() => location.hash === "#/checklists/templates" && document.querySelector(".m-pagehead h2")?.textContent === "Templates");
+  await page.click(".m-subnav button:has-text('Events')");
+  await page.waitForSelector(".mi-clcard");
+  check(true, "Events and Templates are tabs");
+
   // checklists: tick, weights, missing last time, print layout
   await page.goto(fresh("mock=1", "#/checklists"));
   await page.waitForSelector(".mi-clcard");
@@ -206,14 +231,14 @@ try {
   await page.goto(fresh("mock=1", "#/equipment"));
   await page.waitForSelector(".mi-irow:not(.mi-ihead)");
   check((await page.locator(".mi-page .m-seg").count()) === 0, "no filter controls on the list itself");
-  await page.click(".mi-filterbtn");
-  await page.click('.mi-filtersheet .m-seg button[data-v="private"]');
+  await page.click(".m-viewbtn[data-view=filter]");
+  await page.click('.m-filtersheet .m-seg button[data-v="private"]');
   await page.click(".mi-sheetfoot .m-btn:has-text('Done')");
-  check((await page.locator(".mi-fchips .m-chip").count()) === 1 && (await page.innerText(".mi-filterbtn .m-badge")) === "1", "one active filter shows as chip and badge");
+  check((await page.locator(".m-filterchips .m-chip").count()) === 1 && (await page.innerText(".m-viewbtn[data-view=filter] .m-badge")) === "1", "one active filter shows as chip and badge");
   const origins = await page.evaluate(() => [...document.querySelectorAll(".mi-irow:not(.mi-ihead) .m-tag")].map((x) => x.textContent));
   check(!origins.includes("Issued"), "only private items listed");
-  await page.click(".mi-fchips .m-chip");
-  check((await page.locator(".mi-fchips").count()) === 0, "a tap on the chip clears the filter");
+  await page.click(".m-filterchips .m-chip");
+  check((await page.locator(".m-filterchips").count()) === 0, "a tap on the chip clears the filter");
 
   // typing keeps the caret at the end (Notion bug: "hose" became "esoh")
   await hsearch(page, "");
@@ -224,14 +249,14 @@ try {
   await hsearch(page, "");
   // groups collapse one by one and all at once; the state survives a reload
   const groupsN = await page.locator(".mi-group").count();
-  await page.locator(".mi-grouptoggle").first().click();
+  await page.locator(".m-foldtoggle").first().click();
   check((await page.locator('.mi-group[data-open="false"]').count()) === 1, "one group collapses");
-  await page.click(".mi-allbtn");
+  await page.click(".m-viewfold");
   check((await page.locator('.mi-group[data-open="false"]').count()) === groupsN, "Collapse All closes every group");
   await page.reload();
   await page.waitForSelector(".mi-group");
   check((await page.locator('.mi-group[data-open="false"]').count()) === groupsN, "collapsed groups survive a reload");
-  await page.click(".mi-allbtn");
+  await page.click(".m-viewfold");
   check((await page.locator('.mi-group[data-open="true"]').count()) === groupsN, "Expand All opens every group");
   // item sheet: the button footer stays visible, only the content scrolls
   await page.locator(".mi-namebtn").first().click();
@@ -263,11 +288,10 @@ try {
   const edited = await page.evaluate(() => Object.values(window.__mi.repo.kit.docs).find((d) => d.id === "d_demo2"));
   check(edited.category === "Lehrgang" && edited.tags.join() === "navigation,biwak,karte", "picked and new tags and a new category are saved");
   check((await page.locator(".mi-kgroup").count()) === 2 && (await page.innerText(".mi-kgroups")).includes("LEHRGANG".toLowerCase()) || (await page.innerText(".mi-kgroups")).toLowerCase().includes("lehrgang"), "the new category becomes a group");
-  await page.click(".mi-filterbtn");
-  await page.click(".mi-sheet .m-seg button:has-text('Tag'), [role=dialog] .m-seg button:has-text('Tag')");
-  await page.click(".mi-sheetfoot .m-btn:has-text('Done')");
+  await page.click(".m-viewbtn[data-view=group]");
+  await page.click('.m-menu-item[data-v="tag"]');
   check((await page.locator(".mi-kgroup").count()) === 5, "grouped by tag: one group per tag (ausrüstung, biwak, karte, navigation, sanität)");
-  await page.locator(".mi-kgroup .mi-grouptoggle").first().click();
+  await page.locator(".mi-kgroup .m-foldtoggle").first().click();
   check((await page.locator(".mi-kgroup[data-open=false]").count()) === 1, "a tag group collapses");
   await page.screenshot({ path: `${OUT}/14a-knowledge-by-tag.png`, fullPage: true });
   await page.evaluate(() => { localStorage.removeItem("mi-kgroup"); localStorage.removeItem("mi-kcollapsed"); });

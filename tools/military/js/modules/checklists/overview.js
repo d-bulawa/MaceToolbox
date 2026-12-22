@@ -21,10 +21,8 @@ function render(app, root) {
   const past = all.filter((c) => c.date && c.date < today).sort((a, b) => b.date.localeCompare(a.date));
   app.headAdd?.bind({ label: t("New Checklist"), onClick: () => newChecklist(app) });
   clear(root, h("div", { class: "mi-page" },
-    h("div", { class: "mi-pagehead" },
-      h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Checklists")), h("span", { class: "mi-meta" }, tn(upcoming.length, "{n} upcoming", "{n} upcoming"), " · ", tn(past.length, "{n} past", "{n} past"))),
-      h("div", { class: "mi-acts" },
-        btn(t("Templates"), () => app.go("checklists/templates"), { iconName: "list", variant: "ghost" }))),
+    h("div", { class: "m-pagehead mi-pagehead" },
+      h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Events")), h("span", { class: "mi-meta" }, tn(upcoming.length, "{n} upcoming", "{n} upcoming"), " · ", tn(past.length, "{n} past", "{n} past")))),
     all.length ? null : h("div", { class: "mi-empty" }, icon("checklist", { cls: "mi-emptyico" }), h("b", {}, t("No checklists yet")),
       h("p", {}, t("Make a checklist for your next exercise from a template. It compares what you need with what you have.")), btn(t("New Checklist"), () => newChecklist(app), { iconName: "plus" })),
     upcoming.length ? section(app, t("Upcoming"), upcoming, today) : null,

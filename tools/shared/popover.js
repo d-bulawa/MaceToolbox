@@ -61,7 +61,8 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
     closePopover({ restoreFocus: false });
   };
   document.addEventListener("keydown", onKey, true);
-  setTimeout(() => document.addEventListener("pointerdown", onDown, true), 0);
+  // closed again within the same tick: no listener, it would outlive this popover and close every later one
+  setTimeout(() => { if (current?.root === root) document.addEventListener("pointerdown", onDown, true); }, 0);
   current = { id, root, backdrop, anchor, onClose, onKey, onDown };
   if (focus) {
     const first = root.querySelector("[data-autofocus]") || root.querySelector("input, button:not([disabled]), [tabindex='0'], [role=menuitem], [role=radio][aria-checked=true]");

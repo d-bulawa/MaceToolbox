@@ -1,18 +1,18 @@
 // Inventory list. Columns (Dennis, 2026-12-13): Name, Quantity, Storage, Exercises (badge with the number of
 // checklists the item is on; a tap opens the list and "Add to Exercise"). Phone: the same rows stacked.
 import { h, icon, btn, seg, clear } from "../../ui/dom.js";
+import { openSheet, closeSheet } from "../../ui/sheet.js";
 import { live, ORIGINS } from "../../model/kit.js";
 import { searchItems, placeLabel, placePath, deadlineState, dueList, todayIso, exercisesOf } from "../../model/items.js";
 import { t, tn, date } from "../../i18n.js";
 import { keepFocus } from "../../ui/forms.js";
 import { openItem } from "./item-form.js";
 import { openExercises } from "./exercises.js";
-import { searchBar, activeChips, openFilters, option } from "../../ui/filters.js";
+import { viewBar, filterChips, filterOption, foldState, foldGroup } from "../../../../shared/viewbar.js";
 import * as settings from "../../settings.js";
 
 // collapsed groups (Notion task "Collapsible Categories"), per device: "category:<id>" / "place:<id>"
-const collapsed = new Set((() => { try { return JSON.parse(settings.get("collapsed", "[]")); } catch { return []; } })());
-const saveCollapsed = () => settings.set("collapsed", collapsed.size ? JSON.stringify([...collapsed]) : "");
+const fold = foldState(settings, "collapsed");
 
 // filters survive switching tabs while the page is open
 const F = { q: "", origin: "all", cat: "", group: "category" };
@@ -35,34 +35,35 @@ function render(app, root, redraw) {
 
   // the search sits in the header (shared headerSearch); this page binds it to its filter
   app.search?.bind({ label: t("Search"), placeholder: t("Search Name, Note, Place"), value: F.q, onQuery: (q) => { F.q = q; redraw(); } });
-  const search = null;
   const cats = app.categories().filter((c) => all.some((x) => x.category === c));
   const originName = (v) => t((ORIGINS.find(([o]) => o === v) || [v, v])[1]);
   const options = () => [
-    option(t("Origin"), seg([["all", t("All")], ...ORIGINS.map(([v, l]) => [v, t(l)])], F.origin, (v) => { F.origin = v; redraw(); }, t("Origin"))),
-    option(t("Category"), h("select", { class: "m-select", "aria-label": t("Category"), onchange: (e) => { F.cat = e.target.value; redraw(); } },
+    filterOption(t("Origin"), seg([["all", t("All")], ...ORIGINS.map(([v, l]) => [v, t(l)])], F.origin, (v) => { F.origin = v; redraw(); }, t("Origin"))),
+    filterOption(t("Category"), h("select", { class: "m-select", "aria-label": t("Category"), onchange: (e) => { F.cat = e.target.value; redraw(); } },
       h("option", { value: "" }, t("All Categories")), cats.map((c) => h("option", { value: c, selected: F.cat === c || null }, app.catName(c))))),
-    option(t("Group By"), seg([["category", t("Category")], ["place", t("Storage Place")]], F.group, (v) => { F.group = v; redraw(); }, t("Group By"))),
   ];
   const active = [
     F.origin !== "all" ? [originName(F.origin), () => { F.origin = "all"; redraw(); }] : null,
     F.cat ? [app.catName(F.cat), () => { F.cat = ""; redraw(); }] : null,
-    F.group !== "category" ? [t("By Place"), () => { F.group = "category"; redraw(); }] : null,
   ];
-  const bar = searchBar({ search, count: active.filter(Boolean).length,
-    open: () => openFilters({ title: t("Filter and Group"), build: options, onReset: () => { Object.assign(F, { origin: "all", cat: "", group: "category" }); redraw(); } }) });
+  const order = groupKeys(app, items);
+  const bar = viewBar({
+    left: [btn(t("Storage Places"), () => app.go("equipment/places"), { iconName: "pin", variant: "ghost" })],
+    filter: { count: active.filter(Boolean).length, build: options, onReset: () => { Object.assign(F, { origin: "all", cat: "" }); redraw(); }, openSheet, closeSheet, endrow: "mi-endrow" },
+    group: { options: [["category", t("Category")], ["place", t("Storage Place")]], value: F.group, onPick: (v) => { F.group = v; redraw(); } },
+    // a search shows every hit, so it opens all groups without changing what is stored
+    collapse: F.q.trim() ? null : { keys: order.map(foldKey), fold, onToggle: redraw },
+  });
 
   app.headAdd?.bind({ label: t("Add Item"), onClick: () => openItem(app, null) });
   clear(root, h("div", { class: "mi-page" },
-    h("div", { class: "mi-pagehead" },
+    h("div", { class: "m-pagehead mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Equipment")), h("span", { class: "mi-meta" }, tn(all.length, "{n} item", "{n} items"), " · ",
         tn(all.filter((x) => x.origin === "issued").length, "{n} issued", "{n} issued"))),
-      h("div", { class: "mi-acts" },
-        btn(t("Storage Places"), () => app.go("equipment/places"), { iconName: "pin", variant: "ghost" }),
-        btn(t("Import BAN"), () => app.go("equipment/import"), { iconName: "import", variant: "ghost" }))),
+      bar),
+    filterChips(active),
     due.length ? dueNotice(app, due) : null,
-    bar, activeChips(active),
-    items.length ? groups(app, items, today, redraw) : empty(app, all.length)));
+    items.length ? groups(app, items, today, redraw, order) : empty(app, all.length)));
 }
 
 function dueNotice(app, due) {
@@ -74,36 +75,28 @@ function dueNotice(app, due) {
       h("ul", { class: "mi-duelist" }, due.slice(0, 4).map(line)), due.length > 4 ? h("span", { class: "mi-meta" }, tn(due.length - 4, "and {n} more", "and {n} more")) : null));
 }
 
-function groups(app, items, today, redraw) {
+const foldKey = (key) => `${F.group}:${key}`;
+const groupOf = (kit, it) => (F.group === "place" ? (placePath(kit, it.placeId).at(-1)?.id || "") : it.category);
+
+/** Keys of the groups that hold the shown items, in display order. */
+function groupKeys(app, items) {
   const kit = app.kit;
-  const map = new Map();
-  for (const it of items) {
-    const key = F.group === "place" ? (placePath(kit, it.placeId).at(-1)?.id || "") : it.category;
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(it);
-  }
-  const order = F.group === "place" ? [...map.keys()].sort((a, b) => (a ? kit.places[a].name : "~").localeCompare(b ? kit.places[b].name : "~")) : app.categories().filter((c) => map.has(c)).concat([...map.keys()].filter((c) => !app.categories().includes(c)));
-  // a search shows every hit, so it opens all groups without changing what is stored
-  const searching = !!F.q.trim();
-  const ck = (key) => `${F.group}:${key}`;
-  const allClosed = order.every((key) => collapsed.has(ck(key)));
-  const toggleAll = () => { for (const key of order) allClosed ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
-  return h("div", { class: "mi-groups" },
-    searching ? null : h("div", { class: "mi-grouptools" },
-      btn(allClosed ? t("Expand All") : t("Collapse All"), toggleAll, { iconName: "down", variant: "ghost", cls: `mi-small mi-allbtn${allClosed ? "" : " mi-up"}` })),
-    order.map((key) => {
-      const list = map.get(key).sort((a, b) => a.name.localeCompare(b.name));
-      const title = F.group === "place" ? (key ? kit.places[key].name : t("No Storage Place")) : app.catName(key);
-      const open = searching || !collapsed.has(ck(key));
-      const toggle = () => { collapsed.has(ck(key)) ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
-      return h("section", { class: "mi-card mi-group", "data-open": open ? "true" : "false" },
-        h("h3", { class: "m-section-title mi-grouptitle" },
-          h("button", { type: "button", class: "mi-grouptoggle", "aria-expanded": String(open), "data-fk": `grp-${ck(key)}`, disabled: searching || null, onclick: toggle },
-            icon("down", { cls: "mi-chev" }), h("span", { class: "mi-gname" }, title), h("span", { class: "mi-count" }, String(list.length)))),
-        open ? h("div", { class: "mi-itable", role: "table", "aria-label": title },
-          h("div", { class: "mi-irow mi-ihead", role: "row" }, ["Name", "Quantity", "Storage", "Exercises"].map((c) => h("span", { role: "columnheader" }, t(c)))),
-          list.map((it) => row(app, it, today))) : null);
-    }));
+  const keys = [...new Set(items.map((it) => groupOf(kit, it)))];
+  if (F.group === "place") return keys.sort((a, b) => (a ? kit.places[a].name : "~").localeCompare(b ? kit.places[b].name : "~"));
+  const cats = app.categories();
+  return cats.filter((c) => keys.includes(c)).concat(keys.filter((c) => !cats.includes(c)));
+}
+
+function groups(app, items, today, redraw, order) {
+  const kit = app.kit;
+  return h("div", { class: "mi-groups" }, order.map((key) => {
+    const list = items.filter((it) => groupOf(kit, it) === key).sort((a, b) => a.name.localeCompare(b.name));
+    const title = F.group === "place" ? (key ? kit.places[key].name : t("No Storage Place")) : app.catName(key);
+    return foldGroup({ key: foldKey(key), title, count: list.length, fold, onToggle: redraw, open: !!F.q.trim(), cls: "mi-card mi-group",
+      body: () => h("div", { class: "mi-itable", role: "table", "aria-label": title },
+        h("div", { class: "mi-irow mi-ihead", role: "row" }, ["Name", "Quantity", "Storage", "Exercises"].map((c) => h("span", { role: "columnheader" }, t(c)))),
+        list.map((it) => row(app, it, today))) });
+  }));
 }
 
 function row(app, it, today) {

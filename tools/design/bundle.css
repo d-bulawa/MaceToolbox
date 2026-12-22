@@ -809,3 +809,58 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 }
 @media (max-width: 380px) { .m-brand { gap: 8px; --t: 16px; --s: 11.5px; } }
 @media (max-width: 340px) { .m-seg[data-tabs] button { padding: 10px 6px; font-size: 12px; } }
+
+/* Page head: title left, sub-section tabs centred, view tools right, all on one line. The title's first line is as
+   high as the tools, so tabs (m-subnav) and buttons sit level with it. */
+.m-pagehead { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px var(--space-4); }
+.m-pagehead h2 { display: flex; align-items: center; min-height: 40px; box-sizing: border-box; }
+.m-subnav { display: flex; width: max-content; max-width: 100%; margin: 0 auto var(--space-5); box-sizing: border-box; overflow-x: auto; scrollbar-width: none; }
+.m-subnav::-webkit-scrollbar { display: none; }
+.m-subnav button { flex: none; min-height: 28px; white-space: nowrap; }
+.m-subnav button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (min-width: 1000px) {
+  .m-subnavwrap { position: relative; }
+  .m-subnavwrap .m-subnav { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; }
+  .m-subnavwrap .m-pagehead { padding-bottom: var(--space-2); }
+  .m-subnavwrap .m-pagehead > * { max-width: calc(50% - 150px); }
+}
+/* View tools (tools/shared/viewbar.js): Filter, Sort, Group as icon buttons, Collapse All */
+.m-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.m-viewbar .m-btn { height: 40px; padding: 0 16px; }
+.m-viewbtn { position: relative; }
+.m-viewbtn[data-active] { color: var(--accent-text); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.m-filterchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-filtersheet { display: grid; gap: var(--space-4); }
+.m-filtersheet .m-label { display: block; margin-bottom: 6px; }
+.m-filtersheet .m-seg { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; }
+.m-filtersheet .m-seg button { flex: 1 1 auto; min-height: 40px; font-size: 12.5px; letter-spacing: 0; }
+.m-filtersheet .m-select { width: 100%; height: 46px; }
+.m-filterend { display: flex; justify-content: flex-end; gap: 8px; padding-top: var(--space-5); }
+.m-foldtitle { margin: 0; }
+.m-foldtoggle { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.m-foldtoggle:disabled { cursor: default; }
+.m-foldtoggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.m-foldname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.m-foldcount { font: 700 12px/1 var(--font-sans); letter-spacing: 0; color: var(--text-2); background: var(--surface-2); border-radius: var(--radius-pill); padding: 5px 9px; }
+.m-foldchev { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+.m-fold[data-open="false"] .m-foldchev { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .m-foldchev { transition: none; } }
+@media (max-width: 760px) {
+  .m-viewbar .m-viewbtn { width: 44px; height: 44px; }
+  .m-viewbar .m-btn { height: 44px; }
+  .m-viewbar .m-viewfold { width: 44px; padding: 0; justify-content: center; }
+  .m-viewbar .m-viewfold span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .m-filterchips .m-chip { height: 40px; }
+}
+/* Alerts button in the header (tools/shared/alerts.js): bell with a dot, list in a popover; red only for "critical" */
+.m-alertbtn { position: relative; }
+.m-alertdot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; box-sizing: content-box; border: 2px solid var(--surface); border-radius: var(--radius-round); background: var(--warn); }
+.m-alertdot[data-level="critical"], .m-alert[data-level="critical"] .m-alert-dot { background: var(--alert); }
+.m-alertdot[hidden] { display: none; }
+.m-alert { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; padding: 9px 12px; box-sizing: border-box; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); font: 500 12.5px/1.4 var(--font-sans); text-align: left; cursor: pointer; }
+.m-alert:hover, .m-alert:focus-visible { background: var(--surface-2); outline: none; }
+.m-alert-dot { flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: var(--radius-round); background: var(--warn); }
+.m-alert-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.m-alert-text b { font: 600 13.5px/1.35 var(--font-sans); }
+.m-alert-text span { color: var(--text-2); }
+@media (max-width: 760px) { .m-alertdot { top: 6px; right: 7px; } }

@@ -5,7 +5,7 @@
 //     id: "equipment",                 // route #/equipment/…, ?tab=equipment
 //     label: "Equipment", icon: "box", // English tab label (translated through the module's dictionary), dom.js icon
 //     dict: DE,                        // the module's German dictionary
-//     badge(app) → number | 0,         // optional count on the tab (e.g. deadlines due)
+//     alerts(app) → [{ title, detail, level, onClick }],   // optional: what the Alerts button in the header lists (shared/alerts.js); no counts on tabs
 //     mount(app, root, route) → { destroy(), route?(route) }   // route = the part after #/<id>/ ("" for the list)
 //   }
 // Shared helpers for modules live in the frame: app.repo (kit + sync), app.go(path), app.catName(id), ui/*.

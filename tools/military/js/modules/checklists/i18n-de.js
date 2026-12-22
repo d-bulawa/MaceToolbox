@@ -1,5 +1,6 @@
 // German dictionary of the module Checklists (exact English → German). Template and position names stay as they are.
 export const DE = {
+  "Events": "Termine",
   "Checklists": "Checklisten",
   "This checklist does not exist (any more).": "Diese Checkliste gibt es nicht (mehr).",
   "No Date": "Ohne Datum",

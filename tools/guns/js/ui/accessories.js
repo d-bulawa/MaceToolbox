@@ -6,6 +6,8 @@ import { gunName, accForm, accKindLabel, ageText, accDue, ACC_KINDS, ACC_ICON } 
 import { ACC_SPECS, accAge, accMaintenance } from "../model/accessory.js";
 import { todayIso } from "../model/dates.js";
 import { thumb, photoSection } from "./photo-strip.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
@@ -16,7 +18,11 @@ function specText(type, extra, v) {
   return v;
 }
 
-const filter = { gunId: "" };     // "" all, "-" general, else a gun id
+const view = listView("accessories", {
+  filters: { gunId: "", kind: "" },     // gunId: "" all, "-" general, else a gun id
+  sort: [["name", "Name"], ["acquired", "Newest First"]],
+  group: [["kind", "Kind"], ["gun", "Gun"], NONE],
+});
 
 export function mountAccessories(app, root) {
   const { store } = app;
@@ -36,11 +42,27 @@ const accName = (a) => a.name || accKindLabel(a.kind);
 function list(app, redraw) {
   const book = app.book;
   const all = Object.values(book.accessories);
-  const rows = all.filter((a) => !filter.gunId || (filter.gunId === "-" ? !a.gunId : a.gunId === filter.gunId));
   const guns = Object.values(book.guns).sort((a, b) => gunName(a).localeCompare(gunName(b)));
+  const f = view.f;
+  if (f.gunId && f.gunId !== "-" && !book.guns[f.gunId]) f.gunId = "";
+  const rows = all.filter((a) => (!f.gunId || (f.gunId === "-" ? !a.gunId : a.gunId === f.gunId)) && (!f.kind || a.kind === f.kind));
+  const gunTitle = (id) => (book.guns[id] ? gunName(book.guns[id]) : t("General Gear"));
+  const groups = view.arrange(rows, {
+    compare: { name: (a, b) => accName(a).localeCompare(accName(b)), acquired: (a, b) => (b.acquired || "").localeCompare(a.acquired || "") },
+    key: { kind: (a) => a.kind, gun: (a) => (book.guns[a.gunId] ? a.gunId : "") },
+    order: (by) => (by === "kind" ? ACC_KINDS.map(([k]) => k) : null),
+    title: (k, by) => (by === "kind" ? accKindLabel(k) : gunTitle(k)),
+  });
+  const chips = [view.chip(redraw, "gunId", gunTitle(f.gunId)), view.chip(redraw, "kind", accKindLabel(f.kind))];
+  const options = () => [
+    filterOption(t("Gun"), select([["", t("All")], ["-", t("General Gear")], ...guns.map((g) => [g.id, gunName(g)])], f.gunId, view.set(redraw, "gunId"), t("Gun"))),
+    filterOption(t("Kind"), select([["", t("All")], ...ACC_KINDS.filter(([k]) => all.some((a) => a.kind === k)).map(([k, l]) => [k, t(l)])], f.kind, view.set(redraw, "kind"), t("Kind"))),
+  ];
   const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Accessories"), h("span", { class: "gn-count" }, F.int(all.length)))));
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("h2", { class: "gn-h2" }, t("Accessories"), h("span", { class: "gn-count" }, F.int(all.length))),
+      all.length ? view.bar(redraw, { options, active: chips, groups }) : null),
+    filterChips(chips));
   if (app.writable) app.headAdd?.bind({ label: t("Add Accessory"), onClick: () => accForm(app, null, "") });
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("tag", { cls: "gn-emptyico" }), h("b", {}, t("No accessories yet")),
@@ -48,15 +70,7 @@ function list(app, redraw) {
       app.writable ? btn(t("Add Accessory"), () => accForm(app, null, ""), { iconName: "plus" }) : null));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-filters" },
-    h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Gun")),
-      select([["", t("All")], ["-", t("General Gear")], ...guns.map((g) => [g.id, gunName(g)])], filter.gunId, (v) => { filter.gunId = v; redraw(); }, t("Gun")))));
-  for (const [kind, label] of ACC_KINDS) {
-    const items = rows.filter((a) => a.kind === kind).sort((a, b) => accName(a).localeCompare(accName(b)));
-    if (!items.length) continue;
-    wrap.append(h("section", { class: "gn-accgroup" }, h("h3", { class: "m-section-title" }, t(label), h("span", { class: "gn-meta" }, String(items.length))),
-      h("div", { class: "gn-grid" }, items.map((a) => card(app, a)))));
-  }
+  wrap.append(...view.draw(groups, redraw, { body: (items) => h("div", { class: "gn-grid" }, items.map((a) => card(app, a))) }));
   if (!rows.length) wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter.")));
   return wrap;
 }

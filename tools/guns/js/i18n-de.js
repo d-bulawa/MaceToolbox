@@ -87,7 +87,6 @@ export const DE = {
   "{date}: average {a} per series, from {lo} to {hi}": "{date}: Schnitt {a} je Serie, von {lo} bis {hi}",
   "Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.": "Schnitt je Serie im Zeitverlauf für {d}, {n} Termine; die senkrechten Linien zeigen die Streuung von der schwächsten bis zur besten Serie.",
   "Average": "Schnitt", "Weakest": "Schwächste", "Best": "Beste", "Spread (SD)": "Streuung (SD)",
-  "Showing the discipline with the most sessions. Pick a discipline above to see another.": "Gezeigt wird die Disziplin mit den meisten Terminen. Wähle oben eine andere Disziplin.",
   "Average per Series": "Schnitt je Serie", "Weakest to Best Series": "Schwächste bis beste Serie",
   "Best Values": "Bestwerte", "Best Result": "Bestes Ergebnis", "Best Series": "Beste Serie", "Best Average": "Bester Schnitt",
   "Shots per month, {n} in total.": "Schüsse je Monat, insgesamt {n}.", "Costs per month, {n} in total.": "Kosten je Monat, insgesamt {n}.",
@@ -237,7 +236,7 @@ export const DE = {
   // disciplines 0.6 (Kennziffernliste 11/2026 and Sporthandbuch: sheet, grouping, filters)
   "Cartridge List": "Patronenliste", "No Pistol Cartridges": "Keine Kurzwaffenpatronen", "Bore from {mm} mm": "Kaliber ab {mm} mm",
   "Case under {mm} mm": "Hülse unter {mm} mm", "Case from {mm} mm": "Hülse ab {mm} mm", "{n} of {m} disciplines": "{n} von {m} Disziplinen",
-  "Group By": "Gruppieren nach", "Handbook Part": "Handbuchteil", "All Parts": "Alle Teile", "Gun Type": "Waffenart", "All Gun Types": "Alle Waffenarten",
+  "Handbook Part": "Handbuchteil", "All Parts": "Alle Teile", "Gun Type": "Waffenart", "All Gun Types": "Alle Waffenarten",
   "WBK": "WBK", "Any WBK": "Jede WBK", "Green WBK": "Grüne WBK", "Yellow WBK": "Gelbe WBK", "Green or Yellow WBK": "Grüne oder gelbe WBK",
   "Help only: the fit is read from the class rules and cartridge lists. \"Check\" means a detail is missing on the gun or the class has a rule the tool cannot test. The Sporthandbuch decides.": "Nur eine Hilfe: Die Zuordnung folgt den Klassenregeln und Patronenlisten. „Prüfen“ heißt, dass bei der Waffe eine Angabe fehlt oder die Klasse eine Regel hat, die das Tool nicht prüfen kann. Maßgeblich ist das Sporthandbuch.",
   "More Rulebooks Without a Code": "Weitere Regelwerke ohne Kennziffer", "page {p}": "Seite {p}", "Paired code {c}": "Partner-Kennziffer {c}",
@@ -382,4 +381,9 @@ export const DE = {
   "Muzzle Energy: {e} J": "Mündungsenergie: {e} J", "{field}: value out of range ({min}–{max}).": "{field}: Wert außerhalb des Bereichs ({min}–{max}).",
   "Muzzle Velocity (Maker)": "V0 (Hersteller)", "Muzzle Velocity (Measured)": "V0 (gemessen)", "Velocity Spread (SD)": "Streuung der V0 (SD)",
   "Ballistic Coefficient G1": "Ballistischer Koeffizient G1", "Ballistic Coefficient G7": "Ballistischer Koeffizient G7", "Cartridge Length (OAL)": "Patronenlänge (OAL)",
+  "No Maker": "Ohne Hersteller", "Out of Stock": "Nicht auf Lager", "All Calibers": "Alle Kaliber", "No Caliber": "Ohne Kaliber",
+  "Full Screen": "Vollbild", "Exit Full Screen": "Vollbild beenden",
+  "Showing the discipline with the most sessions. Pick a discipline in the filter to see another.": "Gezeigt wird die Disziplin mit den meisten Terminen. Wähle im Filter eine andere Disziplin.",
+  "Choose another target type in the filter to see its overlay.": "Für die Überlagerung einer anderen Scheibenart diese im Filter wählen.",
+  "Code": "Kennziffer", "Highest Stock": "Höchster Bestand", "Lowest Stock": "Niedrigster Bestand", "Price per Shot": "Preis pro Schuss", "Fewest Shots": "Wenigste Schüsse", "Fewest Rounds": "Wenigste Schüsse", "Shortest Par Time": "Kürzeste Par-Zeit", "Most Rounds": "Meiste Schüsse", "Newest First": "Neueste zuerst", "Oldest First": "Älteste zuerst", "Best Score": "Bestes Ergebnis", "No Grouping": "Keine Gruppierung",
 };

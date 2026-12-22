@@ -1,6 +1,6 @@
 // Profile popover: dark mode and language (shared rows), the connection (server addresses and the user's own Home
 // Assistant token; stored only in this browser, never in config.json) and removing the copy on this device.
-import { h } from "./dom.js";
+import { h, icon } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
 import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
@@ -34,7 +34,10 @@ export function openProfile(app, anchor) {
         tool: "Mace Military", version: VERSION, demo: app.mock,
         user: app.user ? { name: app.user } : null, via: "Home Assistant",
         onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
-        settings: app.mock ? null : h("div", { class: "mi-profile" }, form),
+        settings: [
+          h("button", { type: "button", class: "m-menu-item m-profile-action", onclick: () => { closePopover({ restoreFocus: false }); app.go("equipment/import"); } }, icon("import", { cls: "m-ico" }), h("span", {}, t("Import BAN"))),
+          app.mock ? null : h("div", { class: "mi-profile" }, form),
+        ],
         wipe: app.mock ? null : {
           label: t("Remove Data From This Device"), confirm: t("Remove"),
           text: t("Remove the copy on this device? The data on the server stays."),

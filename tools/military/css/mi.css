@@ -23,7 +23,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* ── layout ── */
 .mi-main { padding: 0 var(--space-8) 64px; outline: none; max-width: 1180px; margin: 0 auto; }
 .mi-page { display: flex; flex-direction: column; gap: var(--space-5); }
-.mi-pagehead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .mi-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); color: var(--text); }
 .mi-pane { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .mi-pane .m-section-title { margin: 0; min-height: 32px; }
@@ -88,11 +87,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* ── phone ── */
 /* ---- Knowledge (stage 2) ---- */
 .mi-sectionlabel { margin: var(--space-5) 0 var(--space-3); font: 600 11px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-.mi-ksearchrow { position: relative; margin-bottom: var(--space-3); }
-.mi-ksearchico { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); display: grid; color: var(--text-2); pointer-events: none; }
-.mi-ksearchico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.mi-ksearch { width: 100%; height: 56px; padding-left: 50px; font-size: 16px; }
-.mi-knowledge .mi-filters { margin-bottom: var(--space-4); }
 .mi-kresults > .mi-meta { margin: var(--space-2) 0; display: block; }
 .mi-hits, .mi-docs, .mi-kfiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .mi-hit { display: grid; gap: 6px; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); color: var(--text); text-decoration: none; }
@@ -137,7 +131,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 
 /* ── Mace Military: shared pieces ── */
-.mi-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .mi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
 .mi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mi-li { display: flex; align-items: center; gap: var(--space-3); padding: 6px 0; border-bottom: 1px solid var(--line); min-height: 52px; }
@@ -175,7 +168,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mi-syncbtn[data-state="off"] { color: var(--text-2); }
 .mi-syncbtn[data-state="busy"] svg { animation: mi-spin 1.6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .mi-syncbtn[data-state="busy"] svg { animation: none; } }
-.mi-tabcount { margin-left: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: var(--radius-pill); background: var(--warn); color: var(--accent-ink); font: 800 10px/1 var(--font-sans); }
 .mi-tabbar .m-tabbar-item { text-decoration: none; }
 .mi-syncpop { display: flex; flex-direction: column; gap: 4px; }
 .mi-conflict { border-top: 1px solid var(--line); padding-top: 6px; }
@@ -183,14 +175,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mi-profile .mi-endrow, .mi-syncpop .mi-endrow { padding: 6px 12px 2px; }
 
 /* equipment list */
-.mi-filters .mi-search { flex: 1 1 240px; width: auto; height: 48px; font-size: 15px; }
-.mi-filters .m-seg { height: 48px; }
-.mi-filters .m-select { height: 48px; }
 .mi-due ul { margin: 6px 0 2px; padding-left: 18px; }
 .mi-due li { margin: 3px 0; }
 .mi-groups { display: flex; flex-direction: column; gap: var(--space-4); }
 .mi-group { padding: var(--space-4) var(--space-5); }
-.mi-grouptitle { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
 .mi-count { font: 700 12px/1 var(--font-sans); color: var(--text-2); background: var(--surface-2); border-radius: var(--radius-pill); padding: 5px 9px; letter-spacing: 0; text-transform: none; }
 .mi-itable { display: flex; flex-direction: column; }
 .mi-irow { display: grid; grid-template-columns: minmax(0, 2.2fr) 90px minmax(0, 1.6fr) 104px; align-items: center; gap: var(--space-3); min-height: 60px; padding: 4px 0; border-bottom: 1px solid var(--line); }
@@ -274,9 +262,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .mi-tplrow .mi-tplmatch { grid-column: 1 / 3; }
 }
 @media (max-width: 760px) {
-  .mi-filters .m-seg { width: 100%; }
-  .mi-filters .m-seg button { flex: 1; }
-  .mi-filters .m-select { flex: 1 1 100%; }
   .mi-group { padding: var(--space-3) var(--space-4); }
   .mi-ihead { display: none; }
   .mi-irow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name ex" "qty ex" "place place"; gap: 2px 12px; padding: 10px 0; }
@@ -309,37 +294,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .mi-checkrow { min-height: 0; padding: 6px 2px; }
 }
 .mi-syncbtn { flex: none; }
-.mi-filters .m-select { width: auto; flex: 0 1 240px; }
-@media (max-width: 760px) { .mi-filters .m-select { flex: 1 1 100%; } }
+@media (max-width: 760px) { .mi-syncbtn[data-state="ok"] { display: none; } }   /* phones: only shown while something is unsaved */
 /* ticked: only the name is struck through (tags and place stay readable) */
 .mi-checkrow[aria-checked="true"] .m-checkrow-name { text-decoration: none; }
 .mi-checkrow[aria-checked="true"] .mi-postitle { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 /* forms: gloves-friendly segments and stepper */
 .mi-form .m-seg button { min-height: 44px; padding: 0 16px; font-size: 13px; }
 .mi-form .mi-stepper { align-self: flex-start; width: max-content; }
-/* Knowledge on phones: the two selects share one row, the search hint stays short */
-@media (max-width: 760px) {
-  .mi-knowledge .mi-filters .m-select { flex: 1 1 calc(50% - var(--space-3)); min-width: 0; }
-  .mi-knowledge .mi-filters .m-seg { height: 44px; }
-}
-/* Search row with one Filter button; active filters as chips under it */
-.mi-searchbar { display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
-.mi-searchbar > :first-child { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
-.mi-searchbar .mi-search:not(.mi-ksearch) { width: 100%; height: 48px; font-size: 15px; }
-.mi-filterbtn { position: relative; flex: none; height: 48px; }
-.mi-ksearchrow + .mi-filterbtn { height: 56px; }
-.mi-filterbtn[data-active] { color: var(--accent-text); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.mi-fchips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
-.mi-fchips .m-chip { height: 40px; }
-.mi-filtersheet { display: grid; gap: var(--space-4); }
-.mi-filtersheet .m-seg { width: 100%; height: 48px; }
-.mi-filtersheet .m-seg button { flex: 1; }
-.mi-filtersheet .m-select { width: 100%; height: 48px; }
-@media (max-width: 760px) {
-  .mi-filterbtn { width: 56px; height: 56px; padding: 0; justify-content: center; }
-  .mi-filterbtn .mi-filtertext { display: none; }
-  .mi-searchbar .mi-search:not(.mi-ksearch) { height: 56px; font-size: 16px; }
-}
 /* Light mode: --surface-2 is almost the page colour, so fields and notices that sit right on the page (search,
    deadline and status notices) vanished (Notion task "Field Fill Color"). There they get the card surface and a
    hairline; inside cards, sheets and dialogs they keep --surface-2. Dark mode is unchanged. */
@@ -350,18 +311,9 @@ html:not(.dark) :is(.m-input, .m-select, .m-textarea, .m-notice):not(:is(.mi-car
 html:not(.dark) :is(.m-input, .m-select, .m-textarea):not(:is(.mi-card, .mi-hit, .mi-doc, .mi-sheetpanel, .m-dialog, .m-sheet) *):focus {
   box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-soft);
 }
-/* Collapsible groups: the whole title row is the toggle (48 px, gloves); "Collapse All / Expand All" above */
-.mi-grouptools { display: flex; justify-content: flex-end; margin-bottom: calc(-1 * var(--space-2)); }
-.mi-allbtn svg, .mi-chev { transition: transform .15s ease; }
-.mi-allbtn.mi-up svg { transform: rotate(180deg); }
-.mi-grouptitle { margin: 0; }
-.mi-grouptoggle { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
-.mi-grouptoggle:disabled { cursor: default; }
-.mi-grouptoggle .mi-gname { flex: 1; }
-.mi-chev { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.mi-group[data-open="false"] .mi-chev { transform: rotate(-90deg); }
-.mi-group[data-open="true"] .mi-grouptitle { margin-bottom: 4px; }
-.mi-grouptoggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius-sm); }
+/* Collapsible groups (shared foldGroup): bigger title row for gloves */
+.mi-group .m-foldtoggle { min-height: 48px; margin: -6px 0; }
+.mi-group[data-open="true"] .m-foldtitle { margin-bottom: 4px; }
 /* Sheets and dialogs: header and button footer stay, only the content between them scrolls */
 .mi-sheetbody { flex: 1 1 auto; min-height: 0; }
 .mi-sheetfoot { flex: none; padding: var(--space-3) var(--space-6) var(--space-5); border-top: 1px solid var(--line); background: var(--surface); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
