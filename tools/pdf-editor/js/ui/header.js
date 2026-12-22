@@ -1,8 +1,8 @@
 // Page header: brand ("Mace PDF", subtitle with file name and page count), the section
-// tabs (in the header on wide screens, in their own row on phones) and the actions: undo, redo,
+// tabs (in the header on wide screens, in their own row on phones) and the actions:
 // download, back to the dashboard, profile.
 
-import { h, icon, iconButton, btn, clear } from "./dom.js";
+import { h, icon, btn, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openProfile } from "./profile.js";
@@ -17,9 +17,6 @@ export function mountHeader(app, root) {
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "pe-logofallback m-grad", "aria-hidden": "true" })));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": t("Profile: Settings and Backend"), title: t("Profile: Settings and Backend"), onclick: () => openProfile(app, avatar) }, icon("user", { cls: "" }));
   paintAvatar(avatar, currentUser({ demo: !!(app.mock || app.demo), user: app.user?.name ? app.user : typeof app.user === "string" ? { name: app.user } : null }), icon("user", { cls: "" }));
-  const undo = iconButton("undo", t("Undo"), () => app.undo(), { cls: "pe-hundo" });
-  const redo = iconButton("redo", t("Redo"), () => app.redo(), { cls: "pe-hundo" });
-  // phones: undo/redo float bottom right (thumb reach) instead of crowding the header
   const download = btn(t("Download PDF"), () => app.download(), { iconName: "download", cls: "pe-dl" });
 
   const tabs = h("nav", { class: "m-tabs pe-tabs", "aria-label": t("Sections") },
@@ -31,17 +28,13 @@ export function mountHeader(app, root) {
       launcherLogo(logo, { current: "PDF Editor", dashboardUrl: app.config.dashboardUrl }),
       h("div", { class: "pe-brandtext" }, h("h1", { class: "m-title" }, h("b", { text: "Mace" }), " PDF"), subtitle)),
     h("div", { class: "m-center pe-center" }, tabs),
-    h("div", { class: "m-actions" }, h("div", { class: "m-editgroup", role: "group", "aria-label": t("Undo and Redo") }, undo, redo), download,
+    h("div", { class: "m-actions" }, download,
       avatar));
 
   function render() {
     const s = store.get();
     const n = s.doc.pages.length;
     subtitle.textContent = n ? `${app.fileName()} · ${tn(n, "{n} page", "{n} pages")}` : app.mock ? t("Sample data (demo)") : t("Files stay on this device");
-    undo.disabled = !app.history.canUndo;
-    redo.disabled = !app.history.canRedo;
-    undo.title = app.history.canUndo ? `${t("Undo")}: ${t(app.history.undoLabel || "Change")}` : t("Undo");
-    redo.title = app.history.canRedo ? `${t("Redo")}: ${t(app.history.redoLabel || "Change")}` : t("Redo");
     download.disabled = !n || !!s.busy;
     tabs.querySelectorAll(".m-tab").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === s.tab)));
   }

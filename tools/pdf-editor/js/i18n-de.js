@@ -133,8 +133,6 @@ export const DE = {
   "{n} files": "{n} Dateien",
   "Profile: Settings and Backend": "Profil: Einstellungen und Backend",
   "Undo": "Rückgängig",
-  "Redo": "Wiederholen",
-  "Undo and Redo": "Rückgängig und Wiederholen",
   "Download PDF": "PDF herunterladen",
   "Sections": "Bereiche",
   "Sample data (demo)": "Beispieldaten (Demo)",

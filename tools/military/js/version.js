@@ -25,4 +25,5 @@
 //        like in Equipment; category filter; category and tags are picked in the Mace tag picker (shared
 //        tagPicker: earlier values in a dropdown, new ones typed and added to the list).
 // 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add buttons (item, place, checklist, template, documents) moved from the pages and the floating button into the header; title and sync button no longer overlap on phones.
-export const VERSION = "0.5.1";
+// 0.5.2 Profile menu: Remove Data From This Device sits below Log Out like in every tool (orange text, asks in the menu).
+export const VERSION = "0.5.2";

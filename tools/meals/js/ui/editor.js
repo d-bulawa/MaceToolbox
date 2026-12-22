@@ -7,6 +7,7 @@
 import { h, icon, iconButton, clear, nextId } from "./dom.js";
 import { openPopover, closePopover, isOpen, toast } from "./popover.js";
 import { openDialog, confirmInline, openCrop } from "./dialogs.js";
+import { bookEdit } from "./undo.js";
 import { heroOf } from "./card.js";
 import { t, getLang, num } from "../i18n.js";
 import { checkFile, ACCEPT, MAX_FILE_MB } from "../data/store.js";
@@ -20,6 +21,8 @@ const csv = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 export function mountEditor(app, root, id) {
   const { store } = app;
   let seen = "";               // JSON of the recipe as this editor last wrote or rendered it
+  const edit = bookEdit(app);
+  let zone = null;             // photo or placeholder at the top of "Photo"
   let writing = false;         // true while this editor's own change runs (store listeners fire inside)
   const R = () => app.ctl.recipe(id);
 
@@ -72,7 +75,7 @@ export function mountEditor(app, root, id) {
       h("div", { class: "ml-erow" },
         field(t("Recipe Language"), seg("lang", t("Recipe Language"), [["de", "Deutsch"], ["en", "English"]], r.lang, (v) => change(null, (x) => { x.lang = v; })),
           { hint: t("Used to recognize ingredients in the steps. The interface language is separate.") }),
-        field(t("Category"), select("category", [["", t("No Category")], ...CATEGORIES.map((c) => [c, t(CATEGORY_LABELS[c])])], r.category, (v) => change(null, (x) => { x.category = v; }), t("Category")))),
+        field(t("Category"), select("category", [["", t("No Category")], ...CATEGORIES.map((c) => [c, t(CATEGORY_LABELS[c])])], r.category, (v) => { change(null, (x) => { x.category = v; }); drawPhoto(); }, t("Category")))),
       h("div", { class: "ml-erow" },
         field(t("Cuisine"), text("cuisine", r.cuisine, (v) => change("cuisine", (x) => { x.cuisine = v; }), { attrs: { list: cuisineList } })),
         h("datalist", { id: cuisineList }, vocab.cuisines.map((c) => h("option", { value: c }))),
@@ -81,6 +84,8 @@ export function mountEditor(app, root, id) {
       field(t("Source"), text("source", r.source, (v) => change("source", (x) => { x.source = v.trim(); }), { placeholder: t("Book, Person or Web Address") })));
   }
 
+  /** The recipe's photo, or the placeholder of the chosen category. */
+  function drawPhoto() { clear(zone, heroOf(app, R(), { title: false, cls: "ml-ehero" })); }
   function photo(r) {
     const fileIn = h("input", { type: "file", accept: ACCEPT, hidden: true });
     const status = h("p", { class: "m-hint", "aria-live": "polite" });
@@ -106,7 +111,8 @@ export function mountEditor(app, root, id) {
       }
     }
     fileIn.addEventListener("change", () => { take(fileIn.files[0]); fileIn.value = ""; });
-    const zone = h("div", { class: "ml-photozone" }, heroOf(app, r, { title: false, cls: "ml-ehero" }));
+    zone = h("div", { class: "ml-photozone" });
+    drawPhoto();
     zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.dataset.over = ""; });
     zone.addEventListener("dragleave", () => delete zone.dataset.over);
     zone.addEventListener("drop", (e) => { e.preventDefault(); delete zone.dataset.over; take(e.dataTransfer.files[0]); });
@@ -116,7 +122,7 @@ export function mountEditor(app, root, id) {
       h("div", { class: "ml-btnrow" },
         h("button", { type: "button", class: "m-pill", "data-k": "photo", onclick: () => fileIn.click() }, icon("crop"), r.photo ? t("Change Photo") : t("Add Photo")),
         r.photo ? h("button", { type: "button", class: "m-pill", onclick: () => { change(null, (x, d) => { const old = x.photo; x.photo = null; if (old && !Object.values(d.recipes).some((o) => o.photo === old)) delete d.files[old]; }, "Removed the Photo of {title}"); renderNow(); } }, icon("trash"), t("Remove Photo")) : null),
-      h("p", { class: "m-hint" }, t("Drop a picture here or choose one. Without a photo the card shows the group's colors.")),
+      h("p", { class: "m-hint" }, t("Drop a picture here or choose one. Without a photo the recipe shows the picture of its category.")),
       status, fileIn);
   }
 
@@ -531,6 +537,7 @@ export function mountEditor(app, root, id) {
         h("h1", { class: "ml-edittitle" }, t(isEmptyNew(r) ? "New Recipe" : "Edit Recipe")),
         importBtn,
         h("span", { class: "ml-flex" }),
+        edit.el,
         h("span", { class: "m-hint ml-autosave" }, t("Changes are saved automatically.")),
         h("a", { class: "m-btn ml-donebtn", onclick: (e) => { if (isEmptyNew(R())) e.currentTarget.setAttribute("href", "#/"); }, href: `#/r/${encodeURIComponent(id)}` }, icon("check"), t("Done"))),
       h("div", { class: "ml-ecols" },
@@ -565,7 +572,7 @@ export function mountEditor(app, root, id) {
   if (!R()?.title) root.querySelector('[data-k="title"]')?.focus();
   return {
     destroy() {
-      unsub(); closeMention();
+      unsub(); edit.destroy(); closeMention();
       // a new recipe left without anything in it is not kept
       const r = R();
       if (isEmptyNew(r)) app.ctl.edit({ code: "Discarded an Empty Recipe", vars: {} }, (d) => { delete d.recipes[id]; });

@@ -28,22 +28,17 @@ export const YIELD_UNITS = {
   servings: ["Serving", "Servings"], pieces: ["Piece", "Pieces"], loaf: ["Loaf", "Loaves"], cake: ["Cake", "Cakes"],
   tray: ["Tray", "Trays"], jar: ["Jar", "Jars"], glass: ["Glass", "Glasses"],
 };
-export const GROUP_BY = { category: "Category", cuisine: "Cuisine", main: "Main Ingredient", time: "Cooking Time" };
+export const GROUP_BY = { category: "Category", cuisine: "Cuisine", main: "Ingredients", time: "Cooking Time" };
 export const TIME_BUCKETS = [["quick", "Under 30 Min"], ["medium", "30 to 60 Min"], ["long", "1 to 2 Hours"], ["extra", "Over 2 Hours"], ["none", "No Time Given"]];
 
-// Calm gradients for photo placeholders (150°, no red): one per category, others by name.
+// Calm gradients for photo placeholders (150°, no red): one per category.
 export const PALETTE = {
   honey: ["#F2C14E", "#A86B12"], roast: ["#C08552", "#5E3A1E"], herb: ["#9DBF6B", "#3F6B22"], plum: ["#C48BB4", "#6B2A5C"],
   wheat: ["#E3B878", "#8A5A1C"], sea: ["#6FB3C8", "#1F5E73"], slate: ["#8C9AA6", "#3B4752"], saffron: ["#F4A259", "#7C3A12"],
+  olive: ["#CFC468", "#665E1C"], mint: ["#8CCFB0", "#2A6B52"], stone: ["#B8AFA3", "#5C544A"],
 };
-const CATEGORY_GRADIENT = { breakfast: "honey", starters: "herb", soups: "saffron", salads: "herb", mains: "roast", sides: "herb", desserts: "plum", baking: "wheat", drinks: "sea", basics: "slate" };
-const ORDER = Object.keys(PALETTE);
-export function gradientFor(groupBy, key) {
-  if (groupBy === "category" && CATEGORY_GRADIENT[key]) return PALETTE[CATEGORY_GRADIENT[key]];
-  let h = 0;
-  for (const c of String(key || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return PALETTE[ORDER[h % ORDER.length]];
-}
+const CATEGORY_GRADIENT = { breakfast: "honey", starters: "olive", soups: "saffron", salads: "herb", mains: "roast", sides: "mint", desserts: "plum", baking: "wheat", drinks: "sea", basics: "slate" };
+export const gradientFor = (category) => PALETTE[CATEGORY_GRADIENT[category] || "stone"];
 
 let n = 0;
 export const newId = (p) => `${p}_${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;

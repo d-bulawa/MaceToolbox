@@ -62,6 +62,7 @@ const PATHS = {
   chef: '<path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 16 6a4 4 0 1 1 1 8v6H7z"/><path d="M7 17h10"/>',
   // category placeholders
   utensils: '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2 1-3 4-3 7s1 4 3 4"/>',
+  skewer: '<path d="M4 20 20 4"/><circle cx="9" cy="15" r="2.7"/><circle cx="14.8" cy="9.2" r="2.7"/>',
   bowl: '<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1 1-1 1-2M12 7c0-1 1-1 1-2M16 7c0-1 1-1 1-2M9 20h6"/>',
   egg: '<path d="M12 3c3.5 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3.5-11 7-11z"/>',
   leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l8-8"/>',
@@ -73,7 +74,7 @@ const PATHS = {
   carrot: '<path d="M14 10 4 20M14 10c2-2 5-2 6 0-1 2-3 3-6 0zM14 10c-1-3 0-5 2-6M8 12l1.5 1.5M10.5 9.5 12 11"/>',
 };
 
-export const CATEGORY_ICON = { breakfast: "egg", starters: "leaf", soups: "bowl", salads: "leaf", mains: "pot", sides: "carrot", desserts: "cake", baking: "bread", drinks: "cup", basics: "jar" };
+export const CATEGORY_ICON = { breakfast: "egg", starters: "skewer", soups: "bowl", salads: "leaf", mains: "pot", sides: "carrot", desserts: "cake", baking: "bread", drinks: "cup", basics: "jar" };
 
 const NS = "http://www.w3.org/2000/svg";
 export function icon(name, { size, label, cls = "m-ico" } = {}) {

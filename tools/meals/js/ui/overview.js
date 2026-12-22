@@ -1,11 +1,14 @@
-// Overview: toolbar (group by, filters, active filter chips), recipe cards in sections.
-// The header's tabs follow the sections (scrollspy). Search comes from the header.
+// Overview: the header's tabs choose the grouping (Category, Cuisine, Ingredients, Cooking Time); the
+// toolbar below shows its values (Breakfast, Soups, …), which jump to their section and follow the
+// scroll position, then undo/redo, Favorites and Filters. Below: active filter chips and the recipe
+// cards in sections. Search comes from the header.
 
-import { h, icon, clear, nextId } from "./dom.js";
-import { openPopover, closePopover } from "./popover.js";
+import { h, icon, iconButton, clear, nextId, prefersReducedMotion } from "./dom.js";
+import { openPopover, closePopover, menuKeys } from "./popover.js";
+import { bookEdit } from "./undo.js";
 import { recipeCard } from "./card.js";
 import { t, tn, getLang } from "../i18n.js";
-import { groupRecipes, vocabulary, CATEGORY_LABELS, GROUP_BY, TIME_BUCKETS } from "../model/recipe.js";
+import { groupRecipes, vocabulary, CATEGORY_LABELS, TIME_BUCKETS } from "../model/recipe.js";
 import { filterRecipes, activeFilterCount } from "../model/search.js";
 import { plainText } from "../model/match.js";
 import { emptyFilters } from "../state.js";
@@ -27,7 +30,12 @@ const slug = (s) => String(s || "none").toLowerCase().normalize("NFD").replace(/
 
 export function mountOverview(app, root) {
   const { store } = app;
-  const bar = h("div", { class: "ml-toolbar m-toolbar" });
+  const edit = bookEdit(app);
+  const subs = h("div", { class: "m-seg ml-subs", role: "group", "aria-label": t("Sections") });
+  const allBtn = iconButton("menu", t("All Sections"), (e) => openSections(e.currentTarget), { size: "xs", cls: "ml-allsubs", haspopup: "menu", expanded: false });
+  const subnav = h("div", { class: "ml-subnav" }, subs, allBtn);
+  const actions = h("div", { class: "ml-tools" });
+  const bar = h("div", { class: "ml-toolbar" }, subnav, actions);
   const chips = h("div", { class: "ml-activechips", "aria-live": "polite" });
   const list = h("div", { class: "ml-groups" });
   clear(root, h("div", { class: "ml-overview" }, bar, chips, list));
@@ -35,14 +43,46 @@ export function mountOverview(app, root) {
   function renderBar() {
     const s = store.get();
     const n = activeFilterCount(s.filters);
-    const seg = h("div", { class: "m-seg ml-groupby", role: "group", "aria-label": t("Group By") },
-      Object.entries(GROUP_BY).map(([k, label]) => h("button", { type: "button", "aria-pressed": String(s.groupBy === k), onclick: () => store.set({ groupBy: k }) }, t(label))));
-    const groupSel = h("select", { class: "m-select ml-groupsel", "aria-label": t("Group By"), onchange: (e) => store.set({ groupBy: e.target.value }) },
-      Object.entries(GROUP_BY).map(([k, label]) => h("option", { value: k, selected: s.groupBy === k }, t(label))));
     const filterBtn = h("button", { type: "button", class: "m-chip ml-filterbtn", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-pressed": String(n > 0),
       onclick: (e) => openFilters(e.currentTarget) }, icon("filter"), t("Filters"), n ? h("span", { class: "ml-count" }, String(n)) : null);
     const fav = h("button", { type: "button", class: "m-chip", "aria-pressed": String(s.filters.favorites), onclick: () => setFilter({ favorites: !store.get().filters.favorites }) }, icon("heart"), t("Favorites"));
-    clear(bar, h("span", { class: "m-label ml-barlabel" }, t("Group By")), seg, groupSel, h("span", { class: "ml-flex" }), fav, filterBtn);
+    clear(actions, edit.el, fav, filterBtn);
+  }
+
+  // ── the values of the grouping ──
+  let sections = [], current = null;
+  function setSections(next) {
+    sections = next;
+    if (!sections.some((x) => x.id === current)) current = sections[0]?.id || null;
+    clear(subs, sections.map((x) => h("button", { type: "button", "data-id": x.id, onclick: () => jump(x.id) }, x.label)));
+    subnav.hidden = !sections.length;
+    markCurrent();
+    fit();
+  }
+  function markCurrent() {
+    for (const b of subs.children) b.setAttribute("aria-pressed", String(b.dataset.id === current));
+    const b = subs.querySelector('[aria-pressed="true"]');
+    if (b) subs.scrollTo({ left: b.offsetLeft - (subs.clientWidth - b.offsetWidth) / 2 });
+  }
+  const fit = () => { allBtn.hidden = true; allBtn.hidden = subs.scrollWidth <= subs.clientWidth + 1; };
+  const size = new ResizeObserver(fit);
+  size.observe(bar);
+  // lower edge of what sticks to the top: the header plus the toolbar (phones: only the values)
+  const stickyBottom = () => (document.querySelector(".ml-header")?.offsetHeight || 80) + (getComputedStyle(bar).display === "contents" ? subnav : bar).offsetHeight;
+  function jump(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - stickyBottom() - 14;
+    window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    el.querySelector(".ml-cardlink")?.focus({ preventScroll: true });
+  }
+  function openSections(anchor) {
+    openPopover({ id: "sections", anchor, label: t("All Sections"), role: "menu", width: 260, content: (close) => {
+      const m = h("div", { role: "none" }, sections.map((x) => h("button", { type: "button", role: "menuitem", class: "m-item ml-menuitem", "aria-current": String(x.id === current), onclick: () => { close(); jump(x.id); } },
+        h("span", { class: "m-item-name" }, x.label))));
+      menuKeys(m);
+      return m;
+    } });
   }
 
   function renderChips() {
@@ -96,7 +136,6 @@ export function mountOverview(app, root) {
     });
   }
 
-  let observer = null;
   function renderList() {
     const s = store.get();
     const recipes = Object.values(app.ctl.book.recipes);
@@ -109,43 +148,44 @@ export function mountOverview(app, root) {
     const groups = wanted && s.filters.haveMode === "any"
       ? [{ key: "__have", items: hits.map((x) => x.recipe) }]
       : groupRecipes(hits.map((x) => x.recipe), s.groupBy, collator);
-    observer?.disconnect();
     if (!hits.length) {
       clear(list, h("div", { class: "m-card ml-state" }, h("div", { class: "m-empty" },
         h("span", { class: "ml-emptyicon", "aria-hidden": "true" }, icon("search")),
         h("h2", { class: "m-dialog-title" }, t("No Matching Recipes")),
         h("p", { class: "m-hint" }, t("Try fewer filters or another word.")),
         h("button", { type: "button", class: "m-btn", onclick: () => { store.set({ filters: emptyFilters() }); app.header?.setSearch(""); } }, t("Clear All")))));
-      app.setSections([]);
+      setSections([]);
       return;
     }
-    const sections = groups.map((g) => {
+    const found = groups.map((g) => {
       const id = `ml-g-${slug(g.key)}`;
       const label = g.key === "__have" ? t("Best Matches") : groupLabel(s.groupBy, g.key);
       return { id, label, el: h("section", { class: "ml-group", id, "aria-labelledby": `${id}-h` },
         h("h2", { class: "m-heading ml-grouphead", id: `${id}-h` }, label, h("span", { class: "ml-groupcount" }, tn(g.items.length, "{n} Recipe", "{n} Recipes"))),
-        h("div", { class: "ml-grid" }, g.items.map((r) => recipeCard(app, r, { groupBy: s.groupBy, uses: uses.get(r.id), wanted })))) };
+        h("div", { class: "ml-grid" }, g.items.map((r) => recipeCard(app, r, { uses: uses.get(r.id), wanted })))) };
     });
-    clear(list, sections.map((x) => x.el));
-    app.setSections(sections.map(({ id, label }) => ({ id, label })));
-    // scrollspy: the section nearest the top under the header is the current tab
-    observer = new IntersectionObserver(() => spy(), { rootMargin: "-120px 0px -55% 0px", threshold: [0, 1] });
-    sections.forEach((x) => observer.observe(x.el));
+    clear(list, found.map((x) => x.el));
+    setSections(found.map(({ id, label }) => ({ id, label })));
     spy();
   }
+  /** The section at the top (below the sticky bars) is the current value; at the page's end the last one. */
   function spy() {
-    const top = (document.querySelector(".ml-header")?.offsetHeight || 80) + 24;
+    const top = stickyBottom() + 24;
+    const els = [...list.querySelectorAll(".ml-group")];
     let cur = null;
-    for (const el of list.querySelectorAll(".ml-group")) { if (el.getBoundingClientRect().top - top <= 1) cur = el.id; }
-    app.header?.setCurrentSection(cur || list.querySelector(".ml-group")?.id || null);
+    for (const el of els) if (el.getBoundingClientRect().top - top <= 1) cur = el.id;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = els.at(-1)?.id || cur;
+    cur ||= els[0]?.id || null;
+    if (cur !== current) { current = cur; markCurrent(); }
   }
   let y = 0;
   const onScroll = () => { y = window.scrollY; spy(); };
   window.addEventListener("scroll", onScroll, { passive: true });
 
   const unsub = store.subscribe((c) => {
-    if (c.has("filters") || c.has("groupBy")) { renderBar(); renderChips(); }
+    if (c.has("filters")) { renderBar(); renderChips(); }
     if (c.has("filters") || c.has("groupBy") || c.has("rev")) renderList();
+    if (c.has("groupBy")) window.scrollTo({ top: 0 });
   });
   renderBar(); renderChips(); renderList();
   if (left && left.key === viewKey(store.get())) {
@@ -156,7 +196,7 @@ export function mountOverview(app, root) {
   return {
     destroy() {
       left = { y, key: viewKey(store.get()) };
-      unsub(); observer?.disconnect(); window.removeEventListener("scroll", onScroll); app.setSections([]);
+      unsub(); size.disconnect(); edit.destroy(); window.removeEventListener("scroll", onScroll);
     },
   };
 }

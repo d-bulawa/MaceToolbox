@@ -1,4 +1,4 @@
-// Shopping list (#/shopping): one list for everyone who uses the book, sorted into shop
+// Shopping list (right side of #/plan, see planview.js): one list for everyone who uses the book, sorted into shop
 // sections. Add a line ("2 l Milch", "Brot"), tick items off (they move to the end of their
 // section), move an item to another section, remove checked items or clear the list (inline
 // confirmation), copy or share the open items as text. Recipes add their ingredients from
@@ -32,7 +32,7 @@ export function mountShopping(app, root) {
   });
   const head = h("div", { class: "ml-pagehead" });
   const body = h("div", { class: "ml-shopbody" });
-  clear(root, h("div", { class: "ml-shopping" }, head, form, body));
+  clear(root, head, form, h("div", { class: "ml-panescroll" }, body));
 
   const amountText = (it) => (it.amount || it.unit ? displayAmount(it, { system: store.get().units, lang: getLang() }).text : "");
   const recipeTitle = (rid) => app.ctl.recipe(rid)?.title;
@@ -75,7 +75,6 @@ export function mountShopping(app, root) {
     const all = Object.values(book.shopping || {});
     const open = openCount(book.shopping);
     const done = all.length - open;
-    document.title = `${t("Shopping List")} · Mace ${t("Meals")}`;
     const clearBtn = h("button", { type: "button", class: "m-pill", disabled: !all.length }, icon("trash"), t("Clear List"));
     clearBtn.addEventListener("click", () => confirmInline(clearBtn, {
       text: t("Remove all {n} items from the shopping list? Undo brings them back.", { n: all.length }),
@@ -88,7 +87,7 @@ export function mountShopping(app, root) {
     } }, icon("check"), t("Remove Checked"));
     clear(head,
       h("div", { class: "ml-pagetitle" },
-        h("h1", { class: "ml-h1" }, t("Shopping List")),
+        h("h2", { class: "ml-h1" }, t("Shopping List")),
         h("p", { class: "m-hint" }, all.length ? [tn(open, "{n} Open Item", "{n} Open Items"), done ? tn(done, "{n} Checked", "{n} Checked") : null].filter(Boolean).join(" · ") : t("Nothing to buy."))),
       h("div", { class: "ml-btnrow ml-pageactions" },
         h("button", { type: "button", class: "m-pill", disabled: !open, onclick: share }, icon("share"), t("Copy or Share")),
@@ -97,8 +96,7 @@ export function mountShopping(app, root) {
       clear(body, h("div", { class: "m-card ml-state" }, h("div", { class: "m-empty" },
         h("span", { class: "ml-emptyicon", "aria-hidden": "true" }, icon("basket")),
         h("h2", { class: "m-dialog-title" }, t("The List Is Empty")),
-        h("p", { class: "m-hint ml-emptytext" }, t("Add items above, or add a recipe's ingredients from the recipe page or the week plan.")),
-        h("div", { class: "ml-btnrow ml-center" }, h("a", { class: "m-btn", "data-variant": "ghost", href: "#/plan" }, icon("calendar"), t("Week Plan"))))));
+        h("p", { class: "m-hint ml-emptytext" }, t("Add items above, or add a recipe's ingredients from the recipe page or the week plan.")))));
       return;
     }
     clear(body, groupItems(book.shopping).map((g) => h("section", { class: "m-card ml-shopsec", "aria-labelledby": `ml-sec-${g.key}` },

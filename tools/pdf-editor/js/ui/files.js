@@ -3,6 +3,7 @@
 
 import { h, icon, iconButton, btn, seg, clear } from "./dom.js";
 import { enableReorder } from "./reorder.js";
+import { docEdit } from "./undo.js";
 import { t, tn, fmtSize } from "../i18n.js";
 import * as S from "../settings.js";
 import { OFFICE_EXT } from "../model/classify.js";
@@ -19,6 +20,8 @@ export function picker(onFiles, { multiple = true, accept = ACCEPT } = {}) {
 export function mountFiles(app, root) {
   const { store, reg } = app;
   const input = picker((f) => app.addFiles(f));
+  const edit = docEdit(app);
+  const editBar = h("div", { class: "pe-filesbar" }, edit.el);
   const listHost = h("div", { class: "pe-filelist-host" });
   const side = h("aside", { class: "pe-side m-panel pe-card" });
 
@@ -34,11 +37,12 @@ export function mountFiles(app, root) {
   drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); if (e.dataTransfer?.files?.length) app.addFiles(e.dataTransfer.files); });
 
-  clear(root, h("div", { class: "pe-files" }, h("section", { class: "pe-filescol" }, drop, listHost), side));
+  clear(root, h("div", { class: "pe-files" }, h("section", { class: "pe-filescol" }, drop, editBar, listHost), side));
 
   let disposeDrag = null;
   function renderList() {
     disposeDrag?.();
+    editBar.hidden = !app.history.canUndo && !app.history.canRedo;
     const ids = app.doc().files;
     if (!ids.length) { clear(listHost); return; }
     const move = (from, to) => {
@@ -111,5 +115,5 @@ export function mountFiles(app, root) {
   });
   renderList();
   renderSide();
-  return { destroy() { unsub(); disposeDrag?.(); } };
+  return { destroy() { unsub(); edit.destroy(); disposeDrag?.(); } };
 }
