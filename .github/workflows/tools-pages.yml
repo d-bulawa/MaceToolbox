@@ -40,6 +40,11 @@ on:
       - "config/custom.js"
       - "scripts/build-demo.py"
       - ".github/workflows/tools-pages.yml"
+  # neue Fernseher-App veröffentlicht: tv.apk auf der Seite erneuern
+  workflow_run:
+    workflows: ["TV app"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -61,6 +66,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Seite zusammenstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           mkdir -p _site/tools _site/images
@@ -120,6 +127,9 @@ jobs:
           printf '{ "demo": true, "dashboardUrl": "../../" }\n' > _site/tools/games/config.json
           # Tests gehören nicht auf die Seite
           rm -rf _site/tools/travel/tests _site/tools/games/tests _site/tools/audiobooks/tests _site/tools/military/tests _site/tools/guns/tests _site/tools/meals/tests _site/tools/library/tests _site/tools/status/tests _site/tools/health/tests _site/tools/pdf-editor/tests _site/tools/money/tests _site/tools/home/tests
+          # Mace Music TV: neueste APK aus den Releases unter kurzer Adresse (…/tv.apk), zum Eintippen am Fernseher
+          TV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq '[.[].tagName | select(startswith("tv-"))][0] // empty' || true)
+          if [ -n "$TV" ]; then gh release download "$TV" --repo "$GITHUB_REPOSITORY" --pattern mace-music-tv.apk --output _site/tv.apk; fi
           # interne Entwicklerdoku gehört nicht auf die öffentliche Seite
           find _site -name CLAUDE.md -delete
           # nicht in Suchmaschinen (index.html des Tools hat bereits noindex)

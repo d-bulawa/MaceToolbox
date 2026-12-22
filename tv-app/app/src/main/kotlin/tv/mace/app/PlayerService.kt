@@ -143,7 +143,8 @@ class PlayerService : Service(), SessionHost {
     override fun nowUs() = System.nanoTime() / 1000
     override val name: String
         get() = prefs.getString("name", null)
-            ?: Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)?.take(40) ?: Build.MODEL.take(40)
+            // not just the TV's name: Google Cast may already list the TV under that one
+            ?: "${(Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL).take(30)} (Mace)"
     override val product: String get() = Build.MODEL.take(40)
     override val maker: String get() = Build.MANUFACTURER.take(40)
     override val version: String get() = BuildConfig.VERSION_NAME
