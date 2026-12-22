@@ -1,7 +1,7 @@
 // Page header like the dashboard: brand ("Mace Meals" + subtitle), tabs with the
-// groupings of the overview (Category, Cuisine, Ingredients, Cooking Time), a search button that
-// expands into a field (filters the overview as you type), Plan (week plan and shopping list, with
-// the count of open items), "Add Recipe" (the new recipe form also offers the import) and the
+// groupings of the overview (Category, Cuisine, Ingredients, Cooking Time) and Plan (week plan and
+// shopping list, with the count of open items), a search button that expands into a field (filters
+// the overview as you type), "Add Recipe" (the new recipe form also offers the import) and the
 // avatar with the profile popover. The save state shows only while something is unsaved. Phones get the views in the
 // bottom tab bar (viewTabs) instead.
 
@@ -24,15 +24,18 @@ export function mountHeader(app, root) {
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "ml-logofallback m-grad", "aria-hidden": "true" })));
 
-  // ── tabs: how the overview is grouped (its values are the second level, in the overview's toolbar) ──
+  // ── tabs: how the overview is grouped (its values are the second level, in the overview's toolbar), then Plan ──
   const GROUP_ICON = { category: "layers", cuisine: "globe", main: "carrot", time: "clock" };
-  const tabs = h("nav", { class: "m-tabs ml-tabs", "aria-label": t("Group By") }, Object.entries(GROUP_BY).map(([k, label]) =>
+  const tabs = h("nav", { class: "m-tabs ml-tabs", "aria-label": t("Views") }, Object.entries(GROUP_BY).map(([k, label]) =>
     h("a", { class: "m-tab", href: `#/by/${k}`, "data-group": k }, icon(GROUP_ICON[k], { cls: "" }), h("span", {}, t(label)))));
+  const planTab = h("a", { class: "m-tab ml-plantab", href: "#/plan" }, icon("calendar", { cls: "" }), h("span", {}, t("Plan")));
+  tabs.append(planTab);
   const center = h("div", { class: "m-center ml-center" }, tabs);
   function renderTabs() {
     const s = store.get();
-    center.hidden = s.status !== "ready";
-    for (const a of tabs.children) a.setAttribute("aria-current", String(s.route.page === "list" && a.dataset.group === s.groupBy));
+    center.hidden = !(s.status === "ready" || s.status === "empty");
+    for (const a of tabs.children) a.setAttribute("aria-current", String(a === planTab ? s.route.page === "plan" : s.route.page === "list" && a.dataset.group === s.groupBy));
+    setBadge(planTab, openCount(app.ctl?.book?.shopping), t("Plan"));
   }
   // sticky parts below the header need its real height (the tabs take a second row on narrow screens)
   const size = new ResizeObserver(() => document.documentElement.style.setProperty("--ml-head", `${root.offsetHeight}px`));
@@ -48,8 +51,6 @@ export function mountHeader(app, root) {
   const save = h("button", { type: "button", class: "m-save ml-save", "aria-live": "polite", hidden: true, onclick: () => { const s = store.get(); if (s.save === "error") app.retrySave(); else if (s.save === "conflict") app.showConflicts(); } });
   const addBtn = headerAdd({ label: t("Add Recipe"), onClick: () => { location.hash = "#/new"; } }).el;
   addBtn.classList.add("ml-addbtn");
-  const viewLink = (href, ic, label, cls) => h("a", { class: `m-circle ml-viewbtn ${cls}`, href, "aria-label": label, title: label }, icon(ic, { cls: "" }));
-  const planBtn = viewLink("#/plan", "calendar", t("Plan"), "ml-planbtn");
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
 
   clear(root,
@@ -60,7 +61,6 @@ export function mountHeader(app, root) {
     h("div", { class: "m-actions" },
       save,
       search.el,
-      planBtn,
       addBtn,
       avatar));
 
@@ -87,15 +87,9 @@ export function mountHeader(app, root) {
     save.textContent = st === "saved" ? t("All Changes Saved") : st === "error" ? t("Not Saved") : st === "conflict" ? t("Conflict") : t("Saving…");
     save.title = st === "error" ? t("Not saved: {msg}. Select to try again.", { msg: s.saveError || "" }) : save.textContent;
     const ready = s.status === "ready" || s.status === "empty";
-    for (const el of [addBtn, planBtn]) el.hidden = !ready;
+    addBtn.hidden = !ready;
     save.hidden = !ready || st === "saved";
-    renderViews();
     search.hidden = s.status !== "ready";
-  }
-  function renderViews() {
-    const page = store.get().route.page;
-    planBtn.setAttribute("aria-current", String(page === "plan"));
-    setBadge(planBtn, openCount(app.ctl?.book?.shopping), t("Plan"));
   }
   function renderAvatar() {
     const u = store.get().user;
@@ -144,8 +138,7 @@ export function mountHeader(app, root) {
     if (c.has("status") || c.has("rev")) { renderSubtitle(); renderEdit(); }
     if (["save", "saveError"].some((k) => c.has(k))) renderEdit();
     if (c.has("user")) renderAvatar();
-    if (c.has("route")) renderViews();
-    if (["route", "groupBy", "status"].some((k) => c.has(k))) renderTabs();
+    if (["route", "groupBy", "status", "rev"].some((k) => c.has(k))) renderTabs();
   });
   renderSubtitle(); renderEdit(); renderAvatar(); renderTabs();
   return {
@@ -156,7 +149,7 @@ export function mountHeader(app, root) {
   };
 }
 
-/** Count bubble on a round button (accent, not red: red is for alerts). */
+/** Count bubble on the Plan tab (accent, not red: red is for alerts). */
 export function setBadge(el, n, label) {
   let b = el.querySelector(".m-badge");
   if (!n) { b?.remove(); el.setAttribute("aria-label", label); el.title = label; return; }

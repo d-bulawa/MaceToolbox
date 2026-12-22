@@ -63,7 +63,7 @@ await test("overview: 15 cards in category groups, group by cuisine", async (ctx
   assert.equal(await page.locator(".ml-rcard").count(), 15);
   assert.match(await text(page, ".ml-subtitle"), /15 Recipes · 5 Favorites/);
   assert.match(await text(page, ".ml-group h2"), /^Breakfast\s*3 Recipes$/);
-  assert.deepEqual((await page.locator(".ml-tabs .m-tab").allInnerTexts()).map((x) => x.trim()), ["Category", "Cuisine", "Ingredients", "Cooking Time"]);
+  assert.deepEqual((await page.locator(".ml-tabs .m-tab").allInnerTexts()).map((x) => x.trim().replace(/\s+/g, " ")), ["Category", "Cuisine", "Ingredients", "Cooking Time", "Plan 5"]);
   assert.equal(await page.locator(".ml-subs [aria-pressed=true]").innerText(), "Breakfast");
   await page.click(".ml-tabs .m-tab:has-text('Cuisine')");
   await page.waitForTimeout(150);
@@ -318,7 +318,7 @@ await test("phone: single column, sticky servings strip, sheet popovers", async 
 // ── phase 2: shopping list, week plan, cooking mode, import ──
 await test("shopping list: add a line, check off, merge a recipe, remove checked, undo", async (ctx) => {
   const page = await open(ctx, "#/shopping");
-  assert.equal(await page.locator(".ml-planbtn .m-badge").innerText(), "5");
+  assert.equal(await page.locator(".ml-plantab .m-badge").innerText(), "5");
   await page.fill(".ml-shopadd input", "200 g Ingwer");
   await page.press(".ml-shopadd input", "Enter");
   // 30 g + 200 g ginger = one item
@@ -327,7 +327,7 @@ await test("shopping list: add a line, check off, merge a recipe, remove checked
   assert.equal(await ginger.locator(".m-checkrow-qty").innerText(), "230 g");
   await page.locator(".m-checkrow", { hasText: "Kaffee" }).click();
   assert.equal(await page.locator(".m-checkrow", { hasText: "Kaffee" }).getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator(".ml-planbtn .m-badge").innerText(), "4");
+  assert.equal(await page.locator(".ml-plantab .m-badge").innerText(), "4");
   await page.click("button:has-text('Remove Checked')");
   assert.equal(await page.locator(".m-checkrow", { hasText: "Kaffee" }).count(), 0);
   await page.evaluate(() => window.mealsApp.undo());
@@ -364,7 +364,7 @@ await test("week plan: this week, add from the picker, add week to the shopping 
   assert.match(await btn.innerText(), /\(6\)/);
   await btn.click();
   assert.match(await btn.innerText(), /Week Is on the List/);
-  assert.ok(Number(await page.locator(".ml-planbtn .m-badge").innerText()) > 20);
+  assert.ok(Number(await page.locator(".ml-plantab .m-badge").innerText()) > 20);
   await page.click(".ml-weeknav button[aria-label='Next Week']");
   assert.equal(await page.locator(".m-plan-item").count(), 0);
   return page;

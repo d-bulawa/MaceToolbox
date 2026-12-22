@@ -53,7 +53,7 @@ Every own tool, its state and what it offers to the others. **Exists** = code on
 | Tool (title) | Folder | Card · group | Version | Pages demo | Backend (NAS) | Offers to other tools | Uses |
 |---|---|---|---|---|---|---|---|
 | Mace Family | `family` | Family Tree · Lifestyle | 0.20.3 | full tool, local mode (IndexedDB) | `family-api` | KPIs `/api/summary`; the `family-api` server itself (collections meals, home, military) | Immich (photos), HA token |
-| Mace Meals | `meals` | Meals · Lifestyle | 0.7.0 | full tool, local mode | `meals-api` | KPIs `/api/summary` | recipe import proxy in `meals-api` |
+| Mace Meals | `meals` | Meals · Lifestyle | 0.7.1 | full tool, local mode | `meals-api` | KPIs `/api/summary` | recipe import proxy in `meals-api` |
 | Mace Home | `home` | Smart Home · Lifestyle | 0.20.1 | sample house, mock HA | `home-api` (floor plan sensitive) | **Storage pins** with stable ids (`house.storage`), `house.storagePending` for pins created elsewhere (Military); item search per pin | Home Assistant WebSocket |
 | Mace Military | `military` | Military · Lifestyle | 0.5.2 | sample kit | `military-api` | — | Home storage pins (`storageRef {kind:"home-pin", id}`, `js/home/link.js`); planned: Komga (Library) as Knowledge source, Mace PDF for form filling |
 | Mace Music | `music-player` | Music Player · Media | 0.9.1 | sample library | `music-api` (profile `music`) | — | Music Assistant (`/ma`), `music-api` (ID3, BPM, AI Sync), HA ratings |
