@@ -9,11 +9,14 @@ import { filterSessions, resultTrend, bests, byMonth, byGun, ammoRange } from ".
 import { maintenance } from "../model/rounds.js";
 import { usedValues } from "../model/sessions.js";
 import { todayIso, monthOf, addDays } from "../model/dates.js";
+import { listView } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
 const PERIODS = [["12m", "12 Months"], ["year", "This Year"], ["all", "All"]];
-let filters = { period: "12m", gunId: "", discipline: "" };    // kept while the page is open
+const view = listView("stats", { filters: { period: "12m", gunId: "", discipline: "" } });
+const filters = view.f;                                        // kept while the page is open
 
 export function mountStats(app, root) {
   const { store } = app;
@@ -32,18 +35,25 @@ function range(period, sessions) {
 
 function page(app, redraw) {
   const book = app.book;
-  const set = (patch) => { filters = { ...filters, ...patch }; redraw(); };
   const guns = Object.values(book.guns).sort((a, b) => gunName(a).localeCompare(gunName(b)));
   const disciplines = usedValues(book, "discipline").sort();
   if (filters.gunId && !book.guns[filters.gunId]) filters.gunId = "";
   const { from, to } = range(filters.period, filterSessions(book));
   const sessions = filterSessions(book, { gunId: filters.gunId, discipline: filters.discipline, from, to });
+  const chips = [
+    filters.period !== "12m" ? [t(PERIODS.find(([k]) => k === filters.period)[1]), () => { filters.period = "12m"; redraw(); }] : null,
+    view.chip(redraw, "gunId", gunName(book.guns[filters.gunId] || {})), view.chip(redraw, "discipline", filters.discipline),
+  ];
+  const options = () => [
+    filterOption(t("Period"), seg(PERIODS.map(([k, l]) => [k, t(l)]), filters.period, view.set(redraw, "period"), t("Period"))),
+    filterOption(t("Gun"), select([["", t("All Guns")], ...guns.map((g) => [g.id, gunName(g)])], filters.gunId, view.set(redraw, "gunId"), t("Gun"))),
+    filterOption(t("Discipline"), select([["", t("All Disciplines")], ...disciplines.map((d) => [d, d])], filters.discipline, view.set(redraw, "discipline"), t("Discipline"))),
+  ];
   const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" }, h("h2", { class: "gn-h2" }, t("Statistics"))),
-    h("div", { class: "gn-filters" },
-      seg(PERIODS.map(([k, l]) => [k, t(l)]), filters.period, (v) => set({ period: v }), t("Period")),
-      select([["", t("All Guns")], ...guns.map((g) => [g.id, gunName(g)])], filters.gunId, (v) => set({ gunId: v }), t("Gun")),
-      select([["", t("All Disciplines")], ...disciplines.map((d) => [d, d])], filters.discipline, (v) => set({ discipline: v }), t("Discipline"))));
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Statistics")), h("span", { class: "gn-meta" }, t(PERIODS.find(([k]) => k === filters.period)[1]))),
+      view.bar(redraw, { options, active: chips })),
+    filterChips(chips));
   if (!Object.keys(book.sessions).length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("chart", { cls: "gn-emptyico" }), h("b", {}, t("No sessions yet")), h("p", {}, t("Statistics appear once you have logged sessions."))));
     wrap.append(maintenanceCard(app));
@@ -77,7 +87,7 @@ function trendCard(app, sessions) {
     { describe: t("Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.", { d: disc || "–", n: pts.length }), fmt: (v) => F.dec(v, v % 1 ? 1 : 0), xLabel: F.shortDate, c: "1" });
   const tbl = table([[t("Date")], [t("Series"), 1], [t("Average"), 1], [t("Weakest"), 1], [t("Best"), 1], [t("Spread (SD)"), 1]],
     [...pts].reverse().map((p) => [F.date(p.date), F.int(p.n), F.dec(p.avg, 1), F.dec(p.min, 1), F.dec(p.max, 1), p.sd == null ? "–" : F.dec(p.sd, 2)]));
-  return chartCard(title, h("div", {}, discs.length > 1 && !filters.discipline ? h("p", { class: "m-hint" }, t("Showing the discipline with the most sessions. Pick a discipline above to see another.")) : null,
+  return chartCard(title, h("div", {}, discs.length > 1 && !filters.discipline ? h("p", { class: "m-hint" }, t("Showing the discipline with the most sessions. Pick a discipline in the filter to see another.")) : null,
     h("div", { class: "m-chart-legend" }, h("span", { class: "m-chart-key", "data-c": "1" }, t("Average per Series")), h("span", { class: "gn-whiskerkey" }, t("Weakest to Best Series"))), box), tbl, { wide: true });
 }
 function filtersDisc(discs) {

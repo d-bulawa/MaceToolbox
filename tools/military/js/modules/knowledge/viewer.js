@@ -68,7 +68,7 @@ export function mountViewer(app, root, docId, page) {
       ? (pdf ? h("div", { class: "mi-kpaper" }, canvas) : h("p", { class: "m-hint", role: "status" }, h("span", { class: "mi-spinner", "aria-hidden": "true" }), " ", t("Loading the document…")))
       : null;
     clear(root, h("div", { class: "mi-page mi-kviewer" }, back,
-      h("div", { class: "mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, d.title), h("span", { class: "mi-meta" }, d.name)),
+      h("div", { class: "m-pagehead mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, d.title), h("span", { class: "mi-meta" }, d.name)),
         canOriginal ? h("div", { class: "mi-acts" }, seg([["original", t("Original")], ["text", t("Text")]], mode, (v) => { mode = v; load(); draw(); }, t("View"))) : null),
       nav, view,
       text?.error ? h("div", { class: "m-notice", "data-level": "warn" }, h("div", {}, t("The text of this document could not be loaded (no connection?)."))) : null,

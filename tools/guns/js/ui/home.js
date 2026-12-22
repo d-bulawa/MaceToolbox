@@ -3,7 +3,7 @@
 // a node selects it: its connections light up, its further neighbours (fitting disciplines, drills, compatible
 // ammunition …) join the graph, and a panel lists every connection with a way into the section or detail view.
 // Nodes show the item's first photo when there is one. Drag a node to move it, drag the background to pan,
-// wheel or the buttons to zoom. Model and layout: model/graph.js.
+// wheel or the buttons to zoom; a button shows the graph with its panel in full screen. Model and layout: model/graph.js.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
 import { photoUrl } from "./photo-strip.js";
 import { ACC_ICON, accKindLabel, kindLabel, GUN_KINDS } from "./guns.js";
@@ -40,11 +40,51 @@ export function mountHome(app, root) {
   const defs = sv("defs", {}, sv("clipPath", { id: "gn-gclip", clipPathUnits: "objectBoundingBox" }, sv("circle", { cx: 0.5, cy: 0.5, r: 0.5 })));
   svg.append(defs, world);
   const panel = h("aside", { class: "gn-gpanel gn-card", "aria-live": "polite" });
+  const fullBtn = iconButton("expand", t("Full Screen"), () => (full ? leaveFull() : enterFull()), { cls: "gn-xs gn-fullbtn" });
   const stage = h("div", { class: "gn-gstage" }, svg,
     h("div", { class: "gn-gzoom" },
       iconButton("plus", t("Zoom In"), () => zoom(1.25), { cls: "gn-xs" }),
       iconButton("minus", t("Zoom Out"), () => zoom(0.8), { cls: "gn-xs" }),
-      iconButton("repeat", t("Reset View"), () => { state.userView = false; fit(); }, { cls: "gn-xs" })));
+      iconButton("repeat", t("Reset View"), () => { state.userView = false; fit(); }, { cls: "gn-xs" }),
+      fullBtn));
+  const layout = h("div", { class: "gn-glayout" }, stage, panel);      // kept over redraws, so full screen survives them
+
+  // ── full screen ── the graph and its panel lie over the page (a modal for Back and Escape), plus the browser's own
+  // full screen where there is one (not on iPhones). Sheets opened from here (discipline, drill) lie above it.
+  let full = false, muted = [];
+  const mute = () => {          // everything next to the graph is out of reach for Tab and screen readers
+    muted.forEach((el) => { el.inert = false; });
+    muted = [];
+    if (!full) return;
+    for (let el = layout; el.parentElement && el !== document.body; el = el.parentElement)
+      for (const sib of el.parentElement.children) if (sib !== el && !sib.inert && !sib.matches("script, .gn-layer")) { sib.inert = true; muted.push(sib); }
+  };
+  function showFull(on) {
+    full = on;
+    layout.toggleAttribute("data-full", on);
+    for (const [k, v] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", t("Overview")]]) { if (on) layout.setAttribute(k, v); else layout.removeAttribute(k); }
+    document.body.classList.toggle("gn-locked", on);
+    const label = t(on ? "Exit Full Screen" : "Full Screen");
+    fullBtn.setAttribute("aria-label", label); fullBtn.title = label;
+    fullBtn.replaceChildren(icon(on ? "shrink" : "expand", { cls: "" }));
+    mute();
+    fit();
+  }
+  function enterFull() {
+    showFull(true);
+    document.documentElement.requestFullscreen?.()?.catch?.(() => {});      // refused: the layer alone fills the window
+  }
+  function leaveFull() {
+    if (!full) return;
+    showFull(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  const sheetOpen = () => !!document.querySelector(".gn-layer");
+  const onFullChange = () => { if (!document.fullscreenElement && !sheetOpen()) leaveFull(); };
+  const onFullKey = (e) => { if (e.key === "Escape" && full && !sheetOpen()) { e.preventDefault(); leaveFull(); fullBtn.focus({ preventScroll: true }); } };
+  document.addEventListener("fullscreenchange", onFullChange);
+  document.addEventListener("keydown", onFullKey);
+
   let graph = null, vis = null;
   const els = new Map();       // node id → {g, lines…}
 
@@ -60,24 +100,23 @@ export function mountHome(app, root) {
     run(state.pos.size > 60 ? 260 : 200);
   }
 
-  // focus switch: same place and look as the sub-navigation of the other tabs (centred in the title row)
+  // focus switch: same place and look as the sub-navigation of the other tabs
   function focusSeg() {
     const el = seg(FOCUS.map(([k, l]) => [k, t(l)]), state.focus, (v) => { state.focus = v; state.selected = null; state.userView = false; rebuild(); }, t("Centre On"));
-    el.classList.add("gn-centerseg", "gn-focusseg");
+    el.classList.add("m-subnav");
     return el;
   }
 
   function page() {
     const book = app.book;
     const counts = [[Object.values(book.guns).filter((g) => !g.archived).length, "{n} gun", "{n} guns"], [Object.keys(book.accessories).length, "{n} accessory", "{n} accessories"], [Object.values(book.ammo).filter((m) => !m.archived).length, "{n} ammunition type", "{n} ammunition types"]];
-    return h("div", { class: "gn-page gn-home" },
-      h("div", { class: "gn-pagehead" },
-        h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Overview")), h("span", { class: "gn-meta" }, counts.map(([n, a, b]) => tn(n, a, b)).join(" · "))),
-        focusSeg()),
-      Object.keys(book.guns).length ? h("div", { class: "gn-glayout" }, stage, panel)
+    return h("div", { class: "m-subnavwrap" }, focusSeg(), h("div", { class: "gn-page gn-home" },
+      h("div", { class: "m-pagehead gn-pagehead" },
+        h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Overview")), h("span", { class: "gn-meta" }, counts.map(([n, a, b]) => tn(n, a, b)).join(" · ")))),
+      Object.keys(book.guns).length ? layout
         : h("div", { class: "gn-empty" }, icon("share", { cls: "gn-emptyico" }), h("b", {}, t("No guns yet")), h("p", {}, t("Add a gun: the graph shows it with its accessories, ammunition, disciplines and drills.")),
           btn(t("Go to Guns"), () => app.go("guns"), { iconName: "gun" })),
-      h("p", { class: "m-hint" }, t("Tap a node to see its connections; drag to move, scroll or use the buttons to zoom. Disciplines are the BDS classes that probably fit (help only).")));
+      h("p", { class: "m-hint" }, t("Tap a node to see its connections; drag to move, scroll or use the buttons to zoom. Disciplines are the BDS classes that probably fit (help only)."))));
   }
 
   // ── drawing ──
@@ -284,6 +323,7 @@ export function mountHome(app, root) {
       if (d) openDrill(app, data.drills, d, data.types || new Map());
       return;
     }
+    leaveFull();
     app.go(n.ref.section, n.ref.view);
   }
   function drawPanel() {
@@ -325,11 +365,17 @@ export function mountHome(app, root) {
   }
 
   // ── mount ──
-  const draw = () => { clear(root, page()); if (Object.keys(app.book.guns).length) rebuild(); };
+  const draw = () => { clear(root, page()); mute(); if (Object.keys(app.book.guns).length) rebuild(); };
   draw();
   loadDisciplines().then((d) => { data.disciplines = d; if (alive && graph) rebuild(); }, () => {});
   loadDrills().then((d) => { data.drills = d; if (alive && graph) rebuild(); }, () => {});
   loadTypes().then((m) => { data.types = m; }, () => {});
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("role")) draw(); });
-  return { destroy() { alive = false; cancelAnimationFrame(raf); cancelAnimationFrame(zoomRaf); unsub(); } };
+  return { destroy() {
+    alive = false;
+    leaveFull();
+    document.removeEventListener("fullscreenchange", onFullChange);
+    document.removeEventListener("keydown", onFullKey);
+    cancelAnimationFrame(raf); cancelAnimationFrame(zoomRaf); unsub();
+  } };
 }

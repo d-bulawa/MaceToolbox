@@ -26,4 +26,8 @@
 //        tagPicker: earlier values in a dropdown, new ones typed and added to the list).
 // 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add buttons (item, place, checklist, template, documents) moved from the pages and the floating button into the header; title and sync button no longer overlap on phones.
 // 0.5.2 Profile menu: Remove Data From This Device sits below Log Out like in every tool (orange text, asks in the menu).
-export const VERSION = "0.5.2";
+// 0.6.0  Alerts button in the header (shared/alerts.js) instead of counters on the tabs; Filter and Group By as two
+//        icon buttons in one line with Storage Places and Collapse All (shared/viewbar.js), the same in Knowledge
+//        (its own search row is gone); Import BAN moved to the settings menu; Checklists has the tabs Events and
+//        Templates; phones hide the save state while everything is synced.
+export const VERSION = "0.6.0";

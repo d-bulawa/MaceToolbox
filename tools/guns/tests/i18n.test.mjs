@@ -32,6 +32,7 @@ const EXTRA = [
   "Noise Reduction (SNR)", "Electronic", "Lens", "Standard", "Security Class", "Weight", "Gun Slots", "Calibers", "Lockable", "m", "rds", "mm", "dB", "kg",
   "Muzzle Velocity (Maker)", "Muzzle Velocity (Measured)", "Velocity Spread (SD)", "Ballistic Coefficient G1", "Ballistic Coefficient G7", "Cartridge Length (OAL)", "m/s", // BALLISTIC_FIELDS
   "Preliminary", "Training", "Guard Duty", "Bronze", "Silver/Gold",                                                                         // Bundeswehr exercise kinds, Schützenschnur levels
+  "Code", "Name", "Distance", "Programme", "Handbook Part", "Gun Type", "WBK", "Highest Stock", "Lowest Stock", "Price per Shot", "Caliber", "Maker", "Rulebook", "Scoring", "Fewest Shots", "Weapon", "Type", "Fewest Rounds", "Shortest Par Time", "Category", "Most Rounds", "Newest First", "Kind", "Oldest First", "Best Score", "Month", "Target Type", "Gun", "No Grouping",   // sort and group menus (ui/listview.js)
 ];
 
 test("every UI string has a German entry", () => {

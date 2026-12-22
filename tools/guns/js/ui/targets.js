@@ -8,11 +8,18 @@ import { gunName } from "./guns.js";
 import { loadTypes, loadRefTypes } from "../data/target-types.js";
 import { libraryPage, typePage } from "./target-library.js";
 import { scoreAll, scoreHit, groupStats, seriesSums, heatGrid, outerRadius } from "../model/target.js";
-import { todayIso, addDays } from "../model/dates.js";
+import { todayIso, addDays, monthOf } from "../model/dates.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
-let overlay = { typeId: "", gunId: "", period: "12m" };       // kept while the page is open
+// the filters drive the list and the overlay
+const view = listView("targets", {
+  filters: { typeId: "", gunId: "", period: "all" },
+  sort: [["new", "Newest First"], ["old", "Oldest First"], ["score", "Best Score"]],
+  group: [["month", "Month"], ["type", "Target Type"], ["gun", "Gun"], NONE],
+});
 
 export function mountTargets(app, root) {
   const { store } = app;
@@ -76,9 +83,7 @@ export function mountLibrary(app, root) {
       clear(root, typePage(app, all, type));
       return;
     }
-    clear(root, h("div", { class: "gn-page" },
-      h("div", { class: "gn-pagehead" }, h("h2", { class: "gn-h2" }, t("Target Library"), h("span", { class: "gn-count" }, F.int(all.size)))),
-      libraryPage(app, all, draw)));
+    clear(root, libraryPage(app, all, draw));
   };
   loadTypes().then((m) => { types = m; draw(); }, () => { failed = true; draw(); });
   loadRefTypes().then((m) => { refs = m; draw(); }, () => { refs = new Map(); draw(); });
@@ -94,9 +99,30 @@ function list(app, types, redraw) {
   const all = Object.values(book.targets).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const start = () => app.open("targets", "new");
   if (app.writable) app.headAdd?.bind({ label: t("Evaluate Target"), onClick: start, icon: icon("camera", { cls: "" }) });
+  const f = view.f;
+  const gunOf = (x) => { const id = sessionOf(app, x)?.gunId; return book.guns[id] ? id : ""; };
+  const score = (x) => { const type = types.get(x.typeId); return type ? scoreAll(type, x.hits, x.caliber).decimal : -1; };
+  const usedTypes = [...new Set(all.map((x) => x.typeId))], usedGuns = [...new Set(all.map(gunOf).filter(Boolean))];
+  const from = f.period === "12m" ? addDays(todayIso(), -365) : "";
+  const rows = all.filter((x) => (!f.typeId || x.typeId === f.typeId) && (!f.gunId || gunOf(x) === f.gunId) && (!from || x.date >= from));
+  const nameOf = (id) => typeName(types.get(id));
+  const groups = view.arrange(rows, {
+    compare: { old: (a, b) => a.date.localeCompare(b.date), score: (a, b) => score(b) - score(a) },
+    key: { month: (x) => monthOf(x.date), type: (x) => x.typeId, gun: gunOf },
+    order: (by) => (by === "month" ? (a, b) => (view.sort === "old" ? a.localeCompare(b) : b.localeCompare(a)) : null),
+    title: (k, by) => (by === "month" ? F.month(k) : by === "type" ? nameOf(k) : k ? gunName(book.guns[k]) : t("No Gun")),
+  });
+  const chips = [view.chip(redraw, "typeId", nameOf(f.typeId)), view.chip(redraw, "gunId", gunName(book.guns[f.gunId] || {})), view.chip(redraw, "period", t("12 Months"), "all")];
+  const options = () => [
+    filterOption(t("Target Type"), select([["", t("All")], ...usedTypes.map((id) => [id, nameOf(id)])], f.typeId, view.set(redraw, "typeId"), t("Target Type"))),
+    filterOption(t("Gun"), select([["", t("All Guns")], ...usedGuns.map((id) => [id, gunName(book.guns[id])])], f.gunId, view.set(redraw, "gunId"), t("Gun"))),
+    filterOption(t("Period"), seg([["all", t("All")], ["12m", t("12 Months")]], f.period, view.set(redraw, "period"), t("Period"))),
+  ];
   const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Evaluated Targets"), h("span", { class: "gn-count" }, F.int(all.length)))),
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("h2", { class: "gn-h2" }, t("Evaluated Targets"), h("span", { class: "gn-count" }, F.int(all.length))),
+      all.length ? view.bar(redraw, { options, active: chips, groups }) : null),
+    filterChips(chips),
     h("p", { class: "gn-meta gn-privacy" }, icon("lock", { cls: "gn-ico gn-inline" }), t("Photos are evaluated on this device and never saved or uploaded; only the hits are stored.")));
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("No targets yet")),
@@ -105,8 +131,10 @@ function list(app, types, redraw) {
       btn(t("Browse the Target Library"), () => app.go("library"), { iconName: "list", variant: "ghost" })));
     return wrap;
   }
-  wrap.append(overlayCard(app, types, all, redraw));
-  wrap.append(h("div", { class: "gn-grid gn-targetgrid" }, all.map((tg) => targetCard(app, types, tg))));
+  if (!rows.length) { wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter."))); return wrap; }
+  const overlay = overlayCard(types, rows);
+  if (overlay) wrap.append(overlay);
+  wrap.append(...view.draw(groups, redraw, { body: (list) => h("div", { class: "gn-grid gn-targetgrid" }, list.map((tg) => targetCard(app, types, tg))) }));
   return wrap;
 }
 
@@ -123,26 +151,19 @@ function targetCard(app, types, tg) {
       h("span", { class: "gn-cardfoot" }, sc ? h("span", { class: "gn-rounds" }, `${F.int(sc.rings)} · ${F.dec(sc.decimal, 1)}`) : null, h("span", { class: "gn-meta" }, tn(tg.hits.length, "{n} hit", "{n} hits")))));
 }
 
-function overlayCard(app, types, all, redraw) {
-  const book = app.book;
-  const used = [...new Set(all.map((x) => x.typeId))].filter((id) => types.has(id));
+// Heat map of the filtered targets. Hits only add up on one target type: without a type filter the newest one is used.
+function overlayCard(types, rows) {
+  const used = [...new Set(rows.map((x) => x.typeId))].filter((id) => types.has(id));
   if (!used.length) return null;
-  if (!used.includes(overlay.typeId)) overlay.typeId = used[0];
-  const type = types.get(overlay.typeId);
-  const from = overlay.period === "12m" ? addDays(todayIso(), -365) : "";
-  const gunsUsed = [...new Set(all.map((x) => sessionOf(app, x)?.gunId).filter(Boolean))];
-  const pick = all.filter((x) => x.typeId === overlay.typeId && (!from || x.date >= from) && (!overlay.gunId || sessionOf(app, x)?.gunId === overlay.gunId));
+  const type = types.get(used[0]);
+  const pick = rows.filter((x) => x.typeId === used[0]);
   const hits = pick.flatMap((x) => x.hits);
   const gauge = pick[0]?.caliber || 9;
   const cell = Math.max(gauge, outerRadius(type) / 18);
   const group = hits.length ? groupStats(hits, gauge) : null;
-  const set = (p) => { overlay = { ...overlay, ...p }; redraw(); };
   return h("section", { class: "gn-card gn-pane gn-overlay" },
-    h("div", { class: "gn-panehead" }, h("h3", { class: "m-section-title" }, t("Overlay")),
-      h("div", { class: "gn-filters" },
-        used.length > 1 ? select(used.map((id) => [id, types.get(id).name]), overlay.typeId, (v) => set({ typeId: v }), t("Target Type")) : null,
-        gunsUsed.length > 1 ? select([["", t("All Guns")], ...gunsUsed.map((id) => [id, gunName(book.guns[id] || {})])], overlay.gunId, (v) => set({ gunId: v }), t("Gun")) : null,
-        seg([["12m", t("12 Months")], ["all", t("All")]], overlay.period, (v) => set({ period: v }), t("Period")))),
+    h("div", { class: "gn-panehead" }, h("h3", { class: "m-section-title" }, t("Overlay")), h("span", { class: "gn-meta" }, typeName(type))),
+    used.length > 1 ? h("p", { class: "m-hint" }, t("Choose another target type in the filter to see its overlay.")) : null,
     h("div", { class: "gn-overlaybody" },
       h("div", { class: "gn-overlayfig" }, targetSvg(type, { heat: heatGrid(hits, cell), cell, gauge, group, numbers: true, label: t("Heat map of {n} hits", { n: F.int(hits.length) }) })),
       h("dl", { class: "m-facts gn-facts" },

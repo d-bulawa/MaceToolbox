@@ -100,7 +100,7 @@ export function mountUpload(app, root) {
   function draw() {
     if (!S) return;
     const back = h("div", { class: "mi-back" }, btn(t("Knowledge"), () => app.go("knowledge"), { iconName: "left", variant: "ghost" }));
-    const head = h("div", { class: "mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Add Documents")),
+    const head = h("div", { class: "m-pagehead mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Add Documents")),
       h("span", { class: "mi-meta" }, t("PDF, text or Markdown. The text is read in this browser and made searchable."))));
     clear(root, h("div", { class: "mi-page mi-import mi-kupload" }, back, head, body()));
   }

@@ -9,6 +9,8 @@ import { ammoName, bookingForm } from "./ammo.js";
 import { sessionForm, sessionDetail } from "./sessions.js";
 import { logEntries, filterLog, logCounts, LOG_KINDS } from "../model/log.js";
 import { todayIso, monthOf } from "../model/dates.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
@@ -17,7 +19,11 @@ export const LOG_TYPES = {
   training: ["Training", "target"], competition: ["Competition", "star"], cleaning: ["Cleaning", "check"],
   maintenance: ["Maintenance", "wrench"], purchase: ["Purchase", "tag"],
 };
-const filter = { kind: "", gunId: "" };      // kept while the page is open
+const view = listView("log", {
+  filters: { kind: "", gunId: "" },
+  sort: [["new", "Newest First"], ["old", "Oldest First"]],
+  group: [["month", "Month"], ["kind", "Type"], ["gun", "Gun"], NONE],
+});
 
 export function mountLog(app, root) {
   const { store } = app;
@@ -40,17 +46,30 @@ export function marker(kind) {
 function page(app, redraw) {
   const book = app.book;
   const all = logEntries(book);
-  const rows = filterLog(all, book, filter);
+  const rows = filterLog(all, book, view.f);
   const counts = logCounts(all);
   const canAdd = app.writable && Object.values(book.guns).some((g) => !g.archived);
   const year = todayIso().slice(0, 4);
   const sessYear = all.filter((e) => (e.kind === "training" || e.kind === "competition") && e.date.startsWith(year));
-  const set = (k, v) => { filter[k] = v; redraw(); };
   const guns = Object.values(book.guns).sort((a, b) => gunName(a).localeCompare(gunName(b)));
+  const f = view.f;
+  const groups = view.arrange(rows, {
+    compare: { old: (a, b) => a.date.localeCompare(b.date) },
+    key: { month: (e) => monthOf(e.date), kind: (e) => e.kind, gun: (e) => (book.guns[e.gunId] ? e.gunId : "") },
+    order: (by) => (by === "month" ? (a, b) => (view.sort === "old" ? a.localeCompare(b) : b.localeCompare(a)) : by === "kind" ? LOG_KINDS : null),
+    title: (k, by) => (by === "month" ? F.month(k) : by === "kind" ? t(LOG_TYPES[k][0]) : k ? gunName(book.guns[k]) : t("No Gun")),
+  });
+  const chips = [f.kind ? view.chip(redraw, "kind", t(LOG_TYPES[f.kind][0])) : null, f.gunId ? view.chip(redraw, "gunId", gunName(book.guns[f.gunId] || {})) : null];
+  const options = () => [
+    filterOption(t("Type"), select([["", t("All")], ...LOG_KINDS.filter((k) => counts[k] || f.kind === k).map((k) => [k, `${t(LOG_TYPES[k][0])} (${F.int(counts[k])})`])], f.kind, view.set(redraw, "kind"), t("Type"))),
+    guns.length > 1 ? filterOption(t("Gun"), select([["", t("All Guns")], ...guns.map((g) => [g.id, gunName(g)])], f.gunId, view.set(redraw, "gunId"), t("Gun"))) : null,
+  ];
   const wrap = h("div", { class: "gn-page gn-logpage" },
-    h("div", { class: "gn-pagehead" },
+    h("div", { class: "m-pagehead gn-pagehead" },
       h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Log"), h("span", { class: "gn-count" }, F.int(all.length))),
-        h("span", { class: "gn-meta" }, `${t("Sessions {year}", { year })}: ${F.int(sessYear.length)} · ${t("Shots {year}", { year })}: ${F.int(sessYear.reduce((a, e) => a + e.shots, 0))}`))));
+        h("span", { class: "gn-meta" }, `${t("Sessions {year}", { year })}: ${F.int(sessYear.length)} · ${t("Shots {year}", { year })}: ${F.int(sessYear.reduce((a, e) => a + e.shots, 0))}`)),
+      all.length ? view.bar(redraw, { options, active: chips, groups }) : null),
+    filterChips(chips));
   if (canAdd) app.headAdd?.bind({ label: t("Add"), onClick: () => addMenu(app) });
   if (!all.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("calendar", { cls: "gn-emptyico" }), h("b", {}, t("Nothing logged yet")),
@@ -58,21 +77,8 @@ function page(app, redraw) {
       canAdd ? btn(t("Add Session"), () => sessionForm(app, null), { iconName: "plus" }) : null));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-logfilters" },
-    h("div", { class: "gn-chips gn-logchips", role: "group", "aria-label": t("Type") },
-      h("button", { type: "button", class: "m-chip", "aria-pressed": String(!filter.kind), onclick: () => set("kind", "") }, t("All")),
-      LOG_KINDS.map((k) => h("button", { type: "button", class: "m-chip gn-logchip", "data-kind": k, "aria-pressed": String(filter.kind === k), disabled: !counts[k] || null, onclick: () => set("kind", filter.kind === k ? "" : k) },
-        h("span", { class: "gn-logdot", "aria-hidden": "true" }), t(LOG_TYPES[k][0]), h("small", {}, F.int(counts[k]))))),
-    guns.length > 1 ? select([["", t("All Guns")], ...guns.map((g) => [g.id, gunName(g)])], filter.gunId, (v) => set("gunId", v), t("Gun")) : null));
   if (!rows.length) wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter.")));
-  let month = "", list = null;
-  const box = h("div", { class: "gn-card gn-logcard" });
-  for (const e of rows) {
-    const m = monthOf(e.date);
-    if (m !== month) { month = m; box.append(h("h3", { class: "gn-logmonth" }, F.month(m))); list = h("ul", { class: "gn-loglist" }); box.append(list); }
-    list.append(h("li", {}, logRow(app, e)));
-  }
-  if (rows.length) wrap.append(box);
+  wrap.append(...view.draw(groups, redraw, { cls: "gn-card gn-logcard", body: (list) => h("ul", { class: "gn-loglist" }, list.map((e) => h("li", {}, logRow(app, e)))) }));
   return wrap;
 }
 
@@ -100,9 +106,9 @@ function logRow(app, e) {
     value = [h("b", {}, `+${F.int(e.qty)}`), e.cents ? h("span", {}, F.money(e.cents)) : null];
     open = () => app.go("ammo", e.ammoId);
   }
-  return h("button", { type: "button", class: "gn-logrow", "data-kind": e.kind, onclick: open },
+  return h("button", { type: "button", class: "gn-logrow", "data-kind": e.kind, "data-year": view.group === "month" ? null : "", onclick: open },
     marker(e.kind),
-    h("span", { class: "gn-logdate" }, F.shortDate(e.date)),
+    h("span", { class: "gn-logdate" }, view.group === "month" ? F.shortDate(e.date) : F.date(e.date)),
     h("span", { class: "gn-logtext" }, h("b", {}, title), h("span", { class: "gn-meta" }, meta.filter(Boolean).join(" · "))),
     h("span", { class: "gn-lognums" }, value));
 }

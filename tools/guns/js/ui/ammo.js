@@ -1,6 +1,6 @@
 // Ammunition section: list with stock and cost per shot, detail with the booking history (purchase, use,
 // correction) and quick bookings. The stock is never typed in directly: "Count" books the difference.
-import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
+import { h, icon, btn, iconButton, clear, seg, select } from "./dom.js";
 import { openSheet, field, input } from "./sheet.js";
 import { guardedNotes, CALIBERS, gunName } from "./guns.js";
 import { thumb, photoSection } from "./photo-strip.js";
@@ -8,6 +8,8 @@ import { newId } from "../model/ids.js";
 import { ammoRows, ledger, stockOf, costPerShot, makeBooking, correctionTo } from "../model/stock.js";
 import { todayIso } from "../model/dates.js";
 import { BALLISTIC_FIELDS, energyJ, bestV0, cleanBallistics } from "../model/ballistics.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
@@ -20,19 +22,40 @@ export function mountAmmo(app, root) {
     const s = store.get();
     const id = s.view.ammo;
     app.headAdd?.bind(null);
-    clear(root, id && s.book.ammo[id] ? detail(app, s.book.ammo[id]) : list(app));
+    clear(root, id && s.book.ammo[id] ? detail(app, s.book.ammo[id]) : list(app, draw));
   };
   draw();
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("view") || changed.has("role")) draw(); });
   return { destroy: unsub };
 }
 
-function list(app) {
+const view = listView("ammo", {
+  filters: { caliber: "", stock: "" },
+  sort: [["name", "Name"], ["stock", "Highest Stock"], ["low", "Lowest Stock"], ["price", "Price per Shot"]],
+  group: [["caliber", "Caliber"], ["maker", "Maker"], NONE],
+});
+
+function list(app, redraw) {
   const rows = ammoRows(app.book);
   const active = rows.filter((m) => !m.archived), archived = rows.filter((m) => m.archived);
+  const f = view.f;
+  const shown = active.filter((m) => (!f.caliber || m.caliber === f.caliber) && (!f.stock || (f.stock === "in" ? m.stock > 0 : m.stock <= 0)));
+  const groups = view.arrange(shown, {
+    compare: { name: (a, b) => ammoName(a).localeCompare(ammoName(b)), stock: (a, b) => b.stock - a.stock, low: (a, b) => a.stock - b.stock, price: (a, b) => (a.cps ?? Infinity) - (b.cps ?? Infinity) || 0 },
+    key: { caliber: (m) => m.caliber, maker: (m) => m.maker || "" },
+    title: (k) => k || t("No Maker"),
+  });
+  const stockName = { in: t("In Stock"), out: t("Out of Stock") };
+  const chips = [view.chip(redraw, "caliber", f.caliber), view.chip(redraw, "stock", stockName[f.stock])];
+  const options = () => [
+    filterOption(t("Caliber"), select([["", t("All Calibers")], ...[...new Set(active.map((m) => m.caliber))].sort().map((c) => [c, c])], f.caliber, view.set(redraw, "caliber"), t("Caliber"))),
+    filterOption(t("Stock"), seg([["", t("All")], ["in", stockName.in], ["out", stockName.out]], f.stock, view.set(redraw, "stock"), t("Stock"))),
+  ];
   const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Ammunition"), h("span", { class: "gn-count" }, F.int(active.length)))));
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("h2", { class: "gn-h2" }, t("Ammunition"), h("span", { class: "gn-count" }, F.int(active.length))),
+      active.length ? view.bar(redraw, { options, active: chips, groups }) : null),
+    filterChips(chips));
   if (app.writable) app.headAdd?.bind({ label: t("Add Ammunition"), onClick: () => ammoForm(app, null) });
   if (!rows.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("box", { cls: "gn-emptyico" }), h("b", {}, t("No ammunition yet")),
@@ -40,7 +63,8 @@ function list(app) {
       app.writable ? btn(t("Add Ammunition"), () => ammoForm(app, null), { iconName: "plus" }) : null));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-grid" }, active.map((m) => ammoCard(app, m))));
+  wrap.append(...view.draw(groups, redraw, { body: (list) => h("div", { class: "gn-grid" }, list.map((m) => ammoCard(app, m))) }));
+  if (active.length && !shown.length) wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter.")));
   if (archived.length) wrap.append(h("details", { class: "gn-archived" }, h("summary", {}, tn(archived.length, "{n} archived", "{n} archived")), h("div", { class: "gn-grid" }, archived.map((m) => ammoCard(app, m)))));
   return wrap;
 }

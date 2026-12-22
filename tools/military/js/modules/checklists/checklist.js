@@ -31,7 +31,7 @@ function render(app, root, id) {
 
   app.headAdd?.bind({ label: t("Add Item"), onClick: () => addItem(app, id) });
   clear(root, h("div", { class: "mi-page mi-clpage" }, back,
-    h("div", { class: "mi-pagehead" },
+    h("div", { class: "m-pagehead mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, cl.title),
         h("span", { class: "mi-meta" }, cl.date ? date(cl.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : t("No Date"), tpl && !tpl.deleted && tpl.name !== cl.title ? ` · ${tpl.name}` : "")),
       h("div", { class: "mi-acts mi-noprint" },

@@ -58,7 +58,7 @@ export function mountImport(app, root) {
 
   function draw() {
     const back = h("div", { class: "mi-back" }, btn(t("Equipment"), () => app.go("equipment"), { iconName: "left", variant: "ghost" }));
-    const head = h("div", { class: "mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Import BAN")),
+    const head = h("div", { class: "m-pagehead mi-pagehead" }, h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Import BAN")),
       h("span", { class: "mi-meta" }, t("Bekleidungs- und Ausrüstungsnachweis: the issued items become your inventory."))));
     clear(root, h("div", { class: "mi-page mi-import" }, back, head, body()));
   }

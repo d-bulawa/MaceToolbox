@@ -24,6 +24,7 @@ export const DE = {
   "The copy on this device could not be read.": "Die Kopie auf diesem Gerät konnte nicht gelesen werden.",
   "Less": "Weniger",
   "More": "Mehr",
+  "Import BAN": "BAN importieren",
   "Profile and Settings": "Profil und Einstellungen",
   "Sections": "Bereiche",
   "{n} item": "{n} Gegenstand",
@@ -85,9 +86,4 @@ export const DE = {
   "Home Assistant rejected the token": "Home Assistant hat das Token abgelehnt",
   "The data was changed elsewhere several times": "Die Daten wurden mehrmals anderswo geändert",
   // ui/filters.js
-  "Filter": "Filter",
-  "Filter ({n} active)": "Filter ({n} aktiv)",
-  "Remove filter {name}": "Filter {name} entfernen",
-  "Reset": "Zurücksetzen",
-  "Done": "Fertig",
 };

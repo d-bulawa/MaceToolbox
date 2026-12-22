@@ -3,18 +3,25 @@
 // Bundeswehr figures, service target; library only, no evaluation). A type page lists the BDS disciplines and the
 // Bundeswehr exercises that use it (tap opens their sheet) and your evaluated targets of that type.
 // Static rule data, no personal data.
-import { h, icon, btn, seg, select } from "./dom.js";
+import { h, icon, btn, select } from "./dom.js";
 import { faceSvg, targetSvg } from "./target-svg.js";
 import { loadDisciplines, openDiscipline } from "./disciplines.js";
 import { openExercise, loadBundeswehr } from "./bundeswehr.js";
 import { exercisesFor } from "../model/bundeswehr.js";
 import * as S from "../settings.js";
-import { bdsCode, family, FAMILIES, scoringKind, sizes, sortTypes, filterTypes, disciplinesFor, targetsOfType, distanceKey } from "../model/target-library.js";
+import { bdsCode, family, FAMILIES, scoringKind, sizes, sortTypes, filterTypes, disciplinesFor, targetsOfType, distanceKey, distanceNum } from "../model/target-library.js";
 import { scoreAll } from "../model/target.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn } from "../i18n.js";
 
-let filter = { fam: "", dist: "", q: "" };      // kept while the page is open
+const view = listView("library", {
+  filters: { fam: "", dist: "" },
+  sort: [["code", "Code"], ["name", "Name"], ["distance", "Distance"]],
+  group: [["fam", "Rulebook"], ["distance", "Distance"], ["scoring", "Scoring"], NONE],
+});
+let q = "";                                     // header search, kept while the page is open
 const SCORING = { rings: "Rings with Tenths", whole: "Whole Rings", zones: "Scoring Zones", hit: "Hit or Miss" };
 const DISTS = [["10", "10 m"], ["25", "25 m"], ["50", "50 m"], ["100", "100 m"], ["300", "300 m"], ["other", "Other"]];
 const mm = (v) => (v == null ? "–" : `${F.dec(v, v % 1 ? 1 : 0)} mm`);
@@ -22,17 +29,33 @@ const mm = (v) => (v == null ? "–" : `${F.dec(v, v % 1 ? 1 : 0)} mm`);
 /** Library grid. */
 export function libraryPage(app, types, redraw) {
   const all = sortTypes([...types.values()]);
-  const rows = filterTypes(all, filter);
-  const set = (k) => (v) => { filter[k] = v; redraw(); };
+  const f = view.f;
+  const rows = filterTypes(all, { ...f, q });
+  const searching = !!q.trim();
   // the search sits in the header (shared headerSearch); this page binds it to its filter
-  app.search?.bind({ label: t("Search Targets"), placeholder: t("Search name, code or distance"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
+  app.search?.bind({ label: t("Search Targets"), placeholder: t("Search name, code or distance"), value: q, onQuery: (v) => { q = v; redraw(); } });
   const dists = DISTS.filter(([k]) => all.some((x) => distanceKey(x) === k));
-  return h("div", { class: "gn-lib" },
-    h("div", { class: "gn-filters" },
-      h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Rulebook")), select([["", t("All Rulebooks")], ...FAMILIES.filter(([k]) => all.some((x) => family(x) === k)).map(([k, l]) => [k, t(l)])], filter.fam, set("fam"), t("Rulebook"))),
-      h("label", { class: "gn-dsel gn-lsel" }, h("span", { class: "m-label" }, t("Distance")), select([["", t("Any Distance")], ...dists.map(([k, l]) => [k, k === "other" ? t(l) : l])], filter.dist, set("dist"), t("Distance")))),
-    h("p", { class: "gn-meta" }, t("{n} of {m} target types", { n: rows.length, m: all.length })),
-    rows.length ? h("div", { class: "gn-libgrid" }, rows.map((x) => typeCard(app, x)))
+  const distName = (k) => { const l = DISTS.find(([x]) => x === k)?.[1] || k; return k === "other" ? t(l) : l; };
+  const famName = (k) => t(FAMILIES.find(([x]) => x === k)?.[1] || k);
+  const plain = (x) => x.name.replace(/^BDS Z ?\d+ · /, "");
+  const groups = view.arrange(rows, {
+    compare: { name: (a, b) => plain(a).localeCompare(plain(b), undefined, { numeric: true }), distance: (a, b) => distanceNum(a) - distanceNum(b) },   // "code" = the order of sortTypes
+    key: { fam: family, distance: distanceKey, scoring: scoringKind },
+    order: (by) => ({ fam: FAMILIES.map(([k]) => k), distance: DISTS.map(([k]) => k), scoring: Object.keys(SCORING) })[by],
+    title: (k, by) => (by === "fam" ? famName(k) : by === "distance" ? distName(k) : t(SCORING[k])),
+  });
+  const chips = [view.chip(redraw, "fam", famName(f.fam)), view.chip(redraw, "dist", distName(f.dist))];
+  const options = () => [
+    filterOption(t("Rulebook"), select([["", t("All Rulebooks")], ...FAMILIES.filter(([k]) => all.some((x) => family(x) === k)).map(([k]) => [k, famName(k)])], f.fam, view.set(redraw, "fam"), t("Rulebook"))),
+    filterOption(t("Distance"), select([["", t("Any Distance")], ...dists.map(([k]) => [k, distName(k)])], f.dist, view.set(redraw, "dist"), t("Distance"))),
+  ];
+  return h("div", { class: "gn-page" },
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Target Library")),
+        h("span", { class: "gn-meta" }, t("{n} of {m} target types", { n: rows.length, m: all.length }))),
+      view.bar(redraw, { options, active: chips, groups, searching })),
+    filterChips(chips),
+    groups.length ? view.draw(groups, redraw, { searching, body: (list) => h("div", { class: "gn-libgrid" }, list.map((x) => typeCard(app, x))) })
       : h("div", { class: "gn-empty" }, icon("target", { cls: "gn-emptyico" }), h("b", {}, t("Nothing found")), h("p", {}, t("Try another search or filter."))),
     h("p", { class: "m-hint" }, t("Vector faces drawn from the sizes in the rulebooks. \"Unverified\" means a size is assumed or measured from a drawing; the rulebook decides.")),
     h("p", { class: "m-hint" }, t("Targets showing a person (USPSA, IDPA, Bundeswehr figures) are for reference only: German civilian sport shooting does not allow them (§ 7 AWaffV).")));

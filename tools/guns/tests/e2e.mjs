@@ -33,9 +33,25 @@ async function nav(page, group, section) {
   if (section) await page.locator(".gn-subnav").getByRole("button", { name: section, exact: true }).click();
 }
 
+// the native select stays hidden behind the Mace dropdown (shared/controls.js): set it by force
+const choose = (scope, label, value) => scope.getByLabel(label).and(scope.locator("select")).first().selectOption(value, { force: true });
+// view tools (shared/viewbar.js): filter sheet, sort and group menus
+const VIEW = ".m-viewbtn[data-view=";
+async function filter(page, fn) {
+  await page.click(`${VIEW}filter]`);
+  await page.locator(".m-filtersheet").waitFor();
+  await fn(page.locator(".m-filtersheet"));
+  await page.locator(".m-filterend").getByRole("button", { name: "Done" }).click();
+}
+async function menu(page, which, value) {
+  await page.click(`${VIEW}${which}]`);
+  await page.click(`.m-menu-item[data-v="${value}"]`);
+}
+
 async function run(viewport, tag, extra = "") {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: viewport.width < 700 });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => errors.push(`${tag}: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !/fonts\.g|net::ERR_FAILED/.test(m.text())) errors.push(`${tag}: ${m.text()}`); });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -63,9 +79,10 @@ try {
   await nav(page, "Log");
   await page.getByRole("heading", { name: /Log/ }).waitFor();
   const rows0 = await page.locator(".gn-logrow").count();
-  await page.locator(".gn-logchip", { hasText: "Cleaning" }).click();
+  await filter(page, (f) => choose(f, "Type", "cleaning"));
   assert.ok((await page.locator(".gn-logrow").count()) < rows0 && (await page.locator('.gn-logrow[data-kind="cleaning"]').count()) === (await page.locator(".gn-logrow").count()), "filter by type");
-  await page.locator(".gn-logchip", { hasText: "Cleaning" }).click();
+  await page.locator(".m-filterchips .m-chip", { hasText: "Cleaning" }).click();
+  assert.equal(await page.locator(".gn-logrow").count(), rows0, "a tap on the chip clears the filter");
   await shot(page, "phone-log");
   // sessions: add one at the range, ammunition goes down, the gun's rounds go up
   await nav(page, "Armory", "Ammo");
@@ -77,7 +94,7 @@ try {
   await page.locator(".m-headadd").click();
   await page.getByRole("dialog", { name: "Add to the Log" }).getByRole("button", { name: /^Session/ }).click();
   const ss = page.getByRole("dialog", { name: "Add Session" });
-  await ss.getByLabel("Gun").selectOption({ label: "CZ Shadow 2 OR · 9 mm Luger" });
+  await choose(ss, "Gun", { label: "CZ Shadow 2 OR · 9 mm Luger" });
   await ss.getByRole("button", { name: "30", exact: true }).click();
   await ss.getByLabel("Series 1").fill("91");
   await ss.getByRole("button", { name: "Add Series" }).click();
@@ -100,7 +117,7 @@ try {
   // link an existing accessory (the rifle scope) to this gun
   await page.getByRole("heading", { name: "Accessories" }).getByRole("button", { name: "Add" }).click();
   const acc = page.getByRole("dialog", { name: "Add Accessory" });
-  await acc.getByLabel("Kind").selectOption("optic");
+  await choose(acc, "Kind", "optic");
   await shot(page, "phone-accessory-existing");
   await acc.getByRole("listitem").filter({ hasText: "Vortex Viper" }).click();
   await page.getByText("Accessory linked").waitFor();
@@ -263,22 +280,23 @@ try {
   // ── phone, writer: target library and drills ──
   ({ ctx, page } = await run({ width: 390, height: 844 }, "phone-lib", "&tab=library"));
   await page.getByText(/38 of 38 target types/).waitFor();
-  await page.getByLabel("Rulebook").selectOption("ipsc");
+  await filter(page, (f) => choose(f, "Rulebook", "ipsc"));
   assert.equal(await page.locator(".gn-libcard").count(), 3);
   await page.locator(".gn-libcard", { hasText: "IPSC Target (Classic)" }).click();
   await page.getByText("Reference only: this face cannot be evaluated.").waitFor();
   assert.equal(await page.getByRole("button", { name: "Evaluate with this Target" }).count(), 0);
   await shot(page, "phone-ref-target");
   await page.getByRole("button", { name: "Target Library" }).click();
-  await page.getByLabel("Rulebook").selectOption("issf");
+  await filter(page, (f) => choose(f, "Rulebook", "issf"));
   assert.equal(await page.locator(".gn-libcard").count(), 6);
   await page.locator(".gn-libcard", { hasText: "Precision Pistol" }).click();
   await page.getByText("Used in Disciplines").first().waitFor();
   await shot(page, "phone-target-type");
   await nav(page, "Library", "Disciplines");
-  await page.getByRole("button", { name: "Bundeswehr", exact: true }).click();
+  await page.click(`${VIEW}filter]`);
+  await page.locator(".m-filtersheet").getByRole("button", { name: "Bundeswehr", exact: true }).click();
   await page.getByText(/56 of 56 exercises/).waitFor();
-  await page.getByRole("button", { name: "Qualification", exact: true }).click();
+  await filter(page, (f) => choose(f, "Exercise Type", "wue"));
   await page.getByText("Schützenschnur (Marksmanship Lanyard)").waitFor();
   await page.locator(".gn-dcode", { hasText: /^P-S-2$/ }).click();
   const ex = page.getByRole("dialog", { name: "P-S-2" });
@@ -288,9 +306,9 @@ try {
   await page.getByRole("heading", { name: /Nr\. 7/ }).waitFor();
   await nav(page, "Library", "Drills");
   await page.getByRole("heading", { name: "Drills" }).waitFor();
-  await page.getByLabel("Category").selectOption("dry");
+  await filter(page, (f) => choose(f, "Category", "dry"));
   assert.ok((await page.locator(".gn-drow").count()) >= 3);
-  await page.getByLabel("Category").selectOption("");
+  await filter(page, (f) => choose(f, "Category", ""));
   await page.getByRole("button", { name: /^Bill Drill/ }).click();
   const dr = page.getByRole("dialog", { name: "Bill Drill" });
   await dr.getByRole("button", { name: "Start", exact: true }).click();
@@ -310,8 +328,8 @@ try {
   await shot(page, "desktop-accessory-details");
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const af = page.getByRole("dialog", { name: /Accessory/ });
-  await af.getByLabel("Kind").selectOption("safe");
-  await af.getByLabel("Security Class").waitFor();
+  await choose(af, "Kind", "safe");
+  await af.getByRole("button", { name: /^Security Class/ }).waitFor();
   await af.getByLabel("Every (Months)").waitFor();
   await shot(page, "desktop-accessory-form");
   await page.keyboard.press("Escape");
@@ -328,6 +346,65 @@ try {
   await mf.getByRole("button", { name: "Save" }).click();
   await mf.getByText(/value out of range/).waitFor();
   await ctx.close();
+
+  // ── view tools on every page: tabs level with the title, sort, group, collapse; full screen on Home (0.12.0) ──
+  ({ ctx, page } = await run({ width: 1280, height: 860 }, "view"));
+  await page.locator(".gn-gnode[data-type=gun]").first().waitFor();
+  await page.getByRole("button", { name: "Full Screen", exact: true }).click();
+  await page.locator(".gn-glayout[data-full]").waitFor();
+  await page.waitForTimeout(400);
+  const fb = await page.locator(".gn-glayout").boundingBox();
+  assert.deepEqual([fb.x, fb.y, fb.width], [0, 0, 1280], "the graph fills the window");
+  await page.locator(".gn-gnode[data-type=gun]", { hasText: "CZ Shadow" }).dispatchEvent("keydown", { key: "Enter" });
+  await page.locator(".gn-gnode[data-type=discipline]").first().waitFor();
+  await page.waitForTimeout(1200);
+  await shot(page, "desktop-home-full");
+  await page.locator(".gn-glink", { hasText: "Pistole bis 9 mm" }).first().click();
+  await page.locator(".gn-gpanel").getByRole("button", { name: "Open", exact: true }).click();
+  await page.locator(".gn-layer").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".gn-layer").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".gn-glayout[data-full]").count(), 1, "Escape closes the sheet first");
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector(".gn-glayout[data-full]") && !document.fullscreenElement);
+  assert.ok(await page.locator(".gn-home").isVisible(), "Back leaves full screen, not the page");
+  assert.equal(await page.locator("[inert]").count(), 0);
+  await page.getByRole("button", { name: "Full Screen", exact: true }).click();
+  await page.locator(".gn-gpanel .gn-glink", { hasText: "CZ Shadow" }).first().click();
+  await page.locator(".gn-gpanel").getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByText("••••••••").waitFor();
+  await page.waitForFunction(() => !document.fullscreenElement && !document.body.classList.contains("gn-locked"));   // Open leaves full screen
+  for (const id of ["sessions", "guns", "ammo", "accessories", "library", "disciplines", "drills", "targets"]) {
+    await page.goto(`${base}?mock=1&n=${id}#/${id}`);
+    await page.locator(".m-fold").first().waitFor();
+    const mid = (b) => b.y + b.height / 2;
+    if (id !== "sessions") {
+      const tabs = await page.locator(".m-subnav").boundingBox(), title = await page.locator(".m-pagehead h2").boundingBox(), card = await page.locator(".m-fold").first().boundingBox();
+      assert.ok(Math.abs(mid(tabs) - mid(title)) <= 2, `${id}: tabs level with the title`);
+      assert.ok(card.y - tabs.y - tabs.height >= 24, `${id}: room below the tabs`);
+    }
+    const n = await page.locator(".m-fold").count();
+    await page.locator(".m-foldtoggle").first().click();
+    assert.equal(await page.locator('.m-fold[data-open="false"]').count(), 1, `${id}: one group collapses`);
+    if (n > 1) await page.click(".m-viewfold");
+    assert.equal(await page.locator('.m-fold[data-open="false"]').count(), n, `${id}: Collapse All`);
+    await page.reload();
+    await page.locator(".m-fold").first().waitFor();
+    assert.equal(await page.locator('.m-fold[data-open="false"]').count(), n, `${id}: kept after a reload`);
+    await page.click(".m-viewfold");
+    for (const [which, end] of [["sort", 0], ["group", 0]]) {
+      await page.click(`${VIEW}${which}]`);
+      const vals = await page.locator(".m-menu-item[data-v]").evaluateAll((l) => l.map((x) => x.dataset.v));
+      await page.keyboard.press("Escape");
+      for (const v of [...vals.slice(1), vals[end]]) {
+        await menu(page, which, v);
+        if (which === "group") assert.equal(await page.locator(".m-fold").count() > 0, v !== "none", `${id}: group by ${v}`);
+      }
+    }
+  }
+  await ctx.close();
+  assert.deepEqual(errors, []);
 
   console.log(`ok: e2e (${OUT})`);
 } finally {

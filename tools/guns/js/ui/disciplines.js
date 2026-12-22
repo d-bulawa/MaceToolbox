@@ -6,12 +6,14 @@
 // The rulebook switch BDS | Bundeswehr shows the Bundeswehr shooting exercises instead (ui/bundeswehr.js).
 import { h, icon, clear, seg, select } from "./dom.js";
 import { gunName } from "./guns.js";
-import { openSheet } from "./sheet.js";
+import { openSheet, closeSheet } from "./sheet.js";
 import { faceSvg } from "./target-svg.js";
 import { typeName } from "./targets.js";
 import { loadTypes, loadRefTypes } from "../data/target-types.js";
 import { bwPage, loadBundeswehr } from "./bundeswehr.js";
-import { gunsFor, groupKey, gunGroup, searchText, inList } from "../model/disciplines.js";
+import { gunsFor, distanceOf, groupKey, gunGroup, searchText, inList } from "../model/disciplines.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import { t, tn } from "../i18n.js";
 
 let cache = null;
@@ -20,26 +22,35 @@ export function loadDisciplines() {
   return cache;
 }
 
-// kept while the page is open
-let filter = { book: "bds", mode: "mine", q: "", by: "programme", part: "", gun: "", wbk: "" };
+// kept while the page is open: the rulebook (first option of both filter sheets) and the header search
+let book = "bds", q = "";
+const BOOKS = [["bds", "BDS"], ["bw", "Bundeswehr"]];
+const view = listView("disciplines", {
+  filters: { mode: "mine", part: "", gun: "", wbk: "" },
+  sort: [["code", "Code"], ["name", "Name"], ["distance", "Distance"]],
+  group: [["programme", "Programme"], ["distance", "Distance"], ["part", "Handbook Part"], ["gun", "Gun Type"], ["wbk", "WBK"], NONE],
+});
 
 export function mountDisciplines(app, root) {
   const { store } = app;
   let data = null, bw = null, failed = false, bwFailed = false, types = null, refs = null;
   const wait = (bad) => h("div", { class: "gn-empty" }, bad ? icon("warn", { cls: "gn-emptyico" }) : h("span", { class: "gn-spinner", "aria-hidden": "true" }), bad ? h("b", {}, t("Disciplines could not be loaded")) : t("Loading…"));
   const allTypes = () => (types && refs ? new Map([...types, ...refs]) : types);
-  const pick = (v) => { filter.book = v; draw(); };
-  const head = (meta) => h("div", { class: "gn-pagehead" },
-    h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h1" }, t("Disciplines")), h("span", { class: "gn-meta" }, meta)),
-    h("div", { class: "gn-acts" }, seg([["bds", "BDS"], ["bw", t("Bundeswehr")]], filter.book, pick, t("Rulebook"))));
+  // another rulebook has its own filters: the sheet closes and the page changes
+  const rulebook = {
+    option: () => filterOption(t("Rulebook"), seg(BOOKS.map(([k, l]) => [k, t(l)]), book, (v) => { if (v === book) return; closeSheet(); book = v; draw(); }, t("Rulebook"))),
+    chip: () => (book === "bds" ? null : [t("Bundeswehr"), () => { book = "bds"; draw(); }]),
+  };
+  const head = (meta, bar) => h("div", { class: "m-pagehead gn-pagehead" },
+    h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Disciplines")), h("span", { class: "gn-meta" }, meta)), bar);
   const draw = () => {
-    if (filter.book === "bw") {
-      if (!bw) { clear(root, h("div", { class: "gn-page gn-disc" }, head(""), wait(bwFailed))); if (!bwFailed) loadBundeswehr().then((d) => { bw = d; draw(); }, () => { bwFailed = true; draw(); }); return; }
-      clear(root, bwPage(app, bw, draw, allTypes, head));
+    if (book === "bw") {
+      if (!bw) { clear(root, h("div", { class: "gn-page" }, head(""), wait(bwFailed))); if (!bwFailed) loadBundeswehr().then((d) => { bw = d; draw(); }, () => { bwFailed = true; draw(); }); return; }
+      clear(root, bwPage(app, bw, draw, allTypes, head, rulebook));
       return;
     }
-    if (!data) { clear(root, h("div", { class: "gn-page gn-disc" }, head(""), wait(failed))); return; }
-    clear(root, page(app, data, draw, () => types, head));
+    if (!data) { clear(root, h("div", { class: "gn-page" }, head(""), wait(failed))); return; }
+    clear(root, page(app, data, draw, () => types, head, rulebook));
   };
   loadDisciplines().then((d) => { data = d; draw(); }, () => { failed = true; draw(); });
   loadTypes().then((m) => { types = m; }, () => {});
@@ -58,7 +69,6 @@ const WHY = {
   kind: "Gun type does not fit", caliber: "Check the caliber", bore: "Check the bore", case: "Check the case length (47 mm limit)", action: "Gun has no action entered",
   service: "Service gun rules: check the model", historic: "Historic design: check the model and year", barrel: "Check the barrel length", "single-action": "Single action only: check the gun", muzzleloader: "Muzzle loader: check the gun",
 };
-const BY = [["programme", "Programme"], ["distance", "Distance"], ["part", "Handbook Part"], ["gun", "Gun Type"], ["wbk", "WBK"]];
 const DIST_ORDER = ["10", "15", "25", "50", "100", "300", "several"];
 
 /** Requirement tags of a class (English UI words; the rule text stays German in the sheet). */
@@ -95,43 +105,47 @@ function groupOrder(by, data) {
   return DIST_ORDER;
 }
 
-function page(app, data, redraw, types, head) {
+function page(app, data, redraw, types, head, rulebook) {
   const guns = Object.values(app.book.guns).filter((g) => !g.archived);
   const carts = data.cartridges;
-  const q = filter.q.trim().toLowerCase();
+  const f = view.f;
+  const query = q.trim().toLowerCase();
   const rows = data.disciplines.map((d) => ({ d, fits: gunsFor(d, guns, carts) }))
-    .filter((x) => filter.mode === "all" || x.fits.length)
-    .filter((x) => (!filter.part || x.d.part === filter.part) && (!filter.gun || gunGroup(x.d) === filter.gun) && (!filter.wbk || x.d.wbk === filter.wbk || x.d.wbk === "both"))
-    .filter((x) => !q || searchText(x.d).includes(q));
-  const order = groupOrder(filter.by, data);
-  const groups = new Map(order.map((k) => [k, []]));
-  for (const x of rows) { const k = groupKey(x.d, filter.by); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+    .filter((x) => f.mode === "all" || x.fits.length)
+    .filter((x) => (!f.part || x.d.part === f.part) && (!f.gun || gunGroup(x.d) === f.gun) && (!f.wbk || x.d.wbk === f.wbk || x.d.wbk === "both"))
+    .filter((x) => !query || searchText(x.d).includes(query));
+  const code = (a, b) => String(a.d.code).localeCompare(String(b.d.code), "de", { numeric: true });
+  const by = view.group;
+  const groups = view.arrange(rows, {
+    compare: { code, name: (a, b) => a.d.cls.localeCompare(b.d.cls, "de") || code(a, b), distance: (a, b) => (distanceOf(a.d) ?? 999) - (distanceOf(b.d) ?? 999) || code(a, b) },
+    key: by === "none" ? {} : { [by]: (x) => groupKey(x.d, by) },
+    order: () => groupOrder(by, data),
+    title: (k) => groupLabel(k, by, data),
+  });
 
   // the search sits in the header (shared headerSearch); this page binds it to its filter
-  app.search?.bind({ label: t("Search Disciplines"), placeholder: t("Search code, name or target"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
+  app.search?.bind({ label: t("Search Disciplines"), placeholder: t("Search code, name or target"), value: q, onQuery: (v) => { q = v; redraw(); } });
   const parts = [...new Set(data.disciplines.map((d) => d.part))];
-  const set = (k) => (v) => { filter[k] = v; redraw(); };
-
-  const sections = [...groups].filter(([, list]) => list.length).map(([key, list]) =>
-    h("section", { class: "gn-card gn-pane" },
-      h("h3", { class: "m-section-title" }, groupLabel(key, filter.by, data), h("span", { class: "gn-meta" }, String(list.length))),
-      h("ul", { class: "gn-list" }, list.map((x) => row(app, data, x, types)))));
+  const partName = (k) => data.parts[k]?.title || k;
+  const chips = [view.chip(redraw, "mode", t("With My Guns"), "all"), view.chip(redraw, "part", partName(f.part)), view.chip(redraw, "gun", f.gun && t(GUN[f.gun])), view.chip(redraw, "wbk", f.wbk && t(WBK[f.wbk]))];
+  const options = () => [
+    rulebook.option(),
+    filterOption(t("Show"), seg([["mine", t("With My Guns")], ["all", t("All")]], f.mode, view.set(redraw, "mode"), t("Show"))),
+    filterOption(t("Handbook Part"), select([["", t("All Parts")], ...parts.map((k) => [k, partName(k)])], f.part, view.set(redraw, "part"), t("Handbook Part"))),
+    filterOption(t("Gun Type"), select([["", t("All Gun Types")], ...Object.entries(GUN).map(([k, l]) => [k, t(l)])], f.gun, view.set(redraw, "gun"), t("Gun Type"))),
+    filterOption(t("WBK"), select([["", t("Any WBK")], ["green", t("Green WBK")], ["yellow", t("Yellow WBK")]], f.wbk, view.set(redraw, "wbk"), t("WBK"))),
+  ];
 
   const total = data.disciplines.length;
-  const otherDisc = filter.mode === "all" && !filter.part && !filter.gun && !q;
-  return h("div", { class: "gn-page gn-disc" },
-    head(filter.mode === "all" ? t("{n} of {m} disciplines", { n: rows.length, m: total }) : t("{n} of {m} fit your guns", { n: rows.length, m: total })),
-    h("div", { class: "gn-filters" },
-      seg([["mine", t("With My Guns")], ["all", t("All")]], filter.mode, set("mode"), t("Show"))),
-    h("div", { class: "gn-filters gn-dfilters" },
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Group By")), select(BY.map(([k, l]) => [k, t(l)]), filter.by, set("by"), t("Group By"))),
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Handbook Part")), select([["", t("All Parts")], ...parts.map((p) => [p, data.parts[p]?.title || p])], filter.part, set("part"), t("Handbook Part"))),
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Gun Type")), select([["", t("All Gun Types")], ...Object.entries(GUN).map(([k, l]) => [k, t(l)])], filter.gun, set("gun"), t("Gun Type"))),
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("WBK")), select([["", t("Any WBK")], ["green", t("Green WBK")], ["yellow", t("Yellow WBK")]], filter.wbk, set("wbk"), t("WBK")))),
+  const otherDisc = f.mode === "all" && !f.part && !f.gun && !query;
+  return h("div", { class: "gn-page" },
+    head(f.mode === "all" ? t("{n} of {m} disciplines", { n: rows.length, m: total }) : t("{n} of {m} fit your guns", { n: rows.length, m: total }),
+      view.bar(redraw, { options, active: chips, groups, searching: !!query })),
+    filterChips(chips),
     h("p", { class: "m-hint" }, t("Help only: the fit is read from the class rules and cartridge lists. \"Check\" means a detail is missing on the gun or the class has a rule the tool cannot test. The Sporthandbuch decides.")),
-    sections.length ? sections : h("div", { class: "gn-empty" }, icon("list", { cls: "gn-emptyico" }),
-      h("b", {}, filter.mode === "mine" && !guns.length ? t("No guns yet") : t("Nothing found")),
-      h("p", {}, filter.mode === "mine" && !guns.length ? t("Add a gun to see the disciplines that fit it.") : t("Try another search or show all disciplines."))),
+    groups.length ? view.draw(groups, redraw, { cls: "gn-card gn-pane", searching: !!query, body: (list) => h("ul", { class: "gn-list" }, list.map((x) => row(app, data, x, types))) }) : h("div", { class: "gn-empty" }, icon("list", { cls: "gn-emptyico" }),
+      h("b", {}, f.mode === "mine" && !guns.length ? t("No guns yet") : t("Nothing found")),
+      h("p", {}, f.mode === "mine" && !guns.length ? t("Add a gun to see the disciplines that fit it.") : t("Try another search or show all disciplines."))),
     otherDisc && data.more?.length ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("More Rulebooks Without a Code")),
       h("ul", { class: "gn-list" }, data.more.map((x) => h("li", { class: "gn-li" }, h("span", { class: "gn-litext" }, h("b", {}, x.title), h("span", { class: "gn-meta" }, x.text), refList(x.refs, data)))))) : null,
     data.training?.length && otherDisc ? h("section", { class: "gn-card gn-pane" }, h("h3", { class: "m-section-title" }, t("Training at a Shorter Distance")),

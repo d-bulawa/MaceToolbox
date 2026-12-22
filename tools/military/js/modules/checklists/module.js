@@ -5,23 +5,29 @@ import { DE } from "./i18n-de.js";
 import { mountOverview } from "./overview.js";
 import { mountChecklist } from "./checklist.js";
 import { mountTemplates } from "./templates.js";
-import { live } from "../../model/kit.js";
-import { todayIso } from "../../model/items.js";
+import { h } from "../../ui/dom.js";
+import { t } from "../../i18n.js";
+
+const subNav = (app, templates) => h("nav", { class: "m-seg m-subnav", "aria-label": t("Checklists") },
+  [["checklists", "Events", !templates], ["checklists/templates", "Templates", templates]].map(([path, label, on]) =>
+    h("button", { type: "button", "aria-pressed": String(on), "aria-current": on ? "page" : null, onclick: () => app.go(path) }, t(label))));
 
 export default {
   id: "checklists",
   label: "Checklists",
   icon: "checklist",
   dict: DE,
-  badge: (app) => live(app.kit.checklists).filter((c) => c.date && c.date >= todayIso()).length,
   mount(app, root, route) {
     let view = null;
     const show = (r = "") => {
       view?.destroy?.();
       app.headAdd?.bind(null);
-      root.replaceChildren();
       const [a, b] = r.split("/");
-      view = a === "templates" ? mountTemplates(app, root, b || "") : a ? mountChecklist(app, root, a) : mountOverview(app, root);
+      const body = h("div", {});
+      // sub-section tabs on the two lists; one checklist or template has its own back button instead
+      const list = !a || (a === "templates" && !b);
+      root.replaceChildren(list ? h("div", { class: "m-subnavwrap" }, subNav(app, a === "templates"), body) : body);
+      view = a === "templates" ? mountTemplates(app, body, b || "") : a ? mountChecklist(app, body, a) : mountOverview(app, body);
     };
     show(route);
     return { route: show, destroy() { view?.destroy?.(); } };

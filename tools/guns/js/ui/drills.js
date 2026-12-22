@@ -10,6 +10,8 @@ import { sessionForm } from "./sessions.js";
 import { gunName } from "./guns.js";
 import { loadTypes } from "../data/target-types.js";
 import { filterDrills, drillText, drillSessions, myGunGroups } from "../model/drills.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import * as F from "./fmt.js";
 import { t, tn, getLang } from "../i18n.js";
 
@@ -19,7 +21,12 @@ export function loadDrills() {
   return cache;
 }
 
-let filter = { gun: "mine", fire: "", cat: "", q: "" };      // kept while the page is open
+const view = listView("drills", {
+  filters: { gun: "mine", fire: "", cat: "" },
+  sort: [["name", "Name"], ["rounds", "Fewest Rounds"], ["par", "Shortest Par Time"]],
+  group: [["cat", "Category"], ["distance", "Distance"], NONE],
+});
+let q = "";                          // header search, kept while the page is open
 const START = { ready: "From Ready", holster: "From the Holster", table: "From the Bench" };
 const GUNS = { pistol: "Pistol", rifle: "Rifle" };
 
@@ -41,26 +48,34 @@ function catName(data, id) { return t(data.categories.find((c) => c.id === id)?.
 
 function page(app, data, redraw, types) {
   const mine = myGunGroups(app.book);
-  const rows = filterDrills(data.drills, filter, mine);
-  const set = (k) => (v) => { filter[k] = v; redraw(); };
+  const f = view.f;
+  const rows = filterDrills(data.drills, { ...f, q }, mine);
+  const searching = !!q.trim();
   // the search sits in the header (shared headerSearch); this page binds it to its filter
-  app.search?.bind({ label: t("Search Drills"), placeholder: t("Search drill, author or target"), value: filter.q, onQuery: (q) => { filter.q = q; redraw(); } });
-  const cats = data.categories.filter((c) => (filter.cat ? c.id === filter.cat : true));
-  const sections = cats.map((c) => [c, rows.filter((d) => d.cat === c.id)]).filter(([, l]) => l.length).map(([c, list]) =>
-    h("section", { class: "gn-card gn-pane" },
-      h("h3", { class: "m-section-title" }, t(c.name), h("span", { class: "gn-meta" }, String(list.length))),
-      h("ul", { class: "gn-list" }, list.map((d) => row(app, data, d, types)))));
-  return h("div", { class: "gn-page gn-disc gn-drills" },
-    h("div", { class: "gn-pagehead" },
-      h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h1" }, t("Drills")),
-        h("span", { class: "gn-meta" }, t("{n} of {m} drills", { n: rows.length, m: data.drills.length })))),
-    h("div", { class: "gn-filters" },
-      seg([["mine", t("For My Guns")], ["", t("All")], ["pistol", t("Pistol")], ["rifle", t("Rifle")]], filter.gun, set("gun"), t("Gun Type"))),
-    h("div", { class: "gn-filters gn-dfilters" },
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Category")), select([["", t("All Categories")], ...data.categories.map((c) => [c.id, t(c.name)])], filter.cat, set("cat"), t("Category"))),
-      h("label", { class: "gn-dsel" }, h("span", { class: "m-label" }, t("Fire")), select([["", t("Live and Dry Fire")], ["live", t("Live Fire")], ["dry", t("Dry Fire")]], filter.fire, set("fire"), t("Fire")))),
+  app.search?.bind({ label: t("Search Drills"), placeholder: t("Search drill, author or target"), value: q, onQuery: (v) => { q = v; redraw(); } });
+  const name = (d) => drillText(d, getLang()).name;
+  const groups = view.arrange(rows, {
+    compare: { name: (a, b) => name(a).localeCompare(name(b)), rounds: (a, b) => (a.rounds || 0) - (b.rounds || 0), par: (a, b) => (a.par || 999) - (b.par || 999) },
+    key: { cat: (d) => d.cat, distance: (d) => (d.distance && d.distance !== "–" ? d.distance : "") },
+    order: (by) => (by === "cat" ? data.categories.map((c) => c.id) : null),
+    title: (k, by) => (by === "cat" ? catName(data, k) : k || t("Any Distance")),
+  });
+  const gunNames = { mine: t("For My Guns"), pistol: t("Pistol"), rifle: t("Rifle") }, fireNames = { live: t("Live Fire"), dry: t("Dry Fire") };
+  const chips = [view.chip(redraw, "gun", gunNames[f.gun]), view.chip(redraw, "cat", f.cat && catName(data, f.cat)), view.chip(redraw, "fire", fireNames[f.fire])];
+  const options = () => [
+    filterOption(t("Gun Type"), seg([["mine", gunNames.mine], ["", t("All")], ["pistol", gunNames.pistol], ["rifle", gunNames.rifle]], f.gun, view.set(redraw, "gun"), t("Gun Type"))),
+    filterOption(t("Category"), select([["", t("All Categories")], ...data.categories.map((c) => [c.id, t(c.name)])], f.cat, view.set(redraw, "cat"), t("Category"))),
+    filterOption(t("Fire"), select([["", t("Live and Dry Fire")], ["live", fireNames.live], ["dry", fireNames.dry]], f.fire, view.set(redraw, "fire"), t("Fire"))),
+  ];
+  return h("div", { class: "gn-page gn-drills" },
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("div", { class: "gn-titleblock" }, h("h2", { class: "gn-h2" }, t("Drills")),
+        h("span", { class: "gn-meta" }, t("{n} of {m} drills", { n: rows.length, m: data.drills.length }))),
+      view.bar(redraw, { options, active: chips, groups, searching })),
+    filterChips(chips),
     h("p", { class: "m-hint" }, t("Shoot drills only on an approved range and only as the range rules and your association allow (in Germany § 7 AWaffV bans combat-style shooting, e.g. targets that show people).")),
-    sections.length ? sections : h("div", { class: "gn-empty" }, icon("list", { cls: "gn-emptyico" }), h("b", {}, t("Nothing found")), h("p", {}, t("Try another search or filter."))));
+    groups.length ? view.draw(groups, redraw, { cls: "gn-card gn-pane", searching, body: (list) => h("ul", { class: "gn-list" }, list.map((d) => row(app, data, d, types))) })
+      : h("div", { class: "gn-empty" }, icon("list", { cls: "gn-emptyico" }), h("b", {}, t("Nothing found")), h("p", {}, t("Try another search or filter."))));
 }
 
 function facts(d) {

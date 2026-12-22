@@ -6,7 +6,7 @@ import { live } from "../../model/kit.js";
 import { snippet } from "../../search/engine.js";
 import { t, tn, date } from "../../i18n.js";
 import { kb } from "./kb.js";
-import { searchBar, activeChips, openFilters, option } from "../../ui/filters.js";
+import { viewBar, filterChips, filterOption, foldState, foldGroup } from "../../../../shared/viewbar.js";
 import { tagPicker } from "../../../../shared/controls.js";
 import * as settings from "../../settings.js";
 
@@ -17,8 +17,7 @@ export const Q = { q: "", doc: "", cat: "", tag: "", lang: "" };
 const GROUPS = ["none", "category", "tag"];
 const groupBy = () => (GROUPS.includes(settings.get("kgroup", "")) ? settings.get("kgroup", "") : "category");
 const setGroupBy = (v) => settings.set("kgroup", v === "category" ? "" : v);
-const collapsed = new Set((() => { try { return JSON.parse(settings.get("kcollapsed", "[]")); } catch { return []; } })());
-const saveCollapsed = () => settings.set("kcollapsed", collapsed.size ? JSON.stringify([...collapsed]) : "");
+const fold = foldState(settings, "kcollapsed");
 
 /** Every category and tag used so far, for the pickers (sorted, without duplicates). */
 export function usedLabels(app) {
@@ -55,16 +54,14 @@ function render(app, root, base, redraw) {
 
   // the search sits in the header (shared headerSearch); the Knowledge page binds it to its full-text query
   app.search?.bind({ label: t("Search"), placeholder: t("Search documents"), value: Q.q, onQuery: (q) => { Q.q = q; redraw(); } });
-  const search = null;
   const options = () => [
-    option(t("Document"), h("select", { class: "m-select", "aria-label": t("Document"), onchange: (e) => { Q.doc = e.target.value; redraw(); } },
+    filterOption(t("Document"), h("select", { class: "m-select", "aria-label": t("Document"), onchange: (e) => { Q.doc = e.target.value; redraw(); } },
       h("option", { value: "" }, t("All Documents")), docs.map((d) => h("option", { value: d.id, selected: Q.doc === d.id || null }, d.title)))),
-    categories.length ? option(t("Category"), h("select", { class: "m-select", "aria-label": t("Category"), onchange: (e) => { Q.cat = e.target.value; redraw(); } },
+    categories.length ? filterOption(t("Category"), h("select", { class: "m-select", "aria-label": t("Category"), onchange: (e) => { Q.cat = e.target.value; redraw(); } },
       h("option", { value: "" }, t("All Categories")), categories.map((x) => h("option", { value: x, selected: Q.cat === x || null }, x)))) : null,
-    tags.length ? option(t("Tag"), h("select", { class: "m-select", "aria-label": t("Tag"), onchange: (e) => { Q.tag = e.target.value; redraw(); } },
+    tags.length ? filterOption(t("Tag"), h("select", { class: "m-select", "aria-label": t("Tag"), onchange: (e) => { Q.tag = e.target.value; redraw(); } },
       h("option", { value: "" }, t("All Tags")), tags.map((x) => h("option", { value: x, selected: Q.tag === x || null }, x)))) : null,
-    option(t("Language"), seg([["", t("All")], ["de", t("German")], ["en", t("English")]], Q.lang, (v) => { Q.lang = v; redraw(); }, t("Language"))),
-    option(t("Group By"), seg([["category", t("Category")], ["tag", t("Tag")], ["none", t("No Grouping")]], groupBy(), (v) => { setGroupBy(v); redraw(); }, t("Group By"))),
+    filterOption(t("Language"), seg([["", t("All")], ["de", t("German")], ["en", t("English")]], Q.lang, (v) => { Q.lang = v; redraw(); }, t("Language"))),
   ].filter(Boolean);
   const active = [
     Q.doc && byId.has(Q.doc) ? [byId.get(Q.doc).title, () => { Q.doc = ""; redraw(); }] : null,
@@ -72,23 +69,26 @@ function render(app, root, base, redraw) {
     Q.tag ? [Q.tag, () => { Q.tag = ""; redraw(); }] : null,
     Q.lang ? [t(LANG[Q.lang]), () => { Q.lang = ""; redraw(); }] : null,
   ];
-  const bar = searchBar({
-    search: h("div", { class: "mi-ksearchrow" }, h("span", { class: "mi-ksearchico", "aria-hidden": "true" }, icon("search", { cls: "" })), search),
-    count: docs.length ? active.filter(Boolean).length : 0,
-    open: () => openFilters({ title: t("Filter and Group"), build: options, onReset: () => { Object.assign(Q, { doc: "", cat: "", tag: "", lang: "" }); setGroupBy("category"); redraw(); } }),
-  });
+  const shown = docs.filter(shownDoc);
+  const groups = groupsOf(shown);
+  const bar = docs.length ? viewBar({
+    filter: { count: active.filter(Boolean).length, build: options, onReset: () => { Object.assign(Q, { doc: "", cat: "", tag: "", lang: "" }); redraw(); }, openSheet, closeSheet, endrow: "mi-endrow" },
+    group: { options: [["category", t("Category")], ["tag", t("Tag")], ["none", t("No Grouping")]], value: groupBy(), onPick: (v) => { setGroupBy(v); redraw(); } },
+    collapse: Q.q.trim() || !groups ? null : { keys: groups.map(([key]) => foldKey(key)), fold, onToggle: redraw },
+  }) : null;
 
   const status = st.building ? h("p", { class: "m-hint", role: "status" }, h("span", { class: "mi-spinner", "aria-hidden": "true" }), " ", t("Building the search index… {done} of {total}", { done: st.done, total: st.total }))
     : st.errors.size ? h("div", { class: "m-notice", "data-level": "warn" }, h("div", {}, tn(st.errors.size, "The text of {n} document could not be loaded (no connection?). It is left out of the search.", "The texts of {n} documents could not be loaded (no connection?). They are left out of the search."))) : null;
 
   app.headAdd?.bind({ label: t("Add Documents"), onClick: () => app.go("knowledge/add") });
   clear(root, h("div", { class: "mi-page mi-knowledge" },
-    h("div", { class: "mi-pagehead" },
+    h("div", { class: "m-pagehead mi-pagehead" },
       h("div", { class: "mi-titleblock" }, h("h2", { class: "mi-h1" }, t("Knowledge")),
-        h("span", { class: "mi-meta" }, tn(docs.length, "{n} document", "{n} documents"), " · ", tn(base.ix.size(), "{n} section", "{n} sections")))),
-    bar, activeChips(active),
+        h("span", { class: "mi-meta" }, tn(docs.length, "{n} document", "{n} documents"), " · ", tn(base.ix.size(), "{n} section", "{n} sections"))),
+      bar),
+    filterChips(active),
     status,
-    Q.q.trim() ? results(app, base, byId) : library(app, docs.filter(shownDoc), redraw),
+    Q.q.trim() ? results(app, base, byId) : library(app, shown, groups, redraw),
   ));
 }
 
@@ -112,39 +112,29 @@ function results(app, base, byId) {
     })) : h("div", { class: "mi-empty" }, h("p", {}, t("Nothing found.")), h("p", { class: "m-hint" }, t("Try fewer or other words, or clear the filters."))));
 }
 
-function library(app, docs, redraw) {
+const foldKey = (key) => `${groupBy()}:${key}`;
+
+/** [[key, docs], …] in display order ("" = without a label, last); null = one plain list, because grouping only
+ *  helps once something is labelled. */
+function groupsOf(docs) {
+  const by = groupBy();
+  const keysOf = (d) => (by === "tag" ? (d.tags.length ? d.tags : [""]) : [d.category || ""]);
+  if (by === "none" || docs.every((d) => keysOf(d).every((k) => !k))) return null;
+  const map = new Map();
+  for (const d of docs) for (const k of keysOf(d)) { if (!map.has(k)) map.set(k, []); map.get(k).push(d); }
+  return [...map].sort(([a], [b]) => (a || "\uffff").localeCompare(b || "\uffff"));
+}
+
+function library(app, docs, groups, redraw) {
   if (!live(app.kit.docs || {}).length) {
     return h("div", { class: "mi-card mi-empty" }, icon("book", { cls: "mi-emptyico" }), h("p", {}, h("b", {}, t("No documents yet"))),
       h("p", { class: "m-hint" }, t("Add PDFs, text or Markdown files: manuals, notes, your own summaries. Never classified documents.")),
       btn(t("Add Documents"), () => app.go("knowledge/add"), { iconName: "plus" }));
   }
   if (!docs.length) return h("div", { class: "mi-empty" }, h("p", {}, t("No document matches the filters.")));
-  const by = groupBy();
-  // grouping only helps once something is labelled: without any category (or tag) it stays one plain list
-  const keysOf = (d) => (by === "tag" ? (d.tags.length ? d.tags : [""]) : [d.category || ""]);
-  if (by === "none" || docs.every((d) => keysOf(d).every((k) => !k))) {
-    return h("section", {}, h("h3", { class: "mi-sectionlabel" }, t("Documents")), docList(app, docs));
-  }
-  const map = new Map();
-  for (const d of docs) for (const k of keysOf(d)) { if (!map.has(k)) map.set(k, []); map.get(k).push(d); }
-  const order = [...map.keys()].sort((a, b) => (a ? a : "\uffff").localeCompare(b ? b : "\uffff"));
-  const ck = (key) => `${by}:${key}`;
-  const allClosed = order.every((key) => collapsed.has(ck(key)));
-  const toggleAll = () => { for (const key of order) allClosed ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
-  return h("div", { class: "mi-groups mi-kgroups" },
-    h("div", { class: "mi-grouptools" },
-      btn(allClosed ? t("Expand All") : t("Collapse All"), toggleAll, { iconName: "down", variant: "ghost", cls: `mi-small mi-allbtn${allClosed ? "" : " mi-up"}` })),
-    order.map((key) => {
-      const list = map.get(key);
-      const title = key || t(by === "tag" ? "No Tags" : "No Category");
-      const open = !collapsed.has(ck(key));
-      const toggle = () => { collapsed.has(ck(key)) ? collapsed.delete(ck(key)) : collapsed.add(ck(key)); saveCollapsed(); redraw(); };
-      return h("section", { class: "mi-card mi-group mi-kgroup", "data-open": open ? "true" : "false" },
-        h("h3", { class: "m-section-title mi-grouptitle" },
-          h("button", { type: "button", class: "mi-grouptoggle", "aria-expanded": String(open), "data-fk": `kgrp-${ck(key)}`, onclick: toggle },
-            icon("down", { cls: "mi-chev" }), h("span", { class: "mi-gname" }, title), h("span", { class: "mi-count" }, String(list.length)))),
-        open ? docList(app, list) : null);
-    }));
+  if (!groups) return h("section", {}, h("h3", { class: "mi-sectionlabel" }, t("Documents")), docList(app, docs));
+  return h("div", { class: "mi-groups mi-kgroups" }, groups.map(([key, list]) =>
+    foldGroup({ key: foldKey(key), title: key || t(groupBy() === "tag" ? "No Tags" : "No Category"), count: list.length, fold, onToggle: redraw, cls: "mi-card mi-group mi-kgroup", body: () => docList(app, list) })));
 }
 
 function docList(app, docs) {

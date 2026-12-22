@@ -78,4 +78,8 @@
 //        Ammunition: optional ballistics (V0 maker/measured with gun, SD, BC G1/G7, OAL); energy is calculated.
 // 0.11.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
 // 0.11.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add buttons moved from the pages and the floating button into the header.
-export const VERSION = "0.11.1";
+// 0.12.0 View tools like Mace Military on every page (ui/listview.js on shared/viewbar.js): Filter, Sort By and Group By
+//        as icon buttons, chips for active filters, collapsible groups with Collapse All; sort, group and closed
+//        groups are kept per device. The BDS | Bundeswehr switch and "With My Guns" are filter options now.
+//        Page titles level with the sub-section tabs, more room below them. Home: graph in full screen.
+export const VERSION = "0.12.0";

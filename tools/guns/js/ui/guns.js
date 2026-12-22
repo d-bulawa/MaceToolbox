@@ -13,6 +13,8 @@ import { t, tn } from "../i18n.js";
 import { sessionForm } from "./sessions.js";
 import { meter } from "./stats.js";
 import { snack } from "./snack.js";
+import { listView, NONE } from "./listview.js";
+import { filterChips, filterOption } from "../../../shared/viewbar.js";
 import { sortedSessions, seriesTotal } from "../model/sessions.js";
 
 export const GUN_KINDS = [["pistol", "Pistol"], ["revolver", "Revolver"], ["rifle", "Rifle"], ["shotgun", "Shotgun"], ["air", "Air Gun"], ["other", "Other"]];
@@ -38,7 +40,7 @@ export function mountGuns(app, root) {
     const s = store.get();
     const id = s.view.guns;
     app.headAdd?.bind(null);
-    clear(root, id && s.book.guns[id] ? detail(app, s.book.guns[id], photoUrls) : list(app, photoUrls));
+    clear(root, id && s.book.guns[id] ? detail(app, s.book.guns[id], photoUrls) : list(app, photoUrls, draw));
   };
   draw();
   const unsub = store.subscribe((changed) => { if (changed.has("book") || changed.has("view") || changed.has("role")) draw(); });
@@ -46,13 +48,35 @@ export function mountGuns(app, root) {
 }
 
 // ── list ──
-function list(app, photoUrls) {
+const view = listView("guns", {
+  filters: { kind: "", caliber: "" },
+  sort: [["name", "Name"], ["rounds", "Most Rounds"], ["acquired", "Newest First"]],
+  group: [["kind", "Kind"], ["caliber", "Caliber"], NONE],
+});
+
+function list(app, photoUrls, redraw) {
   const book = app.book;
   const guns = Object.values(book.guns).sort((a, b) => gunName(a).localeCompare(gunName(b)));
   const active = guns.filter((g) => !g.archived), archived = guns.filter((g) => g.archived);
+  const f = view.f;
+  const kinds = GUN_KINDS.filter(([k]) => active.some((g) => g.kind === k)), calibers = [...new Set(active.map((g) => g.caliber).filter(Boolean))].sort();
+  const rows = active.filter((g) => (!f.kind || g.kind === f.kind) && (!f.caliber || g.caliber === f.caliber));
+  const groups = view.arrange(rows, {
+    compare: { rounds: (a, b) => roundsOf(book, b.id) - roundsOf(book, a.id), acquired: (a, b) => (b.acquired || "").localeCompare(a.acquired || "") },
+    key: { kind: (g) => g.kind, caliber: (g) => g.caliber || "" },
+    order: (by) => (by === "kind" ? GUN_KINDS.map(([k]) => k) : null),
+    title: (k, by) => (by === "kind" ? kindLabel(k, GUN_KINDS) : k || t("No Caliber")),
+  });
+  const chips = [view.chip(redraw, "kind", kindLabel(f.kind, GUN_KINDS)), view.chip(redraw, "caliber", f.caliber)];
+  const options = () => [
+    filterOption(t("Kind"), select([["", t("All")], ...kinds.map(([k, l]) => [k, t(l)])], f.kind, view.set(redraw, "kind"), t("Kind"))),
+    filterOption(t("Caliber"), select([["", t("All Calibers")], ...calibers.map((c) => [c, c])], f.caliber, view.set(redraw, "caliber"), t("Caliber"))),
+  ];
   const wrap = h("div", { class: "gn-page" },
-    h("div", { class: "gn-pagehead" },
-      h("h2", { class: "gn-h2" }, t("Guns"), h("span", { class: "gn-count" }, F.int(active.length)))));
+    h("div", { class: "m-pagehead gn-pagehead" },
+      h("h2", { class: "gn-h2" }, t("Guns"), h("span", { class: "gn-count" }, F.int(active.length))),
+      active.length ? view.bar(redraw, { options, active: chips, groups }) : null),
+    filterChips(chips));
   if (app.writable) app.headAdd?.bind({ label: t("Add Gun"), onClick: () => gunForm(app, null) });
   if (!guns.length) {
     wrap.append(h("div", { class: "gn-empty" }, icon("gun", { cls: "gn-emptyico" }), h("b", {}, t("No guns yet")),
@@ -60,7 +84,8 @@ function list(app, photoUrls) {
       app.writable ? btn(t("Add Gun"), () => gunForm(app, null), { iconName: "plus" }) : null));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-grid" }, active.map((g) => gunCard(app, g, photoUrls))));
+  wrap.append(...view.draw(groups, redraw, { body: (list) => h("div", { class: "gn-grid" }, list.map((g) => gunCard(app, g, photoUrls))) }));
+  if (active.length && !rows.length) wrap.append(h("p", { class: "m-hint" }, t("Nothing matches the filter.")));
   if (archived.length) wrap.append(h("details", { class: "gn-archived" }, h("summary", {}, tn(archived.length, "{n} archived gun", "{n} archived guns")), h("div", { class: "gn-grid" }, archived.map((g) => gunCard(app, g, photoUrls)))));
   return wrap;
 }
