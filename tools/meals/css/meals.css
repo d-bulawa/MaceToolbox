@@ -10,22 +10,19 @@
 .ml-flex { flex: 1; }
 [hidden] { display: none !important; }
 html { min-height: 100%; } /* the page gradient spans the whole window on short pages */
-body { min-height: 100dvh; }
+body { min-height: 100dvh; overflow-x: clip; }
 :is(#app, .ml-modal, .m-popover) .m-pill { gap: 6px; }
 .ml-noscroll { overflow: hidden; }
 a.m-btn, a.m-pill { text-decoration: none; }
 .m-input[aria-invalid] { box-shadow: inset 0 0 0 1.5px var(--alert); }
 
 /* ── header (sticky, like the dashboard) ── */
-/* the blur sits on ::before: on the header itself it would catch the floating undo pill (position: fixed) on phones */
-.ml-header { position: sticky; top: 0; z-index: 20; --m-edit-bottom: 84px; }
+.ml-header { position: sticky; top: 0; z-index: 20; }
 .ml-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg-top) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-body[data-page="recipe"] .ml-header { --m-edit-bottom: 144px; }
-body[data-page="edit"] .ml-header { --m-edit-bottom: 18px; }
 @media (max-width: 760px) { .ml-rtop .ml-importbtn { order: 1; width: 100%; } }
-.ml-header .ml-tabs { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 @media (max-width: 900px) { .ml-header .m-headadd { width: 46px; padding: 0; } .ml-header .m-headadd span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 760px) { .ml-header .ml-center { display: none; } }
+/* phones: the groupings only on the overview; the other views have the bottom bar */
+@media (max-width: 760px) { body:not([data-page="list"]) .ml-header .ml-center { display: none; } }
 .ml-logofallback { display: block; width: 100%; height: 100%; border-radius: var(--radius-round); }
 .ml-save { border: 0; background: none; padding: 0 8px; cursor: pointer; white-space: nowrap; }
 .ml-save[data-state=""] { cursor: default; }
@@ -37,9 +34,6 @@ body[data-page="edit"] .ml-header { --m-edit-bottom: 18px; }
 .ml-pophint { margin: 0; padding: 0 12px 8px; }
 .ml-connform { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 10px; }
 .ml-formbar { display: flex; justify-content: flex-end; }
-.ml-device { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 10px; }
-.ml-device .m-hint { margin: 0; }
-.ml-wipe { align-self: flex-start; }
 
 /* ── banners, stage ── */
 .ml-banners { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--space-8) 10px; }
@@ -69,14 +63,20 @@ body[data-page="edit"] .ml-header { --m-edit-bottom: 18px; }
 
 /* ── overview ── */
 .ml-overview { display: flex; flex-direction: column; gap: 14px; }
-.ml-toolbar { padding: 4px 0; }
-.ml-barlabel { font: 600 10px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-.ml-groupsel { display: none; width: auto; }
+/* sticky below the header; the background reaches over the whole window width */
+.ml-toolbar { position: sticky; top: var(--ml-head, 92px); z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 6px 0 10px; }
+.ml-toolbar::before, .ml-subnav::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); background: color-mix(in srgb, var(--bg-top) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ml-subnav { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ml-subnav::before { display: none; }
+.ml-subs { position: relative; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ml-subs::-webkit-scrollbar { display: none; }
+.ml-subs button { flex: none; padding: 9px 13px; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
+.ml-allsubs { flex: none; }
+.ml-tools { flex: none; display: flex; align-items: center; gap: 8px; }
 .ml-filterbtn .ml-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; }
 .ml-activechips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ml-activechips:empty { display: none; }
 .ml-groups { display: flex; flex-direction: column; gap: 30px; }
-.ml-group { scroll-margin-top: 110px; }
 .ml-grouphead { display: flex; align-items: baseline; gap: 10px; }
 .ml-groupcount { font: 500 12px/1 var(--font-sans); color: var(--muted); letter-spacing: 0; text-transform: none; }
 .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; margin-top: 12px; }
@@ -245,7 +245,26 @@ form.ml-dialogbody .ml-dialogbar { margin: 4px -22px -18px; }
 .ml-h1 { margin: 0; font: 800 30px/1.15 var(--font-sans); letter-spacing: -.01em; color: var(--text); }
 .ml-pageactions { justify-content: flex-end; }
 .ml-pageactions .m-pill svg, .ml-ingfoot .m-pill svg, .ml-dayadd svg { width: 14px; height: 14px; }
-.ml-shopping, .ml-plan { max-width: 980px; margin: 0 auto; }
+/* Plan: week (2/3) and list (1/3); the page itself does not scroll, each side does */
+body[data-page="plan"] { height: 100dvh; overflow: hidden; }
+body[data-page="plan"] #app { height: 100dvh; display: flex; flex-direction: column; }
+body[data-page="plan"] .ml-header, body[data-page="plan"] .ml-banners { flex: none; }
+body[data-page="plan"] .ml-stage { flex: 1; min-height: 0; width: 100%; padding-bottom: 0; }
+.ml-planview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; height: 100%; }
+.ml-planbar { display: none; }
+.ml-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ml-pane .ml-pagehead { flex: none; margin: 4px 0 14px; }
+.ml-pane .ml-shopadd { flex: none; margin-bottom: 14px; }
+.ml-panescroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 2px 8px 28px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.ml-pane[data-side="list"] .ml-pageactions { justify-content: flex-start; }
+@media (max-width: 900px) {
+  .ml-planview { display: flex; flex-direction: column; gap: 10px; }
+  .ml-planbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ml-pane { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .ml-planview[data-side="week"] .ml-pane[data-side="list"], .ml-planview[data-side="list"] .ml-pane[data-side="week"] { display: none; }
+  .ml-pane .m-editgroup { display: none; }
+  .ml-panescroll { flex: none; overflow: visible; margin: 0; padding: 0 0 28px; }
+}
 .ml-shopadd { display: flex; gap: 8px; margin-bottom: 16px; }
 .ml-shopadd .m-input { flex: 1; height: 44px; }
 .ml-shopadd .m-btn { height: 44px; }
@@ -338,6 +357,10 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .ml-dayadd span { display: none; }
   .ml-back span, .ml-editbtn span { display: none; }
   .ml-back, .ml-editbtn { padding: 0 12px; }
+  /* one row: planning is also in the "…" menu */
+  .ml-recipe .ml-rtop { gap: 6px; }
+  .ml-planit { display: none; }
+  .ml-cookbtn { padding: 0 12px; }
   .ml-timers { left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); }
   body[data-page="recipe"] .ml-timers { bottom: calc(144px + env(safe-area-inset-bottom)); }
   body[data-page="cook"] .ml-timers { bottom: calc(86px + env(safe-area-inset-bottom)); }
@@ -349,8 +372,15 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .m-cook-nav .m-btn { flex: 1; height: 52px; padding: 0 12px; }
   .m-cook-title { font-size: 21px; }
   .ml-banners { padding: 0 10px 8px; }
-  .ml-groupby, .ml-barlabel { display: none; }
-  .ml-groupsel { display: block; height: 34px; }
+  /* undo, Favorites and Filters scroll away; only the values stay below the header */
+  .ml-toolbar { display: contents; }
+  .ml-tools { justify-content: flex-end; }
+  .ml-subnav { order: 1; position: sticky; top: var(--ml-head, 110px); z-index: 15; padding: 6px 0; }
+  .ml-subnav::before { display: block; }
+  .ml-subs { flex: 1; }
+  .ml-activechips { order: 2; }
+  .ml-groups { order: 3; }
+  .ml-planview { padding-bottom: calc(72px + env(safe-area-inset-bottom)); box-sizing: border-box; }
   .ml-grid { grid-template-columns: 1fr; gap: 14px; }
   .ml-rtitle { font-size: 26px; }
   .ml-pagehero { margin: 0 -12px; border-radius: 0; }

@@ -12,4 +12,5 @@
 // 0.2.2  Browser Back walks back through the tabs (#/<tab>) and closes open sheets and dialogs first (shared/history.js).
 // 0.3.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
 // 0.3.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. One tab bar at every width.
-export const VERSION = "0.3.1";
+// 0.3.2 Undo/Redo moved from the header into the toolbars of Files, Pages and Edit (shared editButtons, icon + text).
+export const VERSION = "0.3.2";

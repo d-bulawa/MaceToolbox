@@ -346,6 +346,11 @@
 /* Toolbar above the groups: group-by segment, filter chips */
 .m-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .m-toolbar .m-label { margin: 0 4px 0 0; }
+.m-chip:disabled { opacity: .45; cursor: default; pointer-events: none; }
+/* Undo and Redo (editButtons in tools/shared/edit.js): icon + text chips in the page's toolbar, left of Favorites/Filters, never in the header; phones show the icons only */
+.m-editgroup { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.m-editgroup[hidden] { display: none; }
+@media (max-width: 760px) { .m-editgroup { gap: 6px; } .m-editgroup .m-chip { padding: 0 10px; } .m-editgroup .m-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .m-chip[data-removable]::after { content: "\00d7"; margin-left: 2px; font-size: 15px; line-height: 1; }
 
 /* Servings stepper: minus, editable number, plus */
@@ -698,6 +703,12 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-profile-action { justify-content: flex-start; gap: 10px; font-weight: 600; }
 .m-profile-action .m-ico { color: var(--text-2); }
 .m-profile-action:disabled .m-ico { color: var(--muted); }
+/* delete the data on this device: a row like the others with orange text; the question opens in its place */
+.m-profile-action[data-danger], .m-profile-action[data-danger] .m-ico { color: var(--accent-text); }
+.m-profile-ask { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; }
+.m-profile-ask p { margin: 0; font: 500 12.5px/1.45 var(--font-sans); color: var(--text); }
+.m-profile-askbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.m-profile-askbar .m-btn { height: 36px; padding: 0 14px; font-size: 12.5px; }
 .m-profile-foot { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; padding: 10px 12px 4px; border-top: 1px solid var(--line); font: 500 11.5px/1.4 var(--font-sans); color: var(--muted); }
 .m-profile-ver { font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -777,10 +788,6 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-seg[data-tabs] { padding: 5px; }
 .m-seg[data-tabs] button { padding: 10px 18px; font: 600 13px/1 var(--font-sans); letter-spacing: 0; }
 .m-seg[data-tabs] button[aria-pressed="true"] { background: var(--surface); color: var(--accent-text); box-shadow: 0 2px 10px rgba(30, 36, 60, 0.10); }
-/* undo and redo: in the header on wide screens, a floating pill on phones while there is something to undo */
-.m-editgroup { display: flex; align-items: center; gap: 12px; }
-.m-editgroup[hidden] { display: none; }
-
 /* tablets: the tabs get their own centred row */
 @media (max-width: 1440px) { .m-header .m-tab { padding: 10px 13px; } }
 @media (max-width: 1240px) {
@@ -799,11 +806,6 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
   .m-header .m-tab, .m-headtabs .m-tab { flex: 1 0 auto; padding: 10px 8px; }
   .m-header .m-tab svg, .m-headtabs .m-tab svg { display: none; }
   .m-seg[data-tabs] button { padding: 10px 8px; }
-  .m-header .m-editgroup {
-    position: fixed; z-index: 30; right: 14px; bottom: calc(var(--m-edit-bottom, 18px) + env(safe-area-inset-bottom)); gap: 8px; padding: 6px;
-    border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-pop);
-  }
-  .m-header .m-editgroup:not(:has(button:not(:disabled):not([hidden]))) { display: none; }
 }
 @media (max-width: 380px) { .m-brand { gap: 8px; --t: 16px; --s: 11.5px; } }
 @media (max-width: 340px) { .m-seg[data-tabs] button { padding: 10px 6px; font-size: 12px; } }

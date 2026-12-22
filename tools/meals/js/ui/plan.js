@@ -1,4 +1,4 @@
-// Week plan (#/plan): Monday to Sunday, one row per day with the planned dishes. A dish is a
+// Week plan (left side of #/plan, see planview.js): Monday to Sunday, one row per day with the planned dishes. A dish is a
 // recipe with its servings or free text ("Leftovers"). Add with the picker (search, favorites
 // and often planned first, or the typed text), change servings, move to another day, remove.
 // "Add Week to Shopping List" adds the ingredients of every planned recipe not added yet.
@@ -11,6 +11,7 @@ import { openDialog } from "./dialogs.js";
 import { yieldLabel } from "./card.js";
 import { t, tn, num, locale, getLang } from "../i18n.js";
 import { isoDay, addDays, weekStart, weekDays, weekNumber, entriesByDay, toShop, planCounts, parseDay } from "../model/plan.js";
+import { bookEdit } from "./undo.js";
 import { itemsFromRecipe, addItems } from "../model/shopping.js";
 import { newId, gradientFor } from "../model/recipe.js";
 import { matchesQuery } from "../model/search.js";
@@ -53,9 +54,11 @@ export const shoppingToast = ({ added, merged }) => [tn(added, "{n} item added t
 export function mountPlan(app, root) {
   const { store } = app;
   app.planWeek ||= weekStart(today());
-  const head = h("div", { class: "ml-pagehead" });
+  const edit = bookEdit(app);
+  const title = h("div", { class: "ml-pagetitle" });
+  const actions = h("div", { class: "ml-btnrow" });
   const days = h("div", { class: "ml-week" });
-  clear(root, h("div", { class: "ml-plan" }, head, days));
+  clear(root, h("div", { class: "ml-pagehead" }, title, h("div", { class: "ml-btnrow ml-pageactions" }, edit.el, actions)), h("div", { class: "ml-panescroll" }, days));
 
   function setWeek(monday) { app.planWeek = monday; render(); announce(t("Week {n}", { n: weekNumber(monday) })); }
 
@@ -67,19 +70,17 @@ export function mountPlan(app, root) {
     const pending = toShop(book.plan, list, book.recipes);
     const isThis = monday === weekStart(today());
     const range = `${new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).format(parseDay(list[0]))} – ${new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" }).format(parseDay(list[6]))}`;
-    document.title = `${t("Week Plan")} · Mace ${t("Meals")}`;
-    clear(head,
-      h("div", { class: "ml-pagetitle" },
-        h("h1", { class: "ml-h1" }, t("Week {n}", { n: weekNumber(monday) })),
-        h("p", { class: "m-hint" }, range, isThis ? ` · ${t("This Week")}` : "")),
-      h("div", { class: "ml-btnrow ml-pageactions" },
+    clear(title,
+      h("h1", { class: "ml-h1" }, t("Week {n}", { n: weekNumber(monday) })),
+      h("p", { class: "m-hint" }, range, isThis ? ` · ${t("This Week")}` : ""));
+    clear(actions,
         h("div", { class: "ml-weeknav" },
           iconButton("chevronLeft", t("Previous Week"), () => setWeek(addDays(monday, -7)), { size: "sm" }),
           h("button", { type: "button", class: "m-pill", disabled: isThis, onclick: () => setWeek(weekStart(today())) }, t("This Week")),
           iconButton("chevronRight", t("Next Week"), () => setWeek(addDays(monday, 7)), { size: "sm" })),
         h("button", { type: "button", class: "m-btn", disabled: !pending.length, title: pending.length ? null : t("Every planned recipe of this week is on the list."),
           onclick: () => shopEntries(app, pending, { code: "Added Week {n} to the Shopping List", vars: { n: weekNumber(monday) } }) },
-          icon("basket"), h("span", {}, pending.length ? t("Add Week to Shopping List ({n})", { n: pending.length }) : t("Week Is on the List")))));
+          icon("basket"), h("span", {}, pending.length ? t("Add Week to Shopping List ({n})", { n: pending.length }) : t("Week Is on the List"))));
     clear(days, list.map((day) => dayRow(day, byDay.get(day), list)));
   }
 
@@ -101,7 +102,7 @@ export function mountPlan(app, root) {
     const title = r?.title || e.title || t("Deleted Recipe");
     const thumb = h("span", { class: "m-plan-thumb", "aria-hidden": "true" });
     if (r?.photo) app.ctl.files.get(r.photo).then((u) => { thumb.style.backgroundImage = `url("${u}")`; }).catch(() => {});
-    else if (r) { const [a, b] = gradientFor("category", r.category); thumb.style.background = `linear-gradient(150deg, ${a}, ${b})`; thumb.append(icon(CATEGORY_ICON[r.category] || "utensils", { cls: "" })); }
+    else if (r) { const [a, b] = gradientFor(r.category); thumb.style.background = `linear-gradient(150deg, ${a}, ${b})`; thumb.append(icon(CATEGORY_ICON[r.category] || "utensils", { cls: "" })); }
     else thumb.append(icon(e.recipeId ? "x" : "pencil", { cls: "" }));
     return h("li", { class: "m-plan-item", "data-id": e.id, "data-text": r ? null : "" },
       thumb,
@@ -154,7 +155,7 @@ export function mountPlan(app, root) {
   }
   const unsub = store.subscribe((c) => { if (c.has("rev")) renderKeepFocus(); });
   render();
-  return { destroy: unsub };
+  return { destroy() { unsub(); edit.destroy(); } };
 }
 
 /** Search field + list of recipes (favorites and often planned first) + "Add as Text". */

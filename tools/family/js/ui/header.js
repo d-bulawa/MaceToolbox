@@ -1,13 +1,12 @@
 // Page header: brand ("Mace Family" + subtitle), Tree/List/Statistics tabs (own row on phones),
 // save status (only while unsaved), the shared header search (filters the list, jumps to a
-// person), undo/redo, add person and the avatar with the profile menu (shared order: person,
+// person), add person and the avatar with the profile menu (shared order: person,
 // dark mode/language, Mace Family section with changes and backups, export, import and the
 // connection, account, version).
 
-import { h, icon, iconButton, clear, nextId } from "./dom.js";
+import { h, icon, clear, nextId } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { relationTag } from "../model/kinship.js";
-import { confirmInline } from "./dialogs.js";
 import { openPopover, closePopover } from "./popover.js";
 import { currentUser, rememberUser, paintAvatar } from "../../../shared/account.js";
 import { profileMenu } from "../../../shared/profile.js";
@@ -57,9 +56,6 @@ export function mountHeader(app, root) {
   });
   const openSearch = () => search.open();
 
-  // undo / redo / save state
-  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { cls: "fam-undo" });
-  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { cls: "fam-redo" });
   // save state: only while something is not saved yet, left of the search (the page warns before closing then)
   const save = h("button", { type: "button", class: "m-save fam-save", "aria-live": "polite", hidden: true, onclick: () => onSaveClick() });
   const addBtn = headerAdd({ label: t("Add Person"), onClick: () => app.openAdd(store.get().selected, null) }).el;
@@ -82,7 +78,6 @@ export function mountHeader(app, root) {
     h("div", { class: "m-actions" },
       save,
       search.el,
-      h("div", { class: "m-editgroup" }, undoBtn, redoBtn),
       addBtn,
       avatar));
 
@@ -114,19 +109,13 @@ export function mountHeader(app, root) {
   }
   function renderEdit() {
     const s = store.get();
-    undoBtn.disabled = !s.canUndo;
-    redoBtn.disabled = !s.canRedo;
-    undoBtn.title = s.canUndo ? t("Undo: {what}", { what: s.undoLabel }) : t("Undo");
-    redoBtn.title = s.canRedo ? t("Redo: {what}", { what: s.redoLabel }) : t("Redo");
-    undoBtn.setAttribute("aria-label", undoBtn.title);
-    redoBtn.setAttribute("aria-label", redoBtn.title);
     const st = s.save;
     save.hidden = st === "saved" || app.readOnly;
     save.dataset.state = st === "saved" ? "" : st === "error" ? "error" : "saving";
     save.textContent = st === "saved" ? t("All Changes Saved") : st === "error" ? t("Not Saved") : st === "conflict" ? t("Conflict") : t("Saving…");
     save.title = st === "error" ? t("Not saved: {msg}. Select to try again.", { msg: s.saveError || "" }) : save.textContent;
     const ready = s.status === "ready" || s.status === "empty";
-    for (const el of [undoBtn, redoBtn, addBtn]) el.hidden = !ready || app.readOnly;
+    addBtn.hidden = !ready || app.readOnly;
     if (!ready) save.hidden = true;
     search.hidden = s.status !== "ready";
   }
@@ -152,10 +141,15 @@ export function mountHeader(app, root) {
               item("history", t("Changes and Backups"), () => app.openHistory()),
               item("download", t("Export Archive"), () => app.exportArchive()),
               item("upload", t("Import Archive"), () => app.importArchive())) : null,
-            app.mock ? null : [h("div", { class: "m-sep" }),
-              h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
-              app.local ? deviceSection(app) : connectionForm(app, () => closePopover({ restoreFocus: false }))]],
-          notes: [app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
+            app.mock || app.local ? null : [h("div", { class: "m-sep" }),
+              h("div", { class: "m-pop-title" }, t("Connection")),
+              connectionForm(app, () => closePopover({ restoreFocus: false }))]],
+          wipe: app.local ? {
+            text: t("Delete the tree, all files and backups from this browser? Export an archive first if you need it. This cannot be undone."),
+            onConfirm: async () => { closePopover({ restoreFocus: false }); await app.wipeDevice(); },
+          } : null,
+          notes: [...(app.local ? deviceNotes(app) : []),
+            app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
         });
       },
     });
@@ -164,19 +158,16 @@ export function mountHeader(app, root) {
   const unsub = store.subscribe((changed) => {
     if (["status", "rev"].some((k) => changed.has(k))) { renderSubtitle(); renderEdit(); }
     if (changed.has("view")) renderTabs();
-    if (["canUndo", "canRedo", "save", "saveError", "status", "undoLabel", "redoLabel"].some((k) => changed.has(k))) renderEdit();
+    if (["save", "saveError", "status"].some((k) => changed.has(k))) renderEdit();
     if (changed.has("user")) renderAvatar();
   });
   renderSubtitle(); renderTabs(); renderEdit(); renderAvatar();
   return { destroy: unsub, openProfile: () => openProfile(avatar), openSearch };
 }
 
-/** Local mode: your name for the change log, storage use, export/import, delete everything. */
-function deviceSection(app) {
-  const id = nextId("fam-f");
-  const name = h("input", { id, class: "m-input", type: "text", value: app.localName, autocomplete: "name", placeholder: t("e.g. Jonas") });
-  name.addEventListener("change", () => app.setLocalName(name.value));
-  const usage = h("p", { class: "m-hint fam-usage" }, t("Checking Storage…"));
+/** Local mode, for the menu's footer: where the tree is, storage use, last export. */
+function deviceNotes(app) {
+  const usage = h("span", { class: "fam-usage" }, t("Checking Storage…"));
   app.data?.usage?.().then((u) => {
     const parts = [];
     if (u.used != null) parts.push(u.quota ? t("{used} of {quota} Used", { used: formatBytes(u.used), quota: formatBytes(u.quota) }) : formatBytes(u.used));
@@ -185,20 +176,8 @@ function deviceSection(app) {
     usage.textContent = parts.join(" · ");
   }).catch(() => { usage.textContent = ""; });
   const last = app.lastExport;
-  const wipe = h("button", { type: "button", class: "m-pill fam-wipe" }, icon("trash"), t("Delete All Data on This Device"));
-  wipe.addEventListener("click", () => confirmInline(wipe, {
-    text: t("Delete the tree, all files and backups from this browser? Export an archive first if you need it. This cannot be undone."),
-    confirm: t("Delete Everything"),
-    onConfirm: async () => { closePopover({ restoreFocus: false }); await app.wipeDevice(); },
-  }));
-  return h("div", { class: "fam-device" },
-    h("div", { class: "m-field" }, h("label", { class: "m-label", for: id }, t("Your Name")), name,
-      h("span", { class: "m-hint" }, t("Shown in the change log."))),
-    h("p", { class: "m-hint" }, t("The tree is stored only in this browser on this device. Nothing is sent anywhere.")),
-    usage,
-    h("p", { class: "m-hint" }, last ? t("Last Export: {date}", { date: formatStamp(last) }) : t("Not exported yet.")),
-    h("div", { class: "m-sep" }),
-    wipe);
+  return [t("The tree is stored only in this browser on this device. Nothing is sent anywhere."), usage,
+    last ? t("Last Export: {date}", { date: formatStamp(last) }) : t("Not exported yet.")];
 }
 
 /** Connection form: backend, sign-in (Home Assistant token or password), Immich. Stored only in this browser. */

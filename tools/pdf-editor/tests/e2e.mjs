@@ -73,13 +73,13 @@ try {
   await page.locator(".pe-page").first().focus();
   await page.keyboard.press("Alt+ArrowRight");
   assert.equal(await page.locator(".pe-page").nth(1).locator(".m-tag").count(), 1, "rotated page moved right");
-  await page.click(".pe-hundo[aria-label='Undo']");
+  await page.click(".m-undo");
   assert.equal(await page.locator(".pe-page").first().locator(".m-tag").count(), 1, "undo move");
   await page.click("button[aria-label='Extract Pages']");
   await page.fill(".pe-pop input", "2-3");
   await page.getByRole("button", { name: "Keep Only These" }).click();
   assert.equal(await count(page), 2);
-  await page.click(".pe-hundo[aria-label='Undo']");
+  await page.click(".m-undo");
   assert.equal(await count(page), 4);
   await shot(page, "pages-desktop");
 

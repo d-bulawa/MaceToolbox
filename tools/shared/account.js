@@ -50,6 +50,9 @@ export function forgetCredentials() {
   } catch { /* ignore */ }
 }
 
+/** Name for the change log while there is no central sign-in: the known person, else Dennis. */
+export const logName = () => currentUser()?.name || DEMO_USER.name;
+
 export const initialsOf = (name) => (name || "").trim().split(/\s+/).slice(0, 2).map((w) => (w[0] || "").toUpperCase()).join("");
 
 /** Paint a round avatar (m-avatar): the picture, else the initials, else the given fallback node. */

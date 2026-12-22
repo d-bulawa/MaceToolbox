@@ -1,17 +1,17 @@
-// Recipe card (m-card): 2:1 photo or a placeholder in the group's gradient with a faint
-// category icon, title over the image, favorite button and rating chip, a one-sentence
+// Recipe card (m-card): 2:1 photo or a placeholder in the category's gradient with its
+// faint icon, title over the image, favorite button and rating chip, a one-sentence
 // description and three KPI boxes (time, servings, difficulty).
 
 import { h, icon, CATEGORY_ICON } from "./dom.js";
 import { t, num, getLang } from "../i18n.js";
-import { totalMinutes, formatMinutes, LEVELS, YIELD_UNITS, gradientFor, groupKey } from "../model/recipe.js";
+import { totalMinutes, formatMinutes, LEVELS, YIELD_UNITS, gradientFor } from "../model/recipe.js";
 
 export const yieldLabel = (y) => { const u = YIELD_UNITS[y.unit]; return u ? t(y.amount === 1 ? u[0] : u[1]) : y.unit; };
 
 /** Photo or placeholder in a .m-hero element. */
-export function heroOf(app, r, { groupBy = "category", cls = "", title = true } = {}) {
+export function heroOf(app, r, { cls = "", title = true } = {}) {
   const hero = h("div", { class: `m-hero ml-hero ${cls}`.trim() });
-  const [from, to] = gradientFor(groupBy, groupKey(r, groupBy) || r.category);
+  const [from, to] = gradientFor(r.category);
   if (r.photo) {
     const img = h("img", { alt: "", loading: "lazy", decoding: "async" });
     hero.style.background = `linear-gradient(150deg, ${from}, ${to})`;
@@ -47,8 +47,8 @@ export function kpis(r) {
     h("div", { class: "m-kpi" }, h("b", {}, r.level ? t(LEVELS[r.level]) : "–"), h("span", {}, t("Level"))));
 }
 
-export function recipeCard(app, r, { groupBy, uses, wanted } = {}) {
-  const hero = heroOf(app, r, { groupBy });
+export function recipeCard(app, r, { uses, wanted } = {}) {
+  const hero = heroOf(app, r);
   hero.append(favButton(app, r));
   const rc = ratingChip(r);
   if (rc) hero.append(rc);

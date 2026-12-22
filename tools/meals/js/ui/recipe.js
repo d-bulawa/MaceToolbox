@@ -7,6 +7,7 @@
 
 import { h, icon, iconButton, clear, announce, nextId } from "./dom.js";
 import { openPopover, menuKeys } from "./popover.js";
+import { bookEdit } from "./undo.js";
 import { confirmInline } from "./dialogs.js";
 import { heroOf, favButton, yieldLabel } from "./card.js";
 import { t, num, getLang } from "../i18n.js";
@@ -18,6 +19,7 @@ import { ingredientGroups, totalMinutes, formatMinutes, LEVELS, CATEGORY_LABELS 
 export function mountRecipe(app, root, id) {
   const { store } = app;
   let openRef = null;
+  const edit = bookEdit(app);
 
   const servingsOf = (r) => store.get().servings[r.id] ?? r.yield.amount;
   function setServings(r, v) {
@@ -177,7 +179,7 @@ export function mountRecipe(app, root, id) {
       clear(root, h("div", { class: "m-card ml-state" }, h("div", { class: "m-empty" },
         h("h2", { class: "m-dialog-title" }, t("Recipe Not Found")),
         h("p", { class: "m-hint" }, t("It may have been deleted.")),
-        h("a", { class: "m-btn", href: "#/" }, icon("arrowLeft"), t("All Recipes")))));
+        h("a", { class: "m-btn", href: "#/" }, icon("arrowLeft"), t("All Recipes")), edit.el)));
       document.title = "Mace Meals";
       return;
     }
@@ -199,6 +201,7 @@ export function mountRecipe(app, root, id) {
       h("div", { class: "ml-rtop", lang: getLang() },
         h("a", { class: "m-pill ml-back", href: "#/", "aria-label": t("All Recipes") }, icon("arrowLeft"), h("span", {}, t("All Recipes"))),
         h("span", { class: "ml-flex" }),
+        edit.el,
         iconButton("calendar", t("Add to Week Plan"), () => app.addToPlan(r.id, servingsOf(r)), { size: "sm", cls: "ml-planit", haspopup: "dialog" }),
         h("a", { class: "m-btn ml-editbtn", "data-variant": "ghost", href: `#/r/${encodeURIComponent(r.id)}/edit` }, icon("pencil"), h("span", {}, t("Edit"))),
         r.steps.length ? h("a", { class: "m-btn ml-cookbtn", href: `#/r/${encodeURIComponent(r.id)}/cook` }, icon("chef"), h("span", {}, t("Start Cooking"))) : null,
@@ -251,6 +254,6 @@ export function mountRecipe(app, root, id) {
   render();
   window.scrollTo({ top: 0 });
   return {
-    destroy() { unsub(); closeRef(); document.removeEventListener("pointerdown", onDocDown, true); document.removeEventListener("keydown", onKey); },
+    destroy() { unsub(); edit.destroy(); closeRef(); document.removeEventListener("pointerdown", onDocDown, true); document.removeEventListener("keydown", onKey); },
   };
 }

@@ -25,6 +25,7 @@ import { mountStats } from "./ui/stats.js";
 import { mountPanel } from "./ui/panel.js";
 import { openAddDialog } from "./ui/add-dialog.js";
 import { openHistory, exportArchive, importArchive } from "./ui/history.js";
+import { logName } from "../../shared/account.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
 
@@ -33,7 +34,7 @@ enhanceControls();   // Mace dropdowns and date pickers for every <select> and <
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";
 const MOCK_STATE = params.get("state") || "";
-const LOCAL_NAME = "fam-local-name", LAST_EXPORT = "fam-last-export", EXPORT_SNOOZE = "fam-export-snooze";
+const LAST_EXPORT = "fam-last-export", EXPORT_SNOOZE = "fam-export-snooze";
 const KEYS = { apiUrl: "fam-api-url", haUrl: "fam-ha-url", haToken: "fam-ha-token", password: "fam-password", immichUrl: "fam-immich-url", immichKey: "fam-immich-key" };
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -109,13 +110,7 @@ async function start() {
     openProfile: () => app.header?.openProfile(),
     remount: () => mount(),
     themeChanged: () => app.tree?.viewport.emit(),
-    // local mode: the name shown in the change log, last export, wiping this device
-    get localName() { return ls.get(LOCAL_NAME) || ""; },
-    setLocalName(name) {
-      ls.set(LOCAL_NAME, name.trim());
-      if (data) data.userName = name.trim();
-      store.set({ user: { name: name.trim(), picture: null } });
-    },
+    // local mode: last export, wiping this device
     get lastExport() { return ls.get(LAST_EXPORT) || ""; },
     exported() { ls.set(LAST_EXPORT, new Date().toISOString()); ls.set(EXPORT_SNOOZE, ""); renderBanners(); },
     snoozeExport() { ls.set(EXPORT_SNOOZE, new Date().toISOString()); renderBanners(); },
@@ -307,9 +302,9 @@ async function start() {
     store.set({ status: "loading", error: null });
     app.immich?.dispose?.();
     if (LOCAL) {
-      data = new LocalStore({ userName: app.localName });
+      data = new LocalStore({ userName: logName() });
       app.authMode = "none";
-      store.set({ user: app.localName ? { name: app.localName, picture: null } : null });
+      store.set({ user: { name: logName(), picture: null } });
     } else if (MOCK) {
       data = new MockStore({ state: MOCK_STATE });
       app.authMode = "homeassistant";

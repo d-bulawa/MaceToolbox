@@ -8,6 +8,7 @@ import { h, icon, iconButton, btn, clear, isPhone } from "./dom.js";
 import { enableReorder } from "./reorder.js";
 import { openPopover, closePopover } from "./popover.js";
 import { picker } from "./files.js";
+import { docEdit } from "./undo.js";
 import { t, tn } from "../i18n.js";
 import * as S from "../settings.js";
 import * as P from "../model/pages.js";
@@ -26,6 +27,7 @@ export function mountPages(app, root) {
   let disposeDrag = null;
   const input = picker((f) => app.addFiles(f, { append: true }));
 
+  const edit = docEdit(app);
   const toolbar = h("div", { class: "m-toolbar pe-toolbar", role: "toolbar", "aria-label": t("Page Actions") });
   const grid = h("ol", { class: "pe-grid", role: "listbox", "aria-multiselectable": "true", "aria-label": t("Pages") });
   const help = h("p", { class: "m-hint pe-keys", text: t("Keys: arrows to move the focus, Space to select, Alt+arrows to move pages, R to rotate, Delete to remove, Enter to edit.") });
@@ -108,7 +110,8 @@ export function mountPages(app, root) {
       btn(t("Add Files"), () => input.click(), { iconName: "plus", variant: "ghost" }),
       isPhone() ? null : h("span", { class: "pe-zoom" },
         iconButton("zoomout", t("Smaller Thumbnails"), () => setZoom(-1), { disabled: zoom() <= ZOOMS[0] }),
-        iconButton("zoomin", t("Larger Thumbnails"), () => setZoom(1), { disabled: zoom() >= ZOOMS[ZOOMS.length - 1] })));
+        iconButton("zoomin", t("Larger Thumbnails"), () => setZoom(1), { disabled: zoom() >= ZOOMS[ZOOMS.length - 1] })),
+      edit.el);
   }
   function setZoom(step) {
     const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom()) + step));
@@ -298,7 +301,7 @@ export function mountPages(app, root) {
   renderGrid();
   return {
     destroy() {
-      unsub(); io.disconnect(); disposeDrag?.(); window.removeEventListener("resize", onResize);
+      unsub(); edit.destroy(); io.disconnect(); disposeDrag?.(); window.removeEventListener("resize", onResize);
       for (const j of jobs.values()) j.cancel();
       for (const c of canvases.values()) { forget(c); c.width = 0; }
     },

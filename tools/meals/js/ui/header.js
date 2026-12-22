@@ -1,20 +1,20 @@
-// Page header like the dashboard: brand ("Mace Meals" + subtitle), section tabs of the
-// overview with scrollspy and a hamburger for tabs that do not fit, a search button that
-// expands into a field (filters the overview as you type), week plan and shopping list (count of
-// open items), undo/redo (a floating pill on phones), "Add Recipe" (the new recipe form also offers the import) and the
+// Page header like the dashboard: brand ("Mace Meals" + subtitle), tabs with the
+// groupings of the overview (Category, Cuisine, Ingredients, Cooking Time), a search button that
+// expands into a field (filters the overview as you type), Plan (week plan and shopping list, with
+// the count of open items), "Add Recipe" (the new recipe form also offers the import) and the
 // avatar with the profile popover. The save state shows only while something is unsaved. Phones get the views in the
 // bottom tab bar (viewTabs) instead.
 
-import { h, icon, iconButton, clear, nextId } from "./dom.js";
+import { h, icon, clear, nextId } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
-import { openPopover, closePopover, menuKeys } from "./popover.js";
-import { confirmInline } from "./dialogs.js";
+import { openPopover, closePopover } from "./popover.js";
 import { profileMenu } from "../../../shared/profile.js";
 import { headerSearch } from "../../../shared/search.js";
 import { headerAdd } from "../../../shared/header.js";
 import { VERSION } from "../version.js";
 import { t, tn, formatStamp } from "../i18n.js";
+import { GROUP_BY } from "../model/recipe.js";
 import { openCount } from "../model/shopping.js";
 
 
@@ -24,48 +24,19 @@ export function mountHeader(app, root) {
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "ml-logofallback m-grad", "aria-hidden": "true" })));
 
-  // ── section tabs ──
-  let sections = [], current = null;
-  const tabs = h("nav", { class: "m-tabs ml-tabs", "aria-label": t("Sections") });
-  const burger = iconButton("menu", t("All Sections"), (e) => openSections(e.currentTarget), { size: "sm", cls: "ml-burger", haspopup: "menu", expanded: false });
-  const center = h("div", { class: "m-center ml-center" }, tabs, burger);
+  // ── tabs: how the overview is grouped (its values are the second level, in the overview's toolbar) ──
+  const GROUP_ICON = { category: "layers", cuisine: "globe", main: "carrot", time: "clock" };
+  const tabs = h("nav", { class: "m-tabs ml-tabs", "aria-label": t("Group By") }, Object.entries(GROUP_BY).map(([k, label]) =>
+    h("a", { class: "m-tab", href: `#/by/${k}`, "data-group": k }, icon(GROUP_ICON[k], { cls: "" }), h("span", {}, t(label)))));
+  const center = h("div", { class: "m-center ml-center" }, tabs);
   function renderTabs() {
-    clear(tabs, sections.map((s) => h("a", { class: "m-tab", href: `#${s.id}`, "data-id": s.id, "aria-current": String(s.id === current),
-      onclick: (e) => { e.preventDefault(); jump(s.id); } }, s.label)));
-    const onList = store.get().route.page === "list";
-    center.hidden = !onList || !sections.length;
-    requestAnimationFrame(fit);
+    const s = store.get();
+    center.hidden = s.status !== "ready";
+    for (const a of tabs.children) a.setAttribute("aria-current", String(s.route.page === "list" && a.dataset.group === s.groupBy));
   }
-  function fit() {
-    const items = [...tabs.children];
-    items.forEach((x) => { x.hidden = false; });
-    burger.hidden = true;
-    if (center.hidden) return;
-    tabs.hidden = false;
-    if (tabs.scrollWidth <= tabs.clientWidth + 1) return;
-    const avail = center.clientWidth;
-    burger.hidden = false;
-    const room = avail - burger.offsetWidth - 8;
-    // keep the current tab visible; hide from the end
-    for (let i = items.length - 1; i >= 0 && tabs.scrollWidth > room; i--) if (items[i].dataset.id !== current || i === 0) items[i].hidden = true;
-    if (items.every((x) => x.hidden)) tabs.hidden = true; else tabs.hidden = false;
-  }
-  new ResizeObserver(() => fit()).observe(root);
-  function jump(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - root.offsetHeight - 12;
-    window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    el.querySelector(".ml-cardlink")?.focus({ preventScroll: true });
-  }
-  function openSections(anchor) {
-    openPopover({ id: "sections", anchor, label: t("All Sections"), role: "menu", width: 260, content: (close) => {
-      const m = h("div", { role: "none" }, sections.map((s) => h("button", { type: "button", role: "menuitem", class: "m-item ml-menuitem", "aria-current": String(s.id === current), onclick: () => { close(); jump(s.id); } },
-        h("span", { class: "m-item-name" }, s.label))));
-      menuKeys(m);
-      return m;
-    } });
-  }
+  // sticky parts below the header need its real height (the tabs take a second row on narrow screens)
+  const size = new ResizeObserver(() => document.documentElement.style.setProperty("--ml-head", `${root.offsetHeight}px`));
+  size.observe(root);
 
   // ── search: the shared header search; filters the overview live (Enter jumps to the first recipe) ──
   const search = headerSearch({ label: t("Search Recipes and Ingredients"), clearLabel: t("Close Search"), onQuery: (q) => app.setQuery(q) });
@@ -73,15 +44,12 @@ export function mountHeader(app, root) {
   const openSearch = () => search.open();
 
   // ── edit state ──
-  const undoBtn = iconButton("undo", t("Undo"), () => app.undo(), { cls: "ml-undo" });
-  const redoBtn = iconButton("redo", t("Redo"), () => app.redo(), { cls: "ml-redo" });
   // save state: only while something is not saved yet, left of the search
   const save = h("button", { type: "button", class: "m-save ml-save", "aria-live": "polite", hidden: true, onclick: () => { const s = store.get(); if (s.save === "error") app.retrySave(); else if (s.save === "conflict") app.showConflicts(); } });
   const addBtn = headerAdd({ label: t("Add Recipe"), onClick: () => { location.hash = "#/new"; } }).el;
   addBtn.classList.add("ml-addbtn");
   const viewLink = (href, ic, label, cls) => h("a", { class: `m-circle ml-viewbtn ${cls}`, href, "aria-label": label, title: label }, icon(ic, { cls: "" }));
-  const planBtn = viewLink("#/plan", "calendar", t("Week Plan"), "ml-planbtn");
-  const shopBtn = viewLink("#/shopping", "basket", t("Shopping List"), "ml-shopbtn");
+  const planBtn = viewLink("#/plan", "calendar", t("Plan"), "ml-planbtn");
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: (e) => openProfile(e.currentTarget) });
 
   clear(root,
@@ -92,8 +60,7 @@ export function mountHeader(app, root) {
     h("div", { class: "m-actions" },
       save,
       search.el,
-      planBtn, shopBtn,
-      h("div", { class: "m-editgroup", role: "group", "aria-label": t("Undo and Redo") }, undoBtn, redoBtn),
+      planBtn,
       addBtn,
       avatar));
 
@@ -115,18 +82,12 @@ export function mountHeader(app, root) {
   }
   function renderEdit() {
     const s = store.get();
-    undoBtn.disabled = !s.canUndo;
-    redoBtn.disabled = !s.canRedo;
-    undoBtn.title = s.canUndo ? t("Undo: {what}", { what: s.undoLabel }) : t("Undo");
-    redoBtn.title = s.canRedo ? t("Redo: {what}", { what: s.redoLabel }) : t("Redo");
-    undoBtn.setAttribute("aria-label", undoBtn.title);
-    redoBtn.setAttribute("aria-label", redoBtn.title);
     const st = s.save;
     save.dataset.state = st === "saved" ? "" : st === "error" ? "error" : "saving";
     save.textContent = st === "saved" ? t("All Changes Saved") : st === "error" ? t("Not Saved") : st === "conflict" ? t("Conflict") : t("Saving…");
     save.title = st === "error" ? t("Not saved: {msg}. Select to try again.", { msg: s.saveError || "" }) : save.textContent;
     const ready = s.status === "ready" || s.status === "empty";
-    for (const el of [undoBtn, redoBtn, addBtn, planBtn, shopBtn]) el.hidden = !ready;
+    for (const el of [addBtn, planBtn]) el.hidden = !ready;
     save.hidden = !ready || st === "saved";
     renderViews();
     search.hidden = s.status !== "ready";
@@ -134,8 +95,7 @@ export function mountHeader(app, root) {
   function renderViews() {
     const page = store.get().route.page;
     planBtn.setAttribute("aria-current", String(page === "plan"));
-    shopBtn.setAttribute("aria-current", String(page === "shopping"));
-    setBadge(shopBtn, openCount(app.ctl?.book?.shopping), t("Shopping List"));
+    setBadge(planBtn, openCount(app.ctl?.book?.shopping), t("Plan"));
   }
   function renderAvatar() {
     const u = store.get().user;
@@ -165,33 +125,34 @@ export function mountHeader(app, root) {
           ready ? h("div", { class: "m-sep" }) : null,
           h("div", { class: "m-row" }, h("span", {}, t("Units")), units),
           h("p", { class: "m-hint ml-pophint" }, t("Amounts and oven temperatures; cups stay cups. Recipes keep what was written; tap an amount to see it.")),
-          app.mock ? null : h("div", { class: "m-sep" }),
-          app.mock ? null : h("div", { class: "m-pop-title" }, app.local ? t("This Device") : t("Connection")),
-          app.local ? deviceSection(app) : app.mock ? null : connectionForm(app, () => closePopover({ restoreFocus: false }))],
-        notes: [app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
+          app.mock || app.local ? null : [h("div", { class: "m-sep" }),
+            h("div", { class: "m-pop-title" }, t("Connection")),
+            connectionForm(app, () => closePopover({ restoreFocus: false }))]],
+        wipe: app.local ? {
+          text: t("Delete all recipes, photos and backups from this browser? Export an archive first if you need it. This cannot be undone."),
+          onConfirm: async () => { closePopover({ restoreFocus: false }); await app.wipeDevice(); },
+        } : null,
+        notes: [
+          app.local ? t("The recipes are stored only in this browser on this device. Nothing is sent anywhere.") : null,
+          app.local ? (app.lastExport ? t("Last Export: {date}", { date: formatStamp(app.lastExport) }) : t("Not exported yet.")) : null,
+          app.mock ? t("Sample data: nothing is saved and nothing leaves this page.") : null],
       });
     } });
   }
 
   const unsub = store.subscribe((c) => {
     if (c.has("status") || c.has("rev")) { renderSubtitle(); renderEdit(); }
-    if (["canUndo", "canRedo", "save", "saveError", "undoLabel", "redoLabel"].some((k) => c.has(k))) renderEdit();
+    if (["save", "saveError"].some((k) => c.has(k))) renderEdit();
     if (c.has("user")) renderAvatar();
-    if (c.has("route")) { renderTabs(); renderViews(); }
+    if (c.has("route")) renderViews();
+    if (["route", "groupBy", "status"].some((k) => c.has(k))) renderTabs();
   });
   renderSubtitle(); renderEdit(); renderAvatar(); renderTabs();
   return {
-    destroy: unsub,
+    destroy() { unsub(); size.disconnect(); },
     openProfile: () => openProfile(avatar),
     openSearch,
     setSearch(v) { search.setValue(v); },
-    setSections(list) { sections = list; if (!list.some((s) => s.id === current)) current = list[0]?.id || null; renderTabs(); },
-    setCurrentSection(id) {
-      if (id === current) return;
-      current = id;
-      for (const a of tabs.children) a.setAttribute("aria-current", String(a.dataset.id === id));
-      fit();
-    },
   };
 }
 
@@ -205,46 +166,26 @@ export function setBadge(el, n, label) {
   el.setAttribute("aria-label", full); el.title = full;
 }
 
-/** Bottom tab bar on phones: Recipes, Week Plan, Shopping List. */
+/** Bottom tab bar on phones: Recipes and Plan. */
 export function mountViewTabs(app, root) {
   const { store } = app;
   const tab = (href, ic, label, pages) => ({ pages, el: h("a", { class: "m-tabbar-item", href }, h("span", { class: "m-tabbar-icon" }, icon(ic, { cls: "" })), h("span", {}, label)) });
-  const tabs = [tab("#/", "book", t("Recipes"), ["list", "empty", "recipe"]), tab("#/plan", "calendar", t("Week Plan"), ["plan"]), tab("#/shopping", "basket", t("Shopping List"), ["shopping"])];
+  const tabs = [tab("#/", "book", t("Recipes"), ["list", "empty", "recipe"]), tab("#/plan", "calendar", t("Plan"), ["plan"])];
   clear(root, h("nav", { class: "m-tabbar", "aria-label": t("Views") }, tabs.map((x) => x.el)));
   function render() {
     const s = store.get();
     const page = document.body.dataset.page;
     root.hidden = !(s.status === "ready" || s.status === "empty") || page === "edit" || page === "cook";
     for (const x of tabs) { if (x.pages.includes(page)) x.el.setAttribute("aria-current", "page"); else x.el.removeAttribute("aria-current"); }
-    const icon3 = tabs[2].el.querySelector(".m-tabbar-icon");
+    const planIcon = tabs[1].el.querySelector(".m-tabbar-icon");
     const n = openCount(app.ctl?.book?.shopping);
-    let b = icon3.querySelector(".m-badge");
+    let b = planIcon.querySelector(".m-badge");
     if (!n) b?.remove();
-    else { if (!b) { b = h("span", { class: "m-badge" }); icon3.append(b); } b.textContent = n > 99 ? "99+" : String(n); b.setAttribute("aria-label", tn(n, "{n} Open Item", "{n} Open Items")); }
+    else { if (!b) { b = h("span", { class: "m-badge" }); planIcon.append(b); } b.textContent = n > 99 ? "99+" : String(n); b.setAttribute("aria-label", tn(n, "{n} Open Item", "{n} Open Items")); }
   }
   const unsub = store.subscribe((c) => { if (c.has("status") || c.has("rev") || c.has("route")) requestAnimationFrame(render); });
   render();
   return { destroy: unsub, render };
-}
-
-/** Local mode: your name for the change log, last export, delete everything (Export/Import are menu entries above). */
-function deviceSection(app) {
-  const id = nextId("ml-f");
-  const name = h("input", { id, class: "m-input", type: "text", value: app.localName, autocomplete: "name", placeholder: t("e.g. Jonas") });
-  name.addEventListener("change", () => app.setLocalName(name.value));
-  const last = app.lastExport;
-  const wipe = h("button", { type: "button", class: "m-pill ml-wipe" }, icon("trash"), t("Delete All Data on This Device"));
-  wipe.addEventListener("click", () => confirmInline(wipe, {
-    text: t("Delete all recipes, photos and backups from this browser? Export an archive first if you need it. This cannot be undone."),
-    confirm: t("Delete Everything"),
-    onConfirm: async () => { closePopover({ restoreFocus: false }); await app.wipeDevice(); },
-  }));
-  return h("div", { class: "ml-device" },
-    h("div", { class: "m-field" }, h("label", { class: "m-label", for: id }, t("Your Name")), name, h("span", { class: "m-hint" }, t("Shown in the change log."))),
-    h("p", { class: "m-hint" }, t("The recipes are stored only in this browser on this device. Nothing is sent anywhere.")),
-    h("p", { class: "m-hint" }, last ? t("Last Export: {date}", { date: formatStamp(last) }) : t("Not exported yet.")),
-    h("div", { class: "m-sep" }),
-    wipe);
 }
 
 /** Connection form: meals server and sign-in (Home Assistant token or password). Stored only in this browser. */

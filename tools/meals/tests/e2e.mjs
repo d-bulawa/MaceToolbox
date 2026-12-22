@@ -63,22 +63,32 @@ await test("overview: 15 cards in category groups, group by cuisine", async (ctx
   assert.equal(await page.locator(".ml-rcard").count(), 15);
   assert.match(await text(page, ".ml-subtitle"), /15 Recipes · 5 Favorites/);
   assert.match(await text(page, ".ml-group h2"), /^Breakfast\s*3 Recipes$/);
-  await page.click(".ml-groupby button:has-text('Cuisine')");
+  assert.deepEqual((await page.locator(".ml-tabs .m-tab").allInnerTexts()).map((x) => x.trim()), ["Category", "Cuisine", "Ingredients", "Cooking Time"]);
+  assert.equal(await page.locator(".ml-subs [aria-pressed=true]").innerText(), "Breakfast");
+  await page.click(".ml-tabs .m-tab:has-text('Cuisine')");
+  await page.waitForTimeout(150);
   const heads = await page.locator(".ml-group h2").allInnerTexts();
   assert.ok(heads.some((h) => h.startsWith("Italian")), heads.join(","));
-  assert.ok(await page.locator(".ml-tabs .m-tab").count() > 3);
+  assert.equal(await page.locator(".ml-subs button").count(), heads.length);
+  await page.click(".ml-subs button:has-text('Italian')");
+  await page.waitForTimeout(900);
+  assert.equal(await page.locator(".ml-subs [aria-pressed=true]").innerText(), "Italian");
+  const [head, bar] = await page.evaluate(() => [[...document.querySelectorAll(".ml-group h2")].find((x) => x.textContent.startsWith("Italian")).getBoundingClientRect().top, document.querySelector(".ml-toolbar").getBoundingClientRect().bottom]);
+  assert.ok(head >= bar && head < bar + 80, `${head} below ${bar}`);
+  await page.goBack(); await page.waitForTimeout(200);
+  assert.match(await text(page, ".ml-group h2"), /^Breakfast/);
   return page;
 });
 
 await test("search finds recipes by ingredient in any word form", async (ctx) => {
   const page = await open(ctx);
-  await page.click(".ml-searchbtn");
-  await page.fill(".ml-search-input", "zwiebeln");
+  await page.click(".m-hsearch-btn");
+  await page.fill(".m-hsearch-input", "zwiebeln");
   await page.waitForTimeout(150);
   const titles = await page.locator(".ml-rcard .m-card-title").allInnerTexts();
   assert.ok(titles.includes("Rindergulasch") && titles.includes("Schwäbischer Kartoffelsalat"), titles.join(","));
   assert.ok(!titles.includes("Tiramisu"));
-  await page.fill(".ml-search-input", "kein-treffer-xyz");
+  await page.fill(".m-hsearch-input", "kein-treffer-xyz");
   await page.waitForSelector("text=No Matching Recipes");
   return page;
 });
@@ -102,7 +112,7 @@ await test("favorite toggle on a card updates the subtitle and can be undone", a
   const page = await open(ctx);
   await page.locator(".ml-rcard", { hasText: "Hummus" }).locator(".m-fav").click();
   assert.match(await text(page, ".ml-subtitle"), /6 Favorites/);
-  await page.click(".ml-undo");
+  await page.click(".m-undo");
   assert.match(await text(page, ".ml-subtitle"), /5 Favorites/);
   return page;
 });
@@ -182,9 +192,9 @@ await test("editor: autosave, one undo step per field, redo", async (ctx) => {
   const page = await open(ctx, "#/r/r_hummus/edit");
   await page.fill("[data-k=title]", "Hummus Deluxe");
   await page.waitForFunction(() => window.mealsApp.store.get().save === "saved" && window.mealsApp.ctl.recipe("r_hummus").title === "Hummus Deluxe", null, { timeout: 4000 });
-  await page.click(".ml-undo");
+  await page.click(".m-undo");
   assert.equal(await page.inputValue("[data-k=title]"), "Hummus");
-  await page.click(".ml-redo");
+  await page.click(".m-redo");
   assert.equal(await page.inputValue("[data-k=title]"), "Hummus Deluxe");
   return page;
 });
@@ -249,7 +259,7 @@ await test("new recipe, duplicate, delete with inline confirmation and undo", as
   await page.click(".ml-confirm button:has-text('Delete')");
   await page.waitForSelector(".ml-overview");
   assert.equal(await page.locator(".ml-rcard").count(), 16);
-  await page.click(".ml-undo");
+  await page.click(".m-undo");
   assert.equal(await page.locator(".ml-rcard").count(), 17);
   // an empty new recipe is not kept
   await page.click(".ml-addbtn");
@@ -308,7 +318,7 @@ await test("phone: single column, sticky servings strip, sheet popovers", async 
 // ── phase 2: shopping list, week plan, cooking mode, import ──
 await test("shopping list: add a line, check off, merge a recipe, remove checked, undo", async (ctx) => {
   const page = await open(ctx, "#/shopping");
-  assert.equal(await page.locator(".ml-shopbtn .m-badge").innerText(), "5");
+  assert.equal(await page.locator(".ml-planbtn .m-badge").innerText(), "5");
   await page.fill(".ml-shopadd input", "200 g Ingwer");
   await page.press(".ml-shopadd input", "Enter");
   // 30 g + 200 g ginger = one item
@@ -317,7 +327,7 @@ await test("shopping list: add a line, check off, merge a recipe, remove checked
   assert.equal(await ginger.locator(".m-checkrow-qty").innerText(), "230 g");
   await page.locator(".m-checkrow", { hasText: "Kaffee" }).click();
   assert.equal(await page.locator(".m-checkrow", { hasText: "Kaffee" }).getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator(".ml-shopbtn .m-badge").innerText(), "4");
+  assert.equal(await page.locator(".ml-planbtn .m-badge").innerText(), "4");
   await page.click("button:has-text('Remove Checked')");
   assert.equal(await page.locator(".m-checkrow", { hasText: "Kaffee" }).count(), 0);
   await page.evaluate(() => window.mealsApp.undo());
@@ -354,9 +364,43 @@ await test("week plan: this week, add from the picker, add week to the shopping 
   assert.match(await btn.innerText(), /\(6\)/);
   await btn.click();
   assert.match(await btn.innerText(), /Week Is on the List/);
-  assert.ok(Number(await page.locator(".ml-shopbtn .m-badge").innerText()) > 20);
+  assert.ok(Number(await page.locator(".ml-planbtn .m-badge").innerText()) > 20);
   await page.click(".ml-weeknav button[aria-label='Next Week']");
   assert.equal(await page.locator(".m-plan-item").count(), 0);
+  return page;
+});
+
+await test("plan: week 2/3 and list 1/3 scroll on their own; a phone switches between them", async (ctx) => {
+  const page = await open(ctx, "#/plan");
+  await page.setViewportSize({ width: 1360, height: 620 });
+  const box = (side) => page.locator(`.ml-pane[data-side=${side}]`).boundingBox();
+  const [w, l] = [await box("week"), await box("list")];
+  assert.ok(Math.abs(w.width / l.width - 2) < 0.1, `${w.width}:${l.width}`);
+  const tops = await page.evaluate(() => {
+    const [a, b] = document.querySelectorAll(".ml-panescroll");
+    a.scrollTop = 120; const one = [a.scrollTop, b.scrollTop]; b.scrollTop = 60;
+    return [one, [a.scrollTop, b.scrollTop], document.documentElement.scrollHeight - innerHeight];
+  });
+  assert.deepEqual(tops, [[120, 0], [120, 60], 0]);
+  await page.setViewportSize({ width: 390, height: 800 }); await page.waitForTimeout(200);
+  assert.ok(await page.locator(".ml-week").isVisible()); assert.ok(await page.locator(".ml-shopbody").isHidden());
+  await page.click(".ml-planbar button:has-text('Shopping List')"); await page.waitForTimeout(150);
+  assert.ok(await page.locator(".ml-week").isHidden()); assert.ok(await page.locator(".ml-shopbody").isVisible());
+  await page.goBack(); await page.waitForTimeout(150);
+  assert.ok(await page.locator(".ml-week").isVisible());
+  return page;
+});
+
+await test("editor: the placeholder follows the category", async (ctx) => {
+  const page = await open(ctx, "#/new");
+  await page.waitForSelector(".ml-photozone .m-hero");
+  const look = () => page.evaluate(() => { const x = document.querySelector(".ml-photozone .m-hero"); return x.style.cssText + x.querySelector("svg").innerHTML; });
+  const seen = new Set([await look()]);
+  for (const c of ["breakfast", "starters", "soups", "salads", "mains", "sides", "desserts", "baking", "drinks", "basics"]) {
+    await page.evaluate((v) => { const s = document.querySelector("select[data-k=category]"); s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); }, c);
+    seen.add(await look());
+  }
+  assert.equal(seen.size, 11);
   return page;
 });
 
@@ -419,7 +463,7 @@ await test("phone: bottom tab bar with shopping count, hidden in cooking mode", 
   const page = await open(ctx);
   assert.ok(await page.locator(".m-tabbar").isVisible());
   assert.equal(await page.locator(".m-tabbar .m-badge").innerText(), "5");
-  await page.click(".m-tabbar-item:has-text('Week Plan')");
+  await page.click(".m-tabbar-item:has-text('Plan')");
   await page.waitForSelector(".m-day");
   assert.equal(await page.locator(".m-day").count(), 7);
   await page.goto(`${APP}#/r/r_gulasch/cook`); await page.waitForTimeout(300);

@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.24.1 Profilmenü: Hinweis zur Anmeldung aus der Fußzeile entfernt (Standard aller Tools)
   // 0.24.0 Einheitlicher Header: Dashboard und alle Tools mit gleichen Rändern, Größen und mittigen Tabs; Hinzufügen-Knöpfe im Header
   // 0.23.1 Wort des Tages: neue Liste mit 514 seltenen C1/C2-Wörtern statt Grundwortschatz
   // 0.23.0 Profil-Menü wie in allen Tools (Person, globale Einstellungen, Dashboard, Konto wechseln/Abmelden, Version), Demo-Person Dennis mit Bild
@@ -57,7 +58,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.24.0";
+  const VERSION = "0.24.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -1124,7 +1125,6 @@
     pop.appendChild(action('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>', S("logOut"), S("logOutHint")));
     pop.appendChild(el("div", { class: "np-pop-foot" }, [
       el("span", { class: "np-pop-ver", text: `${CONFIG.brandBold} ${CONFIG.brandLight} ${VERSION}` }),
-      CONFIG.demo ? el("span", { text: S("demoOff") }) : null,
     ]));
   }
 

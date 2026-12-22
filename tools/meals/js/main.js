@@ -1,9 +1,9 @@
 // Entry point: picks the store (meals-api backend; LocalStore in this browser with
 // config.json "storage": "local" or ?store=local; MockStore with ?mock=1), checks the
 // connection, loads the recipe book and shows the page for the address:
-//   #/            overview          #/r/<id>       recipe
+//   #/, #/by/<category|cuisine|main|time>  overview in that grouping      #/r/<id>  recipe
 //   #/r/<id>/edit editor            #/new          creates a recipe and opens the editor
-//   #/r/<id>/cook cooking mode      #/plan         week plan        #/shopping  shopping list
+//   #/r/<id>/cook cooking mode      #/plan  week plan and shopping list (#/shopping: list side on phones)
 // States: loading, empty, offline, not set up / not signed in, save error, conflict.
 
 import { initLang, initTheme, t } from "./i18n.js";
@@ -14,7 +14,7 @@ import { HttpStore } from "./data/http-store.js";
 import { MockStore } from "./data/mock-store.js";
 import { LocalStore } from "./data/local-store.js";
 import { NetworkError, AuthError } from "./data/store.js";
-import { newRecipe, duplicateRecipe } from "./model/recipe.js";
+import { newRecipe, duplicateRecipe, GROUP_BY } from "./model/recipe.js";
 import { h, icon, clear, PHONE } from "./ui/dom.js";
 import { toast, closePopover } from "./ui/popover.js";
 import { mountHeader, connectionForm, mountViewTabs } from "./ui/header.js";
@@ -22,13 +22,15 @@ import { mountOverview } from "./ui/overview.js";
 import { mountRecipe } from "./ui/recipe.js";
 import { mountEditor } from "./ui/editor.js";
 import { openHistory, exportArchive, importArchive } from "./ui/history.js";
-import { mountShopping } from "./ui/shopping.js";
-import { mountPlan, openAddToPlan, shoppingToast } from "./ui/plan.js";
+import { mountPlanView } from "./ui/planview.js";
+import { openAddToPlan, shoppingToast } from "./ui/plan.js";
 import { mountCook } from "./ui/cook.js";
 import { openImport } from "./ui/import.js";
+import { bookEdit } from "./ui/undo.js";
 import { createTimers } from "./ui/timers.js";
 import { itemsFromRecipe, addItems } from "./model/shopping.js";
 import { newId } from "./model/recipe.js";
+import { logName } from "../../shared/account.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
 
@@ -37,7 +39,7 @@ enhanceControls();   // Mace dropdowns and date pickers for every <select> and <
 const params = new URLSearchParams(location.search);
 const MOCK = params.get("mock") === "1";
 const MOCK_STATE = params.get("state") || "";
-const LOCAL_NAME = "meals-local-name", LAST_EXPORT = "meals-last-export", EXPORT_SNOOZE = "meals-export-snooze";
+const LAST_EXPORT = "meals-last-export", EXPORT_SNOOZE = "meals-export-snooze";
 const KEYS = { apiUrl: "meals-api-url", haToken: "meals-ha-token", password: "meals-password" };
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -53,7 +55,8 @@ function parseRoute() {
   const p = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   if (p[0] === "r" && p[1]) return { page: p[2] === "edit" ? "edit" : p[2] === "cook" ? "cook" : "recipe", id: p[1] };
   if (p[0] === "new") return { page: "new", id: null };
-  if (p[0] === "plan" || p[0] === "shopping") return { page: p[0], id: null };
+  if (p[0] === "plan" || p[0] === "shopping") return { page: "plan", id: null, side: p[0] === "plan" ? "week" : "list" };
+  if (p[0] === "by" && Object.hasOwn(GROUP_BY, p[1])) return { page: "list", id: null, groupBy: p[1] };
   return { page: "list", id: null };
 }
 
@@ -66,6 +69,14 @@ async function start() {
   const conn = { apiUrl: ls.get(KEYS.apiUrl) || config.mealsApiUrl || "", haToken: ls.get(KEYS.haToken) || "", password: ls.get(KEYS.password) || "" };
   const LOCAL = !MOCK && (params.get("store") === "local" || config.storage === "local");
   const store = createStore({ route: parseRoute() });
+  // the overview's grouping is part of the address, so Back returns to the one before; "#/" = the last used
+  function applyRoute() {
+    const route = parseRoute();
+    const groupBy = route.groupBy || (Object.hasOwn(GROUP_BY, store.get().groupBy) ? store.get().groupBy : "category");
+    if (route.page === "list" && !route.groupBy) history.replaceState(history.state, "", `#/by/${groupBy}`);
+    store.set({ route, groupBy });
+  }
+  applyRoute();
   let data = null, ctl = null;
   const defaultApiUrl = `${location.protocol}//${location.hostname || "localhost"}:8788`;
 
@@ -77,7 +88,6 @@ async function start() {
     get userName() { return store.get().user?.name || ""; },
     timers: null,
     header: null,
-    setSections: (list) => app.header?.setSections(list),
     setQuery(q) {
       store.set({ filters: { ...store.get().filters, query: q } });
       if (store.get().route.page !== "list") location.hash = "#/";
@@ -136,8 +146,6 @@ async function start() {
     importArchive: () => importArchive(app),
     openProfile: () => app.header?.openProfile(),
     remount: () => mount(),
-    get localName() { return ls.get(LOCAL_NAME) || ""; },
-    setLocalName(name) { ls.set(LOCAL_NAME, name.trim()); if (data) data.userName = name.trim(); store.set({ user: { name: name.trim() } }); },
     get lastExport() { return ls.get(LAST_EXPORT) || ""; },
     exported() { ls.set(LAST_EXPORT, new Date().toISOString()); ls.set(EXPORT_SNOOZE, ""); renderBanners(); },
     snoozeExport() { ls.set(EXPORT_SNOOZE, new Date().toISOString()); renderBanners(); },
@@ -154,7 +162,7 @@ async function start() {
   clear(document.getElementById("app"), h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, bannerEl, stageEl, timersEl, tabbarEl);
   app.timers = createTimers(timersEl);
 
-  let page = null, pageKey = null;
+  let page = null, pageKey = null, creating = false;
   function mount() {
     app.header?.destroy?.();
     app.tabbar?.destroy?.();
@@ -169,7 +177,11 @@ async function start() {
     const s = store.get();
     const ready = s.status === "ready" || s.status === "empty";
     let { page: p, id } = s.route;
-    if (ready && p === "new") { app.newRecipe(); return; }
+    if (ready && p === "new") {
+      // the first recipe turns the status from empty to ready, which lands here again before the route has changed
+      if (!creating) { creating = true; try { app.newRecipe(); } finally { creating = false; } }
+      return;
+    }
     const kind = !ready ? s.status : p === "list" && s.status === "empty" ? "empty" : p;
     const key = `${kind}:${id || ""}`;
     document.body.dataset.page = kind;
@@ -182,8 +194,15 @@ async function start() {
     else if (kind === "recipe") page = mountRecipe(app, stageEl, id);
     else if (kind === "edit") page = mountEditor(app, stageEl, id);
     else if (kind === "cook") page = mountCook(app, stageEl, id);
-    else if (kind === "plan") page = mountPlan(app, stageEl);
-    else if (kind === "shopping") page = mountShopping(app, stageEl);
+    else if (kind === "plan") page = mountPlanView(app, stageEl);
+    else if (kind === "empty") {
+      // after the last recipe was deleted Undo is still at hand
+      const edit = bookEdit(app);
+      const s = store.get();
+      stageEl.append(stateCard(kind));
+      if (s.canUndo || s.canRedo) stageEl.querySelector(".m-empty").append(edit.el);
+      page = edit;
+    }
     else stageEl.append(stateCard(kind));
   }
 
@@ -288,7 +307,7 @@ async function start() {
   });
   window.addEventListener("hashchange", () => {
     if (/^#ml-/.test(location.hash)) return;
-    store.set({ route: parseRoute() });
+    applyRoute();
     closePopover({ restoreFocus: false });
     if (store.get().route.page !== "list") window.scrollTo({ top: 0 });
   });
@@ -308,9 +327,9 @@ async function start() {
     let health = null;
     store.set({ status: "loading", error: null });
     if (LOCAL) {
-      data = new LocalStore({ userName: app.localName });
+      data = new LocalStore({ userName: logName() });
       app.authMode = "none";
-      store.set({ user: app.localName ? { name: app.localName } : null });
+      store.set({ user: { name: logName() } });
     } else if (MOCK) {
       data = new MockStore({ state: MOCK_STATE });
       store.set({ user: { name: "Jonas" } });

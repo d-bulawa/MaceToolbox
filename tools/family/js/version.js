@@ -47,4 +47,5 @@
 // 0.20.0 Shared profile menu (person, Dark Mode/Language, Mace Family section with Changes and Backups, Export, Import, connection; account; version), the "..." menu is gone; header search (shared) previews people in focus first and filters the list; save state only while unsaved, left of the search; Mace dropdowns and date pickers.
 // 0.20.1 Profile menu: the big Export/Import buttons under "This Device" are gone (the menu entries above stay).
 // 0.20.2 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add Person is in the header on phones too (no floating button); undo/redo float at the bottom right on phones while there is something to undo.
-export const VERSION = "0.20.2";
+// 0.20.3 Undo/Redo moved from the header into the focus bar (shared editButtons, icon + text). Profile menu: no name field (change log: signed-in person, else Dennis), storage info and last export in the footer above the version, Delete All Data below Log Out.
+export const VERSION = "0.20.3";
