@@ -16,7 +16,7 @@ Ein Dashboard für Zuhause: Smart Home, Netzwerk, NAS und 14 eigene Tools auf ei
 
 <br>
 
-Die Bilder zeigen erfundene Beispieldaten.
+Die Bilder zeigen Beispieldaten aus der Demo.
 
 <table>
 <tr>
@@ -179,7 +179,7 @@ Danach `docker compose up -d` ausführen.
 
 4. Auf dem PC `docker compose down` ausführen.
 5. Den ganzen Projektordner auf das NAS kopieren, nach `docker/MaceToolbox`. Die Ordner mit `-data` am Ende sind deine Daten und müssen mit.
-6. In der `.env` auf dem NAS überall `localhost` durch die NAS-IP ersetzen und diese Werte setzen:
+6. In der `.env` auf dem NAS überall `localhost` (oder die PC-IP) durch die NAS-IP ersetzen und diese Werte setzen:
 
    | Zeile | Wert |
    |---|---|
