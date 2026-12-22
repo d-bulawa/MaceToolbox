@@ -92,7 +92,6 @@ export const DE = {
   "Shots per month, {n} in total.": "Schüsse je Monat, insgesamt {n}.", "Costs per month, {n} in total.": "Kosten je Monat, insgesamt {n}.",
   "Month": "Monat", "Costs": "Kosten", "Shots per Month": "Schüsse je Monat", "Costs per Month": "Kosten je Monat",
   "{n} shots have no known price (no ammunition booked out, or no purchase price).": "{n} Schüsse ohne bekannten Preis (keine Munition abgebucht oder kein Kaufpreis).",
-  "{n} shots in this period.": "{n} Schüsse in diesem Zeitraum.", "{n} in this period.": "{n} in diesem Zeitraum.",
   "Per Gun": "Je Waffe", "No sessions in this period.": "Keine Termine in diesem Zeitraum.",
   "Ammunition Range": "Munitionsreichweite", "At the pace of the last six months.": "Im Tempo der letzten sechs Monate.",
   "{n} per month · lasts until about {date}": "{n} je Monat · reicht bis etwa {date}", "No use in the last six months": "Kein Verbrauch in den letzten sechs Monaten", "months": "Monate",

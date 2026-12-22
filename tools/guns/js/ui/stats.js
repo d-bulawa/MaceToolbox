@@ -59,14 +59,22 @@ function page(app, redraw) {
     wrap.append(maintenanceCard(app));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-statgrid" }, trendCard(app, sessions), bestsCard(app, sessions), monthCard(app, sessions, from, to, "shots"), monthCard(app, sessions, from, to, "cost"), gunCard(app, sessions), ammoCard(app), maintenanceCard(app)));
+  wrap.append(h("div", { class: "gn-statgrid" }, 
+    // pairs of the same kind side by side, so both cards of a row are equally high: charts, tables, lists
+    trendCard(app, sessions),
+    monthCard(app, sessions, from, to, "shots"), monthCard(app, sessions, from, to, "cost"),
+    bestsCard(app, sessions), gunCard(app, sessions),
+    ammoCard(app), maintenanceCard(app)));
   return wrap;
 }
 
+/** Card title with an optional short text or legend at its right. */
+const head = (title, aside) => h("div", { class: "gn-stathead" }, h("h3", { class: "m-section-title" }, title), typeof aside === "string" ? h("span", { class: "gn-meta" }, aside) : aside || null);
+
 /** A card with a chart and its table twin. */
-function chartCard(title, chartBox, table, { note, wide } = {}) {
+function chartCard(title, chartBox, table, { note, wide, aside } = {}) {
   return h("section", { class: `gn-card gn-pane gn-stat${wide ? " gn-wide2" : ""}` },
-    h("h3", { class: "m-section-title" }, title),
+    head(title, aside),
     chartBox, note ? h("p", { class: "m-hint" }, note) : null,
     h("details", { class: "gn-twin" }, h("summary", {}, t("Show as Table")), h("div", { class: "gn-tablebox" }, table)));
 }
@@ -87,8 +95,9 @@ function trendCard(app, sessions) {
     { describe: t("Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.", { d: disc || "–", n: pts.length }), fmt: (v) => F.dec(v, v % 1 ? 1 : 0), xLabel: F.shortDate, c: "1" });
   const tbl = table([[t("Date")], [t("Series"), 1], [t("Average"), 1], [t("Weakest"), 1], [t("Best"), 1], [t("Spread (SD)"), 1]],
     [...pts].reverse().map((p) => [F.date(p.date), F.int(p.n), F.dec(p.avg, 1), F.dec(p.min, 1), F.dec(p.max, 1), p.sd == null ? "–" : F.dec(p.sd, 2)]));
-  return chartCard(title, h("div", {}, discs.length > 1 && !filters.discipline ? h("p", { class: "m-hint" }, t("Showing the discipline with the most sessions. Pick a discipline in the filter to see another.")) : null,
-    h("div", { class: "m-chart-legend" }, h("span", { class: "m-chart-key", "data-c": "1" }, t("Average per Series")), h("span", { class: "gn-whiskerkey" }, t("Weakest to Best Series"))), box), tbl, { wide: true });
+  return chartCard(title, box, tbl, { wide: true,
+    aside: h("div", { class: "m-chart-legend" }, h("span", { class: "m-chart-key", "data-c": "1" }, t("Average per Series")), h("span", { class: "gn-whiskerkey" }, t("Weakest to Best Series"))),
+    note: discs.length > 1 && !filters.discipline ? t("Showing the discipline with the most sessions. Pick a discipline in the filter to see another.") : null });
 }
 function filtersDisc(discs) {
   if (filters.discipline) return filters.discipline;
@@ -116,7 +125,8 @@ function monthCard(app, sessions, from, to, kind) {
   const unpriced = months.reduce((a, m) => a + m.unpriced, 0);
   const tbl = table([[t("Month")], [t("Sessions"), 1], [kind === "shots" ? t("Shots") : t("Costs"), 1]], [...months].reverse().filter((m) => m.sessions).map((m) => [F.month(m.ym), F.int(m.sessions), fmtV(val(m))]));
   return chartCard(kind === "shots" ? t("Shots per Month") : t("Costs per Month"), box, tbl,
-    { note: kind === "cost" && unpriced ? t("{n} shots have no known price (no ammunition booked out, or no purchase price).", { n: F.int(unpriced) }) : kind === "shots" ? t("{n} shots in this period.", { n: F.int(total) }) : t("{n} in this period.", { n: F.money(total) }) });
+    { aside: kind === "shots" ? tn(total, "{n} shot", "{n} shots") : F.money(total),
+      note: kind === "cost" && unpriced ? t("{n} shots have no known price (no ammunition booked out, or no purchase price).", { n: F.int(unpriced) }) : null });
 }
 
 function gunCard(app, sessions) {
@@ -130,8 +140,7 @@ function gunCard(app, sessions) {
 function ammoCard(app) {
   const today = todayIso();
   const list = Object.values(app.book.ammo).filter((m) => !m.archived).map((m) => ({ m, r: ammoRange(app.book, m.id, { today }) }));
-  return h("section", { class: "gn-card gn-pane gn-stat" }, h("h3", { class: "m-section-title" }, t("Ammunition Range")),
-    h("p", { class: "m-hint" }, t("At the pace of the last six months.")),
+  return h("section", { class: "gn-card gn-pane gn-stat" }, head(t("Ammunition Range"), t("At the pace of the last six months.")),
     list.length ? h("ul", { class: "gn-list" }, list.map(({ m, r }) => h("li", { class: "gn-li" },
       h("span", { class: "gn-litext" }, h("b", {}, `${m.caliber} · ${ammoName(m)}`), h("span", { class: "gn-meta" }, r.perMonth ? t("{n} per month · lasts until about {date}", { n: F.int(r.perMonth), date: r.until ? F.date(r.until) : "–" }) : t("No use in the last six months"))),
       h("span", { class: "gn-sessnums" }, h("b", {}, r.months == null ? "–" : F.dec(r.months, r.months >= 10 ? 0 : 1)), h("span", {}, t("months")))))) : h("p", { class: "m-hint" }, t("No ammunition yet")));
@@ -153,6 +162,6 @@ export function maintenanceCard(app) {
 export function meter(m) {
   const pct = Math.min(100, Math.round((m.since / m.interval) * 100));
   return h("span", { class: "gn-meterbox" },
-    h("span", { class: "m-meter", role: "meter", "aria-valuemin": "0", "aria-valuemax": String(m.interval), "aria-valuenow": String(Math.min(m.since, m.interval)), "aria-label": t("Rounds since the last service"), "data-level": m.due ? "warn" : null, style: { "--v": `${pct}%` } }, h("span", {})),
+    h("span", { class: "m-meter", role: "meter", "aria-valuemin": "0", "aria-valuemax": String(m.interval), "aria-valuenow": String(Math.min(m.since, m.interval)), "aria-label": t("Rounds since the last service"), "data-level": m.due ? "warn" : null, style: `--v: ${pct}%` }, h("span", {})),
     h("span", { class: "gn-meta" }, m.due ? t("{n} of {i} rounds: service due", { n: F.int(m.since), i: F.int(m.interval) }) : t("{n} of {i} rounds · {l} left", { n: F.int(m.since), i: F.int(m.interval), l: F.int(m.left) })));
 }

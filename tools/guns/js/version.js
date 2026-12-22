@@ -86,4 +86,6 @@
 //        can be placed right beside or over each other (a tap selects only on the marker itself), a dragged hit no
 //        longer jumps to the finger, markers let the hole show through. Home: the focus tabs stay in full screen,
 //        the graph fits the window on wide screens (no page scrollbar).
-export const VERSION = "0.13.0";
+// 0.13.1 Statistics: cards in pairs of the same kind and height (shots | costs, best values | per gun, ammunition |
+//        maintenance), totals and legend in the title row; the maintenance meters show their level again.
+export const VERSION = "0.13.1";
