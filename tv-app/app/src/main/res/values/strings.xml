@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Mace Music TV</string>
+    <string name="searching">Looking for Music Assistant …</string>
+    <string name="connecting">Connecting to %1$s …</string>
+    <string name="waiting">Connected to %1$s, but this TV is not allowed to play yet. Allow it in Music Assistant under Settings › Players.</string>
+    <string name="ready">Ready. Pick “%1$s” in Mace Music.</string>
+    <string name="not_found">Music Assistant was not found. Is the TV in the same network? You can also enter the address by hand.</string>
+    <string name="address">Enter Address</string>
+    <string name="address_hint">Address of Music Assistant, e.g. 192.168.178.20 (empty = search)</string>
+    <string name="save">Save</string>
+    <string name="allow_open">Open by Itself When Music Starts</string>
+    <string name="allow_open_missing">This TV has no such setting. See the install steps for the other way.</string>
+    <string name="playing">Playing on this TV</string>
+    <string name="offset">Picture %1$+d ms</string>
+    <string name="notif">Ready for Mace Music</string>
+    <string name="stats">Frames per second: %1$s\nMissed frames: %2$d of %3$d\nLongest frame: %4$d ms\nSound dropouts: %5$d\nSound timing: %6$s ms\nBuffer: %7$s s\nBeat: %8$s\nPicture offset: %9$+d ms\nPicture size: %10$s\nVersion %11$s</string>
+    <string name="beat_server">Music Assistant</string>
+    <string name="beat_local">from the sound</string>
+</resources>

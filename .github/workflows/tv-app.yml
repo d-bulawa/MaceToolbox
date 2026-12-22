@@ -1,0 +1,91 @@
+# Mace Music TV (tv-app/): Android-TV-App als Player für Music Assistant.
+# Baut die APK, prüft Protokoll und Ton-Timing gegen die Sendspin-Bibliothek von Music Assistant und
+# startet die App in einem Android-TV-Emulator. Auf main wird die APK als GitHub-Release
+# tv-<Version> veröffentlicht (nur, wenn es diese Version noch nicht gibt).
+name: TV app
+
+on:
+  push:
+    branches: [main]
+    paths: ["tv-app/**", ".github/workflows/tv-app.yml"]
+  pull_request:
+    paths: ["tv-app/**", ".github/workflows/tv-app.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tv-app-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tv-app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install "aiosendspin[server]==14.0.0" numpy pillow
+      - name: Protokoll, Ton-Timing und Beat-Erkennung
+        run: |
+          python e2e/sendspin_server.py --wait 400 --seconds 24 --beats &
+          SENDSPIN_E2E=127.0.0.1:8927 SENDSPIN_BEATS=1 gradle :core:test
+          wait $!
+      - run: gradle :app:lintRelease :app:assembleRelease
+      - run: mkdir -p out && cp app/build/outputs/apk/release/app-release.apk out/mace-music-tv.apk && ls -l out
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: tv-app/out/mace-music-tv.apk }
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install "aiosendspin[server]==14.0.0" numpy pillow
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: tv-app/out }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: tv-app
+          script: ./e2e/emulator.sh out/mace-music-tv.apk "$PWD/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: emulator, path: tv-app/shots }
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: tv-app/out }
+      - name: Release tv-<Version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          if gh release view "tv-$V" >/dev/null 2>&1; then echo "tv-$V gibt es schon"; exit 0; fi
+          gh release create "tv-$V" out/mace-music-tv.apk --prerelease --target "$GITHUB_SHA" --title "Mace Music TV $V" \
+            --notes "Testversion der Fernseher-App für Mace Music. Installation: docs/HANDBUCH.md, Abschnitt Mace Music TV."

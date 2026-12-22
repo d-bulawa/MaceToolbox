@@ -1,0 +1,200 @@
+package tv.mace.app
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.text.InputType
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import java.util.Locale
+
+class MainActivity : Activity() {
+    private lateinit var viz: VizView
+    private lateinit var idle: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var allow: Button
+    private lateinit var address: Button
+    private lateinit var title: TextView
+    private lateinit var artist: TextView
+    private lateinit var stats: TextView
+    private lateinit var hint: TextView
+    private val main = Handler(Looper.getMainLooper())
+    private val prefs by lazy { getSharedPreferences("mace", MODE_PRIVATE) }
+    private val refresh: () -> Unit = { main.post { update() } }
+    private var auto = false
+    private var wasPlaying = false
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        auto = intent.getBooleanExtra(PlayerService.EXTRA_AUTO, false)
+        PlayerService.start(this)
+        viz = VizView(this).apply { offsetMs = prefs.getInt("picture", 0) }
+
+        title = text(34f, true); artist = text(21f, false).apply { alpha = 0.75f }
+        val track = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            for (t in listOf(title, artist)) { t.maxLines = 1; t.ellipsize = TextUtils.TruncateAt.END; addView(t) }
+        }
+        status = text(24f, false).apply { gravity = Gravity.CENTER; maxWidth = dp(620); setShadowLayer(12f, 0f, 2f, 0x99000000.toInt()) }
+        address = pill(R.string.address) { askAddress() }
+        allow = pill(R.string.allow_open) { openOverlaySetting() }
+        idle = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            addView(status, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(28) })
+            addView(allow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(12) })
+            addView(address, LinearLayout.LayoutParams(-2, -2))
+        }
+        stats = text(15f, false).apply {
+            visibility = View.GONE; setPadding(dp(18), dp(14), dp(18), dp(14)); setLineSpacing(0f, 1.15f)
+            background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xB3141B20.toInt()) }
+        }
+        hint = text(20f, true).apply {
+            visibility = View.GONE; setPadding(dp(22), dp(10), dp(22), dp(10))
+            background = GradientDrawable().apply { cornerRadius = dp(30).toFloat(); setColor(0xB3141B20.toInt()) }
+        }
+        setContentView(FrameLayout(this).apply {
+            addView(viz, FrameLayout.LayoutParams(-1, -1))
+            // 5 % margin: some TVs cut the edges
+            addView(track, FrameLayout.LayoutParams(dp(420), -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(48), 0, 0, dp(34)) })
+            addView(idle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            addView(stats, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, dp(30), dp(48), 0) })
+            addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(34) })
+        })
+        update()
+    }
+
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); if (!Engine.screenVisible) auto = i.getBooleanExtra(PlayerService.EXTRA_AUTO, false) }
+
+    override fun onStart() { super.onStart(); Engine.screenVisible = true; Engine.listen(refresh); update(); main.post(statsTick) }
+    override fun onStop() { super.onStop(); Engine.screenVisible = false; Engine.unlisten(refresh); main.removeCallbacks(statsTick) }
+    override fun onResume() { super.onResume(); viz.onResume(); if (android.os.Build.VERSION.SDK_INT >= 30) window.insetsController?.hide(WindowInsets.Type.systemBars()) }
+    override fun onPause() { super.onPause(); viz.onPause() }
+
+    private val goBack = Runnable { if (!Engine.playing && auto) { auto = false; moveTaskToBack(true) } }
+
+    private fun update() {
+        val on = Engine.playing
+        if (on && !wasPlaying) { viz.stats.reset = true; Engine.audio.sync.clearStats() }
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // opened by the music itself: a minute after the end give the TV back to what was on before
+        main.removeCallbacks(goBack)
+        if (!on && auto) main.postDelayed(goBack, 60_000)
+        val t = Engine.track
+        setText(title, if (on) t?.title?.ifBlank { null } ?: getString(R.string.playing) else "")
+        setText(artist, if (on) t?.artist.orEmpty() else "")
+        idle.visibility = if (on) View.GONE else View.VISIBLE
+        val link = Engine.link
+        setText(status, when (link) {
+            Engine.Link.SEARCHING -> getString(R.string.searching)
+            Engine.Link.NOT_FOUND -> getString(R.string.not_found)
+            Engine.Link.CONNECTING -> getString(R.string.connecting, Engine.server)
+            Engine.Link.WAITING -> getString(R.string.waiting, Engine.server)
+            Engine.Link.READY -> getString(R.string.ready, Engine.playerName)
+        })
+        address.visibility = if (link == Engine.Link.READY || link == Engine.Link.WAITING) View.GONE else View.VISIBLE
+        allow.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+        wasPlaying = on
+    }
+
+    private fun setText(v: TextView, s: String) { if (v.text.toString() != s) v.text = s }
+
+    private val statsTick = object : Runnable {
+        override fun run() {
+            if (stats.visibility == View.VISIBLE) stats.text = statsText()
+            main.postDelayed(this, 1000)
+        }
+    }
+
+    private fun statsText(): String {
+        val s = viz.stats; val a = Engine.audio.sync
+        return getString(R.string.stats, String.format(Locale.ROOT, "%.0f", s.fps), s.missed, s.frames, s.worstMs, a.underruns,
+            String.format(Locale.ROOT, "%.2f", a.errorUs / 1000), String.format(Locale.ROOT, "%.1f", Engine.queue.bufferedMs / 1000f),
+            getString(if (Engine.timeline.serverBeats) R.string.beat_server else R.string.beat_local), viz.offsetMs, s.size, BuildConfig.VERSION_NAME)
+    }
+
+    override fun onKeyDown(code: Int, e: KeyEvent): Boolean {
+        when (code) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> Engine.command(if (Engine.playing) "pause" else "play")
+            KeyEvent.KEYCODE_MEDIA_PLAY -> Engine.command("play")
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> Engine.command("pause")
+            KeyEvent.KEYCODE_MEDIA_STOP -> Engine.command("stop")
+            KeyEvent.KEYCODE_MEDIA_NEXT -> Engine.command("next")
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> Engine.command("previous")
+            else -> {
+                if (!Engine.playing) return super.onKeyDown(code, e)
+                when (code) {
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_INFO -> {
+                        stats.text = statsText()
+                        stats.visibility = if (stats.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    }
+                    KeyEvent.KEYCODE_DPAD_LEFT -> shift(-10)
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> shift(10)
+                    else -> return super.onKeyDown(code, e)
+                }
+            }
+        }
+        return true
+    }
+
+    private val hideHint = Runnable { hint.visibility = View.GONE }
+    private fun shift(ms: Int) {
+        viz.offsetMs = (viz.offsetMs + ms).coerceIn(-300, 300)
+        prefs.edit().putInt("picture", viz.offsetMs).apply()
+        hint.text = getString(R.string.offset, viz.offsetMs); hint.visibility = View.VISIBLE
+        main.removeCallbacks(hideHint); main.postDelayed(hideHint, 1500)
+    }
+
+    private fun askAddress() {
+        val input = EditText(this).apply {
+            setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            imeOptions = EditorInfo.IME_ACTION_DONE; hint = getString(R.string.address_hint); setText(prefs.getString("address", ""))
+        }
+        fun save() {
+            prefs.edit().putString("address", input.text.toString().trim()).commit()
+            PlayerService.start(this, PlayerService.ACTION_ADDRESS)
+        }
+        val d = AlertDialog.Builder(this).setTitle(R.string.address).setView(input)
+            .setPositiveButton(R.string.save) { _, _ -> save() }.setNegativeButton(android.R.string.cancel, null).create()
+        input.setOnEditorActionListener { _, _, _ -> save(); d.dismiss(); true }
+        d.show()
+        input.requestFocus()
+    }
+
+    private fun openOverlaySetting() {
+        val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        runCatching { startActivity(i) }.recoverCatching { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
+            .onFailure { Toast.makeText(this, R.string.allow_open_missing, Toast.LENGTH_LONG).show() }
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun text(size: Float, bold: Boolean) = TextView(this).apply {
+        textSize = size; setTextColor(0xFFF2F4F5.toInt()); typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        setShadowLayer(10f, 0f, 2f, 0x80000000.toInt())
+    }
+    private fun pill(label: Int, run: () -> Unit) = Button(this).apply {
+        setText(label); isAllCaps = false; textSize = 18f; stateListAnimator = null; setPadding(dp(26), dp(10), dp(26), dp(10))
+        fun look(f: Boolean) {
+            setTextColor(if (f) 0xFF1B2327.toInt() else 0xFFF2F4F5.toInt())
+            background = GradientDrawable().apply { cornerRadius = dp(40).toFloat(); setColor(if (f) 0xFFFF9F1C.toInt() else 0x803F4B53.toInt()) }
+        }
+        look(false); setOnFocusChangeListener { _, f -> look(f) }; setOnClickListener { run() }
+    }
+}
