@@ -85,7 +85,7 @@ class MainActivity : Activity() {
         lyricsOn = prefs.getBoolean("lyrics", false)
         setContentView(FrameLayout(this).apply {
             addView(viz, FrameLayout.LayoutParams(-1, -1))
-            addView(words, FrameLayout.LayoutParams(-1, -1))
+            addView(words, FrameLayout.LayoutParams(dp(880), dp(330), Gravity.CENTER).apply { bottomMargin = dp(16) })
             addView(wordsNote, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(34) })
             // 5 % margin: some TVs cut the edges
             addView(track, FrameLayout.LayoutParams(dp(420), -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(48), 0, 0, dp(34)) })

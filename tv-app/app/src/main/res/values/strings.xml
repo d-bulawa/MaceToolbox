@@ -18,7 +18,7 @@
     <string name="beat_server">Music Assistant</string>
     <string name="beat_local">from the sound</string>
     <string name="paused">Paused</string>
-    <string name="keys">OK  %1$s     ▲  %2$s     ▼  Info</string>
+    <string name="keys">OK\u2002%1$s\u2003\u2003▲\u2002%2$s\u2003\u2003▼\u2002Info</string>
     <string name="key_pause">Pause</string>
     <string name="key_play">Play</string>
     <string name="key_lyrics">Lyrics</string>

@@ -16,7 +16,7 @@ import tv.mace.core.Lyrics
 /**
  * Lyrics over the picture. With times: the sung line large, filled word by word, the next one below, like the
  * karaoke view of Mace Music. Without times: the whole text moves up with the song.
- * Draws only while visible; line breaks are computed once per line, never per picture.
+ * Only as large as the text needs, so that little of the screen is redrawn; draws only while visible; line breaks are computed once per line, never per picture.
  */
 class LyricsView(ctx: Context) : View(ctx) {
     private val d = resources.displayMetrics.density
@@ -52,15 +52,14 @@ class LyricsView(ctx: Context) : View(ctx) {
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         index = Int.MIN_VALUE; body = null
         sung.shader = LinearGradient(w * 0.25f, 0f, w * 0.75f, 0f, 0xFFFFB547.toInt(), 0xFFFF7A1A.toInt(), Shader.TileMode.CLAMP)
-        fade = LinearGradient(0f, h * 0.12f, 0f, h * 0.82f,
-            intArrayOf(0x00F2F4F5, 0xFFF2F4F5.toInt(), 0xFFF2F4F5.toInt(), 0x00F2F4F5), floatArrayOf(0f, 0.28f, 0.72f, 1f), Shader.TileMode.CLAMP)
+        fade = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(0x00F2F4F5, 0xFFF2F4F5.toInt(), 0xFFF2F4F5.toInt(), 0x00F2F4F5), floatArrayOf(0f, 0.25f, 0.75f, 1f), Shader.TileMode.CLAMP)
         text.shader = fade
     }
 
     override fun onDraw(c: Canvas) {
         val l = lyrics ?: return
         if (l.timed) karaoke(c, l) else scroll(c, l)
-        if (Engine.playing) postInvalidateOnAnimation()
     }
 
     private fun karaoke(c: Canvas, l: Lyrics) {
@@ -75,10 +74,11 @@ class LyricsView(ctx: Context) : View(ctx) {
         val a = cur ?: return; val b = curSung ?: return
         val x = (width - a.width) / 2f
         val into = ((System.nanoTime() - shownAt) / 350e6f).coerceIn(0f, 1f)
-        val y = height * 0.47f - a.height / 2f + (1 - into) * (1 - into) * 10 * d
+        val y = height * 0.5f - a.height / 2f + (1 - into) * (1 - into) * 10 * d
         c.save(); c.translate(x, y); a.draw(c); c.restore()
         // fill in reading order: a wrapped line fills row by row
-        var left = l.fill(i, ms) * a.text.length
+        val done = l.fill(i, ms)
+        var left = done * a.text.length
         for (row in 0 until b.lineCount) {
             val chars = b.getLineEnd(row) - b.getLineStart(row)
             val f = (left / chars.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -89,14 +89,17 @@ class LyricsView(ctx: Context) : View(ctx) {
             c.clipRect(from, y + b.getLineTop(row), from + (b.getLineRight(row) - b.getLineLeft(row)) * f, y + b.getLineBottom(row))
             c.translate(x, y); b.draw(c); c.restore()
         }
-        nxt?.let { c.save(); c.translate(x, height * 0.47f + a.height / 2f + 18 * d); it.draw(c); c.restore() }
+        nxt?.let { c.save(); c.translate(x, height * 0.5f + a.height / 2f + 18 * d); it.draw(c); c.restore() }
+        // nothing moves once the line is full: wait for the next one instead of redrawing every picture
+        if (Engine.playing) if (into < 1f || (i >= 0 && done < 1f)) postInvalidateOnAnimation() else postInvalidateDelayed(40)
     }
 
     private fun scroll(c: Canvas, l: Lyrics) {
         val t = body ?: layout(l.plain, text, 1.35f).also { body = it }
         val p = if (durationMs > 0) (position().toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-        val y = height * 0.47f - t.height * p
+        val y = height * 0.5f - t.height * p
         shift.setTranslate(0f, -y); fade?.setLocalMatrix(shift)
         c.save(); c.translate((width - t.width) / 2f, y); t.draw(c); c.restore()
+        if (Engine.playing) postInvalidateDelayed(30)       // moves a few pixels per second
     }
 }
