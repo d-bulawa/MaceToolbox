@@ -109,15 +109,17 @@ export function dateInput(date, { label, onChange } = {}) {
     if (!v1) return null;
     return makeDate(q.value, v1, b.get());
   };
+  // deferred, so that Tab has moved focus before the panel re-renders (focus is then restored)
+  const send = (d) => { if (onChange) setTimeout(() => onChange(d)); };
   const check = (commit) => {
     sync();
-    if (a.empty()) { hint.textContent = t("Day, month and year are each optional, e.g. only the year or only day and month."); a.controls.forEach((c) => c.removeAttribute("aria-invalid")); if (commit) onChange?.(null); return; }
+    if (a.empty()) { hint.textContent = t("Day, month and year are each optional, e.g. only the year or only day and month."); a.controls.forEach((c) => c.removeAttribute("aria-invalid")); if (commit) send(null); return; }
     const ok = a.get() && (q.value !== "between" || b.get());
     if (!ok) { hint.textContent = t("Not a valid date. Check the day (1–31) and the year (up to 4 digits)."); a.controls.forEach((c) => c.setAttribute("aria-invalid", "true")); return; }
     a.controls.forEach((c) => c.removeAttribute("aria-invalid"));
     const d = value();
     hint.textContent = isDate(d) ? formatDate(d, getLang()) : "";
-    if (commit) onChange?.(d);
+    if (commit) send(d);
   };
   for (const el of [q, ...a.controls, ...b.controls]) {
     el.addEventListener("input", () => check(false));
