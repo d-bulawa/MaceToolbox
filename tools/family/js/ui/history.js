@@ -132,7 +132,7 @@ export function importArchive(app) {
       clear(status, h("div", { class: "m-notice", "data-level": "warn" }, h("span", {},
         t("{p} and {f} in the archive.", { p: tn(Object.keys(tree.people).length, "{n} Person", "{n} People"), f: tn(blobs.size, "{n} File", "{n} Files") }),
         missing ? ` ${t("{n} files are missing.", { n: missing })}` : "",
-        " ", h("b", {}, app.local ? t("Importing replaces the whole tree. You can undo it, and a backup stays on this device.") : t("Importing replaces the whole tree. You can undo it, and the server keeps a backup.")))));
+        " ", h("b", {}, app.local ? t("Importing replaces the whole tree. A backup stays on this device.") : t("Importing replaces the whole tree. The server keeps a backup.")))));
     } catch (err) {
       clear(status, h("div", { class: "m-notice", "data-level": "error", role: "alert" }, t("Not a Mace Family Archive: {msg}", { msg: err?.message || "" })));
     }
