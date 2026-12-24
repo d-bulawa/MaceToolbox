@@ -4,6 +4,7 @@
 // The working document (one history step = one snapshot):
 //   { files: [file ids], pages: [{ key, src, index, rot }], fields: [...], items: [...], values: {}, title }
 
+import { undoKeys } from "../../shared/undo-keys.js";
 import { initLang, initTheme, applyTheme, t, tn, fmtSize } from "./i18n.js";
 import * as S from "./settings.js";
 import { createStore } from "./store.js";
@@ -246,15 +247,7 @@ async function start() {
     drawBusy();
   }
 
-  // Undo/redo on the keyboard (not while typing in a field: the browser's own undo works there).
-  document.addEventListener("keydown", (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-    const tag = e.target?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) return;
-    const k = e.key.toLowerCase();
-    if (k === "z" && !e.shiftKey) { e.preventDefault(); app.undo(); }
-    else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); app.redo(); }
-  });
+  undoKeys({ undo: () => app.undo(), redo: () => app.redo() });
   // Dropping files anywhere adds them (to the end of the document when it already has pages).
   document.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); document.body.classList.add("pe-dragging"); } });
   document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("pe-dragging"); });

@@ -4,6 +4,7 @@
 // backend. A house file can still be loaded or saved (a prepared plan, a backup). All edits go through
 // the pure operations in ops.js.
 
+import { undoKeys, undoHint } from "../../../shared/undo-keys.js";
 import { h, clear, icon } from "../ui/dom.js";
 import { t } from "../i18n.js";
 import { toast } from "../ui/popover.js";
@@ -124,9 +125,6 @@ export function mountEditor(app, host) {
   function tools() {
     clear(toolbar,
       TOOLS.map(([id, label, ic]) => h("button", { type: "button", class: "m-chip", "aria-pressed": String(tool === id), title: t(label), onclick: () => setTool(id) }, icon(ic, { cls: "" }), h("span", { class: "hm-edtlabel" }, t(label)))),
-      h("span", { class: "hm-edsep", "aria-hidden": "true" }),
-      h("button", { type: "button", class: "m-circle", "data-size": "xs", "aria-label": t("Undo"), title: t("Undo"), disabled: !hist.canUndo || null, onclick: undo }, icon("undo", { cls: "" })),
-      h("button", { type: "button", class: "m-circle", "data-size": "xs", "aria-label": t("Redo"), title: t("Redo"), disabled: !hist.canRedo || null, onclick: redo }, icon("redo", { cls: "" })),
       h("button", { type: "button", class: "m-btn hm-edsave", disabled: !app.dirty || null, onclick: () => app.saveHouse() }, app.dirty ? t("Save") : t("Saved")),
       h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.exitEditor() }, t("Done")));
     hint.textContent = tool === "device" && pick ? t(HINT.devicePlace, { name: pick.name }) : tool === "storage" && waiting ? t(HINT.storagePlace, { name: waiting.name || t(STORAGE_KINDS[waiting.kind].name) }) : t(HINT[tool]);
@@ -142,8 +140,8 @@ export function mountEditor(app, host) {
     canvas.dataset.tool = id;
   }
   function setFloor(id) { floorId = id; sel = null; fitted = false; app.state.floor = id; tools(); panel(); draw(); }
-  function undo() { preview = null; hist.undo(); sel = null; app.setHouse(hist.current, { dirty: true }); tools(); panel(); draw(); }
-  function redo() { preview = null; hist.redo(); sel = null; app.setHouse(hist.current, { dirty: true }); tools(); panel(); draw(); }
+  function undo() { if (!hist.canUndo) return; preview = null; hist.undo(); sel = null; app.setHouse(hist.current, { dirty: true }); tools(); panel(); draw(); }
+  function redo() { if (!hist.canRedo) return; preview = null; hist.redo(); sel = null; app.setHouse(hist.current, { dirty: true }); tools(); panel(); draw(); }
 
   // ── side panel ──
   const num = (label, value, onSet, { step = 0.01, min = 0, unit = "m", placeholder } = {}) => {
@@ -193,7 +191,7 @@ export function mountEditor(app, host) {
       h("div", { class: "hm-edrow" }, btn(t("Add Device"), () => setTool("device"), ""), btn(t("Add Storage"), () => setTool("storage"))),
       h("div", { class: "m-sep" }),
       h("div", { class: "m-section-title" }, t("House File")),
-      h("p", { class: "m-hint" }, t("The whole house (all floors, rooms and devices) as a file: to keep a copy or to load a prepared plan. Loading replaces the plan; Undo brings it back.")),
+      h("p", { class: "m-hint" }, undoHint(t("The whole house (all floors, rooms and devices) as a file: to keep a copy or to load a prepared plan. Loading replaces the plan."))),
       h("div", { class: "hm-edrow" }, btn(t("Load House File"), () => houseFile.click()), btn(t("Save as File"), exportHouse), houseFile),
     ];
   }
@@ -416,11 +414,10 @@ export function mountEditor(app, host) {
     if (tool === "storage") placeStorage(E.snapGrid(p, GRID));
   }
 
+  const offKeys = undoKeys({ undo, redo });
   canvas.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
-    const mod = e.ctrlKey || e.metaKey;
-    if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-    if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+    if (e.ctrlKey || e.metaKey) return;
     if (e.key === "Escape") { if (pick) { pick = null; tools(); } else sel = null; hover = null; panel(); draw(); return; }
     if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); commit(sel.type === "storage" ? deletePin(hist.current, sel.id) : E.deleteDevice(hist.current, sel.id)); return; }
     const step = 40;
@@ -443,6 +440,6 @@ export function mountEditor(app, host) {
     reset(house) { hist.reset(house); preview = null; sel = null; tools(); panel(); draw(); },
     refresh() { tools(); if (tool === "device" && !sel && !side.contains(document.activeElement)) panel(); draw(); },
     get floorId() { return floorId; },
-    destroy() { ro.disconnect(); },
+    destroy() { ro.disconnect(); offKeys(); },
   };
 }

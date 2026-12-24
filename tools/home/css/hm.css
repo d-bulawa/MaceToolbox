@@ -70,7 +70,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .hm-edtools .m-btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
 .hm-edtools .m-btn:disabled { opacity: .5; cursor: default; }
 .hm-edsave { margin-left: auto; }
-.hm-edsep { width: 1px; height: 22px; margin: 0 4px; background: var(--line); }
 .hm-edhint { position: absolute; left: var(--space-5); right: var(--space-5); bottom: 64px; z-index: 2; margin: 0; pointer-events: none; text-shadow: 0 0 6px var(--surface); }
 .hm-edbottom { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); z-index: 2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .hm-edbottom .m-floors button { min-height: 32px; font-size: 12px; }

@@ -30,7 +30,6 @@ export function createStore(initial = {}) {
     servings: {},            // recipe id → servings chosen in this session
     groupBy: load(PERSIST.groupBy, "category"),
     units: load(PERSIST.units, "metric"),
-    canUndo: false, canRedo: false, undoLabel: "", redoLabel: "",
     ...initial,
   };
   const listeners = new Set();

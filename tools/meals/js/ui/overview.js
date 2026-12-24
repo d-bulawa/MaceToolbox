@@ -1,11 +1,10 @@
 // Overview: the header's tabs choose the grouping (Category, Cuisine, Ingredients, Cooking Time); the
 // toolbar below shows its values (Breakfast, Soups, …), which jump to their section and follow the
-// scroll position, then undo/redo, Favorites and Filters. Below: active filter chips and the recipe
+// scroll position, then Favorites and Filters. Below: active filter chips and the recipe
 // cards in sections. Search comes from the header.
 
 import { h, icon, iconButton, clear, nextId, prefersReducedMotion } from "./dom.js";
 import { openPopover, closePopover, menuKeys } from "./popover.js";
-import { bookEdit } from "./undo.js";
 import { recipeCard } from "./card.js";
 import { t, tn, getLang } from "../i18n.js";
 import { groupRecipes, vocabulary, CATEGORY_LABELS, TIME_BUCKETS } from "../model/recipe.js";
@@ -29,7 +28,6 @@ const slug = (s) => String(s || "none").toLowerCase().normalize("NFD").replace(/
 
 export function mountOverview(app, root) {
   const { store } = app;
-  const edit = bookEdit(app);
   const subs = h("div", { class: "m-seg ml-subs", role: "group", "aria-label": t("Sections") });
   const allBtn = iconButton("menu", t("All Sections"), (e) => openSections(e.currentTarget), { size: "xs", cls: "ml-allsubs", haspopup: "menu", expanded: false });
   const subnav = h("div", { class: "ml-subnav" }, subs, allBtn);
@@ -45,7 +43,7 @@ export function mountOverview(app, root) {
     const filterBtn = h("button", { type: "button", class: "m-chip ml-filterbtn", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-pressed": String(n > 0),
       onclick: (e) => openFilters(e.currentTarget) }, icon("filter"), t("Filters"), n ? h("span", { class: "ml-count" }, String(n)) : null);
     const fav = h("button", { type: "button", class: "m-chip", "aria-pressed": String(s.filters.favorites), onclick: () => setFilter({ favorites: !store.get().filters.favorites }) }, icon("heart"), t("Favorites"));
-    clear(actions, edit.el, fav, filterBtn);
+    clear(actions, fav, filterBtn);
   }
 
   // ── the values of the grouping ──
@@ -194,7 +192,7 @@ export function mountOverview(app, root) {
   return {
     destroy() {
       left = { y, key: viewKey(store.get()) };
-      unsub(); size.disconnect(); edit.destroy(); window.removeEventListener("scroll", onScroll);
+      unsub(); size.disconnect(); window.removeEventListener("scroll", onScroll);
     },
   };
 }

@@ -117,7 +117,7 @@ await test("favorite toggle on a card updates the subtitle and can be undone", a
   const page = await open(ctx);
   await page.locator(".ml-rcard", { hasText: "Hummus" }).locator(".m-fav").click();
   assert.match(await text(page, ".ml-subtitle"), /6 Favorites/);
-  await page.click(".m-undo");
+  await page.keyboard.press("Control+z");
   assert.match(await text(page, ".ml-subtitle"), /5 Favorites/);
   return page;
 });
@@ -197,9 +197,10 @@ await test("editor: autosave, one undo step per field, redo", async (ctx) => {
   const page = await open(ctx, "#/r/r_hummus/edit");
   await page.fill("[data-k=title]", "Hummus Deluxe");
   await page.waitForFunction(() => window.mealsApp.store.get().save === "saved" && window.mealsApp.ctl.recipe("r_hummus").title === "Hummus Deluxe", null, { timeout: 4000 });
-  await page.click(".m-undo");
+  await page.click(".ml-edittitle");               // leave the field: inside it the browser's own undo works
+  await page.keyboard.press("Control+z");
   assert.equal(await page.inputValue("[data-k=title]"), "Hummus");
-  await page.click(".m-redo");
+  await page.keyboard.press("Control+y");
   assert.equal(await page.inputValue("[data-k=title]"), "Hummus Deluxe");
   return page;
 });
@@ -264,7 +265,7 @@ await test("new recipe, duplicate, delete with inline confirmation and undo", as
   await page.click(".ml-confirm button:has-text('Delete')");
   await page.waitForSelector(".ml-overview");
   assert.equal(await page.locator(".ml-rcard").count(), 16);
-  await page.click(".m-undo");
+  await page.keyboard.press("Control+z");
   assert.equal(await page.locator(".ml-rcard").count(), 17);
   // an empty new recipe is not kept
   await page.click(".ml-addbtn");

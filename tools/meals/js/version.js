@@ -34,4 +34,5 @@
 // 0.7.0 Overview: the groupings (Category, Cuisine, Ingredients, Cooking Time) are the header tabs with their own address, their values the second level in the sticky toolbar. "Plan" joins week plan (2/3) and shopping list (1/3), each scrolls on its own; phones switch. Every category has its own placeholder picture, the editor shows it at once. Undo/Redo as chips in the page toolbar (shared editButtons). Profile menu: no name field (change log: signed-in person, else Dennis), local data info and last export in the footer, Delete All Data below Log Out. The first recipe of an empty book is no longer created twice.
 // 0.7.1 Plan is a tab in the header next to the groupings instead of a round button; the count of open items sits in the tab.
 // 0.7.2 The search leaves out the text of the cooking steps (title, description, tags, cuisine and ingredients stay).
-export const VERSION = "0.7.2";
+// 0.7.3 No Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js); they also work while a button, a checkbox or a field nobody typed in has the focus.
+export const VERSION = "0.7.3";

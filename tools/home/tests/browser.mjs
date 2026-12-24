@@ -148,9 +148,9 @@ try {
     await page.waitForFunction(() => window.__hm.app.house.floors.some((f) => f.shell));
     check(true, "house file loaded");
     check(await page.$('.hm-edbottom button:has-text("Ground Floor")') === null, "the shell floor is not in the editor's floor row");
-    await page.click('.hm-edtools [aria-label="Undo"]');
+    await page.keyboard.press("Control+z");
     check(await page.evaluate(() => !window.__hm.app.house.floors.some((f) => f.shell)), "undo brings the old plan back");
-    await page.click('.hm-edtools [aria-label="Redo"]');
+    await page.keyboard.press("Control+y");
     await page.click('.hm-edtools button:has-text("Save")');
     await page.waitForSelector('.hm-edtools button:has-text("Saved")');
     check(true, "save to the (mock) backend");

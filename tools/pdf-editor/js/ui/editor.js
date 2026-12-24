@@ -9,7 +9,6 @@
 // Coordinates are view space in points (see model/geometry.js); k = screen pixels per point.
 
 import { h, icon, iconButton, btn, seg, switchRow, clear } from "./dom.js";
-import { docEdit } from "./undo.js";
 import { toast } from "./popover.js";
 import { picker } from "./files.js";
 import { openSignature, openStamp } from "./sigpad.js";
@@ -32,7 +31,6 @@ export function mountEditor(app, root) {
   let runs = null;                 // text runs of the page (replace mode)
   let drawnKey = "";
 
-  const edit = docEdit(app);
   const nav = h("div", { class: "pe-editnav" });
   const canvas = h("canvas", { class: "pe-stagecanvas", "aria-hidden": "true" });
   const layer = h("div", { class: "pe-layer" });
@@ -81,7 +79,7 @@ export function mountEditor(app, root) {
   function renderNav() {
     const ps = pages();
     const p = page();
-    if (!p) { clear(nav, edit.el); return; }
+    if (!p) { clear(nav); return; }
     const i = ps.indexOf(p);
     const go = (j) => { selected = null; store.set({ editPage: ps[j].key }); };
     const select = h("select", { class: "m-select pe-pagesel", "aria-label": t("Page") },
@@ -91,8 +89,7 @@ export function mountEditor(app, root) {
       iconButton("left", t("Previous Page"), () => go(i - 1), { disabled: i === 0 }),
       select,
       h("span", { class: "pe-navof", text: t("of {n}", { n: ps.length }) }),
-      iconButton("right", t("Next Page"), () => go(i + 1), { disabled: i === ps.length - 1 }),
-      edit.el);
+      iconButton("right", t("Next Page"), () => go(i + 1), { disabled: i === ps.length - 1 }));
   }
 
   // ── page image ──
@@ -473,5 +470,5 @@ export function mountEditor(app, root) {
     }
   });
   all();
-  return { destroy() { unsub(); edit.destroy(); ro.disconnect(); renderJob?.cancel(); } };
+  return { destroy() { unsub(); ro.disconnect(); renderJob?.cancel(); } };
 }

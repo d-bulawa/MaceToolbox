@@ -126,7 +126,7 @@ export const DE = {
   "Margin": "Rand",
   "Small": "Schmal",
   "Combine": "Zusammenführen",
-  "Combining again replaces the current pages; Undo brings them back.": "Erneutes Zusammenführen ersetzt die aktuellen Seiten; Rückgängig holt sie zurück.",
+  "Combining again replaces the current pages.": "Erneutes Zusammenführen ersetzt die aktuellen Seiten.",
   "PDF backend connected: Office documents (Word, Excel, PowerPoint, OpenDocument, RTF) are converted when added.": "PDF-Backend verbunden: Office-Dokumente (Word, Excel, PowerPoint, OpenDocument, RTF) werden beim Hinzufügen umgewandelt.",
   "Office documents need the PDF backend. Everything else works without it.": "Office-Dokumente brauchen das PDF-Backend. Alles andere geht ohne.",
   "{n} file": "{n} Datei",
