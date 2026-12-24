@@ -515,10 +515,9 @@ body.np-has-weather .information-widget-weather { display: none !important; }
   background: linear-gradient(150deg, var(--np-g1, #FFB547), var(--np-g2, #E8590C));
   box-shadow: 0 4px 12px rgba(0, 0, 0, .14);
 }
-/* freigestelltes Symbol (images/icons) ohne Kachel; auf hellem Grund etwas dunkler, sonst zu blass */
+/* rundes farbiges Symbol (images/icons) ohne Kachel */
 .np-app-icon.np-app-cut { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-.np-app-cut img { display: block; width: 100%; height: 100%; object-fit: contain; filter: saturate(1.4) brightness(.78); }
-html.dark .np-app-cut img { filter: none; }
+.np-app-cut img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .np-app-name {
   max-width: 100%; overflow: hidden; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
@@ -680,6 +679,14 @@ html.dark .np-app-cut img { filter: none; }
   max-width: 100%; overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
+/* Karte mit eigenem Symbol (toolIcons): ruhige Fläche wie die Service-Cards, farbiges Symbol, Name darunter */
+.np-fav-card.np-fav-icon {
+  flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 10px 8px;
+  background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-soft);
+}
+.np-fav-icon::before { content: none; }
+.np-fav-icon img { display: block; width: 62%; aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; }
+.np-fav-icon .np-fav-name { text-shadow: none; }
 .np-fav-empty {
   grid-column: 1 / -1; padding: 16px; border: 1px dashed var(--border); border-radius: 20px;
   font: 500 12px "Inter", sans-serif; color: var(--muted);

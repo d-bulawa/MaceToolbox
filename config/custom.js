@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.26.0 Neue runde Tool-Symbole: farbig in Favoriten und Tool-Übersicht, orange in Tool-Header und Favicon (dreht sich zum Toolbox-Logo)
   // 0.25.0 Tool-Übersicht: freigestellte Symbole ohne Hintergrund (images/icons), übrige Tools alphabetisch, Favoriten behalten ihre Reihenfolge
   // 0.24.1 Profilmenü: Hinweis zur Anmeldung aus der Fußzeile entfernt (Standard aller Tools)
   // 0.24.0 Einheitlicher Header: Dashboard und alle Tools mit gleichen Rändern, Größen und mittigen Tabs; Hinzufügen-Knöpfe im Header
@@ -59,7 +60,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.25.0";
+  const VERSION = "0.26.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -140,8 +141,8 @@
     imageBase: "/images/tiles/",
     imageExts: ["png", "jpg", "webp", "svg"],
     fallbackImage: "_placeholder.svg",
-    // Favoriten-Kacheln zeigen einen Ausschnitt des Kartenbilds (linker Teil mit Symbol und Titel, siehe
-    // custom.css .np-fav-card.np-has-hero). Kein eigenes Icon nötig; fehlt das Bild, bleibt der Verlauf.
+    // Favoriten-Kacheln zeigen das farbige Symbol der Karte (toolIcons), sonst einen Ausschnitt des Kartenbilds
+    // (custom.css .np-fav-card.np-has-hero); fehlt auch das Bild, bleibt der Verlauf.
 
     // Optional: abweichender Dateiname (ohne Endung) je Service
     tileImages: {
@@ -149,7 +150,7 @@
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
     titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
-    // Karten mit freigestelltem Symbol images/icons/<slug>.webp für die Tool-Übersicht
+    // Karten mit rundem farbigem Symbol images/icons/<slug>.webp für Favoriten und Tool-Übersicht
     // (scripts/build-icons.py); alle anderen zeigen dort den Bildausschnitt der Karte.
     toolIcons: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
   };
@@ -1132,7 +1133,7 @@
     ]));
   }
 
-  // Tool-Übersicht (Klick aufs Logo): freigestellte Symbole (toolIcons), sonst der Bildausschnitt der Karte.
+  // Tool-Übersicht (Klick aufs Logo): farbige Symbole (toolIcons), sonst der Bildausschnitt der Karte.
   // Favoriten in ihrer Reihenfolge oben, darunter alle übrigen Karten alphabetisch nach dem
   // angezeigten Namen (je nach Sprache).
   // Ohne ausgeblendete Karten, Platzhalter (kein Ziel) und reine Überwachungs-Karten.
@@ -1254,20 +1255,26 @@
     const shown = favorites.filter((n) => byName.has(n) && !isGone(byName.get(n).li));
     shown.forEach((name) => {
       const it = byName.get(name);
-      // Ganze Karte = Ausschnitt des Kartenbilds (links: Symbol + Titel), solange kein Bild da ist der Verlauf in der
-      // Tool-Farbe. Bilder mit eingebautem Titel (titledImages) brauchen keinen Namen darüber.
+      // Karte mit farbigem Symbol (toolIcons): Symbol und Name. Sonst Ausschnitt des Kartenbilds, solange kein Bild
+      // da ist der Verlauf in der Tool-Farbe; Bilder mit eingebautem Titel brauchen keinen Namen darüber.
       const card = el(it.href ? "a" : "div", {
         class: "np-fav-card", title: tr(name), draggable: "false",
       }, [
         el("span", { class: "np-fav-name", text: tr(name) }),
       ]);
-      applyGradient(card, name);
-      if (CONFIG.titledImages.includes(name)) card.classList.add("np-fav-titled");
-      heroUrl(name).then((url) => {
-        if (!url) return;
-        card.classList.add("np-has-hero");
-        card.style.setProperty("--np-hero", `url("${url}")`);
-      });
+      const symbol = iconUrl(name);
+      if (symbol) {
+        card.classList.add("np-fav-icon");
+        card.prepend(el("img", { src: symbol, alt: "", draggable: "false" }));
+      } else {
+        applyGradient(card, name);
+        if (CONFIG.titledImages.includes(name)) card.classList.add("np-fav-titled");
+        heroUrl(name).then((url) => {
+          if (!url) return;
+          card.classList.add("np-has-hero");
+          card.style.setProperty("--np-hero", `url("${url}")`);
+        });
+      }
       if (it.href) { card.setAttribute("href", it.href); card.setAttribute("target", it.target); card.setAttribute("rel", "noreferrer"); }
 
       const remove = el("button", {
