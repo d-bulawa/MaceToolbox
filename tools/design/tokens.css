@@ -32,6 +32,15 @@
   --reader-ink: #ffffff;
   --reader-bar: #000000b3;
   --reader-line: #ffffff2e;
+  --hero-ink: #ffffff;
+  --hero-ink-2: #ffffffcc;
+  --hero-glass: #e5e5e933;
+  --hero-glass-2: #e5e5e95c;
+  --hero-solid: #17171bd9;
+  --hero-scrim: #00000099;
+  --hero-veil: #00000059;
+  --hero-pill: #ffffff;
+  --hero-pill-ink: #c2410c;
   --paper-light: #fbfaf7;
   --paper-light-text: #1d1d1f;
   --paper-dark: #16191c;

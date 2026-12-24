@@ -5,4 +5,5 @@
 // 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
 // 0.6.0 Exercise illustrations replaced by open drawings (Everkinetic, Workout Guide; CC BY-SA 4.0), steps matched to them; page width limited like the other tools.
 // 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
-export const VERSION = "0.6.1";
+// 0.7.0 Hero image behind the header (shared/hero.js), scrolls away until it is only the backdrop; the header stays in place now, tabs and buttons in frosted glass.
+export const VERSION = "0.7.0";

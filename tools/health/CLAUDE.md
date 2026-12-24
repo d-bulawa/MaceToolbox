@@ -77,3 +77,6 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before.
+
+## Hero image
+`heroImage()` (root `CLAUDE.md` "UI standards"), created once in `main.js`, full on all three tabs. The header is sticky, so sticky cards (`.hl-heat`, `.hl-coachform`) sit at `--m-head` plus the gap.

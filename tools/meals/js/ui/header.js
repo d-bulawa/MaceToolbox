@@ -37,9 +37,6 @@ export function mountHeader(app, root) {
     for (const a of tabs.children) a.setAttribute("aria-current", String(a === planTab ? s.route.page === "plan" : s.route.page === "list" && a.dataset.group === s.groupBy));
     setBadge(planTab, openCount(app.ctl?.book?.shopping), t("Plan"));
   }
-  // sticky parts below the header need its real height (the tabs take a second row on narrow screens)
-  const size = new ResizeObserver(() => document.documentElement.style.setProperty("--ml-head", `${root.offsetHeight}px`));
-  size.observe(root);
 
   // ── search: the shared header search; filters the overview live (Enter jumps to the first recipe) ──
   const search = headerSearch({ label: t("Search Recipes and Ingredients"), clearLabel: t("Close Search"), onQuery: (q) => app.setQuery(q) });
@@ -142,7 +139,7 @@ export function mountHeader(app, root) {
   });
   renderSubtitle(); renderEdit(); renderAvatar(); renderTabs();
   return {
-    destroy() { unsub(); size.disconnect(); },
+    destroy() { unsub(); },
     openProfile: () => openProfile(avatar),
     openSearch,
     setSearch(v) { search.setValue(v); },
