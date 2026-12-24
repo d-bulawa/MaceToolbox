@@ -16,7 +16,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @keyframes hl-spin { to { transform: rotate(360deg); } }
 
 /* ── page ── */
-.hl-main { padding: 0 var(--space-8) 48px; outline: none; }
+.hl-main { padding: 0 var(--space-8) 48px; outline: none; max-width: 1240px; margin: 0 auto; }
 .hl-h2 { margin: 0; font: 700 18px/1.2 var(--font-sans); letter-spacing: -0.01em; color: var(--text); }
 .hl-note { margin: 0; font: 500 12.5px/1.45 var(--font-sans); color: var(--text-2); }
 .hl-empty { margin: 0; padding: var(--space-4) 0; font: 500 13px/1.45 var(--font-sans); color: var(--text-2); }
@@ -130,19 +130,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .hl-stext .hl-ex { color: var(--muted); }
 
 /* exercise figures (ui/figure.js): line art, skin = surface, clothes = accent tint */
-.hl-fx { display: block; width: 100%; height: auto; overflow: visible; }
-.hl-fx path, .hl-fx circle, .hl-fx rect { stroke: var(--text); stroke-width: 1.3; stroke-linejoin: round; }
-.hl-fx-skin { fill: var(--surface); }
-.hl-fx-cloth { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
-.hl-fx-shoe { fill: var(--text-2); }
-.hl-fx-hair { fill: var(--text); }
-.hl-fx-far { filter: brightness(.93); }
-.hl-fx-far.hl-fx-skin { fill: var(--surface-2); }
-.hl-fx-metal { fill: var(--text-2); }
-.hl-fx-hole { fill: var(--surface); }
-.hl-fx-pad { fill: var(--seg-track); }
-.hl-fx-cable { stroke: var(--text-2); stroke-width: 1.2; }
-.hl-fx-floor { stroke: var(--border); stroke-width: 1.5; stroke-linecap: round; }
 
 /* ── achievements ── */
 .hl-ach { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "badges stats" "pins pins"; gap: var(--space-5); align-items: start; }
@@ -182,8 +169,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .hl-exhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .hl-exhead b { font: 700 14px/1.3 var(--font-sans); color: var(--text); }
 .hl-exdose { font: 600 12.5px/1.3 var(--font-sans); color: var(--text-2); white-space: nowrap; }
-.hl-exfig { margin: 0; padding: 6px; border-radius: var(--radius-md); background: var(--surface); }
-.hl-exfig figcaption { display: flex; justify-content: space-around; font: 600 11px/1.2 var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.hl-exfig { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 10px 6px 8px; border-radius: var(--radius-md); background: var(--surface); }
+.hl-expose { flex: 0 1 50%; min-width: 0; display: flex; flex-direction: column; gap: 6px; font: 600 11px/1.2 var(--font-sans); color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: .05em; }
+.hl-fx { display: block; width: 100%; height: 170px; color: var(--text); }
+.hl-expose:only-child { flex-basis: 75%; }
+.hl-excredit a { color: inherit; }
 .hl-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font: 500 13px/1.45 var(--font-sans); color: var(--text-2); }
 #hl-toast { position: fixed; z-index: 90; left: 50%; bottom: 28px; transform: translate(-50%, 20px); max-width: min(480px, calc(100vw - 32px)); padding: 12px 18px; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font: 600 13px/1.3 var(--font-sans); box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
 #hl-toast.is-on { opacity: 1; transform: translate(-50%, 0); }

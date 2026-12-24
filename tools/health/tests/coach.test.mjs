@@ -1,6 +1,7 @@
 // Plan generator (deterministic, phases, weekdays) and the .ics export.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { makePlan, baseline, phaseOf, nextMonday, sessionCount, parseYmd, normalizeCustomPlan } from "../js/coach/plan.js";
 import { buildIcs, fold, escapeText } from "../js/coach/ics.js";
 
@@ -109,9 +110,13 @@ test("every exercise of the rule-based plans has a guide with steps and figures"
         const g = EXERCISES[e.name.s];
         assert.ok(g, `guide for ${e.name.s}`);
         assert.equal(g.steps.length, 3);
-        assert.ok(g.poses.length >= 1 && g.zones.length >= 1);
+        assert.ok(g.zones.length >= 1);
       }
     }
+  }
+  for (const [name, g] of Object.entries(EXERCISES)) {
+    const svg = fs.readFileSync(new URL(`../figures/${g.figure}.svg`, import.meta.url), "utf8");
+    assert.equal((svg.match(/<symbol id="[ab]"/g) || []).length, g.hold ? 1 : 2, `poses of ${name}`);
   }
 });
 

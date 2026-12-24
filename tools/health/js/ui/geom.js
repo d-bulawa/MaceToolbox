@@ -1,4 +1,4 @@
-// Geometry shared by the body heatmap and the exercise figures: tapered limbs, ovals, mirroring.
+// Geometry of the body heatmap: tapered limbs, ovals, mirroring.
 export const f = (n) => Math.round(n * 10) / 10;
 /** Tapered limb from (x1,y1) width w1 to (x2,y2) width w2 with slightly convex sides and round ends. */
 export function limb(x1, y1, w1, x2, y2, w2, bulge = 1.12) {
