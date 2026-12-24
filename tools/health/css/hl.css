@@ -52,7 +52,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .hl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* body heatmap */
-.hl-heat { grid-area: heat; padding: var(--space-5); gap: var(--space-4); position: sticky; top: var(--space-5); min-width: 0; }
+.hl-heat { grid-area: heat; padding: var(--space-5); gap: var(--space-4); position: sticky; top: calc(var(--m-head, 92px) + var(--space-5)); min-width: 0; }
 .hl-heathead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .hl-bodyfig { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .hl-body { display: block; width: 100%; max-height: 420px; }
@@ -93,14 +93,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* ── coach ── */
 .hl-coach { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
-.hl-coachform { position: sticky; top: var(--space-5); }
+.hl-coachform { position: sticky; top: calc(var(--m-head, 92px) + var(--space-5)); }
 .hl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hl-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .hl-formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
 .hl-formgrid .m-input { width: 100%; box-sizing: border-box; }
 .hl-notes { width: 100%; box-sizing: border-box; resize: vertical; }
 .hl-endrow { display: flex; justify-content: flex-end; }
-.hl-plan { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; scroll-margin-top: var(--space-5); }
+.hl-plan { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .hl-planhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .hl-planhead > div:first-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .hl-planactions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -28,8 +28,8 @@ const slug = (s) => String(s || "none").toLowerCase().normalize("NFD").replace(/
 
 export function mountOverview(app, root) {
   const { store } = app;
-  const subs = h("div", { class: "m-seg ml-subs", role: "group", "aria-label": t("Sections") });
-  const allBtn = iconButton("menu", t("All Sections"), (e) => openSections(e.currentTarget), { size: "xs", cls: "ml-allsubs", haspopup: "menu", expanded: false });
+  const subs = h("div", { class: "m-seg m-glass ml-subs", role: "group", "aria-label": t("Sections") });
+  const allBtn = iconButton("menu", t("All Sections"), (e) => openSections(e.currentTarget), { size: "xs", cls: "m-glass ml-allsubs", haspopup: "menu", expanded: false });
   const subnav = h("div", { class: "ml-subnav" }, subs, allBtn);
   const actions = h("div", { class: "ml-tools" });
   const bar = h("div", { class: "ml-toolbar" }, subnav, actions);
@@ -40,9 +40,9 @@ export function mountOverview(app, root) {
   function renderBar() {
     const s = store.get();
     const n = activeFilterCount(s.filters);
-    const filterBtn = h("button", { type: "button", class: "m-chip ml-filterbtn", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-pressed": String(n > 0),
+    const filterBtn = h("button", { type: "button", class: "m-chip m-glass ml-filterbtn", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-pressed": String(n > 0),
       onclick: (e) => openFilters(e.currentTarget) }, icon("filter"), t("Filters"), n ? h("span", { class: "ml-count" }, String(n)) : null);
-    const fav = h("button", { type: "button", class: "m-chip", "aria-pressed": String(s.filters.favorites), onclick: () => setFilter({ favorites: !store.get().filters.favorites }) }, icon("heart"), t("Favorites"));
+    const fav = h("button", { type: "button", class: "m-chip m-glass", "aria-pressed": String(s.filters.favorites), onclick: () => setFilter({ favorites: !store.get().filters.favorites }) }, icon("heart"), t("Favorites"));
     clear(actions, fav, filterBtn);
   }
 
@@ -181,7 +181,7 @@ export function mountOverview(app, root) {
   const unsub = store.subscribe((c) => {
     if (c.has("filters")) { renderBar(); renderChips(); }
     if (c.has("filters") || c.has("groupBy") || c.has("rev")) renderList();
-    if (c.has("groupBy")) window.scrollTo({ top: 0 });
+    if (c.has("groupBy")) app.hero.toStart();
   });
   renderBar(); renderChips(); renderList();
   if (left && left.key === viewKey(store.get())) {

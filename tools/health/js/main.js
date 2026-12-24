@@ -15,6 +15,7 @@ import { overviewTab } from "./ui/overview.js";
 import { coachTab } from "./ui/coach.js";
 import { achievementsTab } from "./ui/achievements.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -42,6 +43,8 @@ async function start() {
   const fake = mock ? createMockTransport({ state: params.get("state") || "" }) : null;
   const store = createStore({ result: { state: "loading" }, loading: true, updatedAt: null, tab: tabFromHash() });
   const root = document.getElementById("app");
+  const hero = heroImage({ src: "../../images/heroes/health.webp", focus: "68%" });
+  hero.set("full");
   let headerRef = null, unsubRender = null;
 
   const client = () => (mock ? createClient(MOCK_CONFIG, { transport: fake.transport, timeoutMs: Infinity }) : createClient(S.apiConfig(config)));
@@ -73,7 +76,8 @@ async function start() {
     document.title = "Mace Health";
     const header = h("header", { class: "m-header hl-header" });
     const main = h("main", { class: "hl-main", tabindex: "-1" });
-    clear(root, header, main);
+    clear(root, hero.el, header, hero.space, main);
+    hero.attach(header);
     headerRef = mountHeader(app, header);
 
     function render() {
@@ -83,7 +87,7 @@ async function start() {
       clear(main, view);
     }
     unsubRender = store.subscribe((changed) => {
-      if (changed.has("tab")) { render(); window.scrollTo({ top: 0 }); return; }
+      if (changed.has("tab")) { render(); hero.toStart(); return; }
       // The coach form keeps its input: only redraw it when the data really changed.
       if (changed.has("result")) render();
     });

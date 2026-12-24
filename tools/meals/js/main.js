@@ -32,6 +32,7 @@ import { itemsFromRecipe, addItems } from "./model/shopping.js";
 import { newId } from "./model/recipe.js";
 import { logName } from "../../shared/account.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -159,7 +160,10 @@ async function start() {
   const stageEl = h("main", { class: "ml-stage", id: "ml-stage", tabindex: "-1" });
   const tabbarEl = h("div", { class: "ml-tabbar" });
   const timersEl = h("div", {});
-  clear(document.getElementById("app"), h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, bannerEl, stageEl, timersEl, tabbarEl);
+  // hero image: open on the overview, elsewhere (recipe with its own photo, editor, plan) only the header backdrop
+  const hero = app.hero = heroImage({ src: "../../images/heroes/meals.webp", focus: "52%" });
+  hero.attach(headerEl);
+  clear(document.getElementById("app"), hero.el, h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, hero.space, bannerEl, stageEl, timersEl, tabbarEl);
   app.timers = createTimers(timersEl);
 
   let page = null, pageKey = null, creating = false;
@@ -185,6 +189,7 @@ async function start() {
     const kind = !ready ? s.status : p === "list" && s.status === "empty" ? "empty" : p;
     const key = `${kind}:${id || ""}`;
     document.body.dataset.page = kind;
+    hero.set(p === "list" ? "full" : "slim");
     app.tabbar?.render();
     if (key === pageKey && !force) return;
     page?.destroy?.(); page = null; pageKey = key;
