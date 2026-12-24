@@ -3,7 +3,7 @@
 
 import { h, icon, iconButton, btn, seg, clear } from "./dom.js";
 import { enableReorder } from "./reorder.js";
-import { docEdit } from "./undo.js";
+import { undoHint } from "../../../shared/undo-keys.js";
 import { t, tn, fmtSize } from "../i18n.js";
 import * as S from "../settings.js";
 import { OFFICE_EXT } from "../model/classify.js";
@@ -20,8 +20,6 @@ export function picker(onFiles, { multiple = true, accept = ACCEPT } = {}) {
 export function mountFiles(app, root) {
   const { store, reg } = app;
   const input = picker((f) => app.addFiles(f));
-  const edit = docEdit(app);
-  const editBar = h("div", { class: "pe-filesbar" }, edit.el);
   const listHost = h("div", { class: "pe-filelist-host" });
   const side = h("aside", { class: "pe-side m-panel pe-card" });
 
@@ -37,12 +35,11 @@ export function mountFiles(app, root) {
   drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); if (e.dataTransfer?.files?.length) app.addFiles(e.dataTransfer.files); });
 
-  clear(root, h("div", { class: "pe-files" }, h("section", { class: "pe-filescol" }, drop, editBar, listHost), side));
+  clear(root, h("div", { class: "pe-files" }, h("section", { class: "pe-filescol" }, drop, listHost), side));
 
   let disposeDrag = null;
   function renderList() {
     disposeDrag?.();
-    editBar.hidden = !app.history.canUndo && !app.history.canRedo;
     const ids = app.doc().files;
     if (!ids.length) { clear(listHost); return; }
     const move = (from, to) => {
@@ -104,7 +101,7 @@ export function mountFiles(app, root) {
         seg([["none", t("None")], ["small", t("Small")]], st.margin, (v) => S.set("margin", v), t("Margin"))),
       h("label", { class: "m-field" }, h("span", { class: "m-label", text: t("File Name") }), name),
       btn(t("Combine"), () => app.combine(), { iconName: "check", disabled: !ready || !!store.get().busy, cls: "pe-wide" }),
-      d.pages.length ? h("p", { class: "m-hint", text: t("Combining again replaces the current pages; Undo brings them back.") }) : null,
+      d.pages.length ? h("p", { class: "m-hint", text: undoHint(t("Combining again replaces the current pages.")) }) : null,
       h("div", { class: "m-notice", dataset: { level: office ? "" : "warn" } },
         h("span", { text: office ? t("PDF backend connected: Office documents (Word, Excel, PowerPoint, OpenDocument, RTF) are converted when added.") : t("Office documents need the PDF backend. Everything else works without it.") })));
   }
@@ -115,5 +112,5 @@ export function mountFiles(app, root) {
   });
   renderList();
   renderSide();
-  return { destroy() { unsub(); edit.destroy(); disposeDrag?.(); } };
+  return { destroy() { unsub(); disposeDrag?.(); } };
 }

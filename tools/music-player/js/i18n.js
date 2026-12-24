@@ -324,7 +324,6 @@ const DE = {
   "Stop Tap Sync": "Tipp-Sync beenden",
   "Tap Sync": "Tipp-Sync",
   "Space": "Leertaste",
-  "Undo": "Rückgängig",
   "Line": "Zeile",
   "Play the track and tap when the selected line starts. Click a line to start there.": "Spiele den Titel ab und tippe, wenn die markierte Zeile beginnt. Klicke eine Zeile an, um dort zu beginnen.",
   "This track is not playing, so taps have no position. Play it first.": "Dieser Titel läuft nicht, deshalb haben Tipper keine Position. Spiele ihn zuerst ab.",

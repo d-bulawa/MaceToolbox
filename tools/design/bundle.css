@@ -69,7 +69,7 @@
 
 /* Header: one standard for every tool (and the dashboard's #np-header). Brand left, tabs centred on the page,
    actions right in this order: save or sync state, search, bell, tool buttons, primary (Add …), avatar.
-   Undo/Redo never sit here (m-editgroup in the page toolbar).
+   No Undo/Redo buttons, here or on the page: keyboard only (tools/shared/undo-keys.js).
    Tools add no own header sizes or paddings; narrower screens are handled at the end of this file. */
 .m-header {
   box-sizing: border-box; display: grid; align-items: center; column-gap: 24px; min-height: 92px; padding: 14px var(--space-8);
@@ -358,10 +358,6 @@
 .m-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .m-toolbar .m-label { margin: 0 4px 0 0; }
 .m-chip:disabled { opacity: .45; cursor: default; pointer-events: none; }
-/* Undo and Redo (editButtons in tools/shared/edit.js): icon + text chips in the page's toolbar, left of Favorites/Filters, never in the header; phones show the icons only */
-.m-editgroup { flex: none; display: inline-flex; align-items: center; gap: 8px; }
-.m-editgroup[hidden] { display: none; }
-@media (max-width: 760px) { .m-editgroup { gap: 6px; } .m-editgroup .m-chip { padding: 0 10px; } .m-editgroup .m-chip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .m-chip[data-removable]::after { content: "\00d7"; margin-left: 2px; font-size: 15px; line-height: 1; }
 
 /* Servings stepper: minus, editable number, plus */

@@ -4,6 +4,7 @@
 // confirmation), copy or share the open items as text. Recipes add their ingredients from
 // the recipe page and the week plan. Amounts follow the units option (cups stay cups).
 
+import { undoHint } from "../../../shared/undo-keys.js";
 import { h, icon, iconButton, clear, nextId, announce } from "./dom.js";
 import { openPopover, menuKeys, toast } from "./popover.js";
 import { confirmInline } from "./dialogs.js";
@@ -42,7 +43,7 @@ export function mountShopping(app, root) {
   }
   function remove(it) {
     app.ctl.edit({ code: "Removed {title} from the Shopping List", vars: { title: it.name } }, (d) => { delete d.shopping[it.id]; });
-    toast(t("“{title}” removed. Undo brings it back.", { title: it.name }));
+    toast(undoHint(t("“{title}” removed.", { title: it.name })));
   }
   function itemMenu(anchor, it) {
     openPopover({ id: "shop-item", anchor, label: it.name, role: "menu", width: 250, content: (close) => {
@@ -77,7 +78,7 @@ export function mountShopping(app, root) {
     const done = all.length - open;
     const clearBtn = h("button", { type: "button", class: "m-pill", disabled: !all.length }, icon("trash"), t("Clear List"));
     clearBtn.addEventListener("click", () => confirmInline(clearBtn, {
-      text: t("Remove all {n} items from the shopping list? Undo brings them back.", { n: all.length }),
+      text: undoHint(t("Remove all {n} items from the shopping list?", { n: all.length })),
       confirm: t("Clear List"),
       onConfirm: () => app.ctl.edit({ code: "Cleared the Shopping List", vars: {} }, (d) => { d.shopping = {}; }),
     }));

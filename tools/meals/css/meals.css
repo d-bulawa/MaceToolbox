@@ -262,7 +262,6 @@ body[data-page="plan"] .ml-stage { flex: 1; min-height: 0; width: 100%; padding-
   .ml-planbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .ml-pane { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
   .ml-planview[data-side="week"] .ml-pane[data-side="list"], .ml-planview[data-side="list"] .ml-pane[data-side="week"] { display: none; }
-  .ml-pane .m-editgroup { display: none; }
   .ml-panescroll { flex: none; overflow: visible; margin: 0; padding: 0 0 28px; }
 }
 .ml-shopadd { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -372,7 +371,7 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
   .m-cook-nav .m-btn { flex: 1; height: 52px; padding: 0 12px; }
   .m-cook-title { font-size: 21px; }
   .ml-banners { padding: 0 10px 8px; }
-  /* undo, Favorites and Filters scroll away; only the values stay below the header */
+  /* Favorites and Filters scroll away; only the values stay below the header */
   .ml-toolbar { display: contents; }
   .ml-tools { justify-content: flex-end; }
   .ml-subnav { order: 1; position: sticky; top: var(--ml-head, 110px); z-index: 15; padding: 6px 0; }

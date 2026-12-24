@@ -13,6 +13,7 @@
 // Saving writes plain and synced lyrics to the library item (client.saveEdit) and, with the
 // file backend, into the MP3 (USLT + SYLT, a sidecar .lrc is kept in step) via app.saveTrack.
 
+import { undoKeys } from "../../../shared/undo-keys.js";
 import { h, icon, iconButton, clear, isPhone } from "./dom.js";
 import { toast as baseToast } from "./popover.js";
 import { t } from "../i18n.js";
@@ -58,7 +59,13 @@ export async function openLyricsEditor(app, { track, position }) {
 
   const dirty = () => JSON.stringify(lines) !== saved;
   const pushUndo = () => { undo.push(JSON.stringify(lines)); if (undo.length > UNDO_MAX) undo.shift(); };
-  const doUndo = () => { if (!undo.length) return; lines = JSON.parse(undo.pop()); renderBody(); };
+  const doUndo = () => {
+    // entering a text field stores a step before anything is typed: skip steps that change nothing
+    const now = JSON.stringify(lines);
+    while (undo.length && undo[undo.length - 1] === now) undo.pop();
+    if (!undo.length) return;
+    lines = JSON.parse(undo.pop()); renderBody();
+  };
     const live = () => store.get().queue?.current?.track.key === track.key;
 
   // ── shell ──
@@ -73,10 +80,11 @@ export async function openLyricsEditor(app, { track, position }) {
       iconButton("x", t("Close"), () => tryClose(), { cls: "mp-sm" })),
     tabs, body, foot);
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); tryClose(); });
+  const offUndo = undoKeys({ undo: doUndo, redo: () => {}, when: () => dlg.open });
   document.addEventListener("keydown", onKey, true);   // also when focus fell back to <body> after a re-render
   dlg.addEventListener("close", () => {
     cancelAnimationFrame(raf);
-    document.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("keydown", onKey, true); offUndo();
     const el = document.getElementById("mp-toast");
     if (el && el.parentElement === dlg) document.body.append(el);
     dlg.remove(); openDialog = null;
@@ -187,7 +195,6 @@ export async function openLyricsEditor(app, { track, position }) {
       h("button", { type: "button", class: "m-pill mp-ledtap", "aria-pressed": String(tapping), onclick: () => { tapping = !tapping; renderSync(); renderFoot(); body.querySelector(tapping ? ".mp-ledtapbig" : ".mp-ledtap")?.focus(); } },
         icon("note", { size: 16 }), h("span", { text: tapping ? t("Stop Tap Sync") : t("Tap Sync") })),
       tapping ? h("button", { type: "button", class: "m-btn mp-ledtapbig", onclick: doTap }, h("span", { text: t("Tap") }), h("kbd", { text: t("Space") })) : null,
-      h("button", { type: "button", class: "m-pill", disabled: !undo.length || null, onclick: doUndo, title: "Ctrl+Z" }, icon("undo", { size: 16 }), h("span", { text: t("Undo") })),
       h("button", { type: "button", class: "m-pill", onclick: () => { pushUndo(); lines.push({ time: null, text: "" }); sel = lines.length - 1; renderSync(); listEl.querySelector(`[data-i="${sel}"] .mp-ltext`)?.focus(); } }, icon("plus", { size: 16 }), h("span", { text: t("Line") })),
       files?.whisper ? h("button", { type: "button", class: "m-pill mp-ledai", "aria-pressed": String(aiOpen), "aria-expanded": String(aiOpen), onclick: () => { aiOpen = !aiOpen; renderSync(); } }, icon("spark", { size: 16 }), h("span", { text: t("AI Sync") })) : null);
     if (aiOpen && files?.whisper) headEl.append(aiPanel());
@@ -369,7 +376,6 @@ export async function openLyricsEditor(app, { track, position }) {
   function onKey(e) {
     if (!dlg.open || e.defaultPrevented) return;
     const typing = e.target.matches?.("input, textarea") && e.target.type !== "file";
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); doUndo(); return; }
     if (tapping && e.key === " " && !typing) { e.preventDefault(); e.stopPropagation(); doTap(); }
   }
 

@@ -26,7 +26,7 @@ import { mountPlanView } from "./ui/planview.js";
 import { openAddToPlan, shoppingToast } from "./ui/plan.js";
 import { mountCook } from "./ui/cook.js";
 import { openImport } from "./ui/import.js";
-import { bookEdit } from "./ui/undo.js";
+import { undoKeys, undoHint } from "../../shared/undo-keys.js";
 import { createTimers } from "./ui/timers.js";
 import { itemsFromRecipe, addItems } from "./model/shopping.js";
 import { newId } from "./model/recipe.js";
@@ -111,7 +111,7 @@ async function start() {
         if (photo && !Object.values(d.recipes).some((o) => o.photo === photo)) delete d.files[photo];
       });
       location.hash = "#/";
-      toast(t("“{title}” deleted. Undo brings it back.", { title: r.title || t("Untitled Recipe") }));
+      toast(undoHint(t("“{title}” deleted.", { title: r.title || t("Untitled Recipe") })));
     },
     duplicate(id) {
       const r = ctl.recipe(id);
@@ -195,14 +195,6 @@ async function start() {
     else if (kind === "edit") page = mountEditor(app, stageEl, id);
     else if (kind === "cook") page = mountCook(app, stageEl, id);
     else if (kind === "plan") page = mountPlanView(app, stageEl);
-    else if (kind === "empty") {
-      // after the last recipe was deleted Undo is still at hand
-      const edit = bookEdit(app);
-      const s = store.get();
-      stageEl.append(stateCard(kind));
-      if (s.canUndo || s.canRedo) stageEl.querySelector(".m-empty").append(edit.el);
-      page = edit;
-    }
     else stageEl.append(stateCard(kind));
   }
 
@@ -364,12 +356,11 @@ async function start() {
   }
 
   // ── keyboard ──
+  undoKeys({ undo: () => app.undo(), redo: () => app.redo() });
   document.addEventListener("keydown", (e) => {
     const typing = e.target.closest?.("input, textarea, select, [contenteditable]");
     const inDialog = e.target.closest?.(".ml-modal");
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "z" && !typing && !inDialog) { e.preventDefault(); e.shiftKey ? app.redo() : app.undo(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && !typing && !inDialog) { e.preventDefault(); app.redo(); }
-    else if (e.key === "/" && !typing && !inDialog && store.get().status === "ready") { e.preventDefault(); app.header?.openSearch(); }
+    if (e.key === "/" && !typing && !inDialog && store.get().status === "ready") { e.preventDefault(); app.header?.openSearch(); }
   });
   window.addEventListener("beforeunload", (e) => { if (ctl?.unsaved && !MOCK) { e.preventDefault(); e.returnValue = ""; } });
   window.matchMedia(PHONE).addEventListener("change", () => mount());

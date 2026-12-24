@@ -5,7 +5,7 @@
 // active filters show as chips under the title that clear with one tap. Nothing of this sits open on the page.
 //
 // viewBar({
-//   left: Node[],                                      page buttons before the icons (Storage Places, Undo/Redo …)
+//   left: Node[],                                      page buttons before the icons (Storage Places …)
 //   filter: { count, build, onReset, openSheet, closeSheet, endrow },   build() → filterOption(…) nodes, rebuilt on Reset;
 //                                                      openSheet/closeSheet = the tool's own sheet, endrow = class of its button row
 //   sort:  { options: [[value, label]], value, onPick },

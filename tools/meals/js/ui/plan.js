@@ -11,7 +11,7 @@ import { openDialog } from "./dialogs.js";
 import { yieldLabel } from "./card.js";
 import { t, tn, num, locale, getLang } from "../i18n.js";
 import { isoDay, addDays, weekStart, weekDays, weekNumber, entriesByDay, toShop, planCounts, parseDay } from "../model/plan.js";
-import { bookEdit } from "./undo.js";
+import { undoHint } from "../../../shared/undo-keys.js";
 import { itemsFromRecipe, addItems } from "../model/shopping.js";
 import { newId, gradientFor } from "../model/recipe.js";
 import { matchesQuery } from "../model/search.js";
@@ -54,11 +54,10 @@ export const shoppingToast = ({ added, merged }) => [tn(added, "{n} item added t
 export function mountPlan(app, root) {
   const { store } = app;
   app.planWeek ||= weekStart(today());
-  const edit = bookEdit(app);
   const title = h("div", { class: "ml-pagetitle" });
   const actions = h("div", { class: "ml-btnrow" });
   const days = h("div", { class: "ml-week" });
-  clear(root, h("div", { class: "ml-pagehead" }, title, h("div", { class: "ml-btnrow ml-pageactions" }, edit.el, actions)), h("div", { class: "ml-panescroll" }, days));
+  clear(root, h("div", { class: "ml-pagehead" }, title, h("div", { class: "ml-btnrow ml-pageactions" }, actions)), h("div", { class: "ml-panescroll" }, days));
 
   function setWeek(monday) { app.planWeek = monday; render(); announce(t("Week {n}", { n: weekNumber(monday) })); }
 
@@ -133,7 +132,7 @@ export function mountPlan(app, root) {
         h("div", { class: "m-sep" }),
         item("trash", t("Remove from Plan"), () => {
           app.ctl.edit({ code: "Removed {title} from the Week Plan", vars: { title } }, (b) => { delete b.plan[e.id]; });
-          toast(t("“{title}” removed. Undo brings it back.", { title }));
+          toast(undoHint(t("“{title}” removed.", { title })));
         }));
       menuKeys(m);
       return m;
@@ -155,7 +154,7 @@ export function mountPlan(app, root) {
   }
   const unsub = store.subscribe((c) => { if (c.has("rev")) renderKeepFocus(); });
   render();
-  return { destroy() { unsub(); edit.destroy(); } };
+  return { destroy() { unsub(); } };
 }
 
 /** Search field + list of recipes (favorites and often planned first) + "Add as Text". */

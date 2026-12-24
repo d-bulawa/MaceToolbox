@@ -16,7 +16,7 @@ export const DE = {
 
   // header, menus
   "All Sections": "Alle Bereiche", "Sections": "Bereiche", "Search": "Suchen", "Search Recipes and Ingredients": "Rezepte und Zutaten suchen",
-  "Close Search": "Suche schließen", "Undo": "Rückgängig", "Redo": "Wiederholen", "Undo: {what}": "Rückgängig: {what}", "Redo: {what}": "Wiederholen: {what}",
+  "Close Search": "Suche schließen", "Undo: {what}": "Rückgängig: {what}", "Redo: {what}": "Wiederholen: {what}",
   "Undone: {what}": "Rückgängig gemacht: {what}", "Redone: {what}": "Wiederholt: {what}",
   "All Changes Saved": "Alles gespeichert", "Not Saved": "Nicht gespeichert", "Conflict": "Konflikt", "Saving…": "Speichert…",
   "Not saved: {msg}. Select to try again.": "Nicht gespeichert: {msg}. Antippen, um es erneut zu versuchen.",
@@ -53,7 +53,7 @@ export const DE = {
   "Back to {n} as in the Recipe": "Zurück auf {n} wie im Rezept", "Reset": "Zurücksetzen",
   "Original: {amount}": "Original: {amount}", "{amount}, original: {original}": "{amount}, Original: {original}", "Optional": "Optional",
   "Rating": "Bewertung", "{n} of 5 Stars": "{n} von 5 Sternen", "Delete Recipe": "Rezept löschen",
-  "Delete “{title}”? It stays in the backups, and Undo brings it back.": "„{title}“ löschen? Es bleibt in den Sicherungen, und Rückgängig holt es zurück.",
+  "Delete “{title}”? It stays in the backups.": "„{title}“ löschen? Es bleibt in den Sicherungen.",
   "Delete": "Löschen", "Duplicate": "Duplizieren", "Recipe Not Found": "Rezept nicht gefunden", "It may have been deleted.": "Es wurde vielleicht gelöscht.",
   "All Recipes": "Alle Rezepte", "Prep": "Vorbereitung", "Cook": "Garen", "Total": "Gesamt", "Edit": "Bearbeiten", "More: Duplicate, Delete": "Mehr: Duplizieren, Löschen",
   "Source": "Quelle", "Ingredients": "Zutaten", "Times stay as written. Larger amounts can take longer.": "Zeiten bleiben wie angegeben. Größere Mengen können länger dauern.",
@@ -107,7 +107,7 @@ export const DE = {
   "Discarded an Empty Recipe": "Leeres Rezept verworfen", "Imported {n} Recipes": "{n} Rezepte importiert", "Restored Backup from {date}": "Sicherung vom {date} wiederhergestellt",
   "Kept Own Version after a Conflict": "Eigene Version nach Konflikt behalten", "Undo: {what}": "Rückgängig: {what}",
   "{title} (Copy)": "{title} (Kopie)", "Copy created. You are editing the copy.": "Kopie erstellt. Du bearbeitest jetzt die Kopie.",
-  "“{title}” deleted. Undo brings it back.": "„{title}“ gelöscht. Rückgängig holt es zurück.",
+  "“{title}” deleted.": "„{title}“ gelöscht.",
 
   // history, archive
   "Show": "Anzeigen", "Changes": "Änderungen", "Backups": "Sicherungen", "No changes yet.": "Noch keine Änderungen.", "No backups yet.": "Noch keine Sicherungen.",
@@ -167,12 +167,12 @@ export const DE = {
   "Pantry": "Vorrat", "Spices": "Gewürze", "Frozen": "Tiefkühl", "Other": "Sonstiges",
   "Move to Section": "In Abteilung verschieben", "More for {title}": "Mehr zu {title}",
   "Copy or Share": "Kopieren oder teilen", "Remove Checked": "Abgehakte entfernen", "Clear List": "Liste leeren",
-  "Remove all {n} items from the shopping list? Undo brings them back.": "Alle {n} Einträge von der Einkaufsliste entfernen? Rückgängig holt sie zurück.",
+  "Remove all {n} items from the shopping list?": "Alle {n} Einträge von der Einkaufsliste entfernen?",
   "{n} checked item removed.": "{n} abgehakter Eintrag entfernt.", "{n} checked items removed.": "{n} abgehakte Einträge entfernt.",
   "Nothing to buy.": "Nichts einzukaufen.", "The List Is Empty": "Die Liste ist leer",
   "Add items above, or add a recipe's ingredients from the recipe page or the week plan.": "Oben Einträge hinzufügen oder die Zutaten eines Rezepts von der Rezeptseite oder aus dem Wochenplan übernehmen.",
   "Shopping list copied.": "Einkaufsliste kopiert.", "Copying is not allowed here. Select the text instead.": "Kopieren ist hier nicht erlaubt. Bitte den Text markieren.",
-  "“{title}” removed. Undo brings it back.": "„{title}“ entfernt. Rückgängig holt es zurück.",
+  "“{title}” removed.": "„{title}“ entfernt.",
   "Nothing to buy in this recipe.": "In diesem Rezept gibt es nichts einzukaufen.",
   "{n} item added to the shopping list.": "{n} Eintrag auf die Einkaufsliste gesetzt.", "{n} items added to the shopping list.": "{n} Einträge auf die Einkaufsliste gesetzt.",
   "{n} added to an item already on the list.": "{n} zu einem vorhandenen Eintrag addiert.", "{n} added to items already on the list.": "{n} zu vorhandenen Einträgen addiert.",

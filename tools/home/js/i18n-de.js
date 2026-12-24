@@ -19,8 +19,6 @@ export const DE = {
   "No Floor Plan Yet": "Noch kein Grundriss",
   "Tools": "Werkzeuge",
   "Properties": "Eigenschaften",
-  "Undo": "Rückgängig",
-  "Redo": "Wiederholen",
   "Save": "Speichern",
   "Saved": "Gespeichert",
   "Done": "Fertig",
@@ -223,7 +221,7 @@ export const DE = {
   "{n} doors open": "{n} Türen offen",
   // 0.6.0: iso view, house file
   "House File": "Hausdatei",
-  "The whole house (all floors, rooms and devices) as a file: to keep a copy or to load a prepared plan. Loading replaces the plan; Undo brings it back.": "Das ganze Haus (alle Etagen, Räume und Geräte) als Datei: als Sicherung oder um einen vorbereiteten Plan zu laden. Laden ersetzt den Plan; Rückgängig holt ihn zurück.",
+  "The whole house (all floors, rooms and devices) as a file: to keep a copy or to load a prepared plan. Loading replaces the plan.": "Das ganze Haus (alle Etagen, Räume und Geräte) als Datei: als Sicherung oder um einen vorbereiteten Plan zu laden. Laden ersetzt den Plan.",
   "Load House File": "Hausdatei laden",
   "Save as File": "Als Datei sichern",
   "House file loaded: {n} floors. Save to keep it.": "Hausdatei geladen: {n} Etagen. Speichern, um sie zu behalten.",

@@ -7,7 +7,7 @@
 import { h, icon, iconButton, clear, nextId } from "./dom.js";
 import { openPopover, closePopover, isOpen, toast } from "./popover.js";
 import { openDialog, confirmInline, openCrop } from "./dialogs.js";
-import { bookEdit } from "./undo.js";
+import { undoHint } from "../../../shared/undo-keys.js";
 import { heroOf } from "./card.js";
 import { t, getLang, num } from "../i18n.js";
 import { checkFile, ACCEPT, MAX_FILE_MB } from "../data/store.js";
@@ -21,7 +21,6 @@ const csv = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 export function mountEditor(app, root, id) {
   const { store } = app;
   let seen = "";               // JSON of the recipe as this editor last wrote or rendered it
-  const edit = bookEdit(app);
   let zone = null;             // photo or placeholder at the top of "Photo"
   let writing = false;         // true while this editor's own change runs (store listeners fire inside)
   const R = () => app.ctl.recipe(id);
@@ -527,7 +526,7 @@ export function mountEditor(app, root, id) {
     document.title = `${t("Edit")}: ${r.title || t("Untitled Recipe")} · Mace ${t("Meals")}`;
     const del = h("button", { type: "button", class: "m-pill ml-deletebtn" }, icon("trash"), t("Delete Recipe"));
     del.addEventListener("click", () => confirmInline(del, {
-      text: t("Delete “{title}”? It stays in the backups, and Undo brings it back.", { title: r.title || t("Untitled Recipe") }),
+      text: undoHint(t("Delete “{title}”? It stays in the backups.", { title: r.title || t("Untitled Recipe") })),
       confirm: t("Delete"), onConfirm: () => app.deleteRecipe(id),
     }));
     showNew();
@@ -537,7 +536,6 @@ export function mountEditor(app, root, id) {
         h("h1", { class: "ml-edittitle" }, t(isEmptyNew(r) ? "New Recipe" : "Edit Recipe")),
         importBtn,
         h("span", { class: "ml-flex" }),
-        edit.el,
         h("span", { class: "m-hint ml-autosave" }, t("Changes are saved automatically.")),
         h("a", { class: "m-btn ml-donebtn", onclick: (e) => { if (isEmptyNew(R())) e.currentTarget.setAttribute("href", "#/"); }, href: `#/r/${encodeURIComponent(id)}` }, icon("check"), t("Done"))),
       h("div", { class: "ml-ecols" },
@@ -572,7 +570,7 @@ export function mountEditor(app, root, id) {
   if (!R()?.title) root.querySelector('[data-k="title"]')?.focus();
   return {
     destroy() {
-      unsub(); edit.destroy(); closeMention();
+      unsub(); closeMention();
       // a new recipe left without anything in it is not kept
       const r = R();
       if (isEmptyNew(r)) app.ctl.edit({ code: "Discarded an Empty Recipe", vars: {} }, (d) => { delete d.recipes[id]; });

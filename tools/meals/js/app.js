@@ -22,9 +22,6 @@ export function createController({ store, data }) {
     const s = store.get();
     store.set({ book, rev: s.rev + 1, status: Object.keys(book.recipes).length ? "ready" : "empty" });
   }
-  function syncUndo() {
-    store.set({ canUndo: undo.canUndo, canRedo: undo.canRedo, undoLabel: undo.peekUndo()?.label || "", redoLabel: undo.peekRedo()?.label || "" });
-  }
   const entry = (label, patch) => ({ code: label.code, vars: label.vars || {}, label: t(label.code, label.vars), patch });
 
   const ctl = {
@@ -39,7 +36,7 @@ export function createController({ store, data }) {
       const b = validateBook(res.book);
       base = structuredClone(b);
       version = res.version;
-      undo.clear(); syncUndo(); files.reset();
+      undo.clear(); files.reset();
       setBook(b);
       store.set({ save: "saved", saveError: null, conflicts: [] });
     },
@@ -58,7 +55,7 @@ export function createController({ store, data }) {
           top.patch[m][id] = [top.patch[m][id] ? top.patch[m][id][0] : pair[0], pair[1]];
         }
       } else {
-        undo.push({ ...entry(label, patch), merge }); syncUndo();
+        undo.push({ ...entry(label, patch), merge });
         pending.push({ summary: fill(label.code, label.vars), code: label.code, vars: label.vars || {} });
       }
       setBook(draft);
@@ -71,7 +68,7 @@ export function createController({ store, data }) {
       if (!e) return null;
       const next = applyPatch(structuredClone(book), e.patch, 0);
       pending.push({ summary: `Undo: ${fill(e.code, e.vars)}`, code: "Undo: {what}", vars: { what: fill(e.code, e.vars) } });
-      syncUndo(); setBook(next); schedule();
+      setBook(next); schedule();
       return e;
     },
     redo() {
@@ -79,7 +76,7 @@ export function createController({ store, data }) {
       if (!e) return null;
       const next = applyPatch(structuredClone(book), e.patch, 1);
       pending.push({ summary: fill(e.code, e.vars), code: e.code, vars: e.vars });
-      syncUndo(); setBook(next); schedule();
+      setBook(next); schedule();
       return e;
     },
 
@@ -105,7 +102,7 @@ export function createController({ store, data }) {
     replace(next, label) {
       const patch = diff(book, next);
       if (isEmpty(patch)) return;
-      undo.push(entry(label, patch)); syncUndo();
+      undo.push(entry(label, patch));
       pending.push({ summary: fill(label.code, label.vars), code: label.code, vars: label.vars || {} });
       setBook(next); schedule(0);
     },
@@ -114,7 +111,7 @@ export function createController({ store, data }) {
     adopt(res) {
       const b = validateBook(res.book);
       base = structuredClone(b); version = res.version;
-      undo.clear(); syncUndo(); pending = []; files.reset();
+      undo.clear(); pending = []; files.reset();
       setBook(b);
       store.set({ save: "saved", saveError: null, conflicts: [] });
     },
