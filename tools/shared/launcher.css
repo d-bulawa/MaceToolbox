@@ -24,7 +24,7 @@
 .lx-icon.lx-has-img.lx-titled { background-size: 230% auto; background-position: 0 50%; }
 .lx-icon.lx-logo { background: none; box-shadow: none; border-radius: 0; }
 .lx-icon.lx-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* round colored icon (images/icons) without a tile */
+/* round orange icon (images/icons) without a tile */
 .lx-icon.lx-cut { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
 .lx-cut img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lx-name {

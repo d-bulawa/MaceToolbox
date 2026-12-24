@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Schneidet die runden Tool-Symbole aus einem Bogen (PNG mit transparentem Hintergrund) einzeln aus:
 
-  python3 scripts/build-icons.py color  Icon_Tools_Color.png        images/icons/<slug>.webp (Favoriten, Tool-Übersicht)
-  python3 scripts/build-icons.py orange Icon_Tools_Orange.png       images/icons/orange/<slug>.png (Tool-Header, Favicon)
-  python3 scripts/build-icons.py color  neu.png garden              Bogen mit nur einem neuen Symbol
+  python3 scripts/build-icons.py Icon_Tools_Orange.png       images/icons/<slug>.png
+  python3 scripts/build-icons.py neu.png garden              Bogen mit nur einem neuen Symbol
 
-(braucht Pillow, numpy, scipy). Die Reihenfolge auf dem Bogen ist zeilenweise von links nach rechts, siehe
-SLUGS; für andere Bögen die Namen angeben. Ergebnis: quadratisch, der äußere Ring berührt den Rand.
-Favicons sind PNG, weil Safari und der iPhone-Homescreen kein WebP dafür nehmen.
-Neues Symbol: zusätzlich den Kartennamen in CONFIG.toolIcons (custom.js) eintragen.
+(braucht Pillow, numpy, scipy). Verwendet in Favoriten, Tool-Übersicht, Tool-Header und als Favicon. Die
+Reihenfolge auf dem Bogen ist zeilenweise von links nach rechts, siehe SLUGS; für andere Bögen die Namen angeben.
+Ergebnis: quadratisch, der äußere Ring berührt den Rand. PNG, weil Safari und der iPhone-Homescreen für
+Favicons kein WebP nehmen. Neues Symbol: zusätzlich den Kartennamen in CONFIG.toolIcons (custom.js) eintragen.
 """
 import pathlib
 import sys
@@ -22,7 +21,8 @@ SLUGS = [
     "family-tree", "audiobooks", "status", "meals", "smart-home", "military", "money", "library", "health",
     "internet", "smart-home-code", "travel", "remote-access", "games", "pdf-editor", "guns", "music-player",
 ]
-OUT = {"color": ("images/icons", "webp", 256), "orange": ("images/icons/orange", "png", 192)}
+FOLDER = ROOT / "images/icons"
+SIZE = 192
 
 
 def rings(alpha):
@@ -54,18 +54,17 @@ def cut(im, box):
 
 
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in OUT:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    folder, ext, size = OUT[sys.argv[1]]
-    im = Image.open(sys.argv[2]).convert("RGBA")
-    slugs = sys.argv[3:] or SLUGS
+    im = Image.open(sys.argv[1]).convert("RGBA")
+    slugs = sys.argv[2:] or SLUGS
     boxes = rings(np.asarray(im)[..., 3])
     if len(boxes) != len(slugs):
         sys.exit(f"{len(boxes)} Symbole auf dem Bogen, aber {len(slugs)} Namen")
-    (ROOT / folder).mkdir(parents=True, exist_ok=True)
+    FOLDER.mkdir(parents=True, exist_ok=True)
     for slug, box in zip(slugs, boxes):
-        target = ROOT / folder / f"{slug}.{ext}"
-        cut(im, box).resize((size, size), Image.LANCZOS).save(target, **({"quality": 90, "method": 6} if ext == "webp" else {"optimize": True}))
+        target = FOLDER / f"{slug}.png"
+        cut(im, box).resize((SIZE, SIZE), Image.LANCZOS).save(target, optimize=True)
         print(target.relative_to(ROOT), target.stat().st_size)
 
 

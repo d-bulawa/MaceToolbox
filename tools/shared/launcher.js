@@ -31,12 +31,16 @@ const here = (p) => new URL(p, import.meta.url).href;
 function readApps() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem("np-apps") || "null"); } catch { /* ignore */ }
-  if (data && Array.isArray(data.items) && data.items.length) return data;
+  if (data && Array.isArray(data.items) && data.items.length) {
+    // lists stored before Toolbox 0.27 still name the removed .webp icons
+    data.items.forEach((it) => { if (it.icon) it.icon = it.icon.replace(/(\/images\/icons\/[^/]+)\.webp$/, "$1.png"); });
+    return data;
+  }
   return {
     dashboard: null,
     items: OWN.map(([name, de, dir, slug]) => ({
       name, de, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.${SVG_TILES.has(slug) ? "svg" : "webp"}`), titled: !SVG_TILES.has(slug),
-      icon: here(`../../images/icons/${slug}.webp`),
+      icon: here(`../../images/icons/${slug}.png`),
     })),
   };
 }
@@ -81,7 +85,7 @@ export function launcherLogo(img, { current = "", dashboardUrl = "" } = {}) {
   if (current) {
     const icon = h("img", { alt: "" });
     icon.addEventListener("error", () => { coin.dataset.noicon = ""; });
-    icon.src = here(`../../images/icons/orange/${current.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+    icon.src = here(`../../images/icons/${current.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
     coin.append(h("span", { class: "m-logo-front" }, icon));
   } else coin.dataset.noicon = "";
   coin.append(h("span", { class: "m-logo-back" }, img));
