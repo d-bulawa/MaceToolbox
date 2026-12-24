@@ -27,10 +27,6 @@ export function createController({ store, data }) {
     store.set(patch);
   }
 
-  function syncUndo() {
-    store.set({ canUndo: undo.canUndo, canRedo: undo.canRedo, undoLabel: undo.peekUndo()?.label || "", redoLabel: undo.peekRedo()?.label || "" });
-  }
-
   const ctl = {
     files,
     get tree() { return tree; },
@@ -43,7 +39,7 @@ export function createController({ store, data }) {
       const res = await data.load();
       base = structuredClone(res.tree);
       version = res.version;
-      undo.clear(); syncUndo();
+      undo.clear();
       files.reset();
       // placeholder names from older versions: stored once without the word, shown per language
       const tidy = structuredClone(res.tree);
@@ -63,7 +59,7 @@ export function createController({ store, data }) {
       const patch = diff(tree, draft);
       if (isEmpty(patch)) return out;
       const entry = { code: label.code, vars: label.vars || {}, label: t(label.code, label.vars), patch };
-      undo.push(entry); syncUndo();
+      undo.push(entry);
       pending.push({ summary: fill(label.code, label.vars), code: label.code, vars: label.vars || {} });
       setTree(draft);
       schedule();
@@ -75,7 +71,7 @@ export function createController({ store, data }) {
       if (!e) return;
       const next = applyPatch(structuredClone(tree), e.patch, 0);
       pending.push({ summary: `Undo: ${fill(e.code, e.vars)}`, code: "Undo: {what}", vars: { what: fill(e.code, e.vars) } });
-      syncUndo(); setTree(next); schedule();
+      setTree(next); schedule();
       return e;
     },
     redo() {
@@ -83,7 +79,7 @@ export function createController({ store, data }) {
       if (!e) return;
       const next = applyPatch(structuredClone(tree), e.patch, 1);
       pending.push({ summary: fill(e.code, e.vars), code: e.code, vars: e.vars });
-      syncUndo(); setTree(next); schedule();
+      setTree(next); schedule();
       return e;
     },
 
@@ -109,7 +105,7 @@ export function createController({ store, data }) {
     /** Replace the whole tree (import, restore). */
     replace(next, label) {
       const patch = diff(tree, next);
-      if (!isEmpty(patch)) { undo.push({ code: label.code, vars: label.vars || {}, label: t(label.code, label.vars), patch }); syncUndo(); }
+      if (!isEmpty(patch)) { undo.push({ code: label.code, vars: label.vars || {}, label: t(label.code, label.vars), patch }); }
       pending.push({ summary: fill(label.code, label.vars), code: label.code, vars: label.vars || {} });
       files.reset();
       setTree(next, { keepSelection: false });
@@ -119,7 +115,7 @@ export function createController({ store, data }) {
     /** After a backup restore on the server: take its tree and version as the new base. */
     adopt(res) {
       base = structuredClone(res.tree); version = res.version;
-      undo.clear(); syncUndo(); pending = []; files.reset();
+      undo.clear(); pending = []; files.reset();
       setTree(res.tree, { keepSelection: false });
       store.set({ save: "saved", saveError: null, conflicts: [] });
     },

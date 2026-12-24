@@ -288,7 +288,7 @@ export function mountPanel(app, root) {
     const home = app.ctl?.tree.meta.homeId === p.id;
     const del = h("button", { type: "button", class: "m-btn", "data-variant": "ghost", "data-k": "delete" }, icon("trash"), t("Delete {name}", { name: firstName(p) }));
     del.addEventListener("click", () => confirmInline(del, {
-      text: t("Delete {name} and all their relationships? You can undo this.", { name }), confirm: t("Delete"),
+      text: t("Delete {name} and all their relationships? Earlier versions stay under Changes and Backups.", { name }), confirm: t("Delete"),
       onConfirm: () => { app.closePanel(); app.ctl.edit({ code: "Deleted {name}", vars: { name } }, (d) => deletePerson(d, p.id)); },
     }));
     out.push(section(t("Privacy and More"),

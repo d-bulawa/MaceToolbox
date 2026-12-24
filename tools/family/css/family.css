@@ -36,8 +36,6 @@ body { margin: 0; overflow: hidden; }
 .fam-chips, .fam-others { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .fam-chiplabel { padding: 0 4px 0 8px; font: 600 10px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .fam-others { margin-left: auto; }
-.fam-focusbar .m-editgroup { padding-right: 4px; }
-.fam-focusbar:not(:has(.fam-others)) .m-editgroup { margin-left: auto; }
 
 /* ── main area ── */
 .fam-main { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 var(--space-8) 24px; }
@@ -274,8 +272,6 @@ body { margin: 0; overflow: hidden; }
   .fam-banners { padding: 0 10px; }
   .fam-focusbar { margin: 0 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: var(--radius-pill); }
   .fam-focusbar > * { flex: none; }
-  /* the bar scrolls sideways: undo and redo stay at its right edge */
-  .fam-focusbar .m-editgroup { position: sticky; right: -6px; z-index: 1; margin-left: auto; padding: 0 6px; background: var(--surface); border-radius: var(--radius-pill); }
   .fam-focusbar .m-focus-home span small { display: none; }
   .fam-others { margin-left: 0; }
   .fam-main { padding: 0 10px 10px; }

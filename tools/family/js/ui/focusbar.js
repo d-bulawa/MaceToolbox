@@ -1,11 +1,9 @@
 // Focus control: whose family is in focus (the home person, or anyone picked with
 // "Focus on"), "My Family" or "Everyone", extension chips and what happens to the others.
-// Undo and Redo sit at its right end (shared editButtons).
 
 import { h, icon, clear } from "./dom.js";
 import { openPopover } from "./popover.js";
 import { t } from "../i18n.js";
-import { editButtons } from "../../../shared/edit.js";
 import { photo } from "./person.js";
 import { displayName, searchText, partnersOf, childrenOf, isFormerUnion } from "../model/model.js";
 import { EXTENSIONS, familyNames } from "../model/focus.js";
@@ -19,19 +17,10 @@ const EXT_LABEL = {
 
 export function mountFocusbar(app, root) {
   const { store } = app;
-  const edit = editButtons({ onUndo: () => app.undo(), onRedo: () => app.redo() });
-  function renderEdit() {
-    const s = store.get();
-    edit.update({ canUndo: s.canUndo, canRedo: s.canRedo, undoLabel: s.undoLabel, redoLabel: s.redoLabel, hidden: !!app.readOnly });
-  }
   function render() {
     const s = store.get();
     const tree = app.ctl?.tree;
-    if (!tree || s.status !== "ready") {
-      // after the last person was deleted only Undo and Redo are left
-      const undoable = s.status === "empty" && (s.canUndo || s.canRedo);
-      clear(root, undoable ? edit.el : null); root.hidden = !undoable; return;
-    }
+    if (!tree || s.status !== "ready") { clear(root); root.hidden = true; return; }
     root.hidden = false;
     const home = tree.meta.homeId;
     const center = s.focusId && tree.people[s.focusId] ? s.focusId : home;
@@ -63,7 +52,7 @@ export function mountFocusbar(app, root) {
       h("div", { class: "m-seg", role: "group", "aria-labelledby": "fam-others-l" },
         [["dim", "Dimmed"], ["hide", "Hidden"]].map(([v, label]) => h("button", { type: "button", "aria-pressed": String(s.others === v), onclick: () => store.set({ others: v }) }, t(label))))) : null;
     const back = !isHome ? h("button", { type: "button", class: "m-pill", onclick: () => store.set({ focusId: null }) }, t("Back to Home Person")) : null;
-    clear(root, chip, scope, chips, line, others, back, edit.el);
+    clear(root, chip, scope, chips, line, others, back);
   }
   // families by name (surname or birth name)
   function familyPicker(anchor, fams) {
@@ -144,9 +133,8 @@ export function mountFocusbar(app, root) {
     });
   }
   const unsub = store.subscribe((c) => {
-    if (["canUndo", "canRedo", "undoLabel", "redoLabel", "status"].some((k) => c.has(k))) { renderEdit(); if (store.get().status === "empty") render(); }
     if (["rev", "scope", "family", "ext", "others", "focusId", "status", "bloodLine"].some((k) => c.has(k))) render();
   });
-  renderEdit(); render();
+  render();
   return { destroy: unsub };
 }

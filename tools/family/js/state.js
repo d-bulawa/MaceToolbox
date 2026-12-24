@@ -47,7 +47,6 @@ export function createStore(initial = {}) {
     listGroup: load(PERSIST.listGroup, "gen"),
     listLayout: load(PERSIST.listLayout, "cards"),
     bloodLine: load(PERSIST.bloodLine, false),
-    canUndo: false, canRedo: false, undoLabel: "", redoLabel: "",
     ...initial,
   };
   const listeners = new Set();
