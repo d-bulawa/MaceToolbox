@@ -365,6 +365,7 @@ Fitness- und Gesundheitsübersicht mit Garmin-Connect-Daten, drei Bereiche:
 - **Erfolge:** Garmin-Abzeichen (erreicht und in Arbeit), Bestleistungen, Summen der letzten sechs Wochen, Wochen in Folge und angeheftete Trainings.
 
 - **Aufruf:** Karte „Health“ (deutsch „Gesundheit“) in der Gruppe Lifestyle, Adresse `/tools/health/index.html`.
+- **Übungsbilder:** offene Zeichnungen von Everkinetic und Workout Guide (CC BY-SA 4.0, `tools/health/figures/LICENSE.md`), erzeugt mit `scripts/build-health-figures.cjs`. Der Quellenhinweis unten in der Übungsanleitung muss bleiben.
 - **Ohne Backend testen:** `/tools/health/index.html?mock=1` (Beispieldaten; Zustände `&state=empty|loading|offline|login`). Auf GitHub Pages läuft diese Demo.
 - **Datenweg (geplant, noch nicht gebaut):** ein kleiner Backend-Container `health-api` mit `python-garminconnect`, der sich einmal mit Garmin-Passwort und MFA anmeldet und die Sitzung in seinem Datenordner hält. Der Browser speichert nur Backend-Adresse und optional ein Zugriffstoken (`hl-*` im localStorage), **nie** in `config.json` und nie das Garmin-Passwort. Später kann das Backend auch direkt in den iCloud-Kalender (CalDAV) und den Garmin-Kalender schreiben; der Browser selbst kann das nicht (CORS).
 - **Stand:** Die angenommenen Garmin-Felder und die API des Backends stehen in `tools/health/CLAUDE.md` und sind ungeprüft, bis das Backend läuft.

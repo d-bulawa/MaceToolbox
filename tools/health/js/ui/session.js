@@ -1,19 +1,25 @@
 // Session sheet: opens when a workout of the plan is clicked. Shows the session, then each exercise with
-// a start/end figure (ui/figure.js), sets × reps, the trained zones and three short steps. Sessions without
+// a start/end drawing (ui/figure.js), sets × reps, the trained zones and three short steps. Sessions without
 // exercises (runs, cardio, mobility) get general tips. Exercises unknown to the guide (e.g. from the AI
 // coach) show their own steps, if the backend sent any, without a figure.
 import { h, icon } from "./dom.js";
 import { openPopover } from "./popover.js";
 import { typeLabel } from "./common.js";
-import { exerciseFigure, PROPS } from "./figure.js";
-import { EXERCISES, KIND_TIPS, useProps } from "../coach/exercises.js";
+import { exerciseFigure } from "./figure.js";
+import { EXERCISES, KIND_TIPS } from "../coach/exercises.js";
 import { ZONE_LABEL } from "../data/muscles.js";
 import { t, tx, fmtDay, fmtMinutes } from "../i18n.js";
 import { parseYmd } from "../coach/plan.js";
 
-useProps(PROPS);
-
 const keyOf = (name) => (name && typeof name === "object" ? name.s : String(name || ""));
+
+const captionsOf = (guide) => (guide.hold ? [t("Hold")] : guide.captions ? guide.captions.map(tx) : [t("Start"), t("End")]);
+
+// The drawings are CC BY-SA 4.0: source, license and the note about changes have to stay visible.
+const link = (text, href) => h("a", { href, target: "_blank", rel: "noopener", text });
+const credits = () => h("p", { class: "hl-note hl-excredit" }, `${t("Illustrations")}: `,
+  link("Everkinetic", "https://github.com/everkinetic/data"), ", ", link("Workout Guide (Bryl Lim)", "https://github.com/bryllim/workout-guide"), ", ",
+  link("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"), `, ${t("adapted")}`);
 
 function exerciseBlock(e) {
   const guide = EXERCISES[keyOf(e.name)];
@@ -23,8 +29,7 @@ function exerciseBlock(e) {
     h("div", { class: "hl-exhead" },
       h("b", { text: name }),
       e.sets && e.reps ? h("span", { class: "hl-exdose", text: `${e.sets} × ${e.reps}` }) : null),
-    guide ? h("figure", { class: "hl-exfig" }, exerciseFigure(guide, t("{name}: start and end position", { name })),
-      guide.poses.length > 1 ? h("figcaption", {}, h("span", { text: t("Start") }), h("span", { text: t("End") })) : h("figcaption", {}, h("span", { text: t("Hold") }))) : null,
+    guide ? exerciseFigure(guide.figure, captionsOf(guide), t("{name}: start and end position", { name })) : null,
     guide ? h("div", { class: "hl-tags" }, guide.zones.map((z) => h("span", { class: "m-tag", text: t(ZONE_LABEL[z]) }))) : null,
     steps.length ? h("ol", { class: "hl-steps" }, steps.map((s) => h("li", { text: s }))) : null);
 }
@@ -42,6 +47,7 @@ export function openSession(session, anchor) {
         h("button", { type: "button", class: "m-circle hl-ssclose", "aria-label": t("Close"), title: t("Close"), onclick: close }, icon("close", { cls: "" }))),
       session.detail ? h("p", { class: "m-notice hl-ssdetail", text: tx(session.detail) }) : null,
       session.exercises?.length ? h("ol", { class: "hl-exlist" }, session.exercises.map(exerciseBlock)) : null,
+      session.exercises?.some((e) => EXERCISES[keyOf(e.name)]) ? credits() : null,
       tips ? [h("div", { class: "m-section-title", text: t("Tips") }), h("ul", { class: "hl-steps" }, tips.map((x) => h("li", { text: tx(x) })))] : null),
   });
 }

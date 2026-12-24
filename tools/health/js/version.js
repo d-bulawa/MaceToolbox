@@ -3,4 +3,5 @@
 // 0.4.2  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
 // 0.5.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
 // 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
-export const VERSION = "0.5.1";
+// 0.6.0 Exercise illustrations replaced by open drawings (Everkinetic, Workout Guide; CC BY-SA 4.0), steps matched to them; page width limited like the other tools.
+export const VERSION = "0.6.0";
