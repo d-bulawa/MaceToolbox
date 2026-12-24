@@ -16,6 +16,8 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.27.1 Anpassungen (automatisch): custom.css
+  // 0.27.0 Favoriten und Tool-Übersicht mit den orangen Symbolen, farbige Symbole entfernt, Favoriten-Kacheln kleiner
   // 0.26.0 Neue runde Tool-Symbole: farbig in Favoriten und Tool-Übersicht, orange in Tool-Header und Favicon (dreht sich zum Toolbox-Logo)
   // 0.25.0 Tool-Übersicht: freigestellte Symbole ohne Hintergrund (images/icons), übrige Tools alphabetisch, Favoriten behalten ihre Reihenfolge
   // 0.24.1 Profilmenü: Hinweis zur Anmeldung aus der Fußzeile entfernt (Standard aller Tools)
@@ -60,7 +62,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.26.0";
+  const VERSION = "0.27.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -141,7 +143,7 @@
     imageBase: "/images/tiles/",
     imageExts: ["png", "jpg", "webp", "svg"],
     fallbackImage: "_placeholder.svg",
-    // Favoriten-Kacheln zeigen das farbige Symbol der Karte (toolIcons), sonst einen Ausschnitt des Kartenbilds
+    // Favoriten-Kacheln zeigen das orange Symbol der Karte (toolIcons), sonst einen Ausschnitt des Kartenbilds
     // (custom.css .np-fav-card.np-has-hero); fehlt auch das Bild, bleibt der Verlauf.
 
     // Optional: abweichender Dateiname (ohne Endung) je Service
@@ -150,7 +152,7 @@
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
     titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
-    // Karten mit rundem farbigem Symbol images/icons/<slug>.webp für Favoriten und Tool-Übersicht
+    // Karten mit rundem orangem Symbol images/icons/<slug>.png für Favoriten und Tool-Übersicht
     // (scripts/build-icons.py); alle anderen zeigen dort den Bildausschnitt der Karte.
     toolIcons: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
   };
@@ -1133,11 +1135,11 @@
     ]));
   }
 
-  // Tool-Übersicht (Klick aufs Logo): farbige Symbole (toolIcons), sonst der Bildausschnitt der Karte.
+  // Tool-Übersicht (Klick aufs Logo): orange Symbole (toolIcons), sonst der Bildausschnitt der Karte.
   // Favoriten in ihrer Reihenfolge oben, darunter alle übrigen Karten alphabetisch nach dem
   // angezeigten Namen (je nach Sprache).
   // Ohne ausgeblendete Karten, Platzhalter (kein Ziel) und reine Überwachungs-Karten.
-  const iconUrl = (name) => CONFIG.toolIcons.includes(name) ? `images/icons/${slug(name)}.webp` : null;
+  const iconUrl = (name) => CONFIG.toolIcons.includes(name) ? `images/icons/${slug(name)}.png` : null;
   function appTile(it) {
     const icon = el("span", { class: "np-app-icon", "aria-hidden": "true" });
     const cut = iconUrl(it.name);
@@ -1255,7 +1257,7 @@
     const shown = favorites.filter((n) => byName.has(n) && !isGone(byName.get(n).li));
     shown.forEach((name) => {
       const it = byName.get(name);
-      // Karte mit farbigem Symbol (toolIcons): Symbol und Name. Sonst Ausschnitt des Kartenbilds, solange kein Bild
+      // Karte mit orangem Symbol (toolIcons): Symbol und Name. Sonst Ausschnitt des Kartenbilds, solange kein Bild
       // da ist der Verlauf in der Tool-Farbe; Bilder mit eingebautem Titel brauchen keinen Namen darüber.
       const card = el(it.href ? "a" : "div", {
         class: "np-fav-card", title: tr(name), draggable: "false",
