@@ -1,5 +1,6 @@
 // Details of the selected country, region or city: who has been there, the visits behind it (a click edits one)
-// and "Add Visit" with the place filled in. Floats over the map on wide screens, sits below it on phones.
+// and "Add Visit" with the place filled in. Stands right of the map, which gets narrower for it (like Mace
+// Family); a bottom sheet on phones.
 
 import { h, clear, icon, iconButton, personDot } from "./dom.js";
 import { countryName, regionLabel, continentOf, geoCentroid, loadRegions } from "../model/geo.js";
@@ -30,7 +31,7 @@ export function renderPanel(app, host) {
   host.hidden = !sel;
   const scrim = host.parentElement?.querySelector(".tv-panelscrim");
   if (scrim) scrim.hidden = !sel;
-  if (!sel) { host.replaceChildren(); host.closest(".tv-mapcard")?.removeAttribute("data-tv-panelfull"); return; }
+  if (!sel) { host.replaceChildren(); return; }
   const lang = getLang();
   const { countries } = app.geo;
   const idx = scratchIndex(app.visits());
@@ -75,9 +76,4 @@ export function renderPanel(app, host) {
     h("div", { class: "tv-panelbar" },
       h("button", { type: "button", class: "m-btn", onclick: () => app.editVisit(null, { place }) }, icon("plus", { cls: "" }), t("Add Visit Here")),
       place?.lat != null ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.mapView?.focusOn(place, sel.kind === "country" ? 2.5 : 6) }, icon("target", { cls: "" }), t("Zoom")) : null));
-  // the zoom buttons only move left when the (content-sized) panel reaches down to them
-  requestAnimationFrame(() => {
-    const card = host.closest(".tv-mapcard"), zoom = card?.querySelector(".tv-zoom");
-    if (card && zoom) card.toggleAttribute("data-tv-panelfull", host.getBoundingClientRect().bottom > zoom.getBoundingClientRect().top - 8);
-  });
 }

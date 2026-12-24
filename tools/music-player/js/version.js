@@ -34,4 +34,5 @@
 // 0.9.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
 // 0.9.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. List/Playback switch on phones looks like the tabs of the other tools.
 // 0.9.2 Lyrics editor: no Undo button any more, only Ctrl+Z (shared/undo-keys.js), also right after adding a line.
-export const VERSION = "0.9.2";
+// 0.9.3 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
+export const VERSION = "0.9.3";

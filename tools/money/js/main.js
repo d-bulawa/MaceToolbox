@@ -154,7 +154,7 @@ async function start() {
     views = [];
     document.title = "Mace Money";
     const header = h("header", { class: "m-header mn-header" });
-    const main = h("main", { class: "mn-main", id: "mn-main", tabindex: "-1" });
+    const main = h("main", { class: "m-main mn-main", id: "mn-main", tabindex: "-1" });
     clear(root, header, main);
     views.push(mountHeader(app, header));
     let tabView = null, shown = "";

@@ -90,7 +90,7 @@ async function start() {
     const header = h("header", { class: "m-header gm-header" });
     const filters = h("div", { class: "gm-filterhost" });
     const main = h("main", { class: "gm-main", tabindex: "-1" });
-    clear(root, header, h("div", { class: "gm-body" }, filters, main));
+    clear(root, header, h("div", { class: "m-main gm-body" }, filters, main));
     headerRef = mountHeader(app, header);
 
     const VIEW_KEYS = ["lib", "view", "sort", "q", "filters", "genres", "favOnly", "favs", "data", "free", "phase", "error"];

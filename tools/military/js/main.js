@@ -122,7 +122,7 @@ async function start() {
     header?.destroy?.(); view?.destroy?.(); view = null; viewId = "";
     document.title = "Mace Military";
     const head = h("header", { class: "m-header mi-header" });
-    const main = h("main", { class: "mi-main", id: "mi-main", tabindex: "-1" });
+    const main = h("main", { class: "m-main mi-main", id: "mi-main", tabindex: "-1" });
     const tabbar = h("div", { class: "mi-tabbarwrap" });
     clear(root, head, main, tabbar);
     header = mountHeader(app, head, tabbar);

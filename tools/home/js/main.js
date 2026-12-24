@@ -29,6 +29,7 @@ import { MOODS, MOOD_NAMES, currentMood, lampColor, lampLevel } from "./view/moo
 import { kindOf } from "./ha/entities.js";
 import { normalizeHouse } from "./model/house.js";
 import { createStorageLayer, openStorage, renderStorageList } from "./ui/storage.js";
+import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
 
@@ -92,6 +93,7 @@ async function start() {
     config, mock, state, house: null, version: "0", dirty: false, loadError: null, store: null,
     ha: null, mockHa: null, haNames: new Map(), haAreas: new Map(), haRegistry: null,
     fmt: (n, d) => num(n, d),
+    full: fullScreen({ root, label: () => t("Floor plan") }),   // the plan without header and margins
     haArea: (id) => app.haAreas.get(app.haRegistry?.entityArea.get(id)) || "",
     get haUrl() { return mock ? "" : (S.get("ha-url") || config.haUrl || "").trim(); },
     get flat() { return !!view && !view.canvas; },
@@ -437,7 +439,9 @@ async function start() {
     }
 
     if (state.list) {
+      app.full.leave();
       listHost = h("div", { class: "hm-listhost" });
+      main.classList.add("m-main");   // a list has the page width of every tool
       clear(main, listHost);
       updateRooms();
       headerRef.render();
@@ -455,7 +459,8 @@ async function start() {
     panelRO.observe(panelHost);
     const zoom = h("div", { class: "m-zoom hm-zoom" },
       iconButton("plus", t("Zoom In"), () => view?.zoom(1.25), { size: "sm" }),
-      iconButton("minus", t("Zoom Out"), () => view?.zoom(1 / 1.25), { size: "sm" }));
+      iconButton("minus", t("Zoom Out"), () => view?.zoom(1 / 1.25), { size: "sm" }),
+      app.full.button());
     // the iso view turns in 90° steps (also with the left/right arrow keys)
     turnBox = h("div", { class: "m-zoom hm-turn" },
       iconButton("turnleft", t("Turn Left"), () => view?.turn?.(-1), { size: "sm" }),

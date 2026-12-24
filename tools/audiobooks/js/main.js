@@ -149,8 +149,8 @@ async function start() {
 
   // ── layout ──
   const headerEl = h("header", { class: "m-header ab-header" });
-  const bannerEl = h("div", { class: "ab-bannerhost" });
-  const mainEl = h("main", { class: "ab-main", id: "ab-main", tabindex: "-1" });
+  const bannerEl = h("div", { class: "m-main ab-bannerhost" });
+  const mainEl = h("main", { class: "m-main ab-main", id: "ab-main", tabindex: "-1" });
   const miniEl = h("div", { class: "ab-minihost", hidden: true });
   const overlayEl = h("div", { class: "ab-overlayhost" });
   clear(document.getElementById("app"), headerEl, bannerEl, mainEl, miniEl, overlayEl);

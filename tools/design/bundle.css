@@ -6,6 +6,10 @@
   background-color: var(--bg);
   background-image: linear-gradient(165deg, var(--bg-top), var(--bg));
 }
+/* Page body: the same content width in every tool (--page-w), centred, with the header's side margins.
+   Working areas (tree, map, floor plan) stay full width and offer Full Screen (shared/fullscreen.js) instead. */
+.m-main { box-sizing: border-box; width: 100%; max-width: calc(var(--page-w) + 2 * var(--space-8)); margin-left: auto; margin-right: auto; }
+body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { display: none; }
 .m-grad { background: linear-gradient(135deg, var(--accent-from) 0%, var(--accent-to) 100%); }
 
 /* Section heading with orange marker */
@@ -207,7 +211,9 @@
 .m-edge-label { position: absolute; padding: 2px 7px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font: 600 9px/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 
 /* Tree viewport, zoom stack, minimap */
-.m-viewport { position: relative; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); background-image: radial-gradient(var(--line) 1.2px, transparent 1.4px); background-size: 24px 24px; }
+.m-viewport { position: relative; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+/* dot matrix behind every working area (tree, map, plan, graph); --dot sets its colour on a tinted ground */
+.m-viewport, .m-dots { background-image: radial-gradient(var(--dot, var(--line)) 1.2px, transparent 1.4px); background-size: 24px 24px; }
 .m-zoom { position: absolute; display: flex; flex-direction: column; gap: 6px; padding: 5px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
 .m-zoom .m-circle { box-shadow: none; }
 .m-zoom-level { text-align: center; font: 700 10px/1 var(--font-sans); color: var(--muted); padding: 2px 0; font-variant-numeric: tabular-nums; }

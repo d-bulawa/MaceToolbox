@@ -112,14 +112,14 @@ async function start() {
 
   // ── layout ──
   const headerEl = h("header", { class: "m-header mp-header" });
-  const bannerEl = h("div", { class: "mp-bannerhost" });
+  const bannerEl = h("div", { class: "m-main mp-bannerhost" });
   const viewSeg = h("div", { class: "m-seg mp-viewseg", "data-tabs": "", role: "group" });
   const libEl = h("div", { class: "mp-lib" });
   const queueEl = h("div", { class: "mp-queuewrap" });
   const leftCard = h("section", { class: "m-card mp-card mp-left", "aria-labelledby": "mp-left-h" }, h("h2", { id: "mp-left-h", class: "mp-sr" }), libEl, queueEl);
   const rightCard = h("section", { class: "m-card mp-card mp-right", "aria-label": "" });
   const mini = h("div", { class: "mp-mini" });
-  const mainEl = h("main", { class: "mp-main" }, leftCard, rightCard);
+  const mainEl = h("main", { class: "m-main mp-main" }, leftCard, rightCard);
   clear(document.getElementById("app"), headerEl, bannerEl, viewSeg, mainEl, mini);
 
   // Browser Back: "#/<library tab>" in the list, "#/playback" (phone) and "#/playback/lyrics|info".

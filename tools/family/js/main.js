@@ -26,6 +26,7 @@ import { mountPanel } from "./ui/panel.js";
 import { openAddDialog } from "./ui/add-dialog.js";
 import { openHistory, exportArchive, importArchive } from "./ui/history.js";
 import { logName } from "../../shared/account.js";
+import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
 
@@ -135,6 +136,9 @@ async function start() {
   clear(document.getElementById("app"), h("a", { class: "fam-skip", href: "#fam-stage" }, t("Skip to the Family Tree")), headerEl, bannerEl, focusEl, mainEl);
   stageEl.id = "fam-stage";
 
+  // Full Screen for the tree: header and margins go, focus bar, tree and details stay
+  app.full = fullScreen({ root: document.getElementById("app"), label: () => t("Family Tree") });
+
   let stageView = null, stageKind = null;
   // Browser Back: "#/<tree|list|stats>" plus "/<person id>" while the details panel is open.
   const nav = backHistory({
@@ -164,6 +168,10 @@ async function start() {
   function renderStage(force = false) {
     const s = store.get();
     const kind = s.status === "ready" ? s.view : s.status;
+    // the tree uses the whole width, list and statistics the page width of every tool
+    const page = s.view !== "tree";
+    mainEl.classList.toggle("m-main", page); focusEl.toggleAttribute("data-page", page);
+    if (kind !== "tree") app.full.leave();
     if (kind === stageKind && !force) return;
     stageView?.destroy?.(); stageView = null; app.tree = null; app.list = null;
     stageKind = kind;
@@ -350,7 +358,7 @@ async function start() {
     const inDialog = e.target.closest?.(".fam-modal");
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "z" && !typing && !inDialog) { e.preventDefault(); e.shiftKey ? app.redo() : app.undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && !typing && !inDialog) { e.preventDefault(); app.redo(); }
-    else if (e.key === "/" && !typing && !inDialog && store.get().status === "ready") { e.preventDefault(); app.header?.openSearch(); }
+    else if (e.key === "/" && !typing && !inDialog && store.get().status === "ready") { e.preventDefault(); app.full.leave(); app.header?.openSearch(); }
   });
   window.addEventListener("beforeunload", (e) => { if (ctl?.unsaved && !MOCK) { e.preventDefault(); e.returnValue = ""; } });
   window.matchMedia("(max-width: 760px)").addEventListener("change", () => mount());

@@ -4,4 +4,5 @@
 // 0.5.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
 // 0.5.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
 // 0.6.0 Exercise illustrations replaced by open drawings (Everkinetic, Workout Guide; CC BY-SA 4.0), steps matched to them; page width limited like the other tools.
-export const VERSION = "0.6.0";
+// 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
+export const VERSION = "0.6.1";

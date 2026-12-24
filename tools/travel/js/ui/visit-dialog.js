@@ -25,7 +25,7 @@ export function openVisitDialog(app, id, preset = {}) {
   if (!draft.people.length && people.length) draft.people = people.map((p) => p.id);
 
   openSheet({
-    title: existing ? t("Edit Visit") : t("Add Visit"), wide: false,
+    title: existing ? t("Edit Visit") : t("Add Visit"), dock: true,   // beside the map while it is on screen
     body: (close) => {
       const form = h("form", { class: "tv-form", novalidate: true });
 

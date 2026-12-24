@@ -43,7 +43,7 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-conflictlist { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .ml-conflictlist li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ml-conflictlist li > span { flex: 1; font-weight: 600; }
-.ml-stage { display: block; padding: 4px var(--space-8) 56px; outline: none; max-width: 1480px; margin: 0 auto; box-sizing: border-box; }
+.ml-stage { display: block; padding: 4px var(--space-8) 56px; outline: none; }
 .ml-state { max-width: 560px; margin: 40px auto; padding: 36px 28px; }
 .ml-state .m-hint { margin: 0; }
 .ml-setup { display: flex; flex-direction: column; gap: 14px; text-align: left; }
