@@ -37,10 +37,17 @@ async function readBackdrop(url) {
   return c && `rgb(${c.join(" ")})`;
 }
 
+/** Puts a photo into its box (.gn-photofit): always shown whole, the rest of the box in the photo's own background colour. */
+export function fitPhoto(box, url, alt = "") {
+  box.classList.add("gn-photofit");
+  box.prepend(h("img", { src: url, alt }));
+  photoBackdrop(url).then((back) => { if (back) box.style.background = back; });
+}
+
 /** Thumbnail span: the first photo, else the icon. */
 export function thumb(app, item, iconName, cls = "gn-cardthumb") {
   const el = h("span", { class: cls, "aria-hidden": "true" }, icon(iconName, { cls: "gn-thumbico" }));
-  if (item.photos?.[0]) photoUrl(app, item.photos[0]).then((url) => { if (url) el.replaceChildren(h("img", { src: url, alt: "" })); });
+  if (item.photos?.[0]) photoUrl(app, item.photos[0]).then((url) => { if (url) { el.replaceChildren(); fitPhoto(el, url); } });
   return el;
 }
 
@@ -59,7 +66,7 @@ export function photoSection(app, section, item, name) {
   const grid = h("div", { class: "gn-photos" });
   photos.forEach((hash, i) => {
     const cell = h("div", { class: "gn-photo" });
-    photoUrl(app, hash).then((url) => { if (url) cell.prepend(h("img", { src: url, alt: t("Photo of {name}", { name }) })); });
+    photoUrl(app, hash).then((url) => { if (url) fitPhoto(cell, url, t("Photo of {name}", { name })); });
     if (i === 0 && photos.length > 1) cell.append(h("span", { class: "m-tag gn-profiletag" }, icon("star", { cls: "" }), t("Profile Picture")));
     if (app.writable && i > 0) cell.append(iconButton("star", t("Use as Profile Picture"), () => app.act(async () => {
       await app.update((d) => { const p = d[section][item.id].photos; d[section][item.id].photos = [hash, ...p.filter((x) => x !== hash)]; }, "Profile picture changed");
