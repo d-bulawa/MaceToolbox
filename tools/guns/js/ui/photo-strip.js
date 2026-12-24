@@ -3,6 +3,7 @@
 // gun photos: made small on the device (ui/photos.js), uploaded to guns-api, at most 8 per item.
 import { h, icon, iconButton } from "./dom.js";
 import { shrinkPhoto } from "./photos.js";
+import { backdropOf } from "../model/backdrop.js";
 import { t } from "../i18n.js";
 
 const cache = new Map();          // hash → object URL (or null)
@@ -14,6 +15,26 @@ export async function photoUrl(app, hash) {
   const url = await p;
   cache.set(hash, url);
   return url;
+}
+
+const backdrops = new Map();      // url → Promise of a CSS colour (or null)
+/** The photo's plain background colour (model/backdrop.js), null when it has none or cannot be read. */
+export function photoBackdrop(url) {
+  if (!backdrops.has(url)) backdrops.set(url, readBackdrop(url).catch(() => null));
+  return backdrops.get(url);
+}
+async function readBackdrop(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const scale = Math.min(1, 96 / Math.max(img.naturalWidth, img.naturalHeight));
+  const width = Math.max(1, Math.round(img.naturalWidth * scale)), height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, width, height);
+  const c = backdropOf(ctx.getImageData(0, 0, width, height));
+  return c && `rgb(${c.join(" ")})`;
 }
 
 /** Thumbnail span: the first photo, else the icon. */

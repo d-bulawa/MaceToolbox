@@ -88,4 +88,6 @@
 //        the graph fits the window on wide screens (no page scrollbar).
 // 0.13.1 Statistics: cards in pairs of the same kind and height (shots | costs, best values | per gun, ammunition |
 //        maintenance), totals and legend in the title row; the maintenance meters show their level again.
-export const VERSION = "0.13.1";
+// 0.13.2 Home graph: a photo with a plain background (white, gray …) fills its whole node with that colour instead of
+//        ending in a hard line; same for the picture in the panel. Transparent pictures are uploaded on white, not black.
+export const VERSION = "0.13.2";
