@@ -95,7 +95,7 @@ export function createVisualizer(canvas, src) {
     const cs = getComputedStyle(canvas);
     const a = parseColor(ctx, colors?.[0] || cs.getPropertyValue("--accent-from").trim(), "#ffb547"); // lint-ok fallback only
     const b = parseColor(ctx, colors?.[1] || cs.getPropertyValue("--accent-to").trim(), "#ff7a1a");    // lint-ok fallback only
-    const bg = parseColor(ctx, cs.getPropertyValue("--bg").trim(), "#263035");                          // lint-ok fallback only
+    const bg = parseColor(ctx, cs.getPropertyValue("--bg").trim(), "#0f1012");                          // lint-ok fallback only
     const text = parseColor(ctx, cs.getPropertyValue("--text").trim(), "#f2f4f5");                      // lint-ok fallback only
     pal = { a, b, bg, text };
   }

@@ -19,6 +19,7 @@ import { mountBook } from "./ui/book.js";
 import { mountImport } from "./ui/import.js";
 import { mountMini, openFullPlayer } from "./ui/player-ui.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -153,7 +154,10 @@ async function start() {
   const mainEl = h("main", { class: "m-main ab-main", id: "ab-main", tabindex: "-1" });
   const miniEl = h("div", { class: "ab-minihost", hidden: true });
   const overlayEl = h("div", { class: "ab-overlayhost" });
-  clear(document.getElementById("app"), headerEl, bannerEl, mainEl, miniEl, overlayEl);
+  // hero image: open on Library and Import, on a book (with its own cover) only the header backdrop
+  const hero = heroImage({ src: "../../images/heroes/audiobooks.webp", focus: "48%" });
+  hero.attach(headerEl);
+  clear(document.getElementById("app"), hero.el, headerEl, hero.space, bannerEl, mainEl, miniEl, overlayEl);
   let header = null, view = null, full = null, navDepth = 0;
   mountMini(app, miniEl);
 
@@ -201,7 +205,8 @@ async function start() {
     view?.destroy?.();
     view = r.name === "book" ? mountBook(app, mainEl, r.id) : r.name === "import" ? mountImport(app, mainEl) : mountLibrary(app, mainEl);
     view.key = key;
-    if (!force) window.scrollTo(0, 0);
+    hero.set(r.name === "book" ? "slim" : "full");
+    if (!force) hero.toStart();
   }
 
   // ── connection banner ──

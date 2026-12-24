@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    HomeLab Dashboard · custom.css
    Look: heller Standard-Modus (Light), weiße Cards mit großen Radien, Pill-Header,
-   Orange-Verläufe als Akzent. Dark-Mode (Gunmetal #2A3439) bleibt per Switch wählbar.
+   Orange-Verläufe als Akzent. Dark-Mode (fast schwarzes Anthrazit) bleibt per Switch wählbar.
    Strategie: Homepage-Palette (theme-slate) je Modus per RGB-Triplets
    überschreiben → alle Tailwind-Klassen folgen. Danach gezielte Overrides
    für Service-Cards (Bild, Titel-Overlay, One-Liner, KPI-Reihe) und für die
@@ -55,29 +55,29 @@
 }
 
 html.dark {
-  /* Dark: Gunmetal #2A3439 als Seitenhintergrund */
-  --bg:       #263035;
-  --bg-top:   #303C43;
-  --surface:  #343F46;
-  --surface2: #3F4B53;
-  --border:   #7D8A93;
-  --line:     rgba(255, 255, 255, 0.09);
+  /* Dark: fast schwarzes, neutrales Anthrazit, passend zu den dunklen Hero-Bildern der Tools */
+  --bg:       #0F1012;
+  --bg-top:   #17191C;
+  --surface:  #1D1F23;
+  --surface2: #282B30;
+  --border:   #5F656D;
+  --line:     rgba(255, 255, 255, 0.08);
   --text:     #F2F4F5;
   --text-2:   rgba(242, 244, 245, 0.72);
   --muted:    rgba(242, 244, 245, 0.5);
 
   --ink:      #F2F4F5;
-  --on-ink:   #1B2327;
+  --on-ink:   #131416;
 
   --accent:      #FF9F1C;
   --accent-text: #FFB547;
   --accent-soft: rgba(255, 159, 28, 0.18);
 
-  --chip-bg: rgba(18, 24, 28, 0.6);
+  --chip-bg: rgba(11, 12, 14, 0.6);
   --chip-fg: #F2F4F5;
 
-  --shadow-soft: 0 6px 22px rgba(0, 0, 0, 0.22);
-  --shadow-pop:  0 18px 44px rgba(0, 0, 0, 0.42);
+  --shadow-soft: 0 6px 22px rgba(0, 0, 0, 0.38);
+  --shadow-pop:  0 18px 44px rgba(0, 0, 0, 0.6);
   --seg-track:   rgba(255, 255, 255, 0.07);
 }
 
@@ -103,11 +103,11 @@ html.dark.theme-slate {
   --color-200: 214 218 221;  /* Primärtext */
   --color-300: 173 181 186;
   --color-400: 138 148 154;
-  --color-500: 109 120 127;
-  --color-600:  78  90  97;
-  --color-700:  63  75  83;
-  --color-800:  42  52  57;  /* #2A3439 Gunmetal = Seitenhintergrund */
-  --color-900:  31  39  43;
+  --color-500: 104 110 118;
+  --color-600:  70  75  82;
+  --color-700:  52  56  62;
+  --color-800:  24  26  29;  /* Seitenhintergrund */
+  --color-900:  15  16  18;
   --color-logo-start: 232 234 236 / 15%;
   --color-logo-stop:  232 234 236 / 30%;
 }
