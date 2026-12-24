@@ -52,4 +52,5 @@
 // 0.20.5 A click right after typing in the panel counts the first time (month dropdown, buttons); typing a number picks the month again.
 // 0.20.6 The Undo and Redo buttons in the focus bar are gone; Ctrl+Z / Ctrl+Shift+Z still work, earlier versions are under Changes and Backups.
 // 0.21.0 Full Screen button for the tree (shared/fullscreen.js), also on phones; list and statistics have the page width of every tool (1240 px).
-export const VERSION = "0.21.0";
+// 0.22.0 Hero image behind the header (shared/hero.js): the page scrolls until it is only the header backdrop, then tree, list and statistics fill the window. The wheel scrolls the picture away first and zooms after that; opening a person makes room by itself.
+export const VERSION = "0.22.0";

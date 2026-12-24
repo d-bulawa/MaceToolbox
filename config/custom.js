@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.28.0 Dunkelmodus fast schwarz passend zu den Hero-Bildern, Hero-Bilder für Family und Audiobooks, Header-Hintergrund erscheint später, glatter Seitenverlauf
   // 0.27.1 Anpassungen (automatisch): custom.css
   // 0.27.0 Favoriten und Tool-Übersicht mit den orangen Symbolen, farbige Symbole entfernt, Favoriten-Kacheln kleiner
   // 0.26.0 Neue runde Tool-Symbole: farbig in Favoriten und Tool-Übersicht, orange in Tool-Header und Favicon (dreht sich zum Toolbox-Logo)
@@ -62,7 +63,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.27.1";
+  const VERSION = "0.28.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")

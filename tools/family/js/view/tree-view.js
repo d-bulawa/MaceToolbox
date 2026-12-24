@@ -523,7 +523,17 @@ export function mountTree(app, root) {
   }
 
   vp.addEventListener("change", draw);
-  const ro = new ResizeObserver(() => { vp.settle(); draw(); });
+  // the hero image scrolls away: the visible part grows, the tree stays in its middle
+  vp.addEventListener("pan", () => app.hero?.collapse({ smooth: true }));   // dragging the tree makes room for it (the only way on touch)
+  let seen = vp.visibleHeight;
+  const onScroll = () => {
+    const now = vp.visibleHeight;
+    if (now === seen) return;
+    vp.shift((now - seen) / 2);
+    seen = now;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  const ro = new ResizeObserver(() => { seen = vp.visibleHeight; vp.settle(); draw(); });
   ro.observe(vpEl);
 
   const unsub = store.subscribe((changed) => {
@@ -535,7 +545,7 @@ export function mountTree(app, root) {
   relayout();
 
   return {
-    destroy() { unsub(); ro.disconnect(); },
+    destroy() { unsub(); ro.disconnect(); window.removeEventListener("scroll", onScroll); },
     centerOn,
     focusNode: (id) => { if (L?.nodes.has(id)) focusNode(id); },
     fitAll,

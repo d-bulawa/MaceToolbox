@@ -25,6 +25,8 @@ export class Viewport extends EventTarget {
 
   get width() { return this.el.clientWidth; }
   get height() { return this.el.clientHeight; }
+  /** Height inside the window: while the hero image is open (shared/hero.js) the lower part is below the fold. */
+  get visibleHeight() { return Math.max(200, Math.min(this.height, window.innerHeight - this.el.getBoundingClientRect().top)); }
 
   /**
    * Keep some of the tree in view: it may be moved out of the screen until only one
@@ -56,8 +58,11 @@ export class Viewport extends EventTarget {
   set(v, { animate = false } = {}) {
     const next = this.constrain({ x: v.x ?? this.v.x, y: v.y ?? this.v.y, s: clamp(v.s ?? this.v.s, MIN_S, MAX_S) });
     cancelAnimationFrame(this.anim);
+    this.tween = null;
     if (!animate || prefersReducedMotion()) { this.v = next; this.emit(); return; }
-    const from = { ...this.v }, t0 = performance.now(), dur = 380;
+    const from = { ...this.v };
+    this.tween = [from, next];
+    const t0 = performance.now(), dur = 380;
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const step = (now) => {
       const k = ease(Math.min(1, (now - t0) / dur));
@@ -70,8 +75,17 @@ export class Viewport extends EventTarget {
       this.v = { s, x: this.width / 2 - cx * s, y: this.height / 2 - cy * s };
       this.emit();
       if (k < 1) this.anim = requestAnimationFrame(step);
+      else this.tween = null;
     };
     this.anim = requestAnimationFrame(step);
+  }
+
+  /** Move the picture by dy without stopping a running animation (its start and end move along). */
+  shift(dy) {
+    for (const v of this.tween || []) v.y += dy;
+    this.v = { ...this.v, y: this.v.y + dy };
+    if (this.start) { this.start.y += dy; }
+    this.emit();
   }
 
   emit() {
@@ -89,13 +103,13 @@ export class Viewport extends EventTarget {
   /** Centre a world point, optionally at a scale. */
   centerOn(wx, wy, s = this.v.s, opts = { animate: true }) {
     s = clamp(s, MIN_S, MAX_S);
-    this.set({ s, x: this.width / 2 - wx * s, y: this.height / 2 - wy * s }, opts);
+    this.set({ s, x: this.width / 2 - wx * s, y: this.visibleHeight / 2 - wy * s }, opts);
   }
 
   /** Fit a world rectangle with padding (px). */
   fit(b, { pad = 48, max = 1, animate = false, padRight = 0, padTop = 0 } = {}) {
     const w = Math.max(1, b.maxX - b.minX), hgt = Math.max(1, b.maxY - b.minY);
-    const aw = Math.max(50, this.width - pad * 2 - padRight), ah = Math.max(50, this.height - pad * 2 - padTop);
+    const aw = Math.max(50, this.width - pad * 2 - padRight), ah = Math.max(50, this.visibleHeight - pad * 2 - padTop);
     const s = clamp(Math.min(aw / w, ah / hgt, max), MIN_S, MAX_S);
     const x = pad + (aw - w * s) / 2 - b.minX * s;
     const y = pad + padTop + (ah - hgt * s) / 2 - b.minY * s;
@@ -110,7 +124,13 @@ export class Viewport extends EventTarget {
 
   bind() {
     const el = this.el;
+    let paged = 0;   // last wheel event that scrolled the page: the same turn of the wheel does not zoom afterwards
     el.addEventListener("wheel", (e) => {
+      // hero image still open: the wheel scrolls the page until the tree has the window
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        if (document.documentElement.hasAttribute("data-m-hero-open")) { paged = e.timeStamp; return; }
+        if (e.timeStamp - paged < 250) { paged = e.timeStamp; e.preventDefault(); return; }
+      }
       e.preventDefault();
       cancelAnimationFrame(this.anim);
       const r = el.getBoundingClientRect();
@@ -147,7 +167,7 @@ export class Viewport extends EventTarget {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX; p.y = e.clientY;
       if (!this.moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6) return;
-      if (!this.moved) { this.moved = true; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } el.classList.add("is-panning"); }
+      if (!this.moved) { this.moved = true; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } el.classList.add("is-panning"); this.dispatchEvent(new Event("pan")); }
       if (this.pointers.size >= 2) {
         const d = this.pinchDist(), m = this.pinchMid();
         const r = el.getBoundingClientRect();

@@ -28,6 +28,7 @@ import { openHistory, exportArchive, importArchive } from "./ui/history.js";
 import { logName } from "../../shared/account.js";
 import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -133,11 +134,17 @@ async function start() {
   const stageEl = h("div", { class: "fam-stage" });
   const panelEl = h("div", { class: "fam-panelwrap" });
   const mainEl = h("main", { class: "fam-main" }, stageEl, panelEl);
-  clear(document.getElementById("app"), h("a", { class: "fam-skip", href: "#fam-stage" }, t("Skip to the Family Tree")), headerEl, bannerEl, focusEl, mainEl);
+  // focus bar and tree/list fill the window below the header once the hero image has scrolled away
+  const workEl = h("div", { class: "fam-work" }, focusEl, mainEl);
+  const hero = heroImage({ src: "../../images/heroes/family.webp" });
+  hero.attach(headerEl); hero.set("full");
+  app.hero = hero;
+  clear(document.getElementById("app"), hero.el, h("a", { class: "fam-skip", href: "#fam-stage" }, t("Skip to the Family Tree")), headerEl, hero.space, bannerEl, workEl);
   stageEl.id = "fam-stage";
 
   // Full Screen for the tree: header and margins go, focus bar, tree and details stay
-  app.full = fullScreen({ root: document.getElementById("app"), label: () => t("Family Tree") });
+  app.full = fullScreen({ root: document.getElementById("app"), label: () => t("Family Tree"),
+    onChange: (on) => { if (!on) requestAnimationFrame(() => hero.collapse()); } });
 
   let stageView = null, stageKind = null;
   // Browser Back: "#/<tree|list|stats>" plus "/<person id>" while the details panel is open.
@@ -150,7 +157,10 @@ async function start() {
       else store.set({ view, panel: false });
     },
   });
-  store.subscribe((changed) => { if (changed.has("view") || changed.has("panel") || changed.has("selected")) nav.sync(); });
+  store.subscribe((changed) => {
+    if (changed.has("view") || changed.has("panel") || changed.has("selected")) nav.sync();
+    if (changed.has("panel") && store.get().panel && !isPhone()) hero.collapse({ smooth: true });   // the details need the height
+  });
 
   function mount() {
     views.forEach((v) => v.destroy?.());
@@ -367,7 +377,6 @@ async function start() {
   connect();
   // for tests and debugging
   window.famApp = app;
-  void isPhone;
 }
 
 start();

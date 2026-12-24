@@ -8,6 +8,10 @@
 // hero.set("full" | "slim");                            slim: only the header backdrop (detail pages, editors)
 // hero.toStart();                                       top of a new view; a hero that is scrolled away stays away
 //
+// hero.collapse({ smooth });                            scrolls the picture away (a details panel needs the room)
+//
+// Tools that fill the window (Mace Family): <html data-m-hero-open> while the picture is not scrolled away yet;
+// inner scroll areas and wheel zoom wait until it is gone.
 // Sets on <html>: data-m-hero, --m-head (height of the header) and --m-hero-p (0 = picture open, 1 = scrolled
 // away). Sticky parts of a page sit at top: var(--m-head) and fade their background in with --m-hero-p.
 
@@ -25,9 +29,10 @@ export function heroImage({ src, focus = "50%" }) {
     let p = 1;
     if (root.dataset.mHero === "full") {
       const rest = height - head - window.scrollY;
-      const from = Math.min(230, (height - head) * 0.75), to = 90;
+      const to = height - head - space.offsetHeight + 2, from = to + Math.min(80, space.offsetHeight * 0.4);   // late: only over the last stretch
       p = Math.min(1, Math.max(0, (from - rest) / Math.max(1, from - to)));
     }
+    root.toggleAttribute("data-m-hero-open", p < 1);
     p = p.toFixed(3);
     if (p !== last) { last = p; root.style.setProperty("--m-hero-p", p); }
   }
@@ -37,6 +42,8 @@ export function heroImage({ src, focus = "50%" }) {
     if (head) root.style.setProperty("--m-head", `${head}px`);
     update();
   }
+  /** Scroll position at which the content has reached the header. */
+  const away = () => (space.offsetHeight ? Math.max(0, space.getBoundingClientRect().bottom + window.scrollY - head) : 0);
   const size = new ResizeObserver(measure);
   size.observe(el);
   window.addEventListener("scroll", update, { passive: true });
@@ -54,9 +61,9 @@ export function heroImage({ src, focus = "50%" }) {
       root.dataset.mHero = mode;
       measure();
     },
-    toStart() {
-      const away = root.dataset.mHero === "full" ? space.getBoundingClientRect().bottom + window.scrollY - head : 0;
-      window.scrollTo({ top: Math.min(window.scrollY, Math.max(0, away)) });
+    toStart() { window.scrollTo({ top: Math.min(window.scrollY, away()) }); },
+    collapse({ smooth = false } = {}) {
+      if (window.scrollY < away()) window.scrollTo({ top: away(), behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
     },
   };
 }
