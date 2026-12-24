@@ -5,7 +5,7 @@
 // Nodes show the item's first photo when there is one. Drag a node to move it, drag the background to pan,
 // wheel or the buttons to zoom; a button shows the graph with its panel in full screen. Model and layout: model/graph.js.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
-import { photoUrl } from "./photo-strip.js";
+import { photoUrl, photoBackdrop } from "./photo-strip.js";
 import { ACC_ICON, accKindLabel, kindLabel, GUN_KINDS } from "./guns.js";
 import { loadDisciplines, openDiscipline } from "./disciplines.js";
 import { loadDrills, openDrill } from "./drills.js";
@@ -136,10 +136,14 @@ export function mountHome(app, root) {
     const s = r * 1.0;
     glyph.setAttribute("x", -s / 2); glyph.setAttribute("y", -s / 2); glyph.setAttribute("width", s); glyph.setAttribute("height", s);
     g.append(glyph);
-    if (n.photo) photoUrl(app, n.photo).then((url) => {
+    if (n.photo) photoUrl(app, n.photo).then(async (url) => {
+      const back = url && await photoBackdrop(url);
       if (!url || !alive) return;
       const img = sv("image", { href: url, x: -r, y: -r, width: 2 * r, height: 2 * r, preserveAspectRatio: "xMidYMid meet", "clip-path": "url(#gn-gclip)", class: "gn-gimg" });
-      glyph.remove(); circle.after(img);
+      // photo below the ring, on a disc in the photo's own background colour
+      const disc = sv("circle", { class: "gn-gback", r });
+      if (back) disc.style.fill = back;
+      glyph.remove(); circle.before(disc, img); circle.setAttribute("data-photo", "");
     });
     const label = n.label.length > 26 ? `${n.label.slice(0, 25)}…` : n.label;
     g.append(sv("text", { class: "gn-glabel", y: r + 15, "text-anchor": "middle" }, label));
@@ -347,7 +351,11 @@ export function mountHome(app, root) {
     }
     const nb = neighbours(graph, n.id);
     const thumbBox = h("span", { class: "gn-gpthumb", "data-type": n.type }, icon(n.type === "accessory" ? ACC_ICON[n.kind] || "tag" : TYPE_ICON[n.type]));
-    if (n.photo) photoUrl(app, n.photo).then((url) => { if (url) thumbBox.replaceChildren(h("img", { src: url, alt: "" })); });
+    if (n.photo) photoUrl(app, n.photo).then((url) => {
+      if (!url) return;
+      thumbBox.replaceChildren(h("img", { src: url, alt: "" }));
+      photoBackdrop(url).then((back) => { if (back) thumbBox.style.background = back; });
+    });
     const order = ["gun", "accessory", "ammo", "discipline", "drill"];
     clear(panel,
       h("div", { class: "gn-gphead" }, thumbBox,

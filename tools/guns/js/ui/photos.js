@@ -9,7 +9,10 @@ export async function shrinkPhoto(file, { maxSide = MAX_SIDE, quality = 0.85 } =
   const w = Math.max(1, Math.round(bmp.width * scale)), hgt = Math.max(1, Math.round(bmp.height * scale));
   const canvas = document.createElement("canvas");
   canvas.width = w; canvas.height = hgt;
-  canvas.getContext("2d").drawImage(bmp, 0, 0, w, hgt);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "white";          // JPEG has no transparency: a cut-out picture would turn black
+  ctx.fillRect(0, 0, w, hgt);
+  ctx.drawImage(bmp, 0, 0, w, hgt);
   bmp.close?.();
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not read the photo"))), "image/jpeg", quality));
 }
