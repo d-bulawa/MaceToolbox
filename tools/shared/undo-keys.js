@@ -13,7 +13,7 @@ import { getLang } from "./prefs.js";
 const NOT_TEXT = /^(checkbox|radio|range|color|file|button|submit|reset|image)$/;
 const isText = (el) => !!el && (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !NOT_TEXT.test(el.type)));
 const valueOf = (el) => (el.isContentEditable ? el.textContent : el.value);
-const dialogOpen = () => !!document.querySelector('[aria-modal="true"]:not([data-np-route]), dialog[open]');
+const dialogOpen = () => !!document.querySelector('[aria-modal="true"]:not([data-np-route], #app), dialog[open]');
 
 let typed = null;   // { el, value } of the text field typed in since it got the focus
 document.addEventListener("focusin", () => { typed = null; }, true);

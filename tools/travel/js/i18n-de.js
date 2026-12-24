@@ -2,7 +2,7 @@
 export const DE = {
   // views, header
   "Map": "Karte", "Trips": "Reisen", "Statistics": "Statistik", "Views": "Ansichten",
-  "Add Visit": "Besuch hinzufügen", "Edit Visit": "Besuch bearbeiten", "Add Visit Here": "Besuch hier hinzufügen",
+  "Add Visit": "Besuch hinzufügen", "Edit Visit": "Besuch bearbeiten", "Add Visit Here": "Besuch hier hinzufügen", "Save or cancel the visit first.": "Speichere den Besuch zuerst oder brich ab.",
   "Profile: Settings and Connections": "Profil: Einstellungen und Verbindungen",
   "Sample data (demo)": "Beispieldaten (Demo)", "Syncing…": "Synchronisiere…", "Synced": "Synchronisiert", "Synced {when}": "Synchronisiert {when}",
   "On this device": "Auf diesem Gerät", "On this device, {n} waiting": "Auf diesem Gerät, {n} wartend", "Only on this device": "Nur auf diesem Gerät",

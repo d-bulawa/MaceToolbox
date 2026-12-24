@@ -63,6 +63,7 @@
   --scratch-foil-lo: #b3a273;
 
   --space-1: 4px; --space-2: 8px; --space-3: 10px; --space-4: 12px; --space-5: 16px; --space-6: 20px; --space-7: 22px; --space-8: 32px;
+  --page-w: 1240px;
   --radius-sm: 9px; --radius-md: 14px; --radius-lg: 20px; --radius-tile: 22px; --radius-xl: 28px; --radius-pill: 999px; --radius-round: 50%;
 
   --shadow-soft: 0 6px 22px rgba(30, 36, 60, 0.07);

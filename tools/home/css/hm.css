@@ -22,7 +22,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .hm-notice span { flex: 1 1 260px; }
 .hm-main { flex: 1 1 auto; min-height: 0; padding: 0 var(--space-8) var(--space-6); display: flex; }
 .hm-stage { position: relative; flex: 1 1 auto; min-height: 0; }
-.hm-view { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, var(--surface), var(--plan-ground)); touch-action: none; outline: none; }
+.hm-view { position: absolute; inset: 0; --sky: radial-gradient(ellipse at 50% 40%, var(--surface), var(--plan-ground)); background-image: radial-gradient(var(--dot, var(--line)) 1.2px, transparent 1.4px), var(--sky); background-size: 24px 24px, 100% 100%; touch-action: none; outline: none; }
 .hm-view:focus-visible { outline-offset: -2px; }
 .hm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .hm-view[data-moving] .hm-canvas { cursor: grabbing; }
@@ -42,7 +42,13 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .hm-toggles .m-chip[aria-pressed="true"] { background: var(--accent-soft); box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--accent); }
 .hm-toggles .m-chip:disabled { opacity: .45; cursor: default; }
 .hm-zoom { right: var(--space-5); bottom: var(--space-5); z-index: 3; }
-.hm-turn { right: var(--space-5); bottom: calc(var(--space-5) + 104px); z-index: 3; }
+.hm-turn { right: var(--space-5); bottom: calc(var(--space-5) + 152px); z-index: 3; }
+
+/* full screen (shared/fullscreen.js): the plan reaches the edges of the window */
+body[data-m-full] .hm-main { padding: 0; }
+body[data-m-full] :is(.hm-view, .hm-layer, .hm-edcanvas, .hm-edside) { border-width: 0; border-radius: 0; box-shadow: none; }
+body[data-m-full] .hm-editor { gap: 0; }
+body[data-m-full] .hm-edside { border-left-width: 1px; }
 
 /* ── empty state ── */
 .hm-empty { margin: auto; max-width: 460px; padding: var(--space-8); }
@@ -58,8 +64,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 /* ── editor ── */
 .hm-editor { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-5); }
 .hm-edstage { position: relative; min-height: 0; }
-.hm-edcanvas { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft);
-  background-image: radial-gradient(var(--line) 1.2px, transparent 1.4px); background-size: 22px 22px; outline: none; }
+.hm-edcanvas { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-xl); background-color: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); outline: none; }
 .hm-edcanvas:focus-visible { outline-offset: -2px; }
 .hm-edsvg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
 .hm-edcanvas[data-tool="select"] .hm-edsvg { cursor: default; }
@@ -148,7 +153,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
   .hm-floorpanel .m-floors button { border-radius: var(--radius-pill); }
   .hm-toggles { flex-direction: row; flex-wrap: wrap; }
   .hm-zoom { right: 10px; bottom: auto; top: 10px; }
-  .hm-turn { right: 10px; bottom: auto; top: 114px; }
+  .hm-turn { right: 10px; bottom: auto; top: 162px; }
   .hm-editor { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
   .hm-edcanvas { border-radius: 0; border-left: 0; border-right: 0; }
   .hm-edtools { left: 8px; right: 8px; top: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -253,9 +258,9 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .hm-cluster .hm-cluster-icons svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* light moods (0.9.0): the view's background follows the time of day; the bar sits bottom centre */
-.hm-view[data-mood="golden"] { background: radial-gradient(ellipse at 50% 35%, var(--plan-sky-golden), color-mix(in srgb, var(--plan-sky-golden) 70%, var(--plan-ground))); }
-.hm-view[data-mood="blue"] { background: radial-gradient(ellipse at 50% 35%, var(--plan-sky-blue), color-mix(in srgb, var(--plan-sky-blue) 65%, var(--plan-sky-night))); }
-.hm-view[data-mood="night"] { background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--plan-sky-night) 80%, var(--plan-sky-blue)), var(--plan-sky-night)); }
+.hm-view[data-mood="golden"] { --dot: color-mix(in srgb, var(--plan-wall) 70%, transparent); --sky: radial-gradient(ellipse at 50% 35%, var(--plan-sky-golden), color-mix(in srgb, var(--plan-sky-golden) 70%, var(--plan-ground))); }
+.hm-view[data-mood="blue"] { --dot: color-mix(in srgb, var(--plan-wall) 16%, transparent); --sky: radial-gradient(ellipse at 50% 35%, var(--plan-sky-blue), color-mix(in srgb, var(--plan-sky-blue) 65%, var(--plan-sky-night))); }
+.hm-view[data-mood="night"] { --dot: color-mix(in srgb, var(--plan-wall) 16%, transparent); --sky: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--plan-sky-night) 80%, var(--plan-sky-blue)), var(--plan-sky-night)); }
 .hm-view[data-mood="night"] ~ .hm-layer .hm-leaders line, .hm-view[data-mood="blue"] ~ .hm-layer .hm-leaders line { stroke: var(--plan-wall); }
 .hm-view[data-mood="night"] ~ .hm-layer .hm-leaders circle, .hm-view[data-mood="blue"] ~ .hm-layer .hm-leaders circle { fill: var(--plan-wall); }
 .hm-moodbar { position: absolute; left: 50%; bottom: var(--space-5); transform: translateX(-50%); z-index: 3; background: var(--surface); box-shadow: var(--shadow-soft); }

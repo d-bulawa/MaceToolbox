@@ -15,7 +15,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .m-circle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── layout ── */
-.mn-main { padding: 0 var(--space-8) 56px; outline: none; max-width: 1240px; margin: 0 auto; }
+.mn-main { padding: 0 var(--space-8) 56px; outline: none; }
 .mn-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); color: var(--text); }
 .mn-pane { padding: var(--space-5); }
 .mn-h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 17px/1.25 var(--font-sans); letter-spacing: -0.01em; }
@@ -82,7 +82,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); }
 
 /* ── bookings ── */
-.mn-tx { display: flex; flex-direction: column; gap: var(--space-4); max-width: 1100px; margin: 0 auto; }
+.mn-tx { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-searchbox { position: relative; flex: 1 1 260px; max-width: 420px; }
 .mn-searchbox .mn-search { padding-left: 38px; }
 .mn-searchico { position: absolute; left: 13px; top: 10px; color: var(--text-2); }
@@ -118,7 +118,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-fsheet { display: flex; flex-direction: column; gap: var(--space-4); padding: 6px 8px 4px; }
 
 /* ── overview ── */
-.mn-overview { display: flex; flex-direction: column; gap: var(--space-4); max-width: 1180px; margin: 0 auto; }
+.mn-overview { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-ovbody { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .mn-kpi { display: flex; flex-direction: column; gap: 3px; padding: var(--space-4); min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
@@ -214,7 +214,7 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
 .mn-catcol { width: 1%; white-space: nowrap; }
 
 /* ── recurring costs ── */
-.mn-recurring { display: flex; flex-direction: column; gap: var(--space-4); max-width: 1100px; margin: 0 auto; }
+.mn-recurring { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-rlocal { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .mn-rbody { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-rtable { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); overflow: hidden; width: 100%; }

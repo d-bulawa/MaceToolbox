@@ -35,4 +35,5 @@
 // 0.7.1 Plan is a tab in the header next to the groupings instead of a round button; the count of open items sits in the tab.
 // 0.7.2 The search leaves out the text of the cooking steps (title, description, tags, cuisine and ingredients stay).
 // 0.7.3 No Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js); they also work while a button, a checkbox or a field nobody typed in has the focus.
-export const VERSION = "0.7.3";
+// 0.7.4 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
+export const VERSION = "0.7.4";

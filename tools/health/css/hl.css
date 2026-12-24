@@ -16,7 +16,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @keyframes hl-spin { to { transform: rotate(360deg); } }
 
 /* ── page ── */
-.hl-main { padding: 0 var(--space-8) 48px; outline: none; max-width: 1240px; margin: 0 auto; }
+.hl-main { padding: 0 var(--space-8) 48px; outline: none; }
 .hl-h2 { margin: 0; font: 700 18px/1.2 var(--font-sans); letter-spacing: -0.01em; color: var(--text); }
 .hl-note { margin: 0; font: 500 12.5px/1.45 var(--font-sans); color: var(--text-2); }
 .hl-empty { margin: 0; padding: var(--space-4) 0; font: 500 13px/1.45 var(--font-sans); color: var(--text-2); }

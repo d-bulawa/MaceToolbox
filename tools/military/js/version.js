@@ -30,4 +30,5 @@
 //        icon buttons in one line with Storage Places and Collapse All (shared/viewbar.js), the same in Knowledge
 //        (its own search row is gone); Import BAN moved to the settings menu; Checklists has the tabs Events and
 //        Templates; phones hide the save state while everything is synced.
-export const VERSION = "0.6.0";
+// 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
+export const VERSION = "0.6.1";

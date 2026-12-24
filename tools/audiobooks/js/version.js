@@ -5,4 +5,5 @@
 // 0.1.1  Browser Back closes open sheets and dialogs first (shared/history.js); views already routed by hash.
 // 0.2.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
 // 0.2.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
-export const VERSION = "0.2.1";
+// 0.2.2 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
+export const VERSION = "0.2.2";

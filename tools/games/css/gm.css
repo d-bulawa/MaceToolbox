@@ -31,7 +31,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 
 
 /* ── page body ── */
-.gm-body { padding: 4px var(--space-8) 56px; max-width: 1600px; margin: 0 auto; box-sizing: border-box; }
+.gm-body { padding: 4px var(--space-8) 56px; }
 .gm-main { outline: none; }
 .gm-filterhost:empty { display: none; }
 .gm-filters {

@@ -21,7 +21,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-ro { margin-right: 4px; }
 
 /* ── layout ── */
-.gn-main { padding: 0 var(--space-8) 64px; outline: none; max-width: 1180px; margin: 0 auto; }
+.gn-main { padding: 0 var(--space-8) 64px; outline: none; }
 .gn-page { display: flex; flex-direction: column; gap: var(--space-5); }
 .gn-pagehead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .gn-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); color: var(--text); }
@@ -422,7 +422,7 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Home graph */
 .gn-glayout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-3); align-items: start; }
-.gn-gstage { position: relative; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.gn-gstage { position: relative; border-radius: var(--radius-lg); background-color: var(--surface); border: 1px solid var(--line); overflow: hidden; }
 .gn-graph { display: block; width: 100%; height: min(70vh, 640px); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .gn-graph:active { cursor: grabbing; }
 .gn-gzoom { position: absolute; right: var(--space-2); bottom: var(--space-2); display: flex; gap: 4px; }
@@ -472,7 +472,7 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 /* wide screens: Home takes exactly the window, the graph gets the space that is left (no page scrollbar) */
 @media (min-width: 901px) {
   #app:has(.gn-home) { display: flex; flex-direction: column; height: 100dvh; min-height: 600px; }
-  .gn-main:has(.gn-home) { flex: 1; min-height: 0; box-sizing: border-box; width: 100%; max-width: calc(1180px + 2 * var(--space-8)); padding-bottom: var(--space-4); }
+  .gn-main:has(.gn-home) { flex: 1; min-height: 0; padding-bottom: var(--space-4); }
   .gn-main:has(.gn-home), .gn-main :has(.gn-home), .gn-home { display: flex; flex-direction: column; }
   .gn-main :has(.gn-home), .gn-home { flex: 1; min-height: 0; }
   .gn-home { gap: var(--space-3); }

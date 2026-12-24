@@ -32,7 +32,6 @@ export function mountMap(app, host) {
   for (const f of countries.features) pathOf.set(f.id, (pathOf.get(f.id) || "") + (proj.path(f) || ""));
 
   const ocean = svgEl("path", { class: "tv-ocean", d: proj.sphere });
-  const grat = svgEl("path", { class: "tv-grat", d: proj.graticule });
   const land = svgEl("path", { class: "tv-land", d: landD });
   const landGrain = svgEl("path", { class: "tv-landgrain", d: landD });
   const revealed = svgEl("g", { class: "tv-revealed" });
@@ -45,7 +44,7 @@ export function mountMap(app, host) {
   const homeLayer = svgEl("g", { class: "tv-homelayer" });
   const fxLayer = svgEl("g", { class: "tv-fx" });
   const outline = svgEl("path", { class: "tv-outline", d: proj.sphere });
-  svg.append(defs, ocean, grat, land, landGrain, revealed, regionBorders, borders, hit, cityLayer, selLayer, homeLayer, fxLayer, outline);
+  svg.append(defs, ocean, land, landGrain, revealed, regionBorders, borders, hit, cityLayer, selLayer, homeLayer, fxLayer, outline);
 
   const tip = h("div", { class: "tv-tip", role: "tooltip", hidden: true });
   const status = h("div", { class: "tv-mapstatus", "aria-live": "polite" });
@@ -54,7 +53,8 @@ export function mountMap(app, host) {
     iconButton("plus", t("Zoom In"), () => zoomBy(1.8)),
     zoomLevel,
     iconButton("minus", t("Zoom Out"), () => zoomBy(1 / 1.8)),
-    iconButton("target", t("Show Whole World"), () => { k = 1; cx = W / 2; cy = H / 2; apply(); }));
+    iconButton("target", t("Show Whole World"), () => { k = 1; cx = W / 2; cy = H / 2; apply(); }),
+    app.full.button());
   zoom.querySelectorAll(".m-circle").forEach((b) => b.setAttribute("data-size", "sm"));
   const stage = h("div", { class: "tv-stage" }, svg, tip, zoom, status);
   clear(host, stage);
@@ -226,6 +226,7 @@ export function mountMap(app, host) {
 
   // ── pointer: pan, pinch, click, hover ──
   const ptrs = new Map();
+  let lastClick = null;   // map point of the last tap
   let drag = null, pinch = null, hoverRaf = 0, downTarget = null;
   svg.addEventListener("pointerdown", (e) => {
     if (e.button > 0) return;
@@ -272,6 +273,7 @@ export function mountMap(app, host) {
     svg.classList.remove("tv-dragging");
     if (wasClick && e.type === "pointerup") {
       const u = unitAt(e, downTarget);
+      lastClick = u ? toMap(e.clientX, e.clientY) : null;
       app.select(u ? { ...u } : null);
     }
     drag = null;
@@ -294,11 +296,27 @@ export function mountMap(app, host) {
     else if (e.key === "ArrowRight") { cx += step; apply(); }
     else if (e.key === "ArrowUp") { cy -= step; apply(); }
     else if (e.key === "ArrowDown") { cy += step; apply(); }
-    else if (e.key === "Escape") app.select(null);
+    else if (e.key === "Escape" && app.state.get().selected) app.select(null);
     else return;
     e.preventDefault();
   });
-  const ro = new ResizeObserver(() => { measure(); apply(); });
+  // The panel opening beside the map (or full screen) changes its size: zoomed in, the map keeps its scale and its
+  // left edge and only moves as far as the clicked place needs to stay in sight; the whole world is fitted again.
+  const ro = new ResizeObserver(() => {
+    const p0 = ppu(), was = { ...vb };
+    tip.hidden = true;
+    measure();
+    if (k > 1.02) {
+      k = (p0 * base().w) / box.w;
+      const w = box.w / p0, hh = box.h / p0, m = Math.min(70 / p0, w / 3, hh / 3);
+      cx = was.x + w / 2; cy = was.y + hh / 2;
+      if (app.state.get().selected && lastClick) {
+        cx = Math.min(Math.max(cx, lastClick.x + m - w / 2), lastClick.x - m + w / 2);
+        cy = Math.min(Math.max(cy, lastClick.y + m - hh / 2), lastClick.y - m + hh / 2);
+      }
+    }
+    apply();
+  });
   ro.observe(svg);
 
   // ── zoom to a place / bounds ──

@@ -33,6 +33,7 @@ body { margin: 0; overflow: hidden; }
 .fam-conflictlist li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fam-conflictlist li > span { flex: 1; font-weight: 600; }
 .fam-focusbar { flex: none; margin: 0 var(--space-8) 14px; }
+.fam-focusbar[data-page] { box-sizing: border-box; width: calc(100% - 2 * var(--space-8)); max-width: var(--page-w); margin-left: auto; margin-right: auto; }
 .fam-chips, .fam-others { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .fam-chiplabel { padding: 0 4px 0 8px; font: 600 10px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .fam-others { margin-left: auto; }
@@ -43,6 +44,12 @@ body { margin: 0; overflow: hidden; }
 .fam-panelwrap { display: none; flex: none; width: 400px; min-height: 0; }
 .fam-panelwrap.is-open { display: flex; }
 .fam-panel { flex: 1; min-height: 0; outline: none; }
+
+/* full screen (shared/fullscreen.js): focus bar, tree and details reach the edges of the window */
+body[data-m-full] .fam-focusbar { margin: calc(10px + env(safe-area-inset-top)) 10px 10px; }
+body[data-m-full] .fam-main { padding: 0; gap: 0; }
+body[data-m-full] .fam-viewport { border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+body[data-m-full] .fam-panel:not(.m-sheet) { border-width: 1px 0 0 1px; border-radius: 0; box-shadow: none; }
 
 /* tree */
 .fam-treewrap { position: relative; flex: 1; min-width: 0; display: flex; }
@@ -271,11 +278,13 @@ body { margin: 0; overflow: hidden; }
   .fam-save { font-size: 0; gap: 0; padding: 0 6px; }
   .fam-banners { padding: 0 10px; }
   .fam-focusbar { margin: 0 10px 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: var(--radius-pill); }
+  .fam-focusbar[data-page] { width: calc(100% - 20px); }
   .fam-focusbar > * { flex: none; }
   .fam-focusbar .m-focus-home span small { display: none; }
   .fam-others { margin-left: 0; }
   .fam-main { padding: 0 10px 10px; }
-  .fam-zoom, .fam-minimap { display: none; }
+  .fam-minimap, .fam-zoom > :not(.m-fullbtn) { display: none; }   /* fingers zoom; only Full Screen stays */
+  .fam-zoom { right: 10px; top: 10px; }
   .fam-unfoldall { left: 10px; top: 10px; }
   .fam-count { left: 10px; bottom: 10px; padding: 6px 10px; font-size: 11px; }
   .fam-panelwrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; width: auto; height: 56dvh; }

@@ -155,8 +155,8 @@ async function start() {
 
   // ── layout ──
   const headerEl = h("header", { class: "m-header ml-header" });
-  const bannerEl = h("div", { class: "ml-banners" });
-  const stageEl = h("main", { class: "ml-stage", id: "ml-stage", tabindex: "-1" });
+  const bannerEl = h("div", { class: "m-main ml-banners" });
+  const stageEl = h("main", { class: "m-main ml-stage", id: "ml-stage", tabindex: "-1" });
   const tabbarEl = h("div", { class: "ml-tabbar" });
   const timersEl = h("div", {});
   clear(document.getElementById("app"), h("a", { class: "ml-skip", href: "#ml-stage", onclick: (e) => { e.preventDefault(); stageEl.focus(); } }, t("Skip to Content")), headerEl, bannerEl, stageEl, timersEl, tabbarEl);

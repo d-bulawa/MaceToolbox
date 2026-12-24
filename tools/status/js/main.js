@@ -72,8 +72,8 @@ async function start() {
     unsubRender?.();
     document.title = "Mace Status";
     const header = h("header", { class: "m-header st-header" });
-    const banner = h("div", { class: "st-bannerhost" });
-    const grid = h("main", { class: "st-main", tabindex: "-1" });
+    const banner = h("div", { class: "m-main st-bannerhost" });
+    const grid = h("main", { class: "m-main st-main", tabindex: "-1" });
     clear(root, header, banner, grid);
     headerRef = mountHeader(app, header);
 
