@@ -110,3 +110,6 @@ The npm build ships no minified files any more: they were minified with esbuild 
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before.
+
+## Full Screen and dot matrix (0.21.0)
+`app.full` (`shared/fullscreen.js`) hides the header; buttons in `.hm-zoom` and in the toolbar of Place Pins. The canvas is transparent, so the dots are a background layer of `.hm-view` above the sky (`--sky`, `--dot` per light mood). The list view has the page width (`m-main`).

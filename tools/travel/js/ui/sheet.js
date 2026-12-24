@@ -1,6 +1,7 @@
 // Forms open in a bottom sheet on phones (m-sheet, grip, thumb-friendly) and in a centred dialog on wide
 // screens (m-dialog). One at a time; Esc, the scrim and the close button close it; focus is trapped inside
-// and returns to where it was.
+// and returns to where it was. With dock: true and the map on screen (not on phones) the form stands right of the
+// map instead, in the place of the details panel, and the map stays usable; leaving the map turns it into the dialog.
 import { h, iconButton, isPhone } from "./dom.js";
 import { t } from "../i18n.js";
 
@@ -8,13 +9,37 @@ let open = null;
 
 export function closeSheet() {
   if (!open) return;
-  const { root, prev, onKey, onClose } = open;
+  const { root, prev, onKey, onClose, docked } = open;
   open = null;
   document.removeEventListener("keydown", onKey, true);
+  if (docked) setDocked(root, false);
   root.remove();
   document.body.classList.remove("tv-locked");
   onClose?.();
   if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
+}
+
+/** The details panel gives its place to a docked form. */
+function setDocked(panel, on) { panel.closest(".tv-work")?.toggleAttribute("data-dock", on); }
+/** A docked form: { panel, touched } (touched = something was changed in it), else null. */
+export const dockedForm = () => (open?.docked ? open : null);
+/** The map view was drawn again: the docked form moves into it. */
+export function redock(work) { if (!open?.docked) return; work.append(open.root); setDocked(open.root, true); }
+/** The map goes away: the form goes on as a dialog, nothing typed is lost. */
+export function undock() {
+  if (!open?.docked) return;
+  const { panel } = open;
+  setDocked(panel, false);
+  panel.className = "m-dialog tv-dialog";
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
+  open.root = layerOf(panel); open.docked = false;
+  showLayer();
+}
+const layerOf = (panel) => h("div", { class: "tv-layer" }, h("div", { class: "m-scrim tv-scrim", onclick: () => closeSheet() }), panel);
+function showLayer() {
+  document.addEventListener("keydown", open.onKey, true);
+  document.body.append(open.root);
+  document.body.classList.add("tv-locked");
 }
 
 let formSeq = 0;
@@ -33,16 +58,16 @@ function takeFooter(content) {
   return h("div", { class: "tv-sheetfoot" }, row);
 }
 
-/** openSheet({ title, body: (close) => Node | Node, wide }) */
-export function openSheet({ title, body, wide = false, onClose }) {
+/** openSheet({ title, body: (close) => Node | Node, wide, dock }) */
+export function openSheet({ title, body, wide = false, dock = false, onClose }) {
   closeSheet();
   const phone = isPhone();
+  const work = dock && !phone ? document.querySelector(".tv-work") : null;
   const prev = document.activeElement;
-  const panel = h("div", { class: phone ? "m-sheet tv-sheetpanel" : `m-dialog tv-dialog${wide ? " tv-wide" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
+  const panel = h("div", { class: phone ? "m-sheet tv-sheetpanel" : work ? "m-panel tv-dock" : `m-dialog tv-dialog${wide ? " tv-wide" : ""}`, role: work ? "region" : "dialog", "aria-modal": work ? null : "true", "aria-label": title, tabindex: "-1" },
     phone ? h("div", { class: "m-sheet-grip", "aria-hidden": "true" }) : null,
     h("div", { class: "tv-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "tv-close" })),
     ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "tv-sheetbody" }, content), foot]; })());
-  const root = h("div", { class: "tv-layer" }, h("div", { class: "m-scrim tv-scrim", onclick: () => closeSheet() }), panel);
   panel.querySelector(".m-circle")?.setAttribute("data-size", "sm");
   const onKey = (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSheet(); }
@@ -54,10 +79,15 @@ export function openSheet({ title, body, wide = false, onClose }) {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   };
-  document.addEventListener("keydown", onKey, true);
-  document.body.append(root);
-  document.body.classList.add("tv-locked");
-  open = { root, prev, onKey, onClose };
+  open = { root: work ? panel : layerOf(panel), panel, prev, onKey, onClose, docked: !!work, touched: false };
+  if (work) {
+    const mine = open, touch = () => { mine.touched = true; };
+    const content = panel.querySelector(".tv-sheetbody");
+    for (const ev of ["input", "change"]) content.addEventListener(ev, touch);
+    content.addEventListener("click", (e) => { if (e.target.closest("button")) touch(); });
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape" && mine.docked && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } });
+    redock(work);
+  } else showLayer();
   const first = panel.querySelector("[data-autofocus]");
   (first && !phone ? first : panel).focus({ preventScroll: true });
   return { close: closeSheet, panel };

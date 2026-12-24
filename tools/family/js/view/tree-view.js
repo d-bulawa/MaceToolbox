@@ -46,7 +46,8 @@ export function mountTree(app, root) {
     zoomLevel,
     iconButton("minus", t("Zoom Out"), () => vp.zoomBy(1 / 1.3, undefined, undefined, { animate: true }), { size: "sm" }),
     iconButton("fit", t("Show Everything"), () => fitAll(true), { size: "sm" }),
-    iconButton("target", t("Go to Home Person"), () => goHome(), { size: "sm" }));
+    iconButton("target", t("Go to Home Person"), () => goHome(), { size: "sm" }),
+    app.full.button());
   const mmCanvas = h("canvas", { "aria-hidden": "true" });
   const mmView = h("div", { class: "m-minimap-view" });
   const minimap = h("div", { class: "m-minimap fam-minimap", role: "img", "aria-label": t("Overview of the Whole Tree") }, mmCanvas, mmView);

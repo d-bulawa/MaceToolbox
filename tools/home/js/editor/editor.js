@@ -44,10 +44,11 @@ export function mountEditor(app, host) {
 
   // ── layout ──
   const svg = s("svg", { class: "hm-edsvg", "aria-label": t("Floor plan with devices"), role: "img" });
-  const canvas = h("div", { class: "hm-edcanvas", tabindex: "0" }, svg);
+  const canvas = h("div", { class: "hm-edcanvas m-dots", tabindex: "0" }, svg);
   const toolbar = h("div", { class: "hm-edtools m-toolbar", role: "toolbar", "aria-label": t("Tools") });
   const side = h("aside", { class: "m-card hm-edside", "aria-label": t("Properties") });
   const bottom = h("div", { class: "hm-edbottom" });
+  const fullBtn = app.full.button({ cls: "hm-edfull" });
   const hint = h("p", { class: "m-hint hm-edhint", role: "status", "aria-live": "polite" });
   const root = h("div", { class: "hm-editor" }, h("div", { class: "hm-edstage" }, canvas, toolbar, hint, bottom), side);
   clear(host, root);
@@ -126,7 +127,8 @@ export function mountEditor(app, host) {
     clear(toolbar,
       TOOLS.map(([id, label, ic]) => h("button", { type: "button", class: "m-chip", "aria-pressed": String(tool === id), title: t(label), onclick: () => setTool(id) }, icon(ic, { cls: "" }), h("span", { class: "hm-edtlabel" }, t(label)))),
       h("button", { type: "button", class: "m-btn hm-edsave", disabled: !app.dirty || null, onclick: () => app.saveHouse() }, app.dirty ? t("Save") : t("Saved")),
-      h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.exitEditor() }, t("Done")));
+      h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.exitEditor() }, t("Done")),
+      fullBtn);
     hint.textContent = tool === "device" && pick ? t(HINT.devicePlace, { name: pick.name }) : tool === "storage" && waiting ? t(HINT.storagePlace, { name: waiting.name || t(STORAGE_KINDS[waiting.kind].name) }) : t(HINT[tool]);
     clear(bottom,
       h("div", { class: "m-floors", "data-row": "", role: "radiogroup", "aria-label": t("Floor") },
@@ -418,7 +420,7 @@ export function mountEditor(app, host) {
   canvas.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
     if (e.ctrlKey || e.metaKey) return;
-    if (e.key === "Escape") { if (pick) { pick = null; tools(); } else sel = null; hover = null; panel(); draw(); return; }
+    if (e.key === "Escape" && (pick || sel)) { e.preventDefault(); if (pick) { pick = null; tools(); } else sel = null; hover = null; panel(); draw(); return; }
     if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); commit(sel.type === "storage" ? deletePin(hist.current, sel.id) : E.deleteDevice(hist.current, sel.id)); return; }
     const step = 40;
     if (e.key === "ArrowLeft") view.ox += step; else if (e.key === "ArrowRight") view.ox -= step;

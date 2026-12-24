@@ -71,4 +71,5 @@
 // 0.20.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), Mace dropdowns and date pickers instead of the browser ones.
 // 0.20.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. View and layer switch look like the tabs of the other tools.
 // 0.20.2 Place Pins: no Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js), which now work wherever the focus is, not just on the plan.
-export const VERSION = "0.20.2";
+// 0.21.0 Dot matrix behind the plan, Full Screen button for the view and Place Pins (shared/fullscreen.js); the list is 1240 px wide.
+export const VERSION = "0.21.0";

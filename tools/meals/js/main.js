@@ -156,8 +156,8 @@ async function start() {
 
   // ── layout ──
   const headerEl = h("header", { class: "m-header ml-header" });
-  const bannerEl = h("div", { class: "ml-banners" });
-  const stageEl = h("main", { class: "ml-stage", id: "ml-stage", tabindex: "-1" });
+  const bannerEl = h("div", { class: "m-main ml-banners" });
+  const stageEl = h("main", { class: "m-main ml-stage", id: "ml-stage", tabindex: "-1" });
   const tabbarEl = h("div", { class: "ml-tabbar" });
   const timersEl = h("div", {});
   // hero image: open on the overview, elsewhere (recipe with its own photo, editor, plan) only the header backdrop

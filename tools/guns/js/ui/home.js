@@ -41,7 +41,7 @@ export function mountHome(app, root) {
   svg.append(defs, world);
   const panel = h("aside", { class: "gn-gpanel gn-card", "aria-live": "polite" });
   const fullBtn = iconButton("expand", t("Full Screen"), () => (full ? leaveFull() : enterFull()), { cls: "gn-xs gn-fullbtn" });
-  const stage = h("div", { class: "gn-gstage" }, svg,
+  const stage = h("div", { class: "gn-gstage m-dots" }, svg,
     h("div", { class: "gn-gzoom" },
       iconButton("plus", t("Zoom In"), () => zoom(1.25), { cls: "gn-xs" }),
       iconButton("minus", t("Zoom Out"), () => zoom(0.8), { cls: "gn-xs" }),

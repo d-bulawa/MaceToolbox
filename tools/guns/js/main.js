@@ -141,7 +141,7 @@ async function start() {
     views = [];
     document.title = "Mace Guns";
     const header = h("header", { class: "m-header gn-header" });
-    const main = h("main", { class: "gn-main", id: "gn-main", tabindex: "-1" });
+    const main = h("main", { class: "m-main gn-main", id: "gn-main", tabindex: "-1" });
     const tabbar = h("div", { class: "gn-tabbarwrap" });
     clear(root, header, main, tabbar);
     views.push(mountHeader(app, header, tabbar));

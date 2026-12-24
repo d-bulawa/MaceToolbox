@@ -111,8 +111,8 @@ async function start() {
 
   // ── layout ──
   const headerEl = h("header", { class: "m-header lb-header" });
-  const bannerEl = h("div", { class: "lb-bannerhost" });
-  const mainEl = h("main", { class: "lb-main", id: "lb-main", tabindex: "-1" });
+  const bannerEl = h("div", { class: "m-main lb-bannerhost" });
+  const mainEl = h("main", { class: "m-main lb-main", id: "lb-main", tabindex: "-1" });
   clear(document.getElementById("app"), headerEl, bannerEl, mainEl);
   let header = null, view = null, reader = null, navDepth = 0, refreshTimer = null;
 

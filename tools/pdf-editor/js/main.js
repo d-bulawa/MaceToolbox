@@ -224,7 +224,7 @@ async function start() {
     views = [];
     document.title = "Mace PDF";
     const header = h("header", { class: "m-header pe-header" });
-    const main = h("main", { class: "pe-main", id: "pe-main", tabindex: "-1" });
+    const main = h("main", { class: "m-main pe-main", id: "pe-main", tabindex: "-1" });
     const busy = h("div", { class: "pe-busy", role: "status", "aria-live": "polite", hidden: true }, h("div", { class: "pe-busycard" }, h("span", { class: "pe-spinner", "aria-hidden": "true" }), h("span", { class: "pe-busytext" })));
     clear(root, header, main, busy);
     views.push(mountHeader(app, header));

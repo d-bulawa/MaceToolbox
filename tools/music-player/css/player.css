@@ -387,7 +387,7 @@ body.mp-fs .mp-verbadge { display: none; }
 
 /* ── fullscreen: cover full-bleed, icons subtle top right, smaller centered controls ── */
 body.mp-fs .mp-header, body.mp-fs .mp-bannerhost, body.mp-fs .mp-left, body.mp-fs .mp-viewseg, body.mp-fs .mp-mini { display: none !important; }
-body.mp-fs .mp-main { grid-template-columns: 1fr; padding: 0; }
+body.mp-fs .mp-main { grid-template-columns: 1fr; padding: 0; max-width: none; }
 body.mp-fs .mp-right { display: flex !important; border: 0; border-radius: 0; padding: 0; background: var(--bg); color: var(--text); }
 body.mp-fs .mp-phead { position: absolute; z-index: 3; top: 16px; right: 16px; gap: 6px; opacity: .55; transition: opacity .2s ease; }
 body.mp-fs .mp-phead:hover, body.mp-fs .mp-phead:focus-within { opacity: 1; }

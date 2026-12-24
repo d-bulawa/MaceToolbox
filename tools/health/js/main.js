@@ -75,7 +75,7 @@ async function start() {
     unsubRender?.();
     document.title = "Mace Health";
     const header = h("header", { class: "m-header hl-header" });
-    const main = h("main", { class: "hl-main", tabindex: "-1" });
+    const main = h("main", { class: "m-main hl-main", tabindex: "-1" });
     clear(root, hero.el, header, hero.space, main);
     hero.attach(header);
     headerRef = mountHeader(app, header);

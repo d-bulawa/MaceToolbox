@@ -18,7 +18,7 @@ import { ImmichClient } from "./data/immich.js";
 import { syncImmich } from "./data/immich-sync.js";
 import { h, clear } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
-import { closeSheet } from "./ui/sheet.js";
+import { closeSheet, dockedForm, redock, undock } from "./ui/sheet.js";
 import { mountHeader } from "./ui/header.js";
 import { toolbar } from "./ui/toolbar.js";
 import { mountMap } from "./ui/map.js";
@@ -28,6 +28,7 @@ import { renderStats } from "./ui/stats.js";
 import { openVisitDialog } from "./ui/visit-dialog.js";
 import { openSettings } from "./ui/profile.js";
 import { pct, num } from "./i18n.js";
+import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
 
@@ -74,7 +75,12 @@ async function start() {
     people: () => peopleOf(repo.map),
     visits: () => visibleVisits(repo.map, state.get().visible),
     home: () => metaOf(repo.map).home,
-    select(sel) { state.set({ selected: sel }); },
+    select(sel) {
+      const form = dockedForm();      // a form beside the map: closed when untouched, else the map waits for it
+      if (form?.touched) { toast(t("Save or cancel the visit first.")); return; }
+      if (form) closeSheet();
+      state.set({ selected: sel });
+    },
     setLevel(l) { S.set("level", l); state.set({ level: l, selected: null }); if (l === "region") loadRegions().then((r) => { geo.regions = r; }); },
     toggleLayer(id) { if (hidden.has(id)) hidden.delete(id); else hidden.add(id); S.setJson("hidden", [...hidden]); syncVisible(); },
     showLayer(id) { hidden.delete(id); S.setJson("hidden", [...hidden]); syncVisible(); },
@@ -107,6 +113,8 @@ async function start() {
     remount: () => mount(),
   };
   window.tvApp = app;
+  // Full Screen for the map: header and margins go, toolbar, map and place panel stay
+  app.full = fullScreen({ root, label: () => t("Scratch Map"), onChange: () => fitMap() });
   // Browser Back: "#/map" | "#/trips" | "#/stats".
   const nav = backHistory({ read: () => state.get().view, apply: (v) => state.set({ view: ["map", "trips", "stats"].includes(v) ? v : "map" }) });
   state.subscribe((changed) => { if (changed.has("view")) nav.sync(); });
@@ -141,7 +149,7 @@ async function start() {
   // ── layout ──
   let headerRef = null, unsubs = [];
   const headerEl = h("header", { class: "m-header tv-header" });
-  const toolbarEl = h("div", { class: "tv-toolbarhost" });
+  const toolbarEl = h("div", { class: "m-main tv-toolbarhost" });
   const viewEl = h("main", { class: "tv-main", tabindex: "-1" });
 
   function mount() {
@@ -188,14 +196,13 @@ async function start() {
 
   // The map fills what is left of the viewport below it (iPad/iPhone: 100vh is taller than the visible area).
   function fitMap() {
-    const host = viewEl.querySelector(".tv-maphost");
+    const host = viewEl.querySelector(".tv-work");
     if (!host) return;
     const vh = window.visualViewport?.height || window.innerHeight;
     const r = host.getBoundingClientRect();
     const top = r.top + window.scrollY;
-    const below = document.documentElement.scrollHeight - (r.bottom + window.scrollY);   // padding under the map
-    const phone = window.matchMedia("(max-width: 760px)").matches;
-    document.documentElement.style.setProperty("--tv-map-h", Math.round(Math.max(phone ? 260 : 360, vh - top - Math.max(12, below))) + "px");
+    const phone = window.matchMedia("(max-width: 760px)").matches, gap = parseFloat(getComputedStyle(viewEl).paddingBottom) || 0;
+    document.documentElement.style.setProperty("--tv-map-h", Math.round(Math.max(phone ? 260 : 360, vh - top - gap)) + "px");
   }
   window.addEventListener("resize", () => requestAnimationFrame(fitMap));
   window.visualViewport?.addEventListener("resize", () => requestAnimationFrame(fitMap));
@@ -206,13 +213,20 @@ async function start() {
     clear(toolbarEl, toolbar(app, { level: v === "map" }));
     app.mapView?.destroy(); app.mapView = null; summaryEl = null;
     viewEl.dataset.view = v;
+    if (v !== "map") undock();
+    // the map uses the whole width, trips and statistics the page width of every tool
+    viewEl.classList.toggle("m-main", v !== "map"); toolbarEl.classList.toggle("m-main", v !== "map");
+    if (v !== "map") app.full.leave();
     if (v === "map") {
       const host = h("div", { class: "tv-maphost" });
-      const panel = h("aside", { class: "m-panel tv-panel", "aria-label": t("Place Details"), hidden: true });
+      const panel = h("aside", { class: "m-panel tv-panel", tabindex: "-1", "aria-label": t("Place Details"), hidden: true });
       summaryEl = h("div", { class: "tv-summary" });
       const scrim = h("div", { class: "tv-panelscrim", hidden: true, onclick: () => app.select(null) });
-      const card = h("section", { class: "m-card tv-mapcard", "aria-label": t("Scratch Map") }, host, summaryEl, scrim, panel);
-      clear(viewEl, card);
+      panel.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); app.select(null); } });
+      const card = h("section", { class: "m-viewport tv-mapcard", "aria-label": t("Scratch Map") }, host, summaryEl);
+      const work = h("div", { class: "tv-work" }, card, scrim, panel);
+      clear(viewEl, work);
+      redock(work);   // like Mace Family: the panel makes the map narrower
       fitMap(); requestAnimationFrame(fitMap);
       app.mapView = mountMap(app, host);
       renderPanel(app, panel);
