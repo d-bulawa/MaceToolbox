@@ -5,7 +5,7 @@
 // Nodes show the item's first photo when there is one. Drag a node to move it, drag the background to pan,
 // wheel or the buttons to zoom; a button shows the graph with its panel in full screen. Model and layout: model/graph.js.
 import { h, icon, btn, iconButton, clear, seg } from "./dom.js";
-import { photoUrl, photoBackdrop } from "./photo-strip.js";
+import { photoUrl, photoBackdrop, fitPhoto } from "./photo-strip.js";
 import { ACC_ICON, accKindLabel, kindLabel, GUN_KINDS } from "./guns.js";
 import { loadDisciplines, openDiscipline } from "./disciplines.js";
 import { loadDrills, openDrill } from "./drills.js";
@@ -353,8 +353,8 @@ export function mountHome(app, root) {
     const thumbBox = h("span", { class: "gn-gpthumb", "data-type": n.type }, icon(n.type === "accessory" ? ACC_ICON[n.kind] || "tag" : TYPE_ICON[n.type]));
     if (n.photo) photoUrl(app, n.photo).then((url) => {
       if (!url) return;
-      thumbBox.replaceChildren(h("img", { src: url, alt: "" }));
-      photoBackdrop(url).then((back) => { if (back) thumbBox.style.background = back; });
+      thumbBox.replaceChildren();
+      fitPhoto(thumbBox, url);
     });
     const order = ["gun", "accessory", "ammo", "discipline", "drill"];
     clear(panel,

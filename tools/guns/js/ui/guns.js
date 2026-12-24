@@ -3,6 +3,7 @@
 import { h, icon, btn, iconButton, clear, seg, select } from "./dom.js";
 import { openSheet, field, input, textarea } from "./sheet.js";
 import { shrinkPhoto } from "./photos.js";
+import { fitPhoto } from "./photo-strip.js";
 import { newId } from "../model/ids.js";
 import { roundsOf, maintenance } from "../model/rounds.js";
 import { mentionsStorage, maskSerial } from "../model/privacy.js";
@@ -93,7 +94,7 @@ function list(app, photoUrls, redraw) {
 function gunCard(app, g, photoUrls) {
   const m = maintenance(app.book, g.id);
   const thumb = h("span", { class: "gn-cardthumb", "aria-hidden": "true" }, icon("gun", { cls: "gn-thumbico" }));
-  if (g.photos[0]) photo(app, g.photos[0], photoUrls).then((url) => { if (url) thumb.replaceChildren(h("img", { src: url, alt: "" })); });
+  if (g.photos[0]) photo(app, g.photos[0], photoUrls).then((url) => { if (url) { thumb.replaceChildren(); fitPhoto(thumb, url); } });
   return h("button", { type: "button", class: "gn-card gn-guncard", onclick: () => app.open("guns", g.id) },
     thumb,
     h("span", { class: "gn-cardtext" },
@@ -146,7 +147,7 @@ function detail(app, g, photoUrls) {
   let hero;
   if (g.photos[0]) {
     hero = h("figure", { class: "gn-gunhero" }, icon("gun", { cls: "gn-gunheroico" }));
-    photo(app, g.photos[0], photoUrls).then((url) => { if (url) hero.replaceChildren(h("img", { src: url, alt: t("Profile picture of {name}", { name: gunName(g) }) })); });
+    photo(app, g.photos[0], photoUrls).then((url) => { if (url) { hero.replaceChildren(); fitPhoto(hero, url, t("Profile picture of {name}", { name: gunName(g) })); } });
   } else if (canAdd) {
     hero = h("button", { type: "button", class: "gn-gunhero gn-gunheroadd", onclick: () => fileIn.click() }, icon("camera", { cls: "gn-gunheroico" }), h("span", {}, t("Add Photo")));
   } else hero = h("figure", { class: "gn-gunhero" }, icon("gun", { cls: "gn-gunheroico" }), h("figcaption", {}, t("No photos")));
@@ -155,7 +156,7 @@ function detail(app, g, photoUrls) {
   const photos = h("div", { class: "gn-photos" });
   g.photos.forEach((hash, i) => {
     const cell = h("div", { class: "gn-photo" });
-    photo(app, hash, photoUrls).then((url) => { if (url) cell.prepend(h("img", { src: url, alt: t("Photo of {name}", { name: gunName(g) }) })); });
+    photo(app, hash, photoUrls).then((url) => { if (url) fitPhoto(cell, url, t("Photo of {name}", { name: gunName(g) })); });
     if (i === 0 && g.photos.length > 1) cell.append(h("span", { class: "m-tag gn-profiletag" }, icon("star", { cls: "" }), t("Profile Picture")));
     if (app.writable && i > 0) cell.append(iconButton("star", t("Use as Profile Picture"), () => app.act(async () => {
       await app.update((d) => { const p = d.guns[g.id].photos; if (p.includes(hash)) d.guns[g.id].photos = [hash, ...p.filter((x) => x !== hash)]; }, "Gun profile picture changed");

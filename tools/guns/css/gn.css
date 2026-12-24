@@ -57,7 +57,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-guncard, .gn-ammocard { display: flex; align-items: stretch; gap: var(--space-4); padding: var(--space-4); text-align: left; cursor: pointer; font: inherit; min-height: 96px; }
 .gn-guncard:hover, .gn-ammocard:hover { border-color: var(--accent); }
 .gn-cardthumb { flex: none; width: 112px; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; color: var(--text-2); }
-.gn-cardthumb img { width: 100%; height: 100%; object-fit: cover; }
 .gn-thumbico { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gn-cardtext { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
 .gn-cardtext b { font: 700 15px/1.25 var(--font-sans); overflow-wrap: anywhere; color: var(--text); }
@@ -76,7 +75,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-facts { grid-template-columns: 150px minmax(0, 1fr); }
 .gn-factsgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
 .gn-gunhero { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); color: var(--text-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 500 12.5px/1.2 var(--font-sans); }
-.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .gn-gunheroadd { width: 100%; border: 1.5px dashed var(--border); cursor: pointer; font-weight: 600; }
 .gn-gunheroadd:hover { color: var(--accent); border-color: var(--accent); }
 .gn-gunheroadd:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -85,9 +83,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-serialrow { display: inline-flex; align-items: center; gap: 6px; }
 .gn-serial { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .gn-eye { margin: -8px 0; }
+/* a photo is always shown whole; fitPhoto() (ui/photo-strip.js) gives the box the photo's background colour. Absolute,
+   because 100 % height in an auto grid row lets a tall picture grow out of the box and get cut off */
+.gn-photofit { position: relative; }
+.gn-photofit > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .gn-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
 .gn-photo { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
-.gn-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gn-photodel { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; }
 .gn-photostar { position: absolute; top: 6px; left: 6px; width: 36px; height: 36px; }
 .gn-profiletag { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; }
@@ -414,11 +415,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Accessories, ammunition thumbnails */
 .gn-ammothumb { flex: none; width: 72px; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; color: var(--text-2); }
-.gn-ammothumb img, .gn-cardthumb img { width: 100%; height: 100%; object-fit: contain; }
 .gn-ammocard { align-items: center; }
 .gn-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 span.gn-gunhero { display: grid; place-items: center; color: var(--text-2); }
-span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Home graph */
 .gn-glayout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-3); align-items: start; }
@@ -457,7 +456,6 @@ span.gn-gunhero img { width: 100%; height: 100%; object-fit: contain; }
 .gn-gpanel { padding: var(--space-3); max-height: min(70vh, 640px); overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .gn-gphead { display: flex; gap: var(--space-3); align-items: center; }
 .gn-gpthumb { flex: none; width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; color: var(--text-2); }
-.gn-gpthumb img { width: 100%; height: 100%; object-fit: contain; }
 .gn-gptitle { margin: 0 0 4px; display: flex; justify-content: space-between; font: 700 11px/1.2 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .gn-glist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .gn-glink { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 40px; padding: 4px var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }

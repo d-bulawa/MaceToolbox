@@ -91,4 +91,6 @@
 // 0.13.2 Home graph: a photo with a plain background (white, gray …) fills its whole node with that colour instead of
 //        ending in a hard line; same for the picture in the panel. Transparent pictures are uploaded on white, not black.
 // 0.13.3 Page body 1240 px wide (.m-main, --page-w), the same in every tool; dot matrix behind the graph.
-export const VERSION = "0.13.3";
+// 0.13.4 Armory: item photos are always shown whole in their box (cards, detail pictures, Photos section), the rest of the
+//        box takes the photo's own plain background colour.
+export const VERSION = "0.13.4";
