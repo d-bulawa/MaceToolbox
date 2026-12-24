@@ -70,12 +70,23 @@ function tile({ name, label, href, img, icon: cut, titled, colors, current, logo
 
 /**
  * launcherLogo(img, { current, dashboardUrl }) → the header logo as a button that opens the overview.
- * current: card name of this tool (marked in the grid). dashboardUrl: fallback address of the dashboard.
+ * It shows the orange icon of the tool and turns into the Toolbox logo (img) on hover, focus or while open.
+ * current: card name of this tool (names the icon file, marked in the grid). dashboardUrl: fallback address of the dashboard.
  */
 export function launcherLogo(img, { current = "", dashboardUrl = "" } = {}) {
   ensureCss();
+  // orange icon of this tool in front, the Toolbox logo on the back (bundle.css .m-logo-coin); without
+  // a file for the tool the logo stays visible
+  const coin = h("span", { class: "m-logo-coin", "aria-hidden": "true" });
+  if (current) {
+    const icon = h("img", { alt: "" });
+    icon.addEventListener("error", () => { coin.dataset.noicon = ""; });
+    icon.src = here(`../../images/icons/orange/${current.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`);
+    coin.append(h("span", { class: "m-logo-front" }, icon));
+  } else coin.dataset.noicon = "";
+  coin.append(h("span", { class: "m-logo-back" }, img));
   const btn = h("button", { type: "button", class: "m-logo lx-btn", "aria-haspopup": "dialog", "aria-expanded": "false",
-    "aria-label": tx("open"), title: tx("open") }, img);
+    "aria-label": tx("open"), title: tx("open") }, coin);
   btn.addEventListener("click", () => {
     if (isOpen("launcher")) { closePopover(); return; }
     btn.setAttribute("aria-label", tx("open"));
