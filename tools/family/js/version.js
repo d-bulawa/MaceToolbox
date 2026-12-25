@@ -55,4 +55,5 @@
 // 0.22.0 Hero image behind the header (shared/hero.js): the page scrolls until it is only the header backdrop, then tree, list and statistics fill the window. The wheel scrolls the picture away first and zooms after that; opening a person makes room by itself.
 // 0.22.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.22.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.22.2";
+// 0.22.3 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
+export const VERSION = "0.22.3";

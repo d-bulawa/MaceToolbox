@@ -85,6 +85,8 @@ for (const tool of tools) {
     const raw = fs.readFileSync(f, "utf8").split("\n");
     const bad = raw.filter((l) => COLOR_LINE.test(l.replace(/\/\*(?!.*lint-ok)[\s\S]*?\*\//g, "")) && !/lint-ok|mask(-image)?:/.test(l));
     if (bad.length) err(tool, `${rel(f)}: ${bad.length} Zeile(n) mit fester Farbe statt var(--…), z. B. «${bad[0].trim().slice(0, 70)}»`);
+    // Scrollbalken kommen aus bundle.css (wie im Dashboard); ein Tool darf sie nur ganz ausblenden
+    if (/scrollbar-color|scrollbar-width:(?!\s*none)|::-webkit-scrollbar(?!\s*\{\s*display:\s*none)/.test(src)) err(tool, `${rel(f)}: eigener Scrollbalken (kommt aus tools/design/bundle.css, erlaubt ist nur scrollbar-width: none)`);
     for (const m of src.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
       if (!definedVars.has(m[1])) { err(tool, `${rel(f)}: var(${m[1]}) ist nirgends definiert`); definedVars.add(m[1]); }
     }
