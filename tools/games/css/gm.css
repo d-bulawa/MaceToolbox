@@ -13,16 +13,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .gm-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ── header: brand | centered tabs | search, filter, sort, view, avatar ── */
-.gm-header {
-  position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--bg-top) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
-}
 .gm-tools { display: flex; align-items: center; gap: 12px; }
 .gm-tools:not(:has(> :not([hidden]))) { display: none; }
 .gm-tools .m-circle[data-on] { color: var(--accent-text); }
 .gm-tab { position: relative; }
 .gm-tabcount { font: 600 11px/1 var(--font-sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+.gm-header .gm-tab:not([aria-current="true"]) .gm-tabcount { color: inherit; opacity: .75; }   /* on the hero image */
 .gm-tabcount:empty { display: none; }
 .gm-tab[aria-current="true"] .gm-tabcount { color: inherit; opacity: .75; }
 .gm-tab[data-new]::after { content: ""; position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: var(--radius-round); background: var(--accent); }

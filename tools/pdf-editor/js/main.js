@@ -25,6 +25,7 @@ import { mountPages } from "./ui/pages.js";
 import { mountEditor } from "./ui/editor.js";
 import { mountConvert } from "./ui/convert.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -218,6 +219,9 @@ async function start() {
 
   const MOUNTS = { files: mountFiles, pages: mountPages, edit: mountEditor, backend: mountConvert };
 
+  // hero image: open on every tab but Edit, which fills the window with the page
+  const hero = app.hero = heroImage({ src: "../../images/heroes/pdf-editor.webp", focus: "53%" });
+
   function mount() {
     closePopover({ restoreFocus: false });
     views.forEach((v) => v?.destroy?.());
@@ -226,7 +230,8 @@ async function start() {
     const header = h("header", { class: "m-header pe-header" });
     const main = h("main", { class: "m-main pe-main", id: "pe-main", tabindex: "-1" });
     const busy = h("div", { class: "pe-busy", role: "status", "aria-live": "polite", hidden: true }, h("div", { class: "pe-busycard" }, h("span", { class: "pe-spinner", "aria-hidden": "true" }), h("span", { class: "pe-busytext" })));
-    clear(root, header, main, busy);
+    clear(root, hero.el, header, hero.space, main, busy);
+    hero.attach(header);
     views.push(mountHeader(app, header));
     let tabView = null;
     const showTab = () => {
@@ -234,6 +239,8 @@ async function start() {
       clear(main);
       main.dataset.tab = store.get().tab;
       document.body.dataset.tab = store.get().tab;   // Edit fills the window (pe.css)
+      hero.set(store.get().tab === "edit" ? "slim" : "full");
+      hero.toStart();
       tabView = MOUNTS[store.get().tab](app, main);
     };
     const drawBusy = () => {

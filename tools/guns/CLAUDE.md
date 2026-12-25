@@ -81,3 +81,6 @@ Layout (0.13.1): trend full width, then pairs of the same kind in equally high c
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search, hidden until a page binds it (`app.search.bind`): Targets, Disciplines, Drills, Bundeswehr. `main.js` unbinds it on every tab change. A preview across all catalogs (current one first) is still open.
+
+## Hero image (0.14.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on Home, the lists and the library, slim on one entry and on forms (`heroMode()` in `main.js`). From 901px Home fills the window: `#app` is higher by `--m-hero-room`, the graph shorter by `--m-hero-rest`, and `hero.fill(svg)` scrolls the picture away before the wheel zooms.

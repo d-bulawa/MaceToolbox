@@ -30,6 +30,7 @@ import { openSettings } from "./ui/profile.js";
 import { pct, num } from "./i18n.js";
 import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 import { sheetDrag } from "../../shared/sheet-drag.js";
 
@@ -150,6 +151,8 @@ async function start() {
   // ── layout ──
   let headerRef = null, unsubs = [];
   const headerEl = h("header", { class: "m-header tv-header" });
+  const hero = app.hero = heroImage({ src: "../../images/heroes/travel.webp", focus: "67%" });
+  hero.attach(headerEl); hero.set("full");
   const toolbarEl = h("div", { class: "m-main tv-toolbarhost" });
   const viewEl = h("main", { class: "tv-main", tabindex: "-1" });
 
@@ -159,10 +162,10 @@ async function start() {
     unsubs.forEach((u) => u()); unsubs = [];
     app.mapView?.destroy(); app.mapView = null;
     document.title = "Mace Travel";
-    clear(root, headerEl, toolbarEl, viewEl);
+    clear(root, hero.el, headerEl, hero.space, toolbarEl, viewEl);
     headerRef = mountHeader(app, headerEl);
     unsubs.push(state.subscribe((changed) => {
-      if (changed.has("view")) { headerRef.render(); renderView(); }
+      if (changed.has("view")) { headerRef.render(); renderView(); hero.toStart(); }
       else if (changed.has("visible") || changed.has("level")) renderView();
       else if (changed.has("selected")) { app.mapView?.update(); const p = viewEl.querySelector(".tv-panel"); if (p) renderPanel(app, p); }
     }));
@@ -201,7 +204,7 @@ async function start() {
     if (!host) return;
     const vh = window.visualViewport?.height || window.innerHeight;
     const r = host.getBoundingClientRect();
-    const top = r.top + window.scrollY;
+    const top = r.top + window.scrollY - hero.room;   // the picture is scrolled away then; until then --m-hero-rest shortens the map
     const phone = window.matchMedia("(max-width: 760px)").matches, gap = parseFloat(getComputedStyle(viewEl).paddingBottom) || 0;
     document.documentElement.style.setProperty("--tv-map-h", Math.round(Math.max(phone ? 260 : 360, vh - top - gap)) + "px");
   }
@@ -229,6 +232,7 @@ async function start() {
       const work = h("div", { class: "tv-work" }, card, scrim, panel);
       clear(viewEl, work);
       redock(work);   // like Mace Family: the panel makes the map narrower
+      hero.fill(host);
       fitMap(); requestAnimationFrame(fitMap);
       app.mapView = mountMap(app, host);
       renderPanel(app, panel);

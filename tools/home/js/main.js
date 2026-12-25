@@ -31,6 +31,7 @@ import { normalizeHouse } from "./model/house.js";
 import { createStorageLayer, openStorage, renderStorageList } from "./ui/storage.js";
 import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -218,7 +219,7 @@ async function start() {
     getHa: () => app.ha, getNames: () => app.haNames, fmt: app.fmt,
     onDetails: (dev, el) => { showDetails(dev, el); },
     // a room's cluster button: zoom in until the room shows its devices
-    onCluster: (key, box) => { if (view?.focusRoom) view.focusRoom(box.poly, box.floor); },
+    onCluster: async (key, box) => { await hero.collapse({ smooth: true }); view?.focusRoom?.(box.poly, box.floor); },
   });
 
   function connectHa() {
@@ -406,6 +407,9 @@ async function start() {
       h("div", { class: "m-empty" }, h("h2", { class: "hm-emptytitle" }, titleText), body ? h("p", { class: "hm-emptytext" }, body) : null, action)));
   }
 
+  // hero image: open over the plan and the list, the editor shows only the header backdrop
+  const hero = app.hero = heroImage({ src: "../../images/heroes/home.webp", focus: "36%" });
+
   function mount() {
     nav.sync();
     closePopover({ restoreFocus: false });
@@ -419,7 +423,9 @@ async function start() {
     notice = h("div", { class: "hm-noticehost" });
     haHost = h("div", { class: "hm-noticehost" });
     const main = h("main", { class: "hm-main" });
-    clear(root, header, notice, haHost, main);
+    clear(root, hero.el, header, hero.space, h("div", { class: "m-herofill" }, notice, haHost, main));
+    hero.attach(header);
+    hero.set(state.editing ? "slim" : "full");
     haNotice();
     headerRef = mountHeader(app, header);
 
@@ -477,6 +483,7 @@ async function start() {
         icon(MOOD_ICON[m], { cls: "" }), h("span", { class: "hm-moodname" }, t(MOOD_NAMES[m])))));
     const stage = h("div", { class: "hm-stage" }, viewHost, layer, panelHost, turnBox, zoom, moodBox);
     pinchInStage(stage, viewHost, () => view);
+    hero.fill(viewHost);
     clear(main, stage);
     overlay = createOverlay(layer, { occluded: (w) => view?.occluded(w) ?? false, isMoving: () => viewHost.hasAttribute("data-moving"), grouping: !NO_GROUPS });
     overlay.set([...roomLabels(), ...layerItems()]);

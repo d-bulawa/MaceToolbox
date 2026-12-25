@@ -35,3 +35,6 @@ Overview of all games and playtime from several libraries (Steam, PlayStation, E
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search (filters the current library).
+
+## Hero image (0.5.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on every tab; the header has no own sticky rule any more (shared look), phones keep the second header row.

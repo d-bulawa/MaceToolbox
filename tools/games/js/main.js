@@ -15,6 +15,7 @@ import { openProfile, errorText } from "./ui/profile.js";
 import { openDetail, closeDetail } from "./ui/detail.js";
 import { filterPanel, gamesView, freeView, assetsView, emptyState, loadingState } from "./ui/views.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -81,6 +82,9 @@ async function start() {
   const nav = backHistory({ read: () => store.get().lib, apply: (lib) => { const id = ["games", "free", "assets"].includes(lib) ? lib : "games"; S.set("lib", id); store.set({ lib: id }); } });
   store.subscribe((changed) => { if (changed.has("lib")) nav.sync(); });
 
+  const hero = app.hero = heroImage({ src: "../../images/heroes/games.webp", focus: "57%" });
+  hero.set("full");
+  store.subscribe((changed) => { if (changed.has("lib")) hero.toStart(); });
   function mount() {
     closePopover({ restoreFocus: false });
     closeDetail();
@@ -90,8 +94,9 @@ async function start() {
     const header = h("header", { class: "m-header gm-header" });
     const filters = h("div", { class: "gm-filterhost" });
     const main = h("main", { class: "gm-main", tabindex: "-1" });
-    clear(root, header, h("div", { class: "m-main gm-body" }, filters, main));
+    clear(root, hero.el, header, hero.space, h("div", { class: "m-main gm-body" }, filters, main));
     headerRef = mountHeader(app, header);
+    hero.attach(header);
 
     const VIEW_KEYS = ["lib", "view", "sort", "q", "filters", "genres", "favOnly", "favs", "data", "free", "phase", "error"];
     const FILTER_KEYS = ["lib", "filters", "genres", "favOnly", "filtersOpen", "data"];

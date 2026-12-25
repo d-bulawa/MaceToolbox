@@ -68,3 +68,6 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search: it filters the current tab and previews series, the current tab first, then the other one.
+
+## Hero image (0.4.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on the library, slim on a series (own cover); the reader covers everything.

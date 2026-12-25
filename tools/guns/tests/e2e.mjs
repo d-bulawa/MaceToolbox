@@ -375,7 +375,7 @@ try {
   // ── view tools on every page: tabs level with the title, sort, group, collapse; full screen on Home (0.12.0) ──
   ({ ctx, page } = await run({ width: 1280, height: 860 }, "view"));
   await page.locator(".gn-gnode[data-type=gun]").first().waitFor();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "Home fits the window");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + document.querySelector(".m-herospace").offsetHeight + 1), "Home fits the window (below the hero image)");
   await page.getByRole("button", { name: "Full Screen", exact: true }).click();
   await page.locator(".gn-glayout[data-full]").waitFor();
   await page.waitForTimeout(400);

@@ -113,3 +113,6 @@ Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode
 
 ## Full Screen and dot matrix (0.21.0)
 `app.full` (`shared/fullscreen.js`) hides the header; buttons in `.hm-zoom` and in the toolbar of Place Pins. The canvas is transparent, so the dots are a background layer of `.hm-view` above the sky (`--sky`, `--dot` per light mood). The list view has the page width (`m-main`).
+
+## Hero image (0.22.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open over the plan and the list, slim (header backdrop) while editing. Notice, Home Assistant line and main live in `.m-herofill` (as high as the window below the header, shorter by what the picture still takes), the page itself scrolls only as far as the picture. `hero.fill(viewHost)`: the first wheel turn or drag scrolls the picture away, after a short pause the wheel zooms. The device list waits (`overflow-y: hidden`) until the picture is gone. `scene3d.js` draws at once on a size change, otherwise the canvas flickers empty while scrolling.

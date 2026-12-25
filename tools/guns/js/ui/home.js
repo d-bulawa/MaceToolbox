@@ -298,6 +298,7 @@ export function mountHome(app, root) {
       g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
     });
   }
+  if (matchMedia("(min-width: 901px)").matches) app.hero?.fill(svg);   // there Home fills the window
   svg.addEventListener("pointerdown", (e) => {
     const start = toSvg(e), v0 = { ...state.view };
     let moved = false;

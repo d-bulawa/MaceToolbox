@@ -24,6 +24,7 @@ import { mountTargets, mountLibrary } from "./ui/targets.js";
 import { mountDisciplines } from "./ui/disciplines.js";
 import { mountDrills } from "./ui/drills.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -69,11 +70,11 @@ async function start() {
     get user() { return store.get().user; },
     get book() { return store.get().book; },
     get writable() { return canWrite(store.get().role); },
-    setTab(tab) { if (store.get().tab === tab) { app.open(tab, null); return; } closePopover({ restoreFocus: false }); store.set({ tab }); window.scrollTo(0, 0); },
+    setTab(tab) { if (store.get().tab === tab) { app.open(tab, null); return; } closePopover({ restoreFocus: false }); store.set({ tab }); hero.toStart(); },
     /** Show one entry of a section (detail view) or the list (id null). */
-    open(section, id) { store.set({ view: { ...store.get().view, [section]: id } }); window.scrollTo(0, 0); },
+    open(section, id) { store.set({ view: { ...store.get().view, [section]: id } }); hero.toStart(); },
     /** Another section with one of its views (id null = its list). */
-    go(section, id = null) { closePopover({ restoreFocus: false }); store.set({ tab: section, view: { ...store.get().view, [section]: id } }); window.scrollTo(0, 0); },
+    go(section, id = null) { closePopover({ restoreFocus: false }); store.set({ tab: section, view: { ...store.get().view, [section]: id } }); hero.toStart(); },
     remount: () => mount(),
     toast,
 
@@ -134,6 +135,12 @@ async function start() {
 
   const MOUNTS = { home: mountHome, sessions: mountLog, guns: mountGuns, ammo: mountAmmo, accessories: mountAccessories, library: mountLibrary, disciplines: mountDisciplines, drills: mountDrills, stats: mountStats, targets: mountTargets };
 
+  // hero image: open on the lists and the overview; one entry (with its own photo) and forms show only the header backdrop
+  const hero = app.hero = heroImage({ src: "../../images/heroes/guns.webp", focus: "72%" });
+  const heroMode = () => { const s = store.get(), v = s.view[s.tab]; hero.set(v && !/^(library|type:)/.test(v) ? "slim" : "full"); };
+  store.subscribe((changed) => { if (changed.has("tab") || changed.has("view")) heroMode(); });
+  heroMode();
+
   function mount() {
     closePopover({ restoreFocus: false });
     closeSheet();
@@ -143,7 +150,8 @@ async function start() {
     const header = h("header", { class: "m-header gn-header" });
     const main = h("main", { class: "m-main gn-main", id: "gn-main", tabindex: "-1" });
     const tabbar = h("div", { class: "gn-tabbarwrap" });
-    clear(root, header, main, tabbar);
+    clear(root, hero.el, header, hero.space, main, tabbar);
+    hero.attach(header);
     views.push(mountHeader(app, header, tabbar));
     let tabView = null, shown = "";
     const show = () => {

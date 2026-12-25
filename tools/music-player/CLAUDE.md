@@ -49,3 +49,6 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search (filters the library, `store.search`); the library card has no own search button any more.
+
+## Hero image (0.10.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open over list and playback; slim on phones in the playback view, which has the cover. Banner, view switch and main live in `.m-herofill` (at least 480px high); song list and playlist wait (`overflow-y: hidden`) until the picture is gone, and the playlist shows three rows until then. Fullscreen (`body.mp-fs`) hides picture and header.

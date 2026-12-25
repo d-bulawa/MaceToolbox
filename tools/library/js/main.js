@@ -17,6 +17,7 @@ import { mountLibrary } from "./ui/library.js";
 import { mountSeries } from "./ui/series.js";
 import { openReader } from "./ui/reader.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -113,7 +114,10 @@ async function start() {
   const headerEl = h("header", { class: "m-header lb-header" });
   const bannerEl = h("div", { class: "m-main lb-bannerhost" });
   const mainEl = h("main", { class: "m-main lb-main", id: "lb-main", tabindex: "-1" });
-  clear(document.getElementById("app"), headerEl, bannerEl, mainEl);
+  // hero image: open on the library, on a series (with its own cover) only the header backdrop
+  const hero = app.hero = heroImage({ src: "../../images/heroes/library.webp", focus: "70%" });
+  hero.attach(headerEl);
+  clear(document.getElementById("app"), hero.el, headerEl, hero.space, bannerEl, mainEl);
   let header = null, view = null, reader = null, navDepth = 0, refreshTimer = null;
 
   function mount() {
@@ -161,7 +165,8 @@ async function start() {
     view?.destroy?.();
     view = key.startsWith("series:") ? mountSeries(app, mainEl, key.slice(7)) : mountLibrary(app, mainEl);
     view.key = key;
-    if (!force) window.scrollTo(0, 0);
+    hero.set(key.startsWith("series:") ? "slim" : "full");
+    if (!force) hero.toStart();
   }
 
   // ── connection banner ──

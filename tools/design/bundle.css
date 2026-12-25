@@ -899,6 +899,11 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 }
 .m-herospace { flex: none; height: calc(var(--m-hero-h) - var(--m-hero-lap) - var(--m-head, 92px)); }
 :is([data-m-hero="slim"], body[data-m-full]) :is(.m-heroimg, .m-herospace) { display: none; }
+/* tools that fill the window (plan, music, map): the area below the header, shorter while the picture is still open */
+.m-herofill { display: flex; flex-direction: column; box-sizing: border-box; height: calc(100dvh - var(--m-head, 92px)); /* never below --m-fill-min: on low windows its lower edge then waits below the fold instead */
+  padding-bottom: min(var(--m-hero-rest, 0px), max(0px, 100dvh - var(--m-head, 92px) - var(--m-fill-min, 400px))); }
+[data-m-hero="slim"] .m-herofill { padding-top: 12px; }
+body[data-m-full] .m-herofill { height: 100dvh; padding-top: 0; }
 [data-m-hero] .m-header { position: sticky; top: 0; z-index: 20; }
 [data-m-hero] .m-header::before {
   content: ""; position: absolute; inset: 0 0 -56px; z-index: -1; pointer-events: none; opacity: var(--m-hero-p); background-color: var(--hero-solid);
@@ -929,6 +934,12 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 [data-m-hero] .m-header :is(.m-dot, .m-alertdot) { border-color: transparent; }
 [data-m-hero] .m-header .m-hsearch[data-filled] .m-hsearch-btn::after { border-color: transparent; }
 [data-m-hero] .m-header .m-avatar { box-shadow: none; }
+/* sub-section tabs stay below the header while the page scrolls, level with the page title on wide screens */
+[data-m-hero] .m-subnavwrap .m-subnav {
+  position: sticky; top: calc(var(--m-head, 92px) + 10px); z-index: 6;
+  background: color-mix(in srgb, var(--surface) 42%, var(--seg-track)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+@media (min-width: 1000px) { [data-m-hero] .m-subnavwrap .m-subnav { left: auto; transform: none; margin: 3px auto -37px; } }
 /* second level on the page (sub-tabs, Favorites, Filters): the same glass on the page colour, one family */
 .m-glass { background: color-mix(in srgb, var(--surface) 42%, var(--seg-track)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .m-glass.m-seg button:not([aria-pressed="true"]) { color: var(--text-2); }

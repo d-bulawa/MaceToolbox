@@ -53,3 +53,6 @@ The add/edit sheet must never scroll sideways (Dennis, 0.1.1): `overflow-x: hidd
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search, bound by the Trips view (place filter), hidden on Map and Statistics.
+
+## Hero image (0.4.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on all three views. `fitMap()` measures the map height as if the picture were already gone (`hero.room`); until then `--m-hero-rest` shortens `.tv-work`, so its buttons stay inside the window. `hero.fill(host)`: wheel and drag scroll the picture away first.

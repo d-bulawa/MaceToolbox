@@ -408,7 +408,7 @@ try {
     const label = await page.getAttribute('.hm-cluster[data-room="gf:living"]', "aria-label").catch(() => "");
     if (living) check(/Living Room: 7 devices, \d+ on/.test(label || ""), `${tag}: cluster names room, count and how many are on (${label})`);
     await page.click(`.hm-cluster[data-room="${living ? "gf:living" : s0.clusters[0]}"]`);
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1600);   // the hero image scrolls away first
     const s1 = await state();
     check(!s1.clusters.includes(living ? "gf:living" : s0.clusters[0]), `${tag}: tapping a cluster zooms in until the room shows its devices`);
     if (living) check(s1.living > 0, `${tag}: the living room's lights are buttons again (${s1.living})`);

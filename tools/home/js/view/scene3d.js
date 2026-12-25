@@ -722,7 +722,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     return ray.intersectObjects(solids, false).length > 0;
   }
 
-  const ro = new ResizeObserver(() => resize());
+  const ro = new ResizeObserver(() => { resize(); renderNow(); });   // at once: a new size empties the canvas (the hero image scrolls away)
   ro.observe(host);
 
   makeControls();

@@ -13,6 +13,7 @@ import { mountHeader } from "./ui/header.js";
 import { openProfile } from "./ui/profile.js";
 import { renderBanner, servicesCard, speedCard, updatesCard, dnsCard } from "./ui/cards.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -66,6 +67,8 @@ async function start() {
     };
   }
 
+  const hero = app.hero = heroImage({ src: "../../images/heroes/status.webp", focus: "70%" });
+  hero.set("full");
   function mount() {
     closePopover({ restoreFocus: false });
     headerRef?.destroy();
@@ -74,7 +77,8 @@ async function start() {
     const header = h("header", { class: "m-header st-header" });
     const banner = h("div", { class: "m-main st-bannerhost" });
     const grid = h("main", { class: "m-main st-main", tabindex: "-1" });
-    clear(root, header, banner, grid);
+    clear(root, hero.el, header, hero.space, banner, grid);
+    hero.attach(header);
     headerRef = mountHeader(app, header);
 
     function render() {

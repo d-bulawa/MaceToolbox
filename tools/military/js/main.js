@@ -19,6 +19,7 @@ import { closeSheet } from "./ui/sheet.js";
 import { snack } from "./ui/snack.js";
 import { mountHeader } from "./ui/header.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -102,6 +103,8 @@ async function start() {
     },
   };
 
+  const hero = app.hero = heroImage({ src: "../../images/heroes/military.webp", focus: "74%" });
+  hero.set("full");
   let header = null, view = null, viewId = "";
   function showModule() {
     const main = document.getElementById("mi-main");
@@ -124,7 +127,8 @@ async function start() {
     const head = h("header", { class: "m-header mi-header" });
     const main = h("main", { class: "m-main mi-main", id: "mi-main", tabindex: "-1" });
     const tabbar = h("div", { class: "mi-tabbarwrap" });
-    clear(root, head, main, tabbar);
+    clear(root, hero.el, head, hero.space, main, tabbar);
+    hero.attach(head);
     header = mountHeader(app, head, tabbar);
     showModule();
   }
@@ -136,7 +140,7 @@ async function start() {
     closeSheet();
     showModule();
     routeSubs.forEach((fn) => fn(app.route));
-    if (prev !== app.route.module) window.scrollTo(0, 0);
+    if (prev !== app.route.module) hero.toStart();
   });
   window.addEventListener("storage", (e) => {
     if (e.key === "theme-mode") applyTheme(e.newValue === "dark" ? "dark" : "light");

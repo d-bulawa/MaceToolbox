@@ -33,4 +33,5 @@
 // 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.6.2 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.6.3 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.6.3";
+// 0.7.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
+export const VERSION = "0.7.0";

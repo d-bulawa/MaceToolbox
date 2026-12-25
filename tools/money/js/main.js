@@ -22,6 +22,7 @@ import { mountRecurring } from "./ui/recurring.js";
 import { mountCategories } from "./ui/categories.js";
 import { DEFAULT_FILTERS } from "./model/view.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -148,6 +149,8 @@ async function start() {
 
   const MOUNTS = { overview: mountOverview, recurring: mountRecurring, categories: mountCategories, import: mountImport, transactions: mountTransactions, accounts: mountAccounts };
 
+  const hero = app.hero = heroImage({ src: "../../images/heroes/money.webp", focus: "67%" });
+  hero.set("full");
   function mount() {
     closePopover({ restoreFocus: false });
     views.forEach((v) => v?.destroy?.());
@@ -155,13 +158,15 @@ async function start() {
     document.title = "Mace Money";
     const header = h("header", { class: "m-header mn-header" });
     const main = h("main", { class: "m-main mn-main", id: "mn-main", tabindex: "-1" });
-    clear(root, header, main);
+    clear(root, hero.el, header, hero.space, main);
+    hero.attach(header);
     views.push(mountHeader(app, header));
     let tabView = null, shown = "";
     const show = () => {
       const s = store.get();
       const key = s.status === "ready" ? `tab:${s.tab}` : s.status;
       if (key === shown) return;
+      if (shown) hero.toStart();
       shown = key;
       tabView?.destroy?.();
       clear(main);
