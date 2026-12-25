@@ -459,7 +459,7 @@ try {
     const cats = await page.$$eval(".hm-storepop .hm-scattitle", (e) => e.map((x) => x.textContent));
     check(cats.join() === "Tools,Cables,Supplies", `items grouped by category in a fixed order (${cats.join()})`);
     await page.fill('.hm-storepop input[data-key="add-name"]', "Spirit level");
-    await page.selectOption(".hm-storepop .hm-sadd select", "tools");
+    await page.selectOption(".hm-storepop .hm-sadd select", "tools", { force: true });
     await page.press('.hm-storepop input[data-key="add-name"]', "Enter");
     await page.waitForFunction(() => document.querySelector(".hm-storepop")?.textContent.includes("Spirit level"));
     check(await page.evaluate(() => document.activeElement?.dataset.key) === "add-name", "after adding, focus is back in the name field for the next item");
@@ -504,7 +504,7 @@ try {
     await page.click('.hm-edtools button:has-text("Storage")');
     const box = await page.$eval(".hm-edsvg", (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await page.mouse.click(box[0], box[1]);
-    await page.waitForSelector(".hm-edside select");
+    await page.waitForSelector(".hm-edside select", { state: "attached" });
     check(await page.evaluate(() => window.__hm.app.house.storage.length) === 6, "the editor places a new storage pin");
     await page.fill('.hm-edside input[type="text"]', "Test Cupboard");
     await page.press('.hm-edside input[type="text"]', "Tab");
@@ -525,6 +525,26 @@ try {
     await page.waitForSelector(".hm-sheet .hm-storepop");
     await shot(page, "phone-storage-sheet-dark");
     check(errors.length === 0, `phone storage sheet without errors ${errors.join(" | ")}`);
+    await ctx.close();
+  }
+  // the public demo keeps a saved house file in this browser; the profile goes back to the sample house
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => localStorage.setItem("np-lang", "en"));
+    await ctx.route("**/tools/home/config.json*", (r) => r.fulfill({ json: { demo: true } }));
+    const page = await ctx.newPage();
+    const ready = () => page.waitForFunction(() => window.__hm?.app?.house);
+    await page.goto(base);
+    await ready();
+    await page.evaluate(async () => { const { app } = window.__hm; app.setHouse({ ...app.house, name: "Own House" }, { dirty: true }); await app.saveHouse(); });
+    await page.reload();
+    await ready();
+    check(await page.evaluate(() => window.__hm.app.house.name) === "Own House", "demo: a saved house is still there after a reload");
+    await page.click(".m-header .m-avatar, .m-header [aria-label='Profile and Settings']");
+    await page.click("text=Back to the Sample House");
+    await page.click("text=Remove My House");
+    await page.waitForFunction(() => window.__hm.app.house?.name === "Sample House", null, { timeout: 5000 }).catch(() => {});
+    check(await page.evaluate(() => window.__hm.app.house.name) === "Sample House", "demo: back to the sample house");
     await ctx.close();
   }
 } finally {

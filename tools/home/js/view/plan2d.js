@@ -3,7 +3,7 @@
 // Shows one floor (the selected one; with "All" the lowest), rooms tinted, walls cut at their openings.
 
 import { wallFrame, cutWall, fitView, labelPoint } from "../model/geometry.js";
-import { wallHeightOf, openingsOf, floorBounds } from "../model/house.js";
+import { wallHeightOf, openingsOf, floorBounds, firstFloor, isCellar, wallReach } from "../model/house.js";
 import { palette, roomColor } from "./colors.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -18,8 +18,9 @@ export function createPlan2D(host, { onFrame } = {}) {
 
   function pickFloor(vis) {
     const solid = house.floors.filter((f) => vis.get(f.id) === "solid" && !f.shell);
-    const living = house.floors.filter((f) => !f.shell);
-    return solid.length === 1 ? solid[0] : living[0] || house.floors[0] || null;
+    // a facade floor stays solid below the chosen one: the chosen floor is the top one, unless all are shown
+    if (solid.length === house.floors.filter((f) => !f.shell && !isCellar(f)).length && solid.length > 1) return firstFloor(house);
+    return solid[solid.length - 1] || firstFloor(house);
   }
 
   function draw() {
@@ -35,7 +36,7 @@ export function createPlan2D(host, { onFrame } = {}) {
       // drawn where the wall reaches the floor (doors leave a gap); windows get a thin glass line
       for (const b of cutWall(length, H, openingsOf(floor, wall.id))) {
         if (b.bottom > 1e-6) continue;
-        const from = b.from <= 1e-6 ? -wall.thickness / 2 : b.from, to = b.to >= length - 1e-6 ? length + wall.thickness / 2 : b.to;
+        const from = b.from <= 1e-6 ? -wallReach(floor, wall, "a") : b.from, to = b.to >= length - 1e-6 ? length + wallReach(floor, wall, "b") : b.to;
         g.append(el("line", { x1: wall.a[0] + dir[0] * from, y1: wall.a[1] + dir[1] * from, x2: wall.a[0] + dir[0] * to, y2: wall.a[1] + dir[1] * to,
           stroke: colors.wallCut, "stroke-width": wall.thickness, "stroke-linecap": "butt" }));
       }

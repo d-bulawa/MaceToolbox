@@ -128,6 +128,8 @@ function segDist(p, a, b) {
   const t = L2 < EPS ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / L2));
   return dist(p, add(a, mul(ab, t)));
 }
+/** Distance from a point to the outline of a polygon. */
+export const polyDist = (p, poly) => edgeDist(p, poly);
 function edgeDist(p, poly) {
   let d = Infinity;
   for (let i = 0; i < poly.length; i++) d = Math.min(d, segDist(p, poly[i], poly[(i + 1) % poly.length]));

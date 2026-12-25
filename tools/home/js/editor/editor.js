@@ -9,7 +9,7 @@ import { h, clear, icon } from "../ui/dom.js";
 import { t } from "../i18n.js";
 import { toast } from "../ui/popover.js";
 import { wallFrame, labelPoint, bounds, fitView } from "../model/geometry.js";
-import { normalizeHouse } from "../model/house.js";
+import { normalizeHouse, firstFloor } from "../model/house.js";
 import * as E from "./ops.js";
 import { STORAGE_KINDS, addPin, updatePin, deletePin, placePending } from "../model/storage.js";
 import { ICONS, ICON_NAMES, PLACEABLE, domainOf, kindOf, defaultIcon, entityName, groupByArea, roomForArea } from "../ha/entities.js";
@@ -33,7 +33,7 @@ const GRID = 0.05;
 export function mountEditor(app, host) {
   const hist = E.createHistory(app.house);
   const living = () => cur().floors.filter((f) => !f.shell);
-  let floorId = app.state.floor !== "all" && app.house.floors.some((f) => f.id === app.state.floor && !f.shell) ? app.state.floor : (app.house.floors.find((f) => !f.shell) || app.house.floors[0])?.id;
+  let floorId = app.state.floor !== "all" && app.house.floors.some((f) => f.id === app.state.floor && !f.shell) ? app.state.floor : firstFloor(app.house)?.id;
   let tool = "select", sel = null, hover = null, preview = null;
   let waiting = null; // a pin from storagePending chosen to be placed (0.19.0)
   let pick = null, query = "";             // device tool: the entity to place, the list's search text
@@ -207,7 +207,7 @@ export function mountEditor(app, host) {
       // a plain house, or home-api's stored house.json ({ version, savedAt, savedBy, house })
       const next = normalizeHouse(raw && raw.house && Array.isArray(raw.house.floors) ? raw.house : raw);
       if (!next.floors.length) throw new Error("no floors");
-      floorId = (next.floors.find((x) => !x.shell) || next.floors[0]).id;
+      floorId = firstFloor(next).id;
       fitted = false; sel = null;
       commit(next);
       toast(t("House file loaded: {n} floors. Save to keep it.", { n: next.floors.length }));

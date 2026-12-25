@@ -10,15 +10,23 @@ import { serviceBase } from "../../../shared/net.js";
 
 export class StoreError extends Error { constructor(code, msg, extra = {}) { super(msg || code); this.code = code; Object.assign(this, extra); } }
 
-export function createMockStore({ seed = SAMPLE_HOUSE, delay = 0 } = {}) {
-  let doc = normalizeHouse(seed), version = 1;
+// The public demo keeps a house of one's own in this browser only (localStorage, never sent anywhere), so a
+// loaded house file is still there next time; dropOwnHouse() goes back to the sample house.
+const OWN = "hm-own-house";
+const readOwn = () => { try { const d = JSON.parse(localStorage.getItem(OWN)); return Array.isArray(d?.floors) && d.floors.length ? d : null; } catch { return null; } };
+export const hasOwnHouse = () => !!readOwn();
+export function dropOwnHouse() { try { localStorage.removeItem(OWN); } catch { /* storage blocked */ } }
+
+/** keep: saved changes stay in this browser (the public demo), otherwise only in memory (?mock=1, tests). */
+export function createMockStore({ seed = SAMPLE_HOUSE, delay = 0, keep = false } = {}) {
+  let doc = normalizeHouse((keep && readOwn()) || seed), version = 1;
   const blobs = new Map();
   let n = 0;
   const wait = () => new Promise((r) => setTimeout(r, delay));
   return {
     kind: "mock",
     async load() { await wait(); return { house: structuredClone(doc), version: String(version) }; },
-    async save(house) { await wait(); doc = normalizeHouse(structuredClone(house)); version++; return String(version); },
+    async save(house) { await wait(); doc = normalizeHouse(structuredClone(house)); version++; if (keep) try { localStorage.setItem(OWN, JSON.stringify(doc)); } catch { throw new StoreError("error"); } return String(version); },
     async upload(blob) { await wait(); const id = `m${++n}`; blobs.set(id, blob); return { id, type: blob.type }; },
     async fileUrl(id) { const b = blobs.get(id); if (!b) throw new StoreError("error", "File not found"); return URL.createObjectURL(b); },
   };
