@@ -106,11 +106,19 @@ export function mountFiles(app, root) {
         h("span", { text: office ? t("PDF backend connected: Office documents (Word, Excel, PowerPoint, OpenDocument, RTF) are converted when added.") : t("Office documents need the PDF backend. Everything else works without it.") })));
   }
 
+  // The hero image gives up as much room as the Combine box needs to end inside the window (no page scrollbar).
+  const stacked = matchMedia("(max-width: 760px)");   // same breakpoint as .pe-files in pe.css
+  const fit = () => app.fitHero(stacked.matches ? 0 : side.offsetHeight + parseFloat(getComputedStyle(root).paddingBottom));
+  const sideSize = new ResizeObserver(fit);
+  sideSize.observe(side);
+  window.addEventListener("resize", fit);
+
   const unsub = store.subscribe((changed) => {
     if (changed.has("doc")) { renderList(); renderSide(); }
     else if (changed.has("backend") || changed.has("busy")) renderSide();
   });
   renderList();
   renderSide();
-  return { destroy() { unsub(); disposeDrag?.(); } };
+  fit();
+  return { destroy() { unsub(); disposeDrag?.(); sideSize.disconnect(); window.removeEventListener("resize", fit); app.fitHero(0); } };
 }
