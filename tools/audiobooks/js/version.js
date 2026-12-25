@@ -7,4 +7,5 @@
 // 0.2.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
 // 0.2.2 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.3.0 Hero image behind the header (shared/hero.js) on Library and Import, header backdrop on a book; header stays in place. Smooth page gradient on short pages.
-export const VERSION = "0.3.0";
+// 0.3.1 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.3.1";

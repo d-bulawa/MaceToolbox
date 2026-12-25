@@ -15,4 +15,5 @@
 // 0.3.2 Undo/Redo moved from the header into the toolbars of Files, Pages and Edit (shared editButtons, icon + text).
 // 0.3.3 No Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js); the snackbar after deleting keeps its Undo.
 // 0.3.4 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
-export const VERSION = "0.3.4";
+// 0.3.5 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.3.5";

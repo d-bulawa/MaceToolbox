@@ -37,4 +37,5 @@
 // 0.7.3 No Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js); they also work while a button, a checkbox or a field nobody typed in has the focus.
 // 0.7.4 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.8.0 Hero image: full-width picture behind the header (shared/hero.js), scrolls away until it is only the backdrop of the sticky header; frosted tabs, buttons, sections and filters. Recipe, editor and plan show only the backdrop.
-export const VERSION = "0.8.0";
+// 0.8.1 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.8.1";

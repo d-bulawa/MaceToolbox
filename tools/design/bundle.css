@@ -108,9 +108,9 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
   border-radius: var(--radius-xl); box-shadow: var(--shadow-soft); font-family: var(--font-sans);
 }
 .m-card:hover { border-color: var(--accent); }
-.m-hero { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-lg); background: #3b474e; color: #fff; }
+.m-hero { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-lg); background: #3f4247; color: #fff; }
 .m-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.m-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 18, 22, .78) 0%, rgba(14, 18, 22, .28) 40%, rgba(14, 18, 22, 0) 68%); }
+.m-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12, 13, 15, .78) 0%, rgba(12, 13, 15, .28) 40%, rgba(12, 13, 15, 0) 68%); }
 .m-card-title { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; font: 700 18px/1.15 var(--font-sans); letter-spacing: -0.015em; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .m-status { position: absolute; z-index: 2; top: 10px; left: 10px; display: flex; padding: 6px 8px; border-radius: var(--radius-pill); background: var(--chip-bg); }
 .m-status i { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--online); }
@@ -176,7 +176,7 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 .m-person { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 184px; height: 64px; padding: 8px 12px 8px 8px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); color: var(--text); text-align: left; cursor: pointer; font-family: var(--font-sans); }
 .m-person:hover { border-color: var(--accent); }
 .m-person-photo { flex: none; position: relative; width: 46px; height: 46px; border-radius: var(--radius-round); display: grid; place-items: center; overflow: hidden; background: var(--surface-2); color: var(--text-2); font: 700 15px/1 var(--font-sans); letter-spacing: .02em; }
-.m-person-photo[data-photo] { background: linear-gradient(160deg, #5a6a73, #273136); color: #ffffffb3; }
+.m-person-photo[data-photo] { background: linear-gradient(160deg, #62666d, #26282c); color: #ffffffb3; }
 .m-person-photo[data-photo]::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 34px; height: 30px; margin-left: -17px; border-radius: 50% 50% 0 0; background: #ffffff38; }
 .m-person-photo[data-photo]::before { content: ""; position: absolute; left: 50%; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ffffff38; }
 .m-person-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -262,14 +262,14 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 /* Attachments and photo grid */
 .m-attach { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--radius-md); background: var(--surface-2); }
 .m-attach-thumb { flex: none; width: 44px; height: 54px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); font: 700 9px/1 var(--font-sans); letter-spacing: .06em; }
-.m-attach-thumb[data-photo] { background: linear-gradient(160deg, #5a6a73, #273136); color: #ffffffb3; box-shadow: none; }
+.m-attach-thumb[data-photo] { background: linear-gradient(160deg, #62666d, #26282c); color: #ffffffb3; box-shadow: none; }
 .m-attach-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font: 600 13px/1.25 var(--font-sans); }
 .m-attach-text span { font: 500 11.5px/1.3 var(--font-sans); color: var(--text-2); }
 .m-dropzone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; border: 1.5px dashed var(--border); border-radius: var(--radius-md); color: var(--text-2); font: 500 12px/1.4 var(--font-sans); text-align: center; }
 .m-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.m-thumb { aspect-ratio: 1; border-radius: 10px; background: linear-gradient(160deg, #5a6a73, #273136); position: relative; overflow: hidden; }
-.m-thumb:nth-child(3n+2) { background: linear-gradient(200deg, #6b7b83, #34424a); }
-.m-thumb:nth-child(4n+3) { background: linear-gradient(140deg, #4c5b63, #222b30); }
+.m-thumb { aspect-ratio: 1; border-radius: 10px; background: linear-gradient(160deg, #62666d, #26282c); position: relative; overflow: hidden; }
+.m-thumb:nth-child(3n+2) { background: linear-gradient(200deg, #75797f, #3a3d42); }
+.m-thumb:nth-child(4n+3) { background: linear-gradient(140deg, #54585e, #222427); }
 .m-thumb::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -14%; height: 52%; border-radius: 50% 50% 0 0; background: #ffffff26; }
 .m-thumb-more { display: grid; place-items: center; color: #fff; font: 700 13px/1 var(--font-sans); }
 
@@ -306,12 +306,12 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 .m-save[data-state="error"]::before { background: var(--alert); }
 
 /* Dialog, scrim, lightbox, cropper */
-.m-scrim { position: absolute; inset: 0; background: rgba(14, 18, 22, .42); }
+.m-scrim { position: absolute; inset: 0; background: rgba(12, 13, 15, .42); }
 .m-dialog { box-sizing: border-box; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-pop); color: var(--text); font-family: var(--font-sans); }
 .m-dialog-title { margin: 0; font: 700 17px/1.25 var(--font-sans); letter-spacing: -0.01em; }
-.m-lightbox { background: rgba(10, 13, 16, .92); color: #fff; }
-.m-crop { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: linear-gradient(160deg, #5a6a73, #273136); }
-.m-crop-ring { position: absolute; border-radius: 50%; box-shadow: 0 0 0 999px rgba(14, 18, 22, .55); border: 2px solid #fff; }
+.m-lightbox { background: rgba(11, 12, 14, .92); color: #fff; }
+.m-crop { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: linear-gradient(160deg, #62666d, #26282c); }
+.m-crop-ring { position: absolute; border-radius: 50%; box-shadow: 0 0 0 999px rgba(12, 13, 15, .55); border: 2px solid #fff; }
 
 /* Outline (list) view */
 .m-outline { list-style: none; margin: 0; padding: 0; font-family: var(--font-sans); }

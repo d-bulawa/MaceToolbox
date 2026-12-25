@@ -86,7 +86,7 @@
   --bg-top: #17191c;
   --surface: #1d1f23;
   --surface-2: #282b30;
-  --border: #5f656d;
+  --border: #6a7079;
   --line: #ffffff14;
   --text: #f2f4f5;
   --text-2: #f2f4f5b8;
@@ -98,6 +98,7 @@
   --accent-soft: #ff9f1c2e;
   --seg-track: #ffffff12;
   --chip-bg: #0b0c0e99;
+  --scrim: #00000099;
   --chart-1: #ff9f1c;
   --chart-2: #3cc4b3;
   --chart-3: #7aa2f0;

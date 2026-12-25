@@ -31,4 +31,5 @@
 //        (its own search row is gone); Import BAN moved to the settings menu; Checklists has the tabs Events and
 //        Templates; phones hide the save state while everything is synced.
 // 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
-export const VERSION = "0.6.1";
+// 0.6.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.6.2";
