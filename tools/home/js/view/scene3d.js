@@ -9,7 +9,8 @@
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { OrbitControls } from "../../vendor/three/OrbitControls.min.js";
 import { wallFrame, cutWall, bounds, project, pointInPolygon } from "../model/geometry.js";
-import { wallHeightOf, openingsOf, houseBounds, wallLoop, roomAt, ceilingAt } from "../model/house.js";
+import { wallHeightOf, openingsOf, houseBounds, roomAt, ceilingAt, outerWalls, wallReach, under } from "../model/house.js";
+import { roofBodies, roofTop, roofTriangles, outline, ROOF_THICK } from "../model/roof.js";
 import { palette, roomColor } from "./colors.js";
 import { MOOD_LIGHT } from "./moods.js";
 import { furnitureGroup } from "./furniture.js";
@@ -130,61 +131,108 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     g.clear();
   }
 
-  /** One merged, vertex-coloured mesh for all wall boxes of a floor (few draw calls). */
   /** Outer walls of a floor whose outside faces the camera (they get cut down in the cutaway). */
   function frontWalls(floor) {
     const az = azimuth(quarter), cam = [Math.sin(az), Math.cos(az)];
-    const areas = floor.rooms.length ? floor.rooms.map((r) => r.polygon) : [wallLoop(floor)].filter(Boolean);
-    const inside = (pt) => areas.some((poly) => pointInPolygon(pt, poly));
-    const out = new Set();
-    for (const w of floor.walls) {
-      const { length, dir } = wallFrame(w);
-      if (length < 0.05) continue;
-      const nrm = [-dir[1], dir[0]], mid = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], d = w.thickness / 2 + 0.15;
-      const pIn = inside([mid[0] + nrm[0] * d, mid[1] + nrm[1] * d]), mIn = inside([mid[0] - nrm[0] * d, mid[1] - nrm[1] * d]);
-      if (pIn === mIn) continue;                       // inner wall (or outside both)
-      const outward = pIn ? [-nrm[0], -nrm[1]] : nrm;
-      if (outward[0] * cam[0] + outward[1] * cam[1] > 0.2) out.add(w.id);
+    return new Set([...outerWalls(floor)].filter(([, n]) => n[0] * cam[0] + n[1] * cam[1] > 0.2).map(([w]) => w.id));
+  }
+
+  /**
+   * Height of a wall's top above its floor: top(along, x, z) with the places where it jumps or bends.
+   * Outer walls close up to the storey above, or (roof shown) to the underside of the roof, so there are
+   * no gaps between the floors and the gables are filled; nothing sticks out through the roof. Otherwise
+   * the wall height, lowered by sloped ceilings.
+   */
+  function wallTop(floor, wall, normal, { upper, bodies, underRoof }) {
+    const { length, dir } = wallFrame(wall), H = wallHeightOf(floor, wall);
+    const roofAt = (x, z) => { const y = bodies ? roofTop(bodies, x, z) : null; return y == null ? null : y - ROOF_THICK - floor.elevation; };
+    const fixed = wall.height != null;
+    const covered = (along) => !!normal && !!upper && under(upper, [wall.a[0] + dir[0] * along, wall.a[1] + dir[1] * along], normal);
+    const top = (along, x, z) => {
+      if (fixed) return H;
+      let r = roofAt(x, z);
+      // a slope often ends on the wall's axis: its outer face and the corner beyond its end follow the axis
+      const on = Math.max(0.0015, Math.min(length - 0.0015, along));
+      if (!normal && r != null) {
+        // an inner wall may stand half under a dormer: the lower face counts, or its top would pierce the cheek
+        const ax = wall.a[0] + dir[0] * along, az = wall.a[1] + dir[1] * along, o = wall.thickness / 2;
+        r = Math.min(r, roofAt(ax - dir[1] * o, az + dir[0] * o) ?? r, roofAt(ax + dir[1] * o, az - dir[0] * o) ?? r);
+      }
+      if (normal && covered(on)) {
+        // beside the knee walls of the storey above, this wall also closes the little gap up to the roof
+        const up = upper.elevation - floor.elevation;
+        return r != null && r < up + 0.6 ? r : up;
+      }
+      if (normal && r != null && underRoof) return Math.max(0.02, r);
+      return Math.max(0.02, Math.min(H, ceilingAt(floor, x, z), ceilingAt(floor, wall.a[0] + dir[0] * on, wall.a[1] + dir[1] * on), r ?? Infinity));
+    };
+    const breaks = [];
+    if (!fixed && (floor.slopes?.length || bodies || upper)) {
+      for (let k = SLOPE_STEP; k < length; k += SLOPE_STEP) breaks.push(k);
+      const cross = (px, py, nx, ny) => { const den = dir[0] * nx + dir[1] * ny; if (Math.abs(den) > 0.1) breaks.push(((px - wall.a[0]) * nx + (py - wall.a[1]) * ny) / den); };
+      for (const sl of floor.slopes || []) { const u = [sl.b[0] - sl.a[0], sl.b[1] - sl.a[1]], L = Math.hypot(...u); for (const e of [sl.a, sl.b]) cross(e[0], e[1], u[0] / L, u[1] / L); }
+      for (const b of bodies || []) for (const f of b.facets) f.cover.forEach((p, i) => { const q = f.cover[(i + 1) % f.cover.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; cross(p[0], p[1], (q[1] - p[1]) / L, (p[0] - q[0]) / L); });
+      // where the storey above ends
+      if (normal && upper) for (let k = 0; k < length; k += SLOPE_STEP) {
+        let lo = k, hi = Math.min(length, k + SLOPE_STEP);
+        const c = covered(lo);
+        if (covered(hi) === c) continue;
+        for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (covered(m) === c) lo = m; else hi = m; }
+        breaks.push((lo + hi) / 2);
+      }
     }
-    return out;
+    return { top, breaks: breaks.filter((k) => k > 0.01 && k < length - 0.01), shaped: breaks.length > 0 };
   }
 
   const patterns = {};
 
-  function wallMesh(floor, ghost, cut = null) {
+  /** One merged, vertex-coloured mesh for all wall boxes of a floor (few draw calls). closed: only the
+   * outside of the house (a shell, or a facade floor under the chosen one). */
+  function wallMesh(floor, ghost, cut = null, { closed = false, ...above } = {}) {
     const pos = [], nor = [], col = [];
     // a shell floor (not lived in) is the plain outside of the house: wall colour, no dark cut on top
-    const side = new THREE.Color(colors.wall), top = new THREE.Color(floor.shell ? colors.wall : colors.wallTop);
+    const side = new THREE.Color(colors.wall), top = new THREE.Color(closed ? colors.wall : colors.wallTop);
     const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
     const bp = box.getAttribute("position"), bn = box.getAttribute("normal");
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
     const nm = new THREE.Matrix3();
-    const painted = ghost || floor.shell ? [] : floor.rooms.filter((r) => r.wallColor);
+    const painted = ghost || closed ? [] : floor.rooms.filter((r) => r.wallColor);
     let lowered = 0;
     const paints = new Map(), paint = (hex) => paints.get(hex) || paints.set(hex, new THREE.Color(hex)).get(hex);
+    const outer = outerWalls(floor);
     for (const wall of floor.walls) {
-      const { length, dir, angle } = wallFrame(wall);
-      const H = cut?.has(wall.id) ? Math.min(CUT_H, wallHeightOf(floor, wall)) : wallHeightOf(floor, wall), T = wall.thickness;
+      if (closed && !floor.shell && !outer.has(wall)) continue;
+      const { length, dir, angle } = wallFrame(wall), T = wall.thickness;
+      const low = cut?.has(wall.id) ? CUT_H : Infinity;
+      const shape = wallTop(floor, wall, outer.get(wall), ghost ? {} : above);
+      const reachA = wallReach(floor, wall, "a"), reachB = wallReach(floor, wall, "b");
       // painted rooms: split the wall's boxes where a room's corner meets the wall, so each piece faces one room
       const cuts = [];
       for (const r of painted) for (const [x, y] of r.polygon) {
         const rx = x - wall.a[0], ry = y - wall.a[1], along = rx * dir[0] + ry * dir[1], off = Math.abs(rx * -dir[1] + ry * dir[0]);
         if (off <= T && along > 0.01 && along < length - 0.01) cuts.push(along);
       }
-      // sloped ceilings: the wall's top follows the ceiling, so the wall is cut into short pieces
-      const sloped = floor.slopes?.length > 0;
-      const ceil = (along) => ceilingAt(floor, wall.a[0] + dir[0] * along, wall.a[1] + dir[1] * along);
-      if (sloped) for (let k = SLOPE_STEP; k < length; k += SLOPE_STEP) cuts.push(k);
+      // sloped ceilings, storeys above and the roof: the wall's top follows them, so the wall is cut into short pieces
+      const sloped = shape.shaped;
+      if (sloped) cuts.push(...shape.breaks);
+      // top at a point of a piece, looked up just inside the piece (the height may jump at its end)
+      const topAt = (along, x, z, mid) => { const k = Math.sign(mid - along) * 0.0015; return Math.min(low, shape.top(along + k, x + dir[0] * k, z + dir[1] * k)); };
+      const onAxis = (along, mid) => topAt(along, wall.a[0] + dir[0] * along, wall.a[1] + dir[1] * along, mid);
+      let H = Math.min(low, wallHeightOf(floor, wall));
+      if (sloped) {
+        const at = [0, ...shape.breaks, length].sort((x, y) => x - y);
+        H = Math.max(0.05, ...at.slice(1).flatMap((to, k) => [onAxis(at[k], (at[k] + to) / 2), onAxis(to, (at[k] + to) / 2)])) + (low < Infinity ? 0 : 0.5);   // the faces of a thick wall reach a bit higher than its axis
+      }
       const boxes = cutWall(length, H, openingsOf(floor, wall.id)).flatMap((b) => {
         const at = [...new Set(cuts.filter((c) => c > b.from + 0.01 && c < b.to - 0.01))].sort((x, y) => x - y);
         if (!at.length) return [b];
         const edges = [b.from, ...at, b.to];
         // inner joints get no end faces (they would flicker against the neighbour's)
         return edges.slice(1).map((to, k) => ({ ...b, from: edges[k], to, joinFrom: k > 0, joinTo: k < edges.length - 2 }));
-      }).filter((b) => !sloped || Math.max(ceil(b.from), ceil(b.to), ceil((b.from + b.to) / 2)) > b.bottom + 0.02);
+      }).filter((b) => !sloped || Math.max(onAxis(b.from, (b.from + b.to) / 2), onAxis(b.to, (b.from + b.to) / 2)) > b.bottom + 0.02);
       for (const b of boxes) {
-        // close corners: the end boxes reach half a thickness past the wall's end points
-        const from = b.from <= 1e-6 ? -T / 2 : b.from, to = b.to >= length - 1e-6 ? length + T / 2 : b.to;   // (split pieces keep their exact ends)
+        // close corners: the end boxes reach to the outside of the wall they meet (wallReach)
+        const from = b.from <= 1e-6 ? -reachA : b.from, to = b.to >= length - 1e-6 ? length + reachB : b.to;   // (split pieces keep their exact ends)
         const mid = (from + to) / 2;
         const cx = wall.a[0] + dir[0] * mid, cz = wall.a[1] + dir[1] * mid;
         s.set(to - from, b.top - b.bottom, T);
@@ -200,7 +248,8 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
             const w = v.fromBufferAttribute(bp, i + k).applyMatrix4(m).clone();
             // under a slope the top corners drop to the ceiling there (never below the piece's bottom)
             if (sloped && w.y > floor.elevation + b.top - 1e-4) {
-              const y = floor.elevation + Math.max(b.bottom + 0.02, Math.min(b.top, ceilingAt(floor, w.x, w.z)));
+              const along = (w.x - wall.a[0]) * dir[0] + (w.z - wall.a[1]) * dir[1];
+              const y = floor.elevation + Math.max(b.bottom + 0.02, Math.min(b.top, topAt(along, w.x, w.z, mid)));
               if (y < w.y - 0.05) lowered++;
               w.y = y;
             }
@@ -230,14 +279,14 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     return mesh;
   }
 
-  function glassMesh(floor, cut = null) {
+  function glassMesh(floor, cut = null, bodies = null) {
     const geos = [];
     for (const o of floor.openings) {
       if (o.kind !== "window" || cut?.has(o.wall)) continue;
       const wall = floor.walls.find((w) => w.id === o.wall);
       const { dir, angle } = wallFrame(wall);
       const cx = wall.a[0] + dir[0] * o.offset, cz = wall.a[1] + dir[1] * o.offset;
-      const top = Math.min(o.sill + o.height, ceilingAt(floor, cx, cz) - 0.02);   // a window under a slope ends at the ceiling
+      const top = Math.min(o.sill + o.height, ceilingAt(floor, cx, cz) - 0.02, ((bodies && roofTop(bodies, cx, cz)) ?? Infinity) - ROOF_THICK - floor.elevation);   // a window under a slope ends at the ceiling
       if (top < o.sill + 0.1) continue;
       const g = new THREE.BoxGeometry(o.width, top - o.sill, 0.03);
       g.rotateY(-angle);
@@ -252,7 +301,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     return new THREE.Mesh(merged, m);
   }
 
-  function floorMeshes(floor, ghost) {
+  function floorMeshes(floor, ghost, closed) {
     const out = [];
     const mat = (color, kind) => new THREE.MeshLambertMaterial({ color, map: !ghost && kind ? pattern(kind) : null, transparent: ghost, opacity: ghost ? 0.12 : 1, depthWrite: !ghost });
     // a thick slab: the room polygons (they tile the floor) or, without rooms, the outline of the walls
@@ -264,13 +313,13 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       m.castShadow = !ghost;
       return m;
     };
-    const rooms = floor.shell ? [] : floor.rooms;
+    const rooms = closed ? [] : floor.rooms;
     if (!rooms.length) {
-      const loop = wallLoop(floor);
+      const loop = outline(floor);
       const b = bounds([...floor.walls.flatMap((w) => [w.a, w.b])]);
-      if (loop) out.push(slab(loop, floor.shell ? colors.shell : colors.floor));
+      if (loop) out.push(slab(loop, closed ? colors.shell : colors.floor));
       // a shell floor is closed on top (flat roof of a wing that has no floor above it)
-      if (loop && floor.shell && !ghost) out.push(slab(loop, colors.roof, null, floor.elevation + floor.wallHeight + 0.002));
+      if (loop && closed && !ghost) out.push(slab(loop, colors.roof, null, floor.elevation + floor.wallHeight + 0.002));
       else if (b.w && b.h) out.push(slab([[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]], colors.floor));
     }
     for (const r of rooms) {
@@ -348,49 +397,20 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     return (patterns[kind] = tex);
   }
 
-  // one roof body: gable (ridge along axis, gable ends inside the wall line), hip (four slopes, ridge
-  // shortened by half the depth) or flat (a 15 cm slab); b = eave rectangle without overhang, y0 = eave
-  function roofBody(tri, kind, axis, b, o, y0, rise) {
-    const quad = (a, b2, c, d) => tri.push(...a, ...b2, ...c, ...a, ...c, ...d);
-    const x0 = b.minX - o, x1 = b.maxX + o, z0 = b.minY - o, z1 = b.maxY + o;
-    if (kind === "flat") {
-      const y1 = y0 + 0.15;
-      quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]);
-      quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]);
-      quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
-      quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]);
-      quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]);
-      return;
-    }
-    const y1 = y0 + rise;
-    // work in (u along the ridge, v across), then map to world x/z
-    const [u0, u1, v0, v1] = axis === "x" ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
-    const P = (u, y, v) => (axis === "x" ? [u, y, v] : [v, y, u]);
-    const vm = (v0 + v1) / 2, inset = kind === "hip" ? Math.min((v1 - v0) / 2, (u1 - u0) / 2) : 0;
-    const ra = P(u0 + inset, y1, vm), rb = P(u1 - inset, y1, vm);
-    quad(P(u0, y0, v0), P(u1, y0, v0), rb, ra);
-    quad(P(u0, y0, v1), ra, rb, P(u1, y0, v1));
-    if (kind === "hip") {
-      tri.push(...P(u0, y0, v0), ...ra, ...P(u0, y0, v1));
-      tri.push(...P(u1, y0, v0), ...P(u1, y0, v1), ...rb);
-    } else {
-      const [w0, w1, s0, s1] = axis === "x" ? [b.minX, b.maxX, b.minY, b.maxY] : [b.minY, b.maxY, b.minX, b.maxX];
-      for (const w of [w0, w1]) tri.push(...P(w, y0, s0), ...P(w, y0, s1), ...P(w, y1, (s0 + s1) / 2));
-    }
-  }
-
+  /** The whole roof (model/roof.js): one mesh for the surfaces, one in the wall colour for dormer cheeks. */
   function roofMesh(floor) {
-    const r = floor.roof;
-    const b = r.box ? bounds([r.box.slice(0, 2), r.box.slice(2)]) : bounds(floor.walls.flatMap((w) => [w.a, w.b]));
-    const tri = [];
-    roofBody(tri, "gable", r.axis, b, r.overhang, floor.elevation + (r.eave ?? floor.wallHeight), r.rise);
-    for (const p of r.parts || []) roofBody(tri, p.kind, p.axis, bounds([p.box.slice(0, 2), p.box.slice(2)]), p.overhang, p.eave, p.rise);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3));
-    geo.computeVertexNormals();
-    const roof = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: colors.roof, side: THREE.DoubleSide }));
-    roof.castShadow = true;
-    return roof;
+    const g = new THREE.Group();
+    const { roof, cheek } = roofTriangles(floor);
+    for (const [tri, color] of [[roof, colors.roof], [cheek, colors.wall]]) {
+      if (!tri.length) continue;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+      m.castShadow = true;
+      g.add(m);
+    }
+    return g;
   }
 
   function build() {
@@ -401,19 +421,25 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     const shown = [];
     // the cutaway applies to the top solid floor in 3D, unless the roof closes the house
     const solidTop = [...house.floors].reverse().find((f) => (vis.get(f.id) || "solid") === "solid");
-    const roofOn = showRoof && !!roofFloor();
+    const roofed = showRoof ? roofFloor() : null, roofOn = !!roofed;
+    const bodies = roofed ? roofBodies(roofed) : null;
     for (const f of house.floors) {
       const how = vis.get(f.id) || "solid";
       if (how === "hidden") continue;
       const ghost = how === "ghost";
       const g = new THREE.Group();
       g.name = f.id;
-      for (const m of floorMeshes(f, ghost)) g.add(m);
+      // a facade floor under a chosen upper floor is closed like a shell
+      const closed = f.shell || (!ghost && !!f.facade && f !== solidTop);
+      for (const m of floorMeshes(f, ghost, closed)) g.add(m);
       const cut = !ghost && mode === "3d" && !roofOn && f === solidTop && !f.shell ? frontWalls(f) : null;
-      const walls = wallMesh(f, ghost, cut);
+      // the storey on top of this one (an attic under the roof does not close the gables)
+      const upper = ghost || (roofed && f.elevation >= roofed.elevation) ? null : house.floors.filter((x) => x.elevation > f.elevation).slice(0, 1).find((x) => (vis.get(x.id) || "solid") === "solid") || null;
+      const underRoof = !!roofed && f.elevation <= roofed.elevation;
+      const walls = wallMesh(f, ghost, cut, { closed, upper, bodies: underRoof ? bodies : null, underRoof });
       g.add(walls);
-      if (!ghost) { solids.push(walls); const glass = glassMesh(f, cut); if (glass) g.add(glass); shown.push(f); }
-      if (!ghost && f.furniture?.length) { const fu = furnitureGroup(f, { cut, cutH: CUT_H }); fu.position.y = f.elevation; g.add(fu); }
+      if (!ghost) { solids.push(walls); const glass = glassMesh(f, cut, underRoof ? bodies : null); if (glass) g.add(glass); shown.push(f); }
+      if (!ghost && f.furniture?.length) { const fu = furnitureGroup(closed && !f.shell ? { ...f, furniture: f.furniture.filter((x) => !f.rooms.some((r) => pointInPolygon(x.at, r.polygon))) } : f, { cut, cutH: CUT_H }); fu.position.y = f.elevation; g.add(fu); }
       if (showRoof && f.roof && !ghost && f === roofFloor()) g.add(roofMesh(f));
       houseGroup.add(g);
     }

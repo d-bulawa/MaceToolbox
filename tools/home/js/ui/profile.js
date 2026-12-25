@@ -6,6 +6,7 @@ import { openPopover, closePopover } from "./popover.js";
 import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
 import { t } from "../i18n.js";
+import { hasOwnHouse, dropOwnHouse } from "../data/store.js";
 import { VERSION } from "../version.js";
 
 export function openProfile(app, anchor) {
@@ -18,7 +19,10 @@ export function openProfile(app, anchor) {
       settings: h("div", { class: "hm-profile" },
       /^https?:\/\//.test(app.haUrl) ? [h("a", { class: "m-row hm-plink", href: app.haUrl }, h("span", {}, t("Open Home Assistant")), icon("house", { cls: "hm-ico hm-ico-sm" })), h("div", { class: "m-sep" })] : null,
       app.mock ? null : connectionForm(app)),
-      notes: [app.mock ? t("Demo: a sample house with sample devices. Changes stay in this tab.") : null],
+      // the demo: a saved house (own file or changed sample) is kept in this browser until one goes back
+      wipe: app.mock && hasOwnHouse() ? { label: t("Back to the Sample House"), confirm: t("Remove My House"), text: t("Removes the house saved in this browser and shows the sample house again. Keep a copy of your house file."),
+        onConfirm: () => { closePopover({ restoreFocus: false }); dropOwnHouse(); app.connect(); } } : null,
+      notes: [app.mock ? t("Demo: a sample house with sample devices. Saved changes stay in this browser only.") : null],
     }),
   });
 }

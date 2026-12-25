@@ -4,6 +4,8 @@
 //   floors: [{ id, name, elevation (m above ground, top of the floor), height (floor to floor), shell (only
 //              the outer walls as context, e.g. a floor of the house that is not ours: no rooms, no devices;
 //              its furniture is what stands outside, e.g. a tree or a carport),
+//              facade (a floor we live on that also is the base of the house: below a chosen upper floor it
+//              stays solid, closed and with its outdoor pieces, like a shell),
 //              wallHeight, walls: [{ id, a: [x, y], b: [x, y], thickness, height? }],
 //              openings: [{ id, wall, kind: "door" | "window" | "passage", offset, width, height, sill }],
 //              rooms: [{ id, name, polygon: [[x, y], …], tint (0 none, 1–7 chart colour), floor? wood|boards|tile|stone,
@@ -12,7 +14,9 @@
 //                             floor), color? "#rrggbb", accent? "#rrggbb", label? }],
 //              roof?: { kind: "gable", axis: "x" | "y", rise, overhang, eave? (m above the floor, default
 //                       wallHeight), box? [x0, y0, x1, y1] (eave rectangle, default the walls' bounds),
-//                       parts?: [{ kind: gable|hip|flat, axis, box, eave (m above ground), rise, overhang }] },
+//                       verge? (overhang at the gable ends, default overhang),
+//                       parts?: [{ kind: gable|hip|lean|dormer|flat, axis, box, eave (m above ground), rise,
+//                       overhang, verge?, sides? + pitch? (lean), side? (dormer) }] },   see model/roof.js
 //              slopes?: [{ a: [x, y], b: [x, y], knee (m), pitch (deg) }] sloped ceilings under a roof: the
 //                       ceiling is knee high on the line a–b and rises at pitch into the room next to it
 //                       (only beside the segment a–b); see ceilingAt.
@@ -26,7 +30,7 @@
 // Plan metres, x right, y down. Openings: offset = centre in metres from the wall's point a.
 
 import { normalizeStorage, normalizePending } from "./storage.js";
-import { wallFrame, clampOpening, bounds, labelPoint, area, pointInPolygon } from "./geometry.js";
+import { wallFrame, clampOpening, bounds, polyDist, labelPoint, area, pointInPolygon } from "./geometry.js";
 
 export const MODEL_VERSION = 1;
 const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -45,7 +49,7 @@ export const OPENING_DEFAULTS = {
 export const FLOORINGS = ["wood", "boards", "tile", "stone", "checker"];   // boards: long floorboards without end joints, checker: 30 cm tiles set diagonally, every second one dark
 
 /** Furniture kinds drawn by view/furniture.js (simple shapes from code, like the Andon reference). */
-export const FURNITURE = ["box", "desk", "table", "chair", "sofa", "bed", "shelf", "cabinet", "drawers", "wardrobe", "monitor", "rug", "radiator", "plant", "printer", "stairs", "railing", "plaster", "floorlamp", "panel", "toilet", "basin", "tree", "carport", "bin", "paving", "lawn", "archdoor", "fence", "loftbed", "cubeshelf", "beanbag", "slats"];
+export const FURNITURE = ["box", "desk", "table", "chair", "sofa", "bed", "shelf", "cabinet", "drawers", "wardrobe", "monitor", "rug", "radiator", "plant", "printer", "stairs", "railing", "plaster", "floorlamp", "panel", "toilet", "basin", "tree", "carport", "bin", "paving", "lawn", "archdoor", "fence", "loftbed", "cubeshelf", "beanbag", "slats", "stool"];
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
 function normalizeFurniture(list) {
   return (Array.isArray(list) ? list : []).map((x, i) => {
@@ -69,8 +73,12 @@ const boxOf = (b) => (Array.isArray(b) && b.length === 4 && b.every((v) => Numbe
 function roofParts(list) {
   return (Array.isArray(list) ? list : []).map((p) => {
     const box = boxOf(p?.box);
-    if (!box || !["gable", "hip", "flat"].includes(p?.kind)) return null;
-    return { kind: p.kind, axis: p.axis === "y" ? "y" : "x", box, eave: num(p.eave, 3), rise: p.kind === "flat" ? 0 : Math.max(0.1, num(p.rise, 1.5)), overhang: Math.max(0, num(p.overhang, 0.3)) };
+    if (!box || !["gable", "hip", "flat", "lean", "dormer"].includes(p?.kind)) return null;
+    const o = { kind: p.kind, axis: p.axis === "y" ? "y" : "x", box, eave: num(p.eave, 3), rise: p.kind === "gable" || p.kind === "hip" ? Math.max(0.1, num(p.rise, 1.5)) : 0, overhang: Math.max(0, num(p.overhang, 0.3)) };
+    if (p.verge != null) o.verge = Math.max(0, num(p.verge, 0));
+    if (p.kind === "lean") { o.sides = [...new Set(String(p.sides || "").replace(/[^nsew]/g, ""))].join("") || "s"; o.pitch = Math.max(2, Math.min(75, num(p.pitch, 25))); }
+    if (p.kind === "dormer") o.side = ["n", "s", "e", "w"].includes(p.side) ? p.side : "s";
+    return o;
   }).filter(Boolean);
 }
 
@@ -119,6 +127,7 @@ function normalizeFloor(f, i) {
   const roof = f?.roof && f.roof.kind === "gable"
     ? { kind: "gable", axis: f.roof.axis === "y" ? "y" : "x", rise: Math.max(0.2, num(f.roof.rise, 2.5)), overhang: Math.max(0, num(f.roof.overhang, 0.3)),
         eave: f.roof.eave == null ? null : Math.max(0, num(f.roof.eave, wallHeight)),
+        ...(f.roof.verge != null ? { verge: Math.max(0, num(f.roof.verge, 0)) } : {}),
         box: boxOf(f.roof.box), parts: roofParts(f.roof.parts) }
     : null;
   const slopes = f?.shell === true ? [] : normalizeSlopes(f?.slopes, rooms);
@@ -128,7 +137,7 @@ function normalizeFloor(f, i) {
         origin: pt(pl.origin) || [0, 0], rotation: num(pl.rotation, 0), opacity: Math.max(0.05, Math.min(1, num(pl.opacity, 0.6))),
         ratio: pl.ratio == null ? null : num(pl.ratio, null), renderScale: pl.renderScale == null ? null : num(pl.renderScale, null) }
     : null;
-  return { id: String(f?.id || `f${i + 1}`), name: String(f?.name || `Floor ${i + 1}`), elevation: num(f?.elevation, i * height), height, wallHeight, shell: f?.shell === true, walls, openings, rooms, roof, slopes, plan, furniture: normalizeFurniture(f?.furniture) };
+  return { id: String(f?.id || `f${i + 1}`), name: String(f?.name || `Floor ${i + 1}`), elevation: num(f?.elevation, i * height), height, wallHeight, shell: f?.shell === true, ...(f?.facade === true && f?.shell !== true ? { facade: true } : {}), walls, openings, rooms, roof, slopes, plan, furniture: normalizeFurniture(f?.furniture) };
 }
 
 // a slope rises towards the side of its line that lies in a room (side 1: left of a→b in plan, -1: right)
@@ -142,16 +151,21 @@ function normalizeSlopes(list, rooms) {
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     const inRoom = (k) => rooms.some((r) => pointInPolygon([mid[0] + left[0] * k, mid[1] + left[1] * k], r.polygon));
     return { a, b, knee: Math.max(0.2, num(s?.knee, 1)), pitch: Math.max(5, Math.min(80, num(s?.pitch, 45))), side: inRoom(0.3) || !inRoom(-0.3) ? 1 : -1 };
-  }).filter(Boolean);
+  }).filter(Boolean).map((s, i, all) => {
+    // two slopes meeting in a corner both go on into the corner of the walls (otherwise it sticks up)
+    const meets = (p) => all.some((o, k) => k !== i && [o.a, o.b].some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.1));
+    return { ...s, joinA: meets(s.a), joinB: meets(s.b) };
+  });
 }
 
+const SLOPE_JOIN = 0.6;   // m: further than any wall is thick
 /** Ceiling height (m above the floor) at plan point [x, y]: wallHeight, lowered by the floor's slopes. */
 export function ceilingAt(floor, x, y) {
   let h = floor.wallHeight;
   for (const s of floor.slopes || []) {
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), ux = (s.b[0] - s.a[0]) / L, uy = (s.b[1] - s.a[1]) / L;
     const rx = x - s.a[0], ry = y - s.a[1], t = rx * ux + ry * uy;
-    if (t < -0.01 || t > L + 0.01) continue;
+    if (t < -(s.joinA ? SLOPE_JOIN : 0.001) || t > L + (s.joinB ? SLOPE_JOIN : 0.001)) continue;
     const d = (rx * uy - ry * ux) * s.side;               // distance into the room (left normal = [uy, -ux])
     h = Math.min(h, s.knee + Math.max(0, d) * Math.tan((s.pitch * Math.PI) / 180));
   }
@@ -163,6 +177,52 @@ export const livingFloors = (house) => house.floors.filter((f) => !f.shell);
 
 export const wallHeightOf = (floor, wall) => wall.height ?? floor.wallHeight;
 export const openingsOf = (floor, wallId) => floor.openings.filter((o) => o.wall === wallId);
+
+/** The outer walls of a floor: Map wall → outward unit normal. A wall is an outer one when rooms lie along
+ * only one of its sides (looked at in several places, so a wall past several rooms counts too). */
+export function outerWalls(floor) {
+  const loop = floor.rooms.length ? null : wallLoop(floor);
+  const areas = floor.rooms.length ? floor.rooms.map((r) => r.polygon) : loop ? [loop] : [];
+  const out = new Map();
+  for (const w of floor.walls) {
+    const { length, normal } = wallFrame(w);
+    if (length < 0.05) continue;
+    const d = w.thickness / 2 + 0.15, hit = [0, 0];
+    for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) [1, -1].forEach((s, i) => {
+      const p = [w.a[0] + (w.b[0] - w.a[0]) * k + normal[0] * d * s, w.a[1] + (w.b[1] - w.a[1]) * k + normal[1] * d * s];
+      if (areas.some((poly) => pointInPolygon(p, poly))) hit[i]++;
+    });
+    if (hit[0] && !hit[1]) out.set(w, [-normal[0], -normal[1]]);
+    else if (hit[1] && !hit[0]) out.set(w, normal);
+  }
+  return out;
+}
+
+/** How far a wall's box reaches past its end point a or b so corners close flush: to the outside of the
+ * wall it meets at a corner, not at all where it ends free or runs into the middle of another wall. */
+export function wallReach(floor, wall, end) {
+  const { dir } = wallFrame(wall), p = wall[end], u = end === "b" ? dir : [-dir[0], -dir[1]];
+  let reach = 0;
+  for (const o of floor.walls) {
+    if (o === wall) continue;
+    const f = wallFrame(o), across = Math.abs(u[0] * f.normal[0] + u[1] * f.normal[1]);
+    if (across < 0.35) continue;                                          // goes on in the same direction
+    const rx = p[0] - o.a[0], ry = p[1] - o.a[1], t = rx * f.dir[0] + ry * f.dir[1], off = rx * f.normal[0] + ry * f.normal[1];
+    const slack = wall.thickness / 2 + 0.05;
+    if (Math.abs(off) > o.thickness / 2 + 0.05 || t < -slack || t > f.length + slack) continue;
+    const corner = t < slack || t > f.length - slack;
+    const s = Math.sign(u[0] * f.normal[0] + u[1] * f.normal[1]);
+    reach = Math.max(reach, corner ? (o.thickness / 2 - off * s) / across : 0);
+  }
+  return Math.min(reach, 0.6);
+}
+
+/** Is there a storey above this outer wall? p on the wall, n its outward normal. */
+export function under(upper, p, n) {
+  if (!upper) return false;
+  const q = [p[0] - n[0] * 0.6, p[1] - n[1] * 0.6], loop = upper.rooms.length ? null : wallLoop(upper);
+  return (loop ? [loop] : upper.rooms.map((r) => r.polygon)).some((poly) => pointInPolygon(q, poly) || polyDist(q, poly) < 0.35);
+}
 
 /** Bounds of one floor (walls and rooms) in plan metres. */
 export function floorBounds(floor) {
@@ -203,19 +263,25 @@ export function roomAt(floor, p, pointIn) {
   return best;
 }
 
+/** A floor below the ground. */
+export const isCellar = (f) => f.elevation < -0.5 && f.elevation + f.wallHeight <= 0.5;
+/** The floor to open first: the lowest one we live on above the ground. */
+export const firstFloor = (house) => { const l = livingFloors(house); return l.find((f) => !isCellar(f)) || l[0] || house.floors[0] || null; };
+
 /**
  * Which floors are drawn, and how, for a floor selection.
  * sel = "all" → every floor solid. sel = floor id → that floor solid, floors below as context (ghost),
  * floors above hidden unless showAbove (then ghost). A shell floor below stays solid: it is the base the
- * chosen floor stands on. Returns Map floorId → "solid" | "ghost" | "hidden".
+ * chosen floor stands on (a facade floor too). A cellar shows only when it is chosen: seen from outside it
+ * would hang under the garden. Returns Map floorId → "solid" | "ghost" | "hidden".
  */
 export function floorVisibility(house, sel, { showAbove = false } = {}) {
   const out = new Map();
-  if (sel === "all" || !house.floors.some((f) => f.id === sel)) { for (const f of house.floors) out.set(f.id, "solid"); return out; }
+  if (sel === "all" || !house.floors.some((f) => f.id === sel)) { for (const f of house.floors) out.set(f.id, isCellar(f) ? "hidden" : "solid"); return out; }
   const cur = house.floors.find((f) => f.id === sel);
   for (const f of house.floors) {
     if (f.id === sel) out.set(f.id, "solid");
-    else if (f.elevation < cur.elevation) out.set(f.id, f.shell ? "solid" : "ghost");
+    else if (f.elevation < cur.elevation) out.set(f.id, isCellar(f) ? "hidden" : f.shell || f.facade ? "solid" : "ghost");
     else out.set(f.id, showAbove ? "ghost" : "hidden");
   }
   return out;

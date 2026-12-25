@@ -39,6 +39,7 @@ const DEF = {
   archdoor: ["#14524a", "#ece6da"],     // lint-ok green door, light stone surround
   fence: ["#3f8a55", "#3f8a55"],        // lint-ok green bars
   loftbed: ["#f1f0ec", "#f7f7f5"],
+  stool: ["#232326", "#232326"],        // lint-ok black
   slats: ["#c9a26a", "#26262a"],        // lint-ok oak slats, dark felt      // lint-ok white painted pine, mattress
   cubeshelf: ["#f3f3f1", "#1d1d20"],    // lint-ok white cube shelf, black bins
 };
@@ -172,14 +173,14 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         for (let i = 0; i < n; i++) box(0, (i + 1) * rise - 0.025, d / 2 - (i + 0.5) * run, w - 0.08, 0.05, run + 0.02, col);
         const len = Math.hypot(d, h), ang = Math.atan2(h, d);
         for (const sx of [-1, 1]) {        // stringers along both sides
-          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.03), h / 2 - 0.08, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -ang), new THREE.Vector3(1, 1, 1)));
+          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.03), h / 2 - 0.08, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang), new THREE.Vector3(1, 1, 1)));
           add(new THREE.BoxGeometry(0.05, 0.24, len), acc);
         }
         // handrail rising with the stair on its open side(s), white balusters on every tread
         const white = mat(DEF.railing[0]);
         for (const sx of f.rail === 2 ? [-1, 1] : f.rail ? [f.rail] : []) {
           const x = sx * (w / 2 - 0.03);
-          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(x, h / 2 + 0.9, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -ang), new THREE.Vector3(1, 1, 1)));
+          M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(x, h / 2 + 0.9, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang), new THREE.Vector3(1, 1, 1)));
           add(new THREE.BoxGeometry(0.06, 0.06, len), white);
           // balusters end under the rail (rail centre at 0.9 + rise·(i + ½) above tread i's middle)
           const bh = 0.87 - rise / 2;
@@ -352,6 +353,11 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         add(new THREE.SphereGeometry(0.5, 16, 10), col);
         M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(0, h * 0.5, -d * 0.22), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.35), new THREE.Vector3(w * 0.85, h, d * 0.5)));
         add(new THREE.SphereGeometry(0.5, 16, 10), col);
+        break;
+      }
+      case "stool": {                      // round stool or pouf: a cylinder, w across
+        M.multiplyMatrices(P, new THREE.Matrix4().makeTranslation(0, h / 2, 0));
+        add(new THREE.CylinderGeometry(w / 2, w / 2, h, 28), col);
         break;
       }
       case "slats": {                      // acoustic slat panel on a wall: oak slats (colour) on dark felt (accent), tops in a skyline up to h

@@ -8,7 +8,7 @@ import { VERSION } from "./version.js";
 
 /** metres between the outer walls and the room names around the house (the views fit this much more) */
 export const LABEL_MARGIN = 1.1;
-import { floorVisibility, roomOutsidePoint, floorBounds, livingFloors } from "./model/house.js";
+import { floorVisibility, roomOutsidePoint, floorBounds, livingFloors, firstFloor } from "./model/house.js";
 import { createMockStore, createHttpStore } from "./data/store.js";
 import { hasWebGL, createScene3D } from "./view/scene3d.js";
 import { createPlan2D } from "./view/plan2d.js";
@@ -175,7 +175,7 @@ async function start() {
   });
 
   function makeStore() {
-    if (mock) return createMockStore({ seed: { ...SAMPLE_HOUSE, devices: [...mockDevices(), ...stressDevices(STRESS)], storage: SAMPLE_STORAGE } });
+    if (mock) return createMockStore({ seed: { ...SAMPLE_HOUSE, devices: [...mockDevices(), ...stressDevices(STRESS)], storage: SAMPLE_STORAGE }, keep: !MOCK_PARAM });
     return createHttpStore({ base: S.get("api") || config.homeApi || "/home-api", token: S.get("token") || "" });
   }
   async function load() {
@@ -454,7 +454,7 @@ async function start() {
       return;
     }
     // the chosen floor must be one we live on (a floor may have become a shell in the editor)
-    if (state.floor !== "all" && !livingFloors(app.house).some((f) => f.id === state.floor)) state.floor = livingFloors(app.house)[0]?.id || "all";
+    if (state.floor !== "all" && !livingFloors(app.house).some((f) => f.id === state.floor)) state.floor = livingFloors(app.house).length ? firstFloor(app.house).id : "all";
     viewHost = h("div", { class: "m-viewport hm-view", tabindex: "0", role: "application",
       "aria-roledescription": t("Floor plan"),
       "aria-label": t("Floor plan of {name}. Left and right arrow keys turn the view, Shift and arrow keys move, plus and minus zoom.", { name: t(app.house.name) }) });
