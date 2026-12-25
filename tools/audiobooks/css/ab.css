@@ -43,7 +43,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 
 .ab-continue { display: flex; flex-direction: column; gap: var(--space-3); }
 .ab-continue:empty { display: none; }
-.ab-controw { display: flex; gap: var(--space-4); overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ab-controw { display: flex; gap: var(--space-4); overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
 .ab-contcard { position: relative; flex: none; width: 300px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); scroll-snap-align: start; }
 .ab-contcard:hover { border-color: var(--accent); }
 .ab-contmain { display: flex; gap: 12px; width: 100%; padding: 10px 52px 10px 10px; box-sizing: border-box; border: 0; background: none; text-align: left; cursor: pointer; color: var(--text); border-radius: inherit; }

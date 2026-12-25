@@ -95,15 +95,10 @@ body[data-m-full] .fam-panel:not(.m-sheet) { border-width: 1px 0 0 1px; border-r
 .fam-world { z-index: 1; }
 
 /* list */
-/* the card clips to its rounded corners; only the inner list scrolls, with a thin scrollbar inside the card */
+/* the card clips to its rounded corners; only the inner list scrolls, with the scrollbar inside the card */
 .fam-listcard { flex: 1; min-height: 0; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
 .fam-listtop { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px 10px; border-bottom: 1px solid var(--line); }
-.fam-listscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 12px 18px 20px; margin: 0 4px 6px 0;
-  scrollbar-width: thin; scrollbar-color: var(--border) transparent; scrollbar-gutter: stable; }
-.fam-listscroll::-webkit-scrollbar { width: 8px; }
-.fam-listscroll::-webkit-scrollbar-track { background: transparent; }
-.fam-listscroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-pill); border: 2px solid var(--surface); }
-.fam-listscroll::-webkit-scrollbar-thumb:hover { background: var(--text-2); }
+.fam-listscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 12px 18px 20px; margin: 0 4px 6px 0; scrollbar-gutter: stable; }
 .fam-gencount { color: var(--text-2); font-weight: 500; }
 .fam-outline .m-outline { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px 12px; }
 .fam-row { position: relative; }
@@ -364,7 +359,7 @@ body[data-m-full] .fam-panel:not(.m-sheet) { border-width: 1px 0 0 1px; border-r
 /* home person picker in the focus bar */
 .fam-homepick { display: flex; flex-direction: column; }
 .fam-homeq { padding: 0 10px 8px; }
-.fam-homelist { max-height: 320px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.fam-homelist { max-height: 320px; overflow-y: auto; }
 .fam-homeitem .m-person-photo { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--text-2); font: 700 11px/1 var(--font-sans); }
 .fam-homeitem .m-person-photo img { width: 100%; height: 100%; object-fit: cover; }
 

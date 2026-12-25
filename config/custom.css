@@ -768,7 +768,11 @@ body.np-drag-active * { cursor: grabbing !important; }
 /* ── 9. Scrollbar ─────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox kennt ::-webkit-scrollbar nicht. Die Tools haben denselben Block in tools/design/bundle.css. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+}
 
 /* ── 10. Responsive ───────────────────────────────────────────────────────── */
 @media (min-width: 640px) {

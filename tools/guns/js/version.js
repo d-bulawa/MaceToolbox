@@ -96,4 +96,5 @@
 // 0.13.5 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.13.6 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.14.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
-export const VERSION = "0.14.0";
+// 0.14.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
+export const VERSION = "0.14.1";

@@ -14,6 +14,17 @@ html:has(> .m-page) { min-height: 100%; }
 body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { display: none; }
 .m-grad { background: linear-gradient(135deg, var(--accent-from) 0%, var(--accent-to) 100%); }
 
+/* Scrollbars: the same narrow bar in every tool, on the page and in every inner area, as on the dashboard
+   (config/custom.css, "Scrollbar"; keep both in step). A tool sets none of its own, only scrollbar-width: none
+   for strips that are swiped: thin or scrollbar-color would switch this look off in Chrome and Edge. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox has no ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+}
+
 /* Section heading with orange marker */
 .m-heading {
   display: flex; align-items: center; gap: 10px; margin: 0;
