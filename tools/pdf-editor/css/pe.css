@@ -116,7 +116,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .pe-obj[data-sel="true"] .pe-handle, .pe-obj:focus-visible .pe-handle { display: block; }
 .pe-editpanel { display: flex; flex-direction: column; gap: var(--space-4); }
 /* Edit fills the window on wider screens: no page scrollbar; the page view and the panel scroll on
-   their own, with a thin scrollbar that only shows its thumb (padding keeps the card shadows). */
+   their own (padding keeps the card shadows). */
 @media (min-width: 761px) {
   body[data-tab="edit"] { height: 100vh; height: 100dvh; overflow: hidden; }
   body[data-tab="edit"] #app { display: flex; flex-direction: column; height: 100%; }
@@ -128,10 +128,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   body[data-tab="edit"] .pe-sheetpage { width: min(100cqw - 8px, 980px, (100cqh - 18px) * var(--pe-ratio)); min-width: 0; }
   body[data-tab="edit"] .pe-editpanel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -6px -10px 0 -6px; padding: 6px 10px 12px 6px; }
 }
-.pe-editmain, .pe-editpanel { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
-.pe-editmain::-webkit-scrollbar, .pe-editpanel::-webkit-scrollbar { width: 6px; height: 6px; }
-.pe-editmain::-webkit-scrollbar-thumb, .pe-editpanel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-.pe-editmain::-webkit-scrollbar-track, .pe-editpanel::-webkit-scrollbar-track { background: transparent; }
 .pe-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .pe-tool { height: 32px; padding: 0 11px; box-shadow: inset 0 0 0 1px var(--line); }
 .pe-armed { margin: 4px 0 0; }
@@ -199,3 +195,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Edit shows only the header backdrop of the hero image: a gap below it */
 [data-m-hero="slim"] .pe-main { padding-top: 14px; }
+
+/* Files: the picture gives up the room the Combine box needs (app.fitHero), so the page has no scrollbar */
+.m-herospace { height: calc(var(--m-hero-h) - var(--m-hero-lap) - var(--m-head, 92px) - var(--pe-lift, 0px)); }
+@media (min-width: 761px) { .pe-main[data-tab="files"] { padding-bottom: 28px; } }

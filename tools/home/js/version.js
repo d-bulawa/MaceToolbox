@@ -75,6 +75,7 @@
 // 0.21.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.21.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.22.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
+// 0.22.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.23.0 Roof and walls redone (Dennis's screenshots): model/roof.js cuts all roof bodies against each other (new
 //        kinds lean and dormer, overhangs go on down the slope, edges with a thickness); outer walls reach the
 //        storey above or the roof, so no gaps, open gables or spikes; corners close flush. Stair handrail and
