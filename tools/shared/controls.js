@@ -24,6 +24,7 @@
 // and Clear / Today. Keys: arrows (day/week), PageUp/PageDown (month), Enter, Escape.
 
 import { getLang } from "./prefs.js";
+import { sheetDrag } from "./sheet-drag.js";
 
 const DE = { "Add “{v}”": "„{v}“ hinzufügen", "Remove {v}": "{v} entfernen", "No earlier entries yet. Type to add one.": "Noch keine früheren Einträge. Tippen, um einen hinzuzufügen.", "Clear": "Löschen", "Today": "Heute", "Select date": "Datum wählen", "Previous month": "Vorheriger Monat",
   "Next month": "Nächster Monat", "Previous year": "Vorheriges Jahr", "Next year": "Nächstes Jahr", "Choose month and year": "Monat und Jahr wählen" };
@@ -119,6 +120,7 @@ function openPanel(ctrl, panel, { onKey, minWidth = true } = {}) {
   const host = ctrl.closest("dialog[open]") || document.body;
   panel.classList.add("m-popover", "m-float");
   host.append(panel);
+  sheetDrag({ sheet: panel });   // a pull on a short list never moves the page
   const place = () => {
     const r = ctrl.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;

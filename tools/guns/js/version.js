@@ -93,5 +93,6 @@
 // 0.13.3 Page body 1240 px wide (.m-main, --page-w), the same in every tool; dot matrix behind the graph.
 // 0.13.4 Armory: item photos are always shown whole in their box (cards, detail pictures, Photos section), the rest of the
 //        box takes the photo's own plain background colour.
-// 0.13.5 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.13.5";
+// 0.13.5 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
+// 0.13.6 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.13.6";

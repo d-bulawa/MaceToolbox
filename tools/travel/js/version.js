@@ -8,5 +8,6 @@
 // 0.2.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
 // 0.2.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. One tab bar at every width.
 // 0.3.0 The place panel and the visit form stand right of the map, which gets narrower (like Mace Family); dot matrix behind the map, Full Screen button, trips and statistics 1240 px wide.
-// 0.3.1 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.3.1";
+// 0.3.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
+// 0.3.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.3.2";

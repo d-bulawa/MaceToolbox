@@ -257,6 +257,10 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 .m-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font: 600 10.5px/1 var(--font-sans); white-space: nowrap; }
 .m-tag[data-accent] { background: var(--accent-soft); color: var(--accent-text); }
 .m-sheet { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-pop); }
+/* sheetGrip() in tools/shared/sheet-drag.js: the whole bar pulls the sheet, and it stays while the sheet scrolls.
+   The shadow covers the sheet's padding without making it scroll sideways. */
+.m-sheet-bar { position: sticky; top: 0; z-index: 6; flex: none; box-sizing: border-box; min-height: 22px; background: var(--surface); box-shadow: 0 -8px 0 var(--surface), -12px -8px 0 var(--surface), 12px -8px 0 var(--surface), -12px 0 0 var(--surface), 12px 0 0 var(--surface); touch-action: none; }
+.m-sheet-bar::before { content: ""; position: absolute; inset: -8px -8px 0; }   /* the sheet's padding pulls too */
 .m-sheet-grip { width: 40px; height: 5px; margin: 8px auto 0; border-radius: var(--radius-pill); background: var(--border); }
 
 /* Attachments and photo grid */

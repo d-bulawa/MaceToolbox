@@ -9,5 +9,6 @@
 //       "Wishlist Releases" (games coming out within 90 days), from games-api (IWishlistService + IStoreBrowseService).
 // 0.4.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Phones: search in the first row, filter/sort/view next to the tabs (two rows instead of three).
 // 0.4.2 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
-// 0.4.3 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.4.3";
+// 0.4.3 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
+// 0.4.4 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.4.4";
