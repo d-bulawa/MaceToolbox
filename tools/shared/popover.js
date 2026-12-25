@@ -1,9 +1,10 @@
 // Shared by the tools (family, music-player, meals).
 // One popover at a time (design system rule). Desktop: m-popover anchored below
 // (or above) its button, kept 12px inside the viewport. Phone: a bottom sheet with a
-// backdrop. Esc and outside clicks close it; focus returns to the anchor.
+// backdrop that is pulled down to close it (sheet-drag.js). Esc and outside clicks close it; focus returns to the anchor.
 
 import { h } from "./dom.js";
+import { sheetDrag, sheetGrip } from "./sheet-drag.js";
 
 // Class prefix of the tool (its CSS styles PREFIX-pop, -sheet, -backdrop and #PREFIX-toast),
 // the class of the sheet grip and the phone breakpoint.
@@ -42,7 +43,7 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
   let backdrop = null;
   if (asSheet) {
     backdrop = h("div", { class: `${cfg.prefix}-backdrop`, "aria-hidden": "true" });
-    root.append(h("div", { class: cfg.grip, "aria-hidden": "true" }));
+    root.append(sheetGrip(cfg.grip));
     document.body.append(backdrop);
   } else root.style.width = `${width}px`;
   const close = () => closePopover();
@@ -51,6 +52,8 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
   anchor?.setAttribute?.("aria-expanded", "true");
 
   if (!asSheet && anchor) position(root, anchor, placement);
+  // only while it is still this popover: another one may have opened during the closing move
+  if (asSheet) sheetDrag({ sheet: root, backdrop, anywhere: true, close: () => { if (current?.root === root) closePopover(); } });
 
   const onKey = (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePopover(); }

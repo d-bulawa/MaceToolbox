@@ -40,4 +40,5 @@
 // 0.8.0 Shared profile menu (person, Dark Mode/Language, tool section, Switch Account/Log Out, version and notes in the footer; demo user Dennis), the search moved into the header (shared headerSearch), Mace dropdowns and date pickers instead of the browser ones.
 // 0.8.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Add Account moved into the header; one tab bar at every width.
 // 0.8.2 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
-export const VERSION = "0.8.2";
+// 0.8.3 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
+export const VERSION = "0.8.3";

@@ -1,7 +1,8 @@
 // Forms open in a bottom sheet on phones (m-sheet, grip, thumb-friendly) and in a centred dialog on wide
-// screens (m-dialog). One at a time; Esc, the scrim and the close button close it; focus is trapped inside
+// screens (m-dialog). One at a time; Esc, the scrim, the close button and a pull at the grip or title close it; focus is trapped inside
 // and returns to where it was.
 import { h, iconButton, isPhone } from "./dom.js";
+import { sheetDrag, sheetGrip } from "../../../shared/sheet-drag.js";
 import { t } from "../i18n.js";
 
 let open = null;
@@ -23,7 +24,7 @@ export function openSheet({ title, body, wide = false, onClose }) {
   const phone = isPhone();
   const prev = document.activeElement;
   const panel = h("div", { class: phone ? "m-sheet gn-sheetpanel" : `m-dialog gn-dialog${wide ? " gn-wide" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
-    phone ? h("div", { class: "m-sheet-grip", "aria-hidden": "true" }) : null,
+    phone ? sheetGrip() : null,
     h("div", { class: "gn-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "gn-close" })),
     h("div", { class: "gn-sheetbody" }, body(closeSheet)));
   const root = h("div", { class: "gn-layer" }, h("div", { class: "m-scrim gn-scrim", onclick: () => closeSheet() }), panel);
@@ -42,6 +43,7 @@ export function openSheet({ title, body, wide = false, onClose }) {
   document.body.append(root);
   document.body.classList.add("gn-locked");
   open = { root, prev, onKey, onClose };
+  if (phone) sheetDrag({ sheet: panel, backdrop: root.firstChild, handle: ".gn-sheethead", close: () => { if (open?.root === root) closeSheet(); } });
   const first = panel.querySelector("[data-autofocus]");
   (first && !phone ? first : panel).focus({ preventScroll: true });
   return { close: closeSheet, panel };

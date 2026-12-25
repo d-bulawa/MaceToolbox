@@ -3,6 +3,7 @@
 
 import { h, icon, iconButton, nextId } from "./dom.js";
 import { closePopover } from "./popover.js";
+import { sheetDrag } from "../../../shared/sheet-drag.js";
 import { t } from "../i18n.js";
 import { loadImage, cropWide } from "../data/images.js";
 
@@ -29,6 +30,7 @@ export function openDialog({ title, content, wide = false, cls = "", onClose, la
   const head = title ? h("div", { class: "ml-dialoghead" }, h("h2", { class: "m-dialog-title", id: titleId }, title), iconButton("x", t("Close"), () => close(), { size: "xs" })) : null;
   dialog.append(...[head, typeof content === "function" ? content(close) : content].flat().filter(Boolean));
   scrim.addEventListener("click", () => close());
+  sheetDrag({ sheet: dialog, backdrop: scrim });   // no grip: only keeps the page behind still
   const onKey = (e) => {
     if (stack[stack.length - 1] !== close) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }

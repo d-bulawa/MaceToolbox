@@ -233,7 +233,7 @@ form.ml-dialogbody .ml-dialogbar { margin: 4px -22px -18px; }
 #ml-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 #ml-toast[data-error="true"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--alert); }
 .ml-pop { position: absolute; z-index: 70; overflow: auto; }
-.ml-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85dvh; overflow: auto; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.ml-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85dvh; overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .ml-backdrop { position: fixed; inset: 0; z-index: 69; background: var(--scrim); }
 
 
