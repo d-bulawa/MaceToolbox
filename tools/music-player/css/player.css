@@ -2,8 +2,14 @@
    Only design-system tokens (tools/design/tokens.css); light and dark come from them.
    Red (--alert) only for the "Music Assistant unreachable" / token-rejected alert. */
 
-html, body { height: 100%; }
-body { margin: 0; overflow: hidden; }
+html, body { min-height: 100%; }
+body { margin: 0; }
+.m-herofill { --m-fill-min: 480px; }
+body.mp-fs { overflow: hidden; }
+body.mp-fs :is(.m-heroimg, .m-herospace) { display: none; }
+body.mp-fs .m-herofill { height: 100dvh; }
+[data-m-hero-open] :is(.mp-scroll, .mp-qlist) { overflow-y: hidden; overscroll-behavior: auto; }   /* the page scrolls the picture away first */
+[data-m-hero-open] .mp-listwrap { min-height: 0; overflow: hidden; }
 * { -webkit-tap-highlight-color: transparent; }
 button { font-family: var(--font-sans); }
 .mp-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
@@ -18,7 +24,6 @@ button:disabled { cursor: default; opacity: .45; }
 
 /* ── page ── */
 .mp-header { flex: none; }
-#app { height: 100%; display: flex; flex-direction: column; }
 .mp-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
 .m-avatar { overflow: hidden; }
 .m-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -171,7 +176,7 @@ button:disabled { cursor: default; opacity: .45; }
 .mp-qbtn[aria-pressed="true"] { background: var(--accent-ink); color: var(--accent-from); }
 .mp-qpill { height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); font: 700 12px/1 var(--font-sans); cursor: pointer; }
 .mp-qpill.is-strong { background: var(--accent-ink); color: var(--accent-from); }
-.mp-qlist { list-style: none; margin: 0; padding: 0; max-height: 216px; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.mp-qlist { list-style: none; margin: 0; padding: 0; max-height: calc(216px - min(108px, var(--m-hero-rest, 0px) / 2)); overflow-y: auto; overscroll-behavior: contain; position: relative; }
 /* playlist expanded to the full card height: the song list steps aside */
 .mp-left.mp-qx .mp-lib { display: none; }
 .mp-left.mp-qx .mp-queuewrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -470,7 +475,7 @@ body.mp-fs .mp-fshint { display: block; position: relative; z-index: 2; margin: 
   .mp-row { height: 56px; }
   .mp-trackrow .mp-xs { width: 36px; height: 36px; }
   .mp-qlist { max-height: 112px; }
-  .mp-listwrap { min-height: 200px; }
+  html:not([data-m-hero-open]) .mp-listwrap { min-height: 200px; }
   .mp-qhead { flex-wrap: wrap; }
   .mp-qtools .mp-qbtn { width: 32px; height: 32px; }
   .mp-qrow { grid-template-columns: 22px 22px minmax(0, 1fr) 40px 30px; }

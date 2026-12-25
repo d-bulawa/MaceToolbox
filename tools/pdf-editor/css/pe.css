@@ -40,7 +40,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .pe-drop b { color: var(--text); font: 700 16px/1.3 var(--font-sans); }
 .pe-drop.is-over, .pe-dragging .pe-drop { border-color: var(--accent); background: var(--accent-soft); }
 .pe-dropico { width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pe-side { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); position: sticky; top: 12px; }
+.pe-side { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); position: sticky; top: calc(var(--m-head, 92px) + 12px); }
 .pe-side .m-seg { align-self: flex-start; }
 .pe-sectitle { margin: 0 4px 8px; }
 .pe-filelist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -64,7 +64,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* ── pages ── */
 .pe-pagesview { display: flex; flex-direction: column; gap: var(--space-4); }
-.pe-toolbar { position: sticky; top: 0; z-index: 4; padding: 8px 10px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.pe-toolbar { position: sticky; top: calc(var(--m-head, 92px) + 8px); z-index: 4; padding: 8px 10px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
 .pe-toolbar .m-btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
 .pe-count { padding: 0 8px; font: 700 12.5px/1 var(--font-sans); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pe-tbsep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
@@ -196,3 +196,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .pe-sheetpage { width: 100%; min-width: 0; }
   #pe-snack { bottom: 76px; }
 }
+
+/* Edit shows only the header backdrop of the hero image: a gap below it */
+[data-m-hero="slim"] .pe-main { padding-top: 14px; }

@@ -16,6 +16,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 /* ── header ── */
 .lb-logofallback { position: absolute; inset: 0; border-radius: var(--radius-round); }
 .lb-tabcount { font-weight: 600; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.m-tab:not([aria-current="true"]) .lb-tabcount { color: inherit; opacity: .75; }   /* on the hero image */
 .m-tab[aria-current="true"] .lb-tabcount { color: var(--accent-text); }
 
 /* ── banner ── */
@@ -225,3 +226,6 @@ img { transition: opacity .2s ease; }
   .lb-rlabel { min-width: 70px; }
   .lb-textcol { padding: 76px 18px 110px; }
 }
+
+/* only the header backdrop of the hero image: a gap below it */
+[data-m-hero="slim"] .lb-main { padding-top: 14px; }

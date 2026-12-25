@@ -102,3 +102,6 @@ Dennis chose "uploads and search first" (2026-12-13). **Built**: own uploads (PD
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before. The search is the shared header search, bound by the Equipment list and the Knowledge page (`app.search.bind`), unbound on module change.
+
+## Hero image (0.7.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on every view; a view change calls `hero.toStart()`.

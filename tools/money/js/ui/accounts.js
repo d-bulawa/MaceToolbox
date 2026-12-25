@@ -16,7 +16,7 @@ export function mountAccounts(app, root) {
   loadUsers(app).then((u) => { users = u; draw(); });
   const wrap = h("div", { class: "mn-accounts" });
   clear(root, wrap);
-  app.headAdd?.bind({ label: t("Add Account"), onClick: () => { adding = !adding; draw(); if (adding) window.scrollTo({ top: 0 }); } });
+  app.headAdd?.bind({ label: t("Add Account"), onClick: () => { adding = !adding; draw(); if (adding) app.hero.toStart(); } });
 
   function draw() {
     const accounts = store.get().accounts;

@@ -16,6 +16,7 @@ import { mountQueue } from "./ui/queue.js";
 import { mountPlayback } from "./ui/playback.js";
 import { VERSION } from "./version.js";
 import { backHistory } from "../../shared/history.js";
+import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
@@ -120,7 +121,10 @@ async function start() {
   const rightCard = h("section", { class: "m-card mp-card mp-right", "aria-label": "" });
   const mini = h("div", { class: "mp-mini" });
   const mainEl = h("main", { class: "m-main mp-main" }, leftCard, rightCard);
-  clear(document.getElementById("app"), headerEl, bannerEl, viewSeg, mainEl, mini);
+  // hero image: open over list and playback; the playback view on phones (with the cover) shows only the header backdrop
+  const hero = app.hero = heroImage({ src: "../../images/heroes/music-player.webp", focus: "61%" });
+  hero.attach(headerEl);
+  clear(document.getElementById("app"), hero.el, headerEl, hero.space, h("div", { class: "m-herofill" }, bannerEl, viewSeg, mainEl), mini);
 
   // Browser Back: "#/<library tab>" in the list, "#/playback" (phone) and "#/playback/lyrics|info".
   const PANELS = ["lyrics", "info"];
@@ -184,6 +188,7 @@ async function start() {
   function renderView() {
     const v = store.get().view;
     document.body.dataset.view = v;
+    hero.set(v === "playback" && isPhone() ? "slim" : "full");
     viewSeg.setAttribute("aria-label", t("View"));
     clear(viewSeg, [["list", "List"], ["playback", "Playback"]].map(([id, label]) => h("button", {
       type: "button", "aria-pressed": String(v === id), text: t(label), onclick: () => store.set({ view: id }),

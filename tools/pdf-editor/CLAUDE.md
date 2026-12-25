@@ -91,3 +91,6 @@ The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens th
 ## Shared UI (Mace Design standards, see root `CLAUDE.md` "UI standards")
 
 Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode/Language, a section with this tool's settings, Switch Account/Log Out, version and notes in the footer; the demo shows the person "Dennis"). Dropdowns and date pickers are the Mace ones (`enhanceControls()` in `main.js`): keep using plain `<select>` / `<input type=date>` and read `.value` as before.
+
+## Hero image (0.4.0)
+`hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on Files, Pages and Convert & Sign, slim on Edit, which fills the window with the page. The page toolbar and the side column stick below the header (`--m-head`).

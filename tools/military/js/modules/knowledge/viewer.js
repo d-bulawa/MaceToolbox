@@ -85,7 +85,7 @@ export function mountViewer(app, root, docId, page) {
   draw();
   load();
   return {
-    route(id, p) { const same = id === cur.docId; cur = { docId: id, page: p }; if (!same) { text = null; } draw(); load(); window.scrollTo(0, 0); },
+    route(id, p) { const same = id === cur.docId; cur = { docId: id, page: p }; if (!same) { text = null; } draw(); load(); app.hero.toStart(); },
     destroy() { alive = false; document.removeEventListener("keydown", keyHandler); pdf?.destroy(); },
   };
 }

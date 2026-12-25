@@ -247,7 +247,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-markcanvas { display: block; max-width: 100%; max-height: calc(100dvh - 190px); width: auto; height: auto; touch-action: none; cursor: crosshair; }
 .gn-edithits { display: flex; flex-direction: column; gap: var(--space-3); }
 .gn-editlayout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: var(--space-4); align-items: start; }
-.gn-editfig { position: sticky; top: 88px; display: flex; justify-content: center; }
+.gn-editfig { position: sticky; top: calc(var(--m-head, 92px) + 12px); display: flex; justify-content: center; }
 .gn-editfig { flex-direction: column; align-items: center; gap: var(--space-2); }
 .gn-editsvg { width: min(100%, calc(100dvh - 200px)); touch-action: none; cursor: crosshair; border-radius: var(--radius-md); background: var(--surface-2); }
 .gn-editsvg .m-target-hit { fill-opacity: .4; stroke-width: 2; }       /* the hole and close neighbours stay visible */
@@ -469,8 +469,8 @@ span.gn-gunhero { display: grid; place-items: center; color: var(--text-2); }
 .gn-gdot[data-type="drill"] { --kc: var(--chart-4); }
 /* wide screens: Home takes exactly the window, the graph gets the space that is left (no page scrollbar) */
 @media (min-width: 901px) {
-  #app:has(.gn-home) { display: flex; flex-direction: column; height: 100dvh; min-height: 600px; }
-  .gn-main:has(.gn-home) { flex: 1; min-height: 0; padding-bottom: var(--space-4); }
+  #app:has(.gn-home) { display: flex; flex-direction: column; height: calc(100dvh + var(--m-hero-room, 0px)); min-height: calc(600px + var(--m-hero-room, 0px)); }
+  .gn-main:has(.gn-home) { flex: 1; min-height: 0; padding-bottom: calc(var(--space-4) + var(--m-hero-rest, 0px)); }
   .gn-main:has(.gn-home), .gn-main :has(.gn-home), .gn-home { display: flex; flex-direction: column; }
   .gn-main :has(.gn-home), .gn-home { flex: 1; min-height: 0; }
   .gn-home { gap: var(--space-3); }
@@ -514,3 +514,6 @@ span.gn-gunhero { display: grid; place-items: center; color: var(--text-2); }
 .gn-baldetails { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 4px var(--space-3); }
 .gn-baldetails summary { cursor: pointer; font: 600 13px/1.3 var(--font-sans); color: var(--text-2); padding: 8px 0; min-height: 32px; }
 .gn-baldetails[open] { padding-bottom: var(--space-3); }
+
+/* only the header backdrop of the hero image: a gap below it */
+[data-m-hero="slim"] .gn-main { padding-top: 14px; }

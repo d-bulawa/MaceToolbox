@@ -74,4 +74,5 @@
 // 0.21.0 Dot matrix behind the plan, Full Screen button for the view and Place Pins (shared/fullscreen.js); the list is 1240 px wide.
 // 0.21.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.21.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
-export const VERSION = "0.21.2";
+// 0.22.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
+export const VERSION = "0.22.0";
