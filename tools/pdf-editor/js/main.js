@@ -57,6 +57,8 @@ async function start() {
   const root = document.getElementById("app");
   let views = [];
   let backend = null;
+  let header = null;
+  let heroLift = 0;
   let statusCheck = Promise.resolve();
   let lastMerge = { key: null, at: 0 };
 
@@ -81,6 +83,17 @@ async function start() {
 
     setTab(tab) { if (store.get().tab !== tab) { closePopover({ restoreFocus: false }); store.set({ tab }); } },
     remount: () => mount(),
+
+    /** Shortens the room of the hero image so that content of this height (px) ends inside the window; 0 = full room. */
+    fitHero(content) {
+      const head = header.offsetHeight, open = hero.space.offsetHeight + heroLift;
+      const over = content ? Math.ceil(head + open + content - window.innerHeight) : 0;
+      const lift = Math.max(0, Math.min(over, open - 14));   // 14px: the gap below the header, as in Edit
+      if (lift === heroLift) return;
+      heroLift = lift;
+      hero.space.style.setProperty("--pe-lift", `${lift}px`);
+      hero.attach(header);   // measures the room again
+    },
 
     fileName() {
       const d = history.state;
@@ -227,7 +240,7 @@ async function start() {
     views.forEach((v) => v?.destroy?.());
     views = [];
     document.title = "Mace PDF";
-    const header = h("header", { class: "m-header pe-header" });
+    header = h("header", { class: "m-header pe-header" });
     const main = h("main", { class: "m-main pe-main", id: "pe-main", tabindex: "-1" });
     const busy = h("div", { class: "pe-busy", role: "status", "aria-live": "polite", hidden: true }, h("div", { class: "pe-busycard" }, h("span", { class: "pe-spinner", "aria-hidden": "true" }), h("span", { class: "pe-busytext" })));
     clear(root, hero.el, header, hero.space, main, busy);

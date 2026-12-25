@@ -195,3 +195,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Edit shows only the header backdrop of the hero image: a gap below it */
 [data-m-hero="slim"] .pe-main { padding-top: 14px; }
+
+/* Files: the picture gives up the room the Combine box needs (app.fitHero), so the page has no scrollbar */
+.m-herospace { height: calc(var(--m-hero-h) - var(--m-hero-lap) - var(--m-head, 92px) - var(--pe-lift, 0px)); }
+@media (min-width: 761px) { .pe-main[data-tab="files"] { padding-bottom: 28px; } }

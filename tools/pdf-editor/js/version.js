@@ -18,5 +18,6 @@
 // 0.3.5 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.3.6 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.4.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
-// 0.4.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
-export const VERSION = "0.4.1";
+// 0.4.1 Files: the "Combine into One PDF" box moves up into the hero image as far as needed, so the page has no scrollbar.
+// 0.4.2 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
+export const VERSION = "0.4.2";
