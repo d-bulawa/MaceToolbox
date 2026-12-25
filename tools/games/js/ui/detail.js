@@ -3,6 +3,7 @@
 
 import { h, icon } from "./dom.js";
 import { closePopover } from "./popover.js";
+import { sheetDrag } from "../../../shared/sheet-drag.js";
 import { cover, platformBadge, uskBadge, fmtHours, fmtDate, fmtRelease } from "./views.js";
 import { platformsOf, genresOf, themesOf, isFavorite } from "../model/library.js";
 import { t, tg, num } from "../i18n.js";
@@ -70,5 +71,6 @@ export function openDetail(app, g) {
   document.body.append(root);
   document.body.classList.add("gm-modal");
   open = { root, last, onKey };
+  sheetDrag({ sheet: dialog, backdrop: root.firstChild });   // no grip: only keeps the page behind still
   closeBtn.focus({ preventScroll: true });
 }

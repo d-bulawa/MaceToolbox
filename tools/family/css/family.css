@@ -265,7 +265,7 @@ body[data-m-full] .fam-panel:not(.m-sheet) { border-width: 1px 0 0 1px; border-r
 #fam-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 #fam-toast[data-error="true"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--alert); }
 .fam-pop { position: absolute; z-index: 70; overflow: auto; }
-.fam-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85dvh; overflow: auto; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.fam-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 85dvh; overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .fam-backdrop { position: fixed; inset: 0; z-index: 69; background: var(--scrim); }
 
 /* ── phone ── */

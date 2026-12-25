@@ -1,8 +1,9 @@
 // Forms open in a bottom sheet on phones (m-sheet, grip, thumb-friendly) and in a centred dialog on wide
-// screens (m-dialog). One at a time; Esc, the scrim and the close button close it; focus is trapped inside
+// screens (m-dialog). One at a time; Esc, the scrim, the close button and a pull at the grip or title close it; focus is trapped inside
 // and returns to where it was. With dock: true and the map on screen (not on phones) the form stands right of the
 // map instead, in the place of the details panel, and the map stays usable; leaving the map turns it into the dialog.
 import { h, iconButton, isPhone } from "./dom.js";
+import { sheetDrag, sheetGrip } from "../../../shared/sheet-drag.js";
 import { t } from "../i18n.js";
 
 let open = null;
@@ -65,7 +66,7 @@ export function openSheet({ title, body, wide = false, dock = false, onClose }) 
   const work = dock && !phone ? document.querySelector(".tv-work") : null;
   const prev = document.activeElement;
   const panel = h("div", { class: phone ? "m-sheet tv-sheetpanel" : work ? "m-panel tv-dock" : `m-dialog tv-dialog${wide ? " tv-wide" : ""}`, role: work ? "region" : "dialog", "aria-modal": work ? null : "true", "aria-label": title, tabindex: "-1" },
-    phone ? h("div", { class: "m-sheet-grip", "aria-hidden": "true" }) : null,
+    phone ? sheetGrip() : null,
     h("div", { class: "tv-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "tv-close" })),
     ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "tv-sheetbody" }, content), foot]; })());
   panel.querySelector(".m-circle")?.setAttribute("data-size", "sm");
@@ -88,6 +89,7 @@ export function openSheet({ title, body, wide = false, dock = false, onClose }) 
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape" && mine.docked && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } });
     redock(work);
   } else showLayer();
+  if (phone) sheetDrag({ sheet: panel, backdrop: open.root.firstChild, handle: ".tv-sheethead", close: () => { if (open?.panel === panel) closeSheet(); } });
   const first = panel.querySelector("[data-autofocus]");
   (first && !phone ? first : panel).focus({ preventScroll: true });
   return { close: closeSheet, panel };

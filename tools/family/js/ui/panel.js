@@ -7,6 +7,7 @@ import { translateText } from "../model/glossary.js";
 import { confirmInline, openCrop, openLightbox } from "./dialogs.js";
 import { field, input, textarea, select, dateInput, keyDate, afterInput } from "./forms.js";
 import { enhanceControls } from "../../../shared/controls.js";
+import { sheetDrag } from "../../../shared/sheet-drag.js";
 import { attachmentsSection, attachmentImages } from "./attachments.js";
 import { immichSection } from "./immich-ui.js";
 import { photo } from "./person.js";
@@ -349,7 +350,8 @@ export function mountPanel(app, root) {
       h("button", { type: "button", class: "m-btn", "data-variant": "ink", onclick: () => app.openAdd(p.id, null) }, icon("plus"), t("Add Relative")));
   }
 
-  // phone: drag the grip to resize the sheet
+  // phone: drag the grip to resize the sheet; anything else on it never pulls the page (reload)
+  sheetDrag({ sheet: panel, when: isPhone });
   let drag = null;
   panel.addEventListener("pointerdown", (e) => {
     if (!isPhone() || !e.target.closest(".fam-grip")) return;

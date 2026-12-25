@@ -16,7 +16,7 @@ import { httpTransport } from "./data/http.js";
 import { mockTransport, mockImmich } from "./data/mock.js";
 import { ImmichClient } from "./data/immich.js";
 import { syncImmich } from "./data/immich-sync.js";
-import { h, clear } from "./ui/dom.js";
+import { h, clear, isPhone } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet, dockedForm, redock, undock } from "./ui/sheet.js";
 import { mountHeader } from "./ui/header.js";
@@ -31,6 +31,7 @@ import { pct, num } from "./i18n.js";
 import { fullScreen } from "../../shared/fullscreen.js";
 import { backHistory } from "../../shared/history.js";
 import { enhanceControls } from "../../shared/controls.js";
+import { sheetDrag } from "../../shared/sheet-drag.js";
 
 enhanceControls();   // Mace dropdowns and date pickers for every <select> and <input type=date>
 
@@ -223,6 +224,7 @@ async function start() {
       summaryEl = h("div", { class: "tv-summary" });
       const scrim = h("div", { class: "tv-panelscrim", hidden: true, onclick: () => app.select(null) });
       panel.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); app.select(null); } });
+      sheetDrag({ sheet: panel, backdrop: scrim, handle: ".tv-panelhead", anywhere: true, when: isPhone, close: () => app.select(null) });
       const card = h("section", { class: "m-viewport tv-mapcard", "aria-label": t("Scratch Map") }, host, summaryEl);
       const work = h("div", { class: "tv-work" }, card, scrim, panel);
       clear(viewEl, work);

@@ -72,4 +72,5 @@
 // 0.20.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. View and layer switch look like the tabs of the other tools.
 // 0.20.2 Place Pins: no Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js), which now work wherever the focus is, not just on the plan.
 // 0.21.0 Dot matrix behind the plan, Full Screen button for the view and Place Pins (shared/fullscreen.js); the list is 1240 px wide.
-export const VERSION = "0.21.0";
+// 0.21.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
+export const VERSION = "0.21.1";
