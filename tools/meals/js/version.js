@@ -38,4 +38,5 @@
 // 0.7.4 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.8.0 Hero image: full-width picture behind the header (shared/hero.js), scrolls away until it is only the backdrop of the sticky header; frosted tabs, buttons, sections and filters. Recipe, editor and plan show only the backdrop.
 // 0.8.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
-export const VERSION = "0.8.1";
+// 0.8.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.8.2";

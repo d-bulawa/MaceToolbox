@@ -7,4 +7,5 @@
 // 0.6.1 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.7.0 Hero image behind the header (shared/hero.js), scrolls away until it is only the backdrop; the header stays in place now, tabs and buttons in frosted glass.
 // 0.7.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
-export const VERSION = "0.7.1";
+// 0.7.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.7.2";

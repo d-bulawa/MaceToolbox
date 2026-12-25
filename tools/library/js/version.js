@@ -5,4 +5,5 @@
 // 0.3.1 Shared header standard (.m-header in the design bundle): same margins, sizes and centred tabs in every tool. Tabs with icons.
 // 0.3.2 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.3.3 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
-export const VERSION = "0.3.3";
+// 0.3.4 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.3.4";

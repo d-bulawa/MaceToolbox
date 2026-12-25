@@ -16,4 +16,5 @@
 // 0.3.3 No Undo/Redo buttons any more, only Ctrl+Z / Ctrl+Y (shared/undo-keys.js); the snackbar after deleting keeps its Undo.
 // 0.3.4 Page body 1240 px wide (.m-main, --page-w), the same in every tool.
 // 0.3.5 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
-export const VERSION = "0.3.5";
+// 0.3.6 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.3.6";

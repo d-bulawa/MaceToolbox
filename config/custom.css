@@ -60,7 +60,7 @@ html.dark {
   --bg-top:   #17191C;
   --surface:  #1D1F23;
   --surface2: #282B30;
-  --border:   #5F656D;
+  --border:   #6A7079;
   --line:     rgba(255, 255, 255, 0.08);
   --text:     #F2F4F5;
   --text-2:   rgba(242, 244, 245, 0.72);
@@ -182,7 +182,7 @@ html, body {
 .np-hero::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(14, 18, 22, .78) 0%, rgba(14, 18, 22, .28) 40%, rgba(14, 18, 22, 0) 68%);
+  background: linear-gradient(to top, rgba(12, 13, 15, .78) 0%, rgba(12, 13, 15, .28) 40%, rgba(12, 13, 15, 0) 68%);
   pointer-events: none;
 }
 .np-hero-title {

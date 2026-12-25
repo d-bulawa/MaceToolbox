@@ -54,4 +54,5 @@
 // 0.21.0 Full Screen button for the tree (shared/fullscreen.js), also on phones; list and statistics have the page width of every tool (1240 px).
 // 0.22.0 Hero image behind the header (shared/hero.js): the page scrolls until it is only the header backdrop, then tree, list and statistics fill the window. The wheel scrolls the picture away first and zooms after that; opening a person makes room by itself.
 // 0.22.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
-export const VERSION = "0.22.1";
+// 0.22.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
+export const VERSION = "0.22.2";
