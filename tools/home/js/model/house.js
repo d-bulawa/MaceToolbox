@@ -66,10 +66,10 @@ function normalizeFurniture(list) {
     if (hex(x?.accent)) o.accent = hex(x.accent);
     if (Number.isFinite(Number(x?.glass))) o.glass = Math.max(0, Math.min(o.h, Number(x.glass)));   // cabinet: glass part on top (m)
     if ([-1, 1, 2].includes(Number(x?.rail))) o.rail = Number(x.rail);   // stairs: handrail on local −x (-1), +x (1) or both (2)
-    if (x.kind === "stairs" && [-1, 1].includes(Number(x.turn))) {        // quarter turn at the bottom, entered from local −x (-1) or +x (1)
-      o.turn = Number(x.turn);
+    if (x.kind === "stairs") {
+      if ([-1, 1].includes(Number(x.turn))) o.turn = Number(x.turn);      // quarter turn at the bottom, entered from local −x (-1) or +x (1)
       if (x.riser) o.riser = true;                                        // closed steps instead of open treads
-      if (hex(x.railColor)) o.railColor = hex(x.railColor);
+      if ((o.turn || o.riser) && hex(x.railColor)) o.railColor = hex(x.railColor);
     }
     if (x?.label) o.label = String(x.label);
     return o;

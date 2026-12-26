@@ -6,7 +6,7 @@
 // the glass), so a furnished floor costs two draw calls.
 
 import * as THREE from "../../vendor/three/three.module.min.js";
-import { turnedStairs } from "../model/stairs.js";
+import { turnedStairs, straightStairs } from "../model/stairs.js";
 
 // default colour and accent per kind (material colours)
 const DEF = {
@@ -61,10 +61,11 @@ function wallUnder(floor, [px, py]) {
 }
 
 // stairs with a quarter turn at the bottom (model/stairs.js): treads, strings along both sides and, on the
-// inner side, newel and handrail. riser: closed steps, and the inner side is clad down to the floor.
-function stairsWithTurn(f, { prism, box, col, acc, rail }) {
-  const { n, rise, treads, lines, side } = turnedStairs(f);
-  const sx = f.turn < 0 ? -1 : 1, T = 0.04;
+// inner side, newel and handrail; riser: closed steps. With a turn and risers the inner side is clad down to
+// the floor, a straight flight stays open below its strings.
+function builtStairs(f, { prism, box, col, acc, rail }) {
+  const { n, rise, treads, lines, side } = f.turn ? turnedStairs(f) : straightStairs(f);
+  const sx = f.turn ? f.turn : f.rail === 1 ? 1 : -1, T = 0.04;
   treads.forEach((p, k) => prism(p, (k + 1) * rise - 0.045, (k + 1) * rise, col));
   if (f.riser) for (let k = 0; k < n; k++) {
     const { inner: a, outer: b } = lines[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -84,22 +85,27 @@ function stairsWithTurn(f, { prism, box, col, acc, rail }) {
   }
   for (let k = 0; k < n; k++) {
     const a = inner[k], b = inner[k + 1];
-    const y0 = f.riser ? 0 : [low(k), low(k + 1), low(k + 1), low(k)];
+    const y0 = f.riser && f.turn ? 0 : [low(k), low(k + 1), low(k + 1), low(k)];
     prism([[a[0] + sx * O, a[1]], [b[0] + sx * O, b[1]], [b[0] - sx * T, b[1]], [a[0] - sx * T, a[1]]], y0, [top(k), top(k + 1), top(k + 1), top(k)], acc);
   }
   if (!f.rail) return;
   // the handrail starts on the newel, which stands on the floor at the inner corner
-  const x = inner[0][0] - sx * T / 2, z0 = inner[0][1], H = 0.88, post = 0.09;
-  const first = Math.max(1, inner.findIndex(([, z]) => z0 - z > post / 2));
-  const y = (k) => Math.min(f.h, (k + 1) * rise) + H, R = 0.035;
-  box(x, (y(first) + 0.03) / 2, z0, post, y(first) + 0.03, post, acc);
-  const run = [[z0, y(first)], ...inner.slice(first + 1).map(([, z], i) => [z, y(first + 1 + i)])];
-  for (let i = 0; i + 1 < run.length; i++) {
-    const [za, ya] = run[i], [zb, yb] = run[i + 1];
-    prism([[x - R, za], [x + R, za], [x + R, zb], [x - R, zb]], [ya - R, ya - R, yb - R, yb - R], [ya + R, ya + R, yb + R, yb + R], rail);
+  handrail(inner, sx);
+  if (f.rail === 2 && !f.turn) handrail(outer, -sx);
+
+  function handrail(edge, sd) {
+    const x = edge[0][0] - sd * T / 2, z0 = edge[0][1], H = 0.88, post = 0.09;
+    const first = Math.max(1, edge.findIndex(([, z]) => z0 - z > post / 2));
+    const y = (k) => Math.min(f.h, (k + 1) * rise) + H, R = 0.035;
+    box(x, (y(first) + 0.03) / 2, z0, post, y(first) + 0.03, post, acc);
+    const run = [[z0, y(first)], ...edge.slice(first + 1).map(([, z], i) => [z, y(first + 1 + i)])];
+    for (let i = 0; i + 1 < run.length; i++) {
+      const [za, ya] = run[i], [zb, yb] = run[i + 1];
+      prism([[x - R, za], [x + R, za], [x + R, zb], [x - R, zb]], [ya - R, ya - R, yb - R, yb - R], [ya + R, ya + R, yb + R, yb + R], rail);
+    }
+    if (f.riser) for (let k = first + 1; k < n; k++) box(x, (top(k) + y(k)) / 2, edge[k][1], 0.03, y(k) - top(k), 0.03, acc);
+    box(x, f.h + H / 2, edge[n][1] + post / 2, post * 0.9, H + 0.06, post * 0.9, acc);
   }
-  if (f.riser) for (let k = first + 1; k < n; k++) box(x, (top(k) + y(k)) / 2, inner[k][1], 0.03, y(k) - top(k), 0.03, acc);
-  box(x, f.h + H / 2, inner[n][1] + post / 2, post * 0.9, H + 0.06, post * 0.9, acc);
 }
 
 /** Group with every piece of furniture of a floor (y = 0 at the floor's surface; caller sets elevation). */
@@ -229,7 +235,7 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
       }
       case "rug": box(0, h / 2, 0, w, h, d, col); break;
       case "stairs": {                     // open treads rising from the front (local +z) to the back; d = run, h = rise
-        if (f.turn) { stairsWithTurn(f, { prism, box, col, acc, rail: mat(f.railColor || DEF.railing[0]) }); break; }
+        if (f.turn || f.riser) { builtStairs(f, { prism, box, col, acc, rail: mat(f.railColor || DEF.railing[0]) }); break; }
         const n = Math.max(2, Math.round(h / 0.19)), run = d / n, rise = h / n;
         for (let i = 0; i < n; i++) box(0, (i + 1) * rise - 0.025, d / 2 - (i + 0.5) * run, w - 0.08, 0.05, run + 0.02, col);
         const len = Math.hypot(d, h), ang = Math.atan2(h, d);

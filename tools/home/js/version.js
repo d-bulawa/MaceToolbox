@@ -87,4 +87,5 @@
 // 0.24.2 Smooth facades: no hairlines at corners, between storeys and beside windows.
 // 0.25.0 Stairs may turn a quarter at the bottom with wedge-shaped steps (turn), closed or open (riser), with
 //        their own handrail colour (railColor); geometry in model/stairs.js.
-export const VERSION = "0.25.0";
+// 0.25.1 Straight stairs may have closed steps too (riser): same strings, newel and handrail, open below.
+export const VERSION = "0.25.1";

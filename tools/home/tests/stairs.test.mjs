@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { turnedStairs } from "../js/model/stairs.js";
+import { turnedStairs, straightStairs } from "../js/model/stairs.js";
 import { normalizeHouse } from "../js/model/house.js";
 
 const area = (p) => Math.abs(p.reduce((a, [x, z], i) => { const q = p[(i + 1) % p.length]; return a + x * q[1] - q[0] * z; }, 0)) / 2;
@@ -26,9 +26,19 @@ test("a turned stair: the steps fill the flight, the first line is the entry, th
   }
 });
 
-test("turn, riser and railColor survive normalizing, only on stairs with a turn", () => {
+test("turn, riser and railColor survive normalizing, only on stairs", () => {
   const f = normalizeHouse({ floors: [{ id: "a", walls: [], furniture: [
-    { kind: "stairs", at: [0, 0], turn: -1, riser: true, railColor: "#1F1F22" }, { kind: "stairs", at: [0, 0], turn: 3, riser: true }, { kind: "box", at: [0, 0], turn: 1 }] }] }).floors[0].furniture;
+    { kind: "stairs", at: [0, 0], turn: -1, riser: true, railColor: "#1F1F22" }, { kind: "stairs", at: [0, 0], turn: 3, riser: true }, { kind: "box", at: [0, 0], turn: 1, riser: true }] }] }).floors[0].furniture;
   assert.deepEqual([f[0].turn, f[0].riser, f[0].railColor], [-1, true, "#1f1f22"]);
-  assert.ok(f.slice(1).every((x) => x.turn === undefined && x.riser === undefined));
+  assert.deepEqual([f[1].turn, f[1].riser], [undefined, true], "a straight stair may have closed steps");
+  assert.deepEqual([f[2].turn, f[2].riser], [undefined, undefined]);
+});
+
+test("a straight stair in the same shape: even steps, the handrail side is the inner edge", () => {
+  for (const [rail, x] of [[-1, -0.5], [1, 0.5], [undefined, -0.5]]) {
+    const s = straightStairs({ w: 1, d: 3, h: 2.5, rail });
+    assert.equal(s.treads.length, 13);
+    assert.ok(s.side.inner.every((p) => p[0] === x) && s.side.outer.every((p) => p[0] === -x));
+    assert.ok(Math.abs(s.lines[0].inner[1] - 1.5) < 1e-9 && Math.abs(s.lines[13].inner[1] + 1.5) < 1e-9);
+  }
 });
