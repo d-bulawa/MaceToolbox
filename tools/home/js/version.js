@@ -84,4 +84,5 @@
 // 0.24.0 Outside paint: house.outside (wall, roof, cladding), wall.outside, window surrounds and mouldings; new
 //        ground pieces grasspaver (lawn grid) and manhole; pavers are 24 × 16 cm.
 // 0.24.1 A wall split in two along its line (two paints on one side of the house) meets without overlap.
-export const VERSION = "0.24.1";
+// 0.24.2 Smooth facades: no hairlines at corners, between storeys and beside windows.
+export const VERSION = "0.24.2";
