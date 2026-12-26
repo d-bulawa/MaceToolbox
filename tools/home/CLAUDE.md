@@ -129,3 +129,7 @@ Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode
 
 ## Hero image (0.22.0)
 `hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open over the plan and the list, slim (header backdrop) while editing. Notice, Home Assistant line and main live in `.m-herofill` (as high as the window below the header, shorter by what the picture still takes), the page itself scrolls only as far as the picture. `hero.fill(viewHost)`: the first wheel turn or drag scrolls the picture away, after a short pause the wheel zooms. The device list waits (`overflow-y: hidden`) until the picture is gone. `scene3d.js` draws at once on a size change, otherwise the canvas flickers empty while scrolling.
+
+## Stairs with a turn (0.25.0)
+
+Furniture `stairs` with `turn` (-1: entered from local −x, 1: from +x) makes a quarter turn at the bottom. `d` is then the whole length including the `w` × `w` turn, the outer corner is the front corner opposite the entry. `js/model/stairs.js` `turnedStairs()` (pure, tested) lays the step lines: equal going on the walking line, inner ends drawn over from the newel into the flight. `riser: true` = closed steps with balusters and an inner side clad to the floor, without it open treads with post and handrail only. `color` treads and risers, `accent` strings, newel and balusters, `railColor` the handrail; `rail` (any value) puts the handrail on the inner side. These fields count only with `turn`.
