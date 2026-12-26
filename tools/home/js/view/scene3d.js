@@ -8,7 +8,7 @@
 
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { OrbitControls } from "../../vendor/three/OrbitControls.min.js";
-import { wallFrame, cutWall, bounds, project, pointInPolygon } from "../model/geometry.js";
+import { wallFrame, cutWall, bounds, project, pointInPolygon, polyDist } from "../model/geometry.js";
 import { wallHeightOf, openingsOf, houseBounds, roomAt, ceilingAt, outerWalls, wallReach, under } from "../model/house.js";
 import { roofBodies, roofTop, carriesRoof, roofTriangles, outline, ROOF_THICK } from "../model/roof.js";
 import { palette, roomColor } from "./colors.js";
@@ -169,7 +169,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
         const up = upper.elevation - floor.elevation;
         return r != null && r < up + 1 ? r : up;
       }
-      if (normal && r != null && underRoof && !beside(along) && carriesRoof(bodies, x, z)) return Math.max(0.02, r);
+      if (normal && r != null && underRoof && carriesRoof(bodies, x, z) && (!beside(along) || r < upper.elevation - floor.elevation + 1)) return Math.max(0.02, r);
       return Math.max(0.02, Math.min(H, ceilingAt(floor, x, z), ceilingAt(floor, wall.a[0] + dir[0] * on, wall.a[1] + dir[1] * on), r ?? Infinity));
     };
     const breaks = [];
@@ -188,7 +188,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
         breaks.push((lo + hi) / 2);
       }
     }
-    return { top, breaks: breaks.filter((k) => k > 0.01 && k < length - 0.01), shaped: breaks.length > 0 };
+    return { top, covered, breaks: breaks.filter((k) => k > 0.01 && k < length - 0.01), shaped: breaks.length > 0 };
   }
 
   const patterns = {};
@@ -229,8 +229,12 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       const { length, dir, angle } = wallFrame(wall), T = wall.thickness;
       const low = cut?.has(wall.id) ? CUT_H : Infinity;
       const shape = wallTop(floor, wall, outer.get(wall), ghost ? {} : above);
-      // 8 mm short of the neighbour's outer face, or its edge shows there as a hairline
-      const [reachA, reachB] = ["a", "b"].map((e) => { const r = wallReach(floor, wall, e); return r > 0.01 ? r - 0.008 : r; });
+      const out = outer.get(wall), holes = openingsOf(floor, wall.id);
+      // an inner wall ends inside the outer wall it meets: its dark edge must not touch the facade
+      const [reachA, reachB] = ["a", "b"].map((e) => {
+        const reach = wallReach(floor, wall, e);
+        return out || ![...outer.keys()].some((o) => polyDist(wall[e], [o.a, o.b]) < o.thickness / 2 + 0.05) ? reach : Math.max(0, reach - 0.06);
+      });
       // painted rooms: split the wall's boxes where a room's corner meets the wall, so each piece faces one room
       const cuts = [];
       for (const r of painted) for (const [x, y] of r.polygon) {
@@ -248,16 +252,20 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
         const at = [0, ...shape.breaks, length].sort((x, y) => x - y);
         H = Math.max(0.05, ...at.slice(1).flatMap((to, k) => [onAxis(at[k], (at[k] + to) / 2), onAxis(to, (at[k] + to) / 2)])) + (low < Infinity ? 0 : 0.5);   // the faces of a thick wall reach a bit higher than its axis
       }
-      const boxes = cutWall(length, H, openingsOf(floor, wall.id)).flatMap((b) => {
+      const boxes = cutWall(length, H, holes).flatMap((b) => {
         const at = [...new Set(cuts.filter((c) => c > b.from + 0.01 && c < b.to - 0.01))].sort((x, y) => x - y);
         if (!at.length) return [b];
         const edges = [b.from, ...at, b.to];
         // inner joints get no end faces (they would flicker against the neighbour's)
         return edges.slice(1).map((to, k) => ({ ...b, from: edges[k], to, joinFrom: k > 0, joinTo: k < edges.length - 2 }));
       }).filter((b) => !sloped || Math.max(onAxis(b.from, (b.from + b.to) / 2), onAxis(b.to, (b.from + b.to) / 2)) > b.bottom + 0.02);
+      // close corners: extra pieces reach to the outside of the wall they meet (wallReach)
+      for (const b of [...boxes]) {
+        if (reachA > 0.01 && b.from <= 1e-6) { boxes.push({ ...b, from: -reachA, to: b.from, corner: true, joinTo: true }); b.joinFrom = true; }
+        if (reachB > 0.01 && b.to >= length - 1e-6) { boxes.push({ ...b, from: b.to, to: length + reachB, corner: true, joinFrom: true, joinTo: false }); b.joinTo = true; }
+      }
       for (const b of boxes) {
-        // close corners: the end boxes reach to the outside of the wall they meet (wallReach)
-        const from = b.from <= 1e-6 ? -reachA : b.from, to = b.to >= length - 1e-6 ? length + reachB : b.to;   // (split pieces keep their exact ends)
+        const { from, to } = b;
         const mid = (from + to) / 2;
         const cx = wall.a[0] + dir[0] * mid, cz = wall.a[1] + dir[1] * mid;
         s.set(to - from, b.top - b.bottom, T);
@@ -268,6 +276,9 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
         for (let i = 0; i < bp.count; i += 3) {
           const lx = bn.getX(i);
           if ((lx > 0.9 && b.joinTo) || (lx < -0.9 && b.joinFrom)) continue;
+          // the end at a window or door shows only within the opening; elsewhere it lies against the next piece
+          const hole = Math.abs(lx) > 0.9 && !b.corner ? holes.find((o) => Math.abs(lx > 0 ? o.offset - o.width / 2 - to : o.offset + o.width / 2 - from) < 1e-4) : null;
+          if (!hole && Math.abs(lx) > 0.9 && !b.corner && holes.some((o) => from > o.offset - o.width / 2 - 1e-4 && to < o.offset + o.width / 2 + 1e-4)) continue;
           // one triangle: a side face takes the paint of the room it faces (room.wallColor), if any
           const tri = [0, 1, 2].map((k) => {
             const w = v.fromBufferAttribute(bp, i + k).applyMatrix4(m).clone();
@@ -278,6 +289,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
               if (y < w.y - 0.05) lowered++;
               w.y = y;
             }
+            if (hole) w.y = Math.max(floor.elevation + hole.sill, Math.min(w.y, floor.elevation + hole.sill + hole.height));
             return w;
           });
           n.fromBufferAttribute(bn, i).applyMatrix3(nm).normalize();
@@ -291,7 +303,11 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
             const x = (tri[0].x + tri[1].x + tri[2].x) / 3, z = (tri[0].z + tri[1].z + tri[2].z) / 3;
             const hexOut = Math.abs(n.y) < 0.5 ? coatAt(wall, x, z, n) : outer.has(wall) && ((c === side && openingsOf(floor, wall.id).find((o) => o.surround)?.surround) || coat(wall));   // sills like the surround
             if (hexOut) c = paint(hexOut);
+            // inside the wall it meets: no dark edge may touch that wall's face
+            else if (b.corner && out && !cut?.size && Math.abs(n.y) < 0.5) c = paint(coat(wall) || colors.wall);
           }
+          // a top under the next storey is lit and painted like the facade, or it shows as a line there
+          if (n.y > 0.5 && b.top >= H - 1e-6 && out && hiddenTop && shape.covered(Math.max(0.0015, Math.min(length - 0.0015, mid)))) { n.set(out[0], 0, out[1]); if (c === top) c = side; }
           for (const t of tri) { pos.push(t.x, t.y, t.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); }
         }
       }
