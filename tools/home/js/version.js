@@ -83,4 +83,5 @@
 //        (shown only when chosen), furniture kind stool. The demo keeps a saved house in this browser.
 // 0.24.0 Outside paint: house.outside (wall, roof, cladding), wall.outside, window surrounds and mouldings; new
 //        ground pieces grasspaver (lawn grid) and manhole; pavers are 24 × 16 cm.
-export const VERSION = "0.24.0";
+// 0.24.1 A wall split in two along its line (two paints on one side of the house) meets without overlap.
+export const VERSION = "0.24.1";

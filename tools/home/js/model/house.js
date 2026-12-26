@@ -208,6 +208,11 @@ export function outerWalls(floor) {
  * wall it meets at a corner, not at all where it ends free or runs into the middle of another wall. */
 export function wallReach(floor, wall, end) {
   const { dir } = wallFrame(wall), p = wall[end], u = end === "b" ? dir : [-dir[0], -dir[1]];
+  // the wall goes on in the same line as another wall (e.g. in another paint): no corner here
+  if (floor.walls.some((o) => o !== wall && [["a", 1], ["b", -1]].some(([e, k]) => {
+    const f = wallFrame(o);
+    return Math.hypot(o[e][0] - p[0], o[e][1] - p[1]) < 0.02 && (u[0] * f.dir[0] + u[1] * f.dir[1]) * k > 0.999;
+  }))) return 0;
   let reach = 0;
   for (const o of floor.walls) {
     if (o === wall) continue;
