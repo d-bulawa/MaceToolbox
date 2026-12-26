@@ -39,3 +39,18 @@ test("roof parts: hip and flat bodies under the main roof, bad ones dropped", ()
   assert.deepEqual(parts[0], { kind: "hip", axis: "y", box: [0, 0, 4, 6], eave: 4.6, rise: 2.3, overhang: 0.3 });
   assert.equal(parts[1].rise, 0);
 });
+
+test("outside paint, mouldings and window surrounds survive normalizing; bad colours are dropped", () => {
+  const h = normalizeHouse({ outside: { wall: "#EEEEEE", roof: "grey", door: "#112233" }, floors: [{ id: "f",
+    walls: [{ id: "w", a: [0, 0], b: [4, 0], outside: "#336699", band: { color: "#ffffff", z: 0.4 } }, { id: "x", a: [4, 0], b: [4, 4], outside: "blue", band: { z: 1 } }],
+    openings: [{ id: "o", wall: "w", kind: "window", offset: 2, surround: "#FFFFFF" }],
+    furniture: [{ kind: "grasspaver", at: [1, 6], w: 2, d: 2, h: 0.04 }, { kind: "manhole", at: [1, 6], w: 0.7, d: 0.7, h: 0.05 }] }] });
+  assert.deepEqual(h.outside, { wall: "#eeeeee" });
+  const [w, x] = h.floors[0].walls;
+  assert.equal(w.outside, "#336699");
+  assert.deepEqual(w.band, { color: "#ffffff", z: 0.4, h: 0.14 });
+  assert.ok(!("outside" in x) && !("band" in x));
+  assert.equal(h.floors[0].openings[0].surround, "#ffffff");
+  assert.equal(h.floors[0].furniture.length, 2);
+  assert.ok(!("outside" in normalizeHouse(SAMPLE_HOUSE)));
+});

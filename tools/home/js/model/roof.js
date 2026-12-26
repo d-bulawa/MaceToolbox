@@ -55,29 +55,34 @@ function slopes(box, sides, k, eave, o, verge) {
   }).filter(Boolean);
 }
 
-/** The bodies of a floor's roof: [{ kind, facets, cheeks: [[p, q]…] }]. */
+/** The bodies of a floor's roof: [{ kind, facets, cheeks: [[p, q]…], carry: [x0, y0, x1, y1] }]. */
 export function roofBodies(floor) {
   const r = floor.roof;
   if (!r) return [];
   const xs = floor.walls.flatMap((w) => [w.a[0], w.b[0]]), ys = floor.walls.flatMap((w) => [w.a[1], w.b[1]]);
   const main = { ...r, kind: "gable", box: r.box || [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], eave: floor.elevation + (r.eave ?? floor.wallHeight) };
   return [main, ...(r.parts || [])].map((p) => {
-    const [x0, y0, x1, y1] = p.box, o = p.overhang, w = x1 - x0, d = y1 - y0;
-    if (p.kind === "gable") {
-      const half = (p.axis === "x" ? d : w) / 2;
-      return { kind: p.kind, facets: slopes(p.box, p.axis === "x" ? "ns" : "we", p.rise / half, p.eave, o, p.verge ?? o), cheeks: [] };
-    }
-    if (p.kind === "hip") return { kind: p.kind, facets: slopes(p.box, "nswe", p.rise / (Math.min(w, d) / 2), p.eave, o, o), cheeks: [] };
-    if (p.kind === "lean") return { kind: p.kind, facets: slopes(p.box, p.sides, Math.tan(p.pitch * Math.PI / 180), p.eave, o, p.verge ?? 0), cheeks: [] };
-    const top = p.kind === "flat" ? p.eave + 0.15 : p.eave;
-    if (p.kind === "flat") { const poly = rect(x0 - o, y0 - o, x1 + o, y1 + o); return { kind: p.kind, facets: [{ a: 0, b: 0, c: top, poly, cover: poly, rim: poly }], cheeks: [] }; }
-    // dormer: eaves at the front and along the cheeks, none at the back (there it meets the roof)
-    const e = (s) => ({ n: "s", s: "n", e: "w", w: "e" }[p.side] === s ? 0 : o);
-    const poly = rect(x0 - e("w"), y0 - e("n"), x1 + e("e"), y1 + e("s"));
-    const edges = { n: [[x0, y0], [x1, y0]], s: [[x0, y1], [x1, y1]], w: [[x0, y0], [x0, y1]], e: [[x1, y0], [x1, y1]] };
-    const cheeks = ["n", "s", "w", "e"].filter((s) => s !== p.side && e(s)).map((s) => edges[s]);
-    return { kind: p.kind, top, facets: [{ a: 0, b: 0, c: top, poly, cover: rect(...p.box), rim: poly }], cheeks };
+    // the walls that carry this body stand in its box (a default box runs along the wall axes)
+    const tol = p === main && !r.box ? 0.35 : 0.005, [bx, by, bx1, by1] = p.box;
+    return { ...bodyOf(p), carry: [bx - tol, by - tol, bx1 + tol, by1 + tol] };
   });
+}
+function bodyOf(p) {
+  const [x0, y0, x1, y1] = p.box, o = p.overhang, w = x1 - x0, d = y1 - y0;
+  if (p.kind === "gable") {
+    const half = (p.axis === "x" ? d : w) / 2;
+    return { kind: p.kind, facets: slopes(p.box, p.axis === "x" ? "ns" : "we", p.rise / half, p.eave, o, p.verge ?? o), cheeks: [] };
+  }
+  if (p.kind === "hip") return { kind: p.kind, facets: slopes(p.box, "nswe", p.rise / (Math.min(w, d) / 2), p.eave, o, o), cheeks: [] };
+  if (p.kind === "lean") return { kind: p.kind, facets: slopes(p.box, p.sides, Math.tan(p.pitch * Math.PI / 180), p.eave, o, p.verge ?? 0), cheeks: [] };
+  const top = p.kind === "flat" ? p.eave + 0.15 : p.eave;
+  if (p.kind === "flat") { const poly = rect(x0 - o, y0 - o, x1 + o, y1 + o); return { kind: p.kind, facets: [{ a: 0, b: 0, c: top, poly, cover: poly, rim: poly }], cheeks: [] }; }
+  // dormer: eaves at the front and along the cheeks, none at the back (there it meets the roof)
+  const e = (s) => ({ n: "s", s: "n", e: "w", w: "e" }[p.side] === s ? 0 : o);
+  const poly = rect(x0 - e("w"), y0 - e("n"), x1 + e("e"), y1 + e("s"));
+  const edges = { n: [[x0, y0], [x1, y0]], s: [[x0, y1], [x1, y1]], w: [[x0, y0], [x0, y1]], e: [[x1, y0], [x1, y1]] };
+  const cheeks = ["n", "s", "w", "e"].filter((s) => s !== p.side && e(s)).map((s) => edges[s]);
+  return { kind: p.kind, top, facets: [{ a: 0, b: 0, c: top, poly, cover: rect(...p.box), rim: poly }], cheeks };
 }
 
 const inside = (poly, x, y) => halves(poly).every(([a, b, c]) => a * x + b * y + c >= -1e-4);
@@ -88,6 +93,9 @@ export function roofTop(bodies, x, y, skip = null) {
   for (const b of bodies) if (b !== skip) for (const f of b.facets) if (inside(f.cover, x, y)) { const h = val(f, x, y); if (top == null || h > top) top = h; }
   return top;
 }
+
+/** Does a wall at this point carry a roof (not just stand under somebody's overhang)? */
+export const carriesRoof = (bodies, x, y) => bodies.some(({ carry: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
 
 /** What one sees: [{ poly, a, b, c, rim: [[p, q]…] (outer edges that get a fascia) }]. */
 export function roofFacets(bodies) {
