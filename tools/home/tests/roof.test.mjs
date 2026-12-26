@@ -78,3 +78,11 @@ test("a wall under a mere overhang does not carry the roof", () => {
   assert.equal(carriesRoof(b, 4, 6.3), false);
   assert.equal(carriesRoof(b, 4, 6), true);
 });
+
+test("a wall split along its line has no reach at the joint, also where an inner wall meets it", () => {
+  const walls = [{ id: "a", a: [0, 0], b: [4, 0], thickness: 0.3 }, { id: "b", a: [4, 0], b: [8, 0], thickness: 0.3 }, { id: "i", a: [3.9, 0], b: [3.9, 5], thickness: 0.3 }, { id: "e", a: [8, 0], b: [8, 5], thickness: 0.3 }];
+  const [a, b] = walls;
+  assert.equal(wallReach({ walls }, a, "b"), 0);
+  assert.equal(wallReach({ walls }, b, "a"), 0);
+  assert.ok(wallReach({ walls }, b, "b") > 0.1, "the real corner still closes");
+});
