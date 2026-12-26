@@ -81,4 +81,6 @@
 //        storey above or the roof, so no gaps, open gables or spikes; corners close flush. Stair handrail and
 //        stringers rise the right way. Facade floors (lived in and still the closed base of the house), cellars
 //        (shown only when chosen), furniture kind stool. The demo keeps a saved house in this browser.
-export const VERSION = "0.23.0";
+// 0.24.0 Outside paint: house.outside (wall, roof, cladding), wall.outside, window surrounds and mouldings; new
+//        ground pieces grasspaver (lawn grid) and manhole; pavers are 24 × 16 cm.
+export const VERSION = "0.24.0";

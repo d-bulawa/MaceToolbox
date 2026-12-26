@@ -1,13 +1,17 @@
 // House data model (pure, unit tested). One document per house:
 // {
 //   v: 1, name,
+//   outside?: { wall?, roof?, cladding? } ("#rrggbb": paint of the outer walls, the roof and the dormer cheeks;
+//             without it the outside has the plan's neutral colours),
 //   floors: [{ id, name, elevation (m above ground, top of the floor), height (floor to floor), shell (only
 //              the outer walls as context, e.g. a floor of the house that is not ours: no rooms, no devices;
 //              its furniture is what stands outside, e.g. a tree or a carport),
 //              facade (a floor we live on that also is the base of the house: below a chosen upper floor it
 //              stays solid, closed and with its outdoor pieces, like a shell),
-//              wallHeight, walls: [{ id, a: [x, y], b: [x, y], thickness, height? }],
-//              openings: [{ id, wall, kind: "door" | "window" | "passage", offset, width, height, sill }],
+//              wallHeight, walls: [{ id, a: [x, y], b: [x, y], thickness, height?, outside? "#rrggbb" (paint of this wall's outer face),
+//                        band? { color, z, h } (moulding along the outer face, z m above the floor) }],
+//              openings: [{ id, wall, kind: "door" | "window" | "passage", offset, width, height, sill,
+//                        surround? "#rrggbb" (painted surround on the outside of the wall) }],
 //              rooms: [{ id, name, polygon: [[x, y], …], tint (0 none, 1–7 chart colour), floor? wood|boards|tile|stone,
 //                        wallColor? "#rrggbb" (paint of the room's side of its walls), floorColor? "#rrggbb" }],
 //              furniture?: [{ id, kind (FURNITURE), at: [x, y] (centre), w, d, h (m), rot (deg), z (m above the
@@ -49,7 +53,7 @@ export const OPENING_DEFAULTS = {
 export const FLOORINGS = ["wood", "boards", "tile", "stone", "checker"];   // boards: long floorboards without end joints, checker: 30 cm tiles set diagonally, every second one dark
 
 /** Furniture kinds drawn by view/furniture.js (simple shapes from code, like the Andon reference). */
-export const FURNITURE = ["box", "desk", "table", "chair", "sofa", "bed", "shelf", "cabinet", "drawers", "wardrobe", "monitor", "rug", "radiator", "plant", "printer", "stairs", "railing", "plaster", "floorlamp", "panel", "toilet", "basin", "tree", "carport", "bin", "paving", "lawn", "archdoor", "fence", "loftbed", "cubeshelf", "beanbag", "slats", "stool"];
+export const FURNITURE = ["box", "desk", "table", "chair", "sofa", "bed", "shelf", "cabinet", "drawers", "wardrobe", "monitor", "rug", "radiator", "plant", "printer", "stairs", "railing", "plaster", "floorlamp", "panel", "toilet", "basin", "tree", "carport", "bin", "paving", "lawn", "archdoor", "fence", "loftbed", "cubeshelf", "beanbag", "slats", "stool", "grasspaver", "manhole"];
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
 function normalizeFurniture(list) {
   return (Array.isArray(list) ? list : []).map((x, i) => {
@@ -97,14 +101,16 @@ export function normalizeHouse(raw) {
     if (/^[a-f0-9]{32}$/.test(id) || /^m[\w-]+$/.test(id)) files[id] = { id, name: String(f?.name || "plan"), type: String(f?.type || "") };
   }
   const pending = normalizePending(src.storagePending);
-  return { schema: 1, v: MODEL_VERSION, name: String(src.name || "Home"), floors: floors.sort((a, b) => a.elevation - b.elevation), devices, storage: normalizeStorage(src.storage, floorIds), ...(pending.length ? { storagePending: pending } : {}), files };
+  const outside = Object.fromEntries(["wall", "roof", "cladding"].filter((k) => hex(src.outside?.[k])).map((k) => [k, hex(src.outside[k])]));
+  return { schema: 1, v: MODEL_VERSION, name: String(src.name || "Home"), ...(Object.keys(outside).length ? { outside } : {}), floors: floors.sort((a, b) => a.elevation - b.elevation), devices, storage: normalizeStorage(src.storage, floorIds), ...(pending.length ? { storagePending: pending } : {}), files };
 }
 
 function normalizeFloor(f, i) {
   const height = Math.max(1, num(f?.height, 2.8));
   const wallHeight = Math.max(0.3, Math.min(height, num(f?.wallHeight, 2.5)));
   const walls = (Array.isArray(f?.walls) ? f.walls : [])
-    .map((w, j) => ({ id: String(w?.id || `w${j + 1}`), a: pt(w?.a), b: pt(w?.b), thickness: Math.max(0.05, num(w?.thickness, 0.2)), height: w?.height == null ? null : Math.max(0.1, num(w.height, wallHeight)) }))
+    .map((w, j) => ({ id: String(w?.id || `w${j + 1}`), a: pt(w?.a), b: pt(w?.b), thickness: Math.max(0.05, num(w?.thickness, 0.2)), height: w?.height == null ? null : Math.max(0.1, num(w.height, wallHeight)),
+      ...(hex(w?.outside) ? { outside: hex(w.outside) } : {}), ...(hex(w?.band?.color) ? { band: { color: hex(w.band.color), z: Math.max(0, num(w.band.z, 0)), h: Math.max(0.02, Math.min(1, num(w.band.h, 0.14))) } } : {}) }))
     .filter((w) => w.a && w.b && wallFrame(w).length > 0.01);
   const wallById = new Map(walls.map((w) => [w.id, w]));
   const openings = (Array.isArray(f?.openings) ? f.openings : [])
@@ -117,7 +123,7 @@ function normalizeFloor(f, i) {
       const c = clampOpening(L, num(o?.offset, L / 2), Math.max(0.2, num(o?.width, def.width)));
       if (!c) return null;
       const sill = Math.max(0, num(o?.sill, def.sill));
-      return { id: String(o?.id || `o${j + 1}`), wall: wall.id, kind, offset: c.offset, width: c.width, sill, height: Math.max(0.2, num(o?.height, def.height)) };
+      return { id: String(o?.id || `o${j + 1}`), wall: wall.id, kind, offset: c.offset, width: c.width, sill, height: Math.max(0.2, num(o?.height, def.height)), ...(hex(o?.surround) ? { surround: hex(o.surround) } : {}) };
     })
     .filter(Boolean);
   const rooms = (Array.isArray(f?.rooms) ? f.rooms : [])

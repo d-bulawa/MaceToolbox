@@ -10,7 +10,7 @@ import * as THREE from "../../vendor/three/three.module.min.js";
 import { OrbitControls } from "../../vendor/three/OrbitControls.min.js";
 import { wallFrame, cutWall, bounds, project, pointInPolygon } from "../model/geometry.js";
 import { wallHeightOf, openingsOf, houseBounds, roomAt, ceilingAt, outerWalls, wallReach, under } from "../model/house.js";
-import { roofBodies, roofTop, roofTriangles, outline, ROOF_THICK } from "../model/roof.js";
+import { roofBodies, roofTop, carriesRoof, roofTriangles, outline, ROOF_THICK } from "../model/roof.js";
 import { palette, roomColor } from "./colors.js";
 import { MOOD_LIGHT } from "./moods.js";
 import { furnitureGroup } from "./furniture.js";
@@ -148,6 +148,12 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     const roofAt = (x, z) => { const y = bodies ? roofTop(bodies, x, z) : null; return y == null ? null : y - ROOF_THICK - floor.elevation; };
     const fixed = wall.height != null;
     const covered = (along) => !!normal && !!upper && under(upper, [wall.a[0] + dir[0] * along, wall.a[1] + dir[1] * along], normal);
+    // right beside a wall of the storey above it is that wall which goes on up to the roof
+    const beside = (along) => !!normal && !!upper && upper.walls.some((w) => {
+      const f = wallFrame(w), rx = wall.a[0] + dir[0] * along - w.a[0], ry = wall.a[1] + dir[1] * along - w.a[1];
+      const t = rx * f.dir[0] + ry * f.dir[1], reach = w.thickness / 2 + 0.1;
+      return t > -reach && t < f.length + reach && Math.abs(rx * f.normal[0] + ry * f.normal[1]) < reach;
+    });
     const top = (along, x, z) => {
       if (fixed) return H;
       let r = roofAt(x, z);
@@ -161,9 +167,9 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       if (normal && covered(on)) {
         // beside the knee walls of the storey above, this wall also closes the little gap up to the roof
         const up = upper.elevation - floor.elevation;
-        return r != null && r < up + 0.6 ? r : up;
+        return r != null && r < up + 1 ? r : up;
       }
-      if (normal && r != null && underRoof) return Math.max(0.02, r);
+      if (normal && r != null && underRoof && !beside(along) && carriesRoof(bodies, x, z)) return Math.max(0.02, r);
       return Math.max(0.02, Math.min(H, ceilingAt(floor, x, z), ceilingAt(floor, wall.a[0] + dir[0] * on, wall.a[1] + dir[1] * on), r ?? Infinity));
     };
     const breaks = [];
@@ -172,12 +178,13 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       const cross = (px, py, nx, ny) => { const den = dir[0] * nx + dir[1] * ny; if (Math.abs(den) > 0.1) breaks.push(((px - wall.a[0]) * nx + (py - wall.a[1]) * ny) / den); };
       for (const sl of floor.slopes || []) { const u = [sl.b[0] - sl.a[0], sl.b[1] - sl.a[1]], L = Math.hypot(...u); for (const e of [sl.a, sl.b]) cross(e[0], e[1], u[0] / L, u[1] / L); }
       for (const b of bodies || []) for (const f of b.facets) f.cover.forEach((p, i) => { const q = f.cover[(i + 1) % f.cover.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; cross(p[0], p[1], (q[1] - p[1]) / L, (p[0] - q[0]) / L); });
+      for (const b of bodies || []) { const [x0, y0, x1, y1] = b.carry; cross(x0, y0, 1, 0); cross(x1, y0, 1, 0); cross(x0, y0, 0, 1); cross(x0, y1, 0, 1); }
       // where the storey above ends
       if (normal && upper) for (let k = 0; k < length; k += SLOPE_STEP) {
         let lo = k, hi = Math.min(length, k + SLOPE_STEP);
-        const c = covered(lo);
-        if (covered(hi) === c) continue;
-        for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (covered(m) === c) lo = m; else hi = m; }
+        const state = (k) => covered(k) * 2 + beside(k), c = state(lo);
+        if (state(hi) === c) continue;
+        for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (state(m) === c) lo = m; else hi = m; }
         breaks.push((lo + hi) / 2);
       }
     }
@@ -200,12 +207,30 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     let lowered = 0;
     const paints = new Map(), paint = (hex) => paints.get(hex) || paints.set(hex, new THREE.Color(hex)).get(hex);
     const outer = outerWalls(floor);
+    const coat = (w) => w.outside || house?.outside?.wall || null, coated = !ghost && [...outer.keys()].some(coat);
+    // outside paint of a wall face at [x, z] with normal n; null: the face looks into a room. Where walls meet,
+    // the end of one lies in the outer face of the other and takes its paint (an inner wall's end too).
+    const inRoom = (x, z) => floor.rooms.some((r) => pointInPolygon([x, z], r.polygon));
+    const coatAt = (wall, x, z, n) => {
+      const out = outer.get(wall), own = out ? n.x * out[0] + n.z * out[1] : 0;
+      if (own < -0.5 || inRoom(x + n.x * 0.06, z + n.z * 0.06)) return null;
+      if (own > 0.5) return coat(wall);
+      for (const [o, on] of outer) {
+        if (o === wall || n.x * on[0] + n.z * on[1] < 0.9) continue;
+        const f = wallFrame(o), rx = x - o.a[0], rz = z - o.a[1], t = rx * f.dir[0] + rz * f.dir[1];
+        if (Math.abs(rx * on[0] + rz * on[1] - o.thickness / 2) < 0.08 && t > -0.6 && t < f.length + 0.6) return coat(o);
+      }
+      return out ? coat(wall) : null;                                     // the reveals of its windows and doors
+    };
+    // tops hidden under the next storey or the roof: dark ones would show as hairlines in a light wall
+    const hiddenTop = closed || !!above.upper || !!above.bodies;
     for (const wall of floor.walls) {
       if (closed && !floor.shell && !outer.has(wall)) continue;
       const { length, dir, angle } = wallFrame(wall), T = wall.thickness;
       const low = cut?.has(wall.id) ? CUT_H : Infinity;
       const shape = wallTop(floor, wall, outer.get(wall), ghost ? {} : above);
-      const reachA = wallReach(floor, wall, "a"), reachB = wallReach(floor, wall, "b");
+      // 8 mm short of the neighbour's outer face, or its edge shows there as a hairline
+      const [reachA, reachB] = ["a", "b"].map((e) => { const r = wallReach(floor, wall, e); return r > 0.01 ? r - 0.008 : r; });
       // painted rooms: split the wall's boxes where a room's corner meets the wall, so each piece faces one room
       const cuts = [];
       for (const r of painted) for (const [x, y] of r.polygon) {
@@ -262,6 +287,11 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
             const r = painted.find((x) => pointInPolygon([cx, cz], x.polygon));
             if (r) c = paint(r.wallColor);
           }
+          if (coated && (c === side || (c === top && hiddenTop))) {
+            const x = (tri[0].x + tri[1].x + tri[2].x) / 3, z = (tri[0].z + tri[1].z + tri[2].z) / 3;
+            const hexOut = Math.abs(n.y) < 0.5 ? coatAt(wall, x, z, n) : outer.has(wall) && ((c === side && openingsOf(floor, wall.id).find((o) => o.surround)?.surround) || coat(wall));   // sills like the surround
+            if (hexOut) c = paint(hexOut);
+          }
           for (const t of tri) { pos.push(t.x, t.y, t.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); }
         }
       }
@@ -301,6 +331,35 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
     return new THREE.Mesh(merged, m);
   }
 
+  /** Painted window surrounds (opening.surround) and mouldings (wall.band) on the outside of the walls. */
+  function trimMesh(floor, cut = null) {
+    const outer = outerWalls(floor), geos = [], W = 0.16, OUT = 0.035;
+    for (const [wall, n] of outer) {
+      const { length, dir, angle } = wallFrame(wall), T = wall.thickness;
+      const strip = (from, to, y0, y1, color, deep = false) => {      // deep: lines the opening through the wall
+        const off = deep ? 0 : T / 2 + OUT / 2 - 0.005;
+        const g = new THREE.BoxGeometry(to - from, y1 - y0, deep ? T : OUT).toNonIndexed(), mid = (from + to) / 2, c = new THREE.Color(color);
+        g.rotateY(-angle);
+        g.translate(wall.a[0] + dir[0] * mid + n[0] * off, floor.elevation + (y0 + y1) / 2, wall.a[1] + dir[1] * mid + n[1] * off);
+        g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.getAttribute("position").count }, () => [c.r, c.g, c.b]).flat(), 3));
+        geos.push(g);
+      };
+      const low = cut?.has(wall.id) ? CUT_H : Infinity;
+      if (wall.band && wall.band.z + wall.band.h <= low) strip(0, length, wall.band.z, wall.band.z + wall.band.h, wall.band.color);
+      if (low < Infinity) continue;
+      for (const o of openingsOf(floor, wall.id)) {
+        if (!o.surround) continue;
+        const a = o.offset - o.width / 2, b = o.offset + o.width / 2, y0 = o.sill, y1 = o.sill + o.height;
+        strip(a - W, a, y0, y1, o.surround); strip(b, b + W, y0, y1, o.surround);
+        strip(a - W, b + W, y1, y1 + W, o.surround);
+        if (y0 > 0.02) strip(a - W, b + W, Math.max(0, y0 - W), y0, o.surround);
+        strip(a, a + 0.01, y0, y1, o.surround, true); strip(b - 0.01, b, y0, y1, o.surround, true); strip(a, b, y0, y0 + 0.01, o.surround, true);
+      }
+    }
+    if (!geos.length) return null;
+    return new THREE.Mesh(mergeGeos(geos), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  }
+
   function floorMeshes(floor, ghost, closed) {
     const out = [];
     const mat = (color, kind) => new THREE.MeshLambertMaterial({ color, map: !ghost && kind ? pattern(kind) : null, transparent: ghost, opacity: ghost ? 0.12 : 1, depthWrite: !ghost });
@@ -319,7 +378,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       const b = bounds([...floor.walls.flatMap((w) => [w.a, w.b])]);
       if (loop) out.push(slab(loop, closed ? colors.shell : colors.floor));
       // a shell floor is closed on top (flat roof of a wing that has no floor above it)
-      if (loop && closed && !ghost) out.push(slab(loop, colors.roof, null, floor.elevation + floor.wallHeight + 0.002));
+      if (loop && closed && !ghost) out.push(slab(loop, house?.outside?.roof || colors.roof, null, floor.elevation + floor.wallHeight + 0.002));
       else if (b.w && b.h) out.push(slab([[b.minX, b.minY], [b.maxX, b.minY], [b.maxX, b.maxY], [b.minX, b.maxY]], colors.floor));
     }
     for (const r of rooms) {
@@ -401,7 +460,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
   function roofMesh(floor) {
     const g = new THREE.Group();
     const { roof, cheek } = roofTriangles(floor);
-    for (const [tri, color] of [[roof, colors.roof], [cheek, colors.wall]]) {
+    for (const [tri, color] of [[roof, house?.outside?.roof || colors.roof], [cheek, house?.outside?.cladding || house?.outside?.wall || colors.wall]]) {
       if (!tri.length) continue;
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3));
@@ -438,7 +497,7 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
       const underRoof = !!roofed && f.elevation <= roofed.elevation;
       const walls = wallMesh(f, ghost, cut, { closed, upper, bodies: underRoof ? bodies : null, underRoof });
       g.add(walls);
-      if (!ghost) { solids.push(walls); const glass = glassMesh(f, cut, underRoof ? bodies : null); if (glass) g.add(glass); shown.push(f); }
+      if (!ghost) { solids.push(walls); const glass = glassMesh(f, cut, underRoof ? bodies : null); if (glass) g.add(glass); const trim = trimMesh(f, cut); if (trim) g.add(trim); shown.push(f); }
       if (!ghost && f.furniture?.length) { const fu = furnitureGroup(closed && !f.shell ? { ...f, furniture: f.furniture.filter((x) => !f.rooms.some((r) => pointInPolygon(x.at, r.polygon))) } : f, { cut, cutH: CUT_H }); fu.position.y = f.elevation; g.add(fu); }
       if (showRoof && f.roof && !ghost && f === roofFloor()) g.add(roofMesh(f));
       houseGroup.add(g);
@@ -790,10 +849,11 @@ export function createScene3D(host, { onFrame, onLost, insets } = {}) {
 }
 
 function mergeGeos(geos) {
-  const pos = [], nor = [];
-  for (const g of geos) { pos.push(...g.getAttribute("position").array); nor.push(...g.getAttribute("normal").array); g.dispose(); }
+  const pos = [], nor = [], col = [];
+  for (const g of geos) { pos.push(...g.getAttribute("position").array); nor.push(...g.getAttribute("normal").array); col.push(...(g.getAttribute("color")?.array || [])); g.dispose(); }
   const out = new THREE.BufferGeometry();
   out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  if (col.length) out.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   return out;
 }

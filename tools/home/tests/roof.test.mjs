@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizeHouse, floorVisibility, outerWalls, wallReach, ceilingAt, firstFloor, under } from "../js/model/house.js";
-import { roofBodies, roofTop, roofFacets, clipHalf, outline } from "../js/model/roof.js";
+import { roofBodies, roofTop, carriesRoof, roofFacets, clipHalf, outline } from "../js/model/roof.js";
 import { SAMPLE_HOUSE } from "../js/model/sample-house.js";
 import { area } from "../js/model/geometry.js";
 
@@ -70,4 +70,11 @@ test("clipHalf cuts a convex polygon; the sample house's roof still covers its w
   assert.equal(clipHalf(R(0, 0, 4, 2), [1, 0, -9]), null);
   const h = normalizeHouse(SAMPLE_HOUSE), at = h.floors[2];
   for (const w of at.walls) for (const p of [w.a, w.b]) assert.ok(roofTop(roofBodies(at), ...p) > at.elevation);
+});
+
+test("a wall under a mere overhang does not carry the roof", () => {
+  const b = roofBodies(HOUSE.floors.find((f) => f.id === "dg"));
+  assert.ok(roofTop(b, 4, 6.3) != null, "the overhang covers this point");
+  assert.equal(carriesRoof(b, 4, 6.3), false);
+  assert.equal(carriesRoof(b, 4, 6), true);
 });

@@ -35,6 +35,8 @@ const DEF = {
   carport: ["#9a6a3c", "#9a6a3c"],      // lint-ok stained wood
   bin: ["#5a3d2b", "#2a2a2c"],          // lint-ok body, lid
   paving: ["#6e6a66", "#5d5955"],       // lint-ok concrete pavers
+  grasspaver: ["#a5a497", "#6f8a4a"],   // lint-ok concrete grid, grass in its holes
+  manhole: ["#76584d", "#b3ae9b"],      // lint-ok iron ring, concrete lid
   lawn: ["#7f9e5a", "#64844a"],         // lint-ok grass
   archdoor: ["#14524a", "#ece6da"],     // lint-ok green door, light stone surround
   fence: ["#3f8a55", "#3f8a55"],        // lint-ok green bars
@@ -272,8 +274,8 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
         for (const sx of [-1, 1]) box(sx * (w / 2 - 0.05), 0.1, -d / 2 + 0.06, 0.05, 0.2, 0.2, mat("#1c1c1e"));   // lint-ok rubber
         break;
       }
-      case "paving": case "lawn": {        // ground cover: w × d of pavers (40 × 20 cm, running bond) or grass patches
-        const paver = f.kind === "paving", cw = paver ? 0.4 : 0.5, cd = paver ? 0.2 : 0.5, th = Math.max(0.01, h);
+      case "paving": case "lawn": {        // ground cover: w × d of pavers (24 × 16 cm, running bond) or grass patches
+        const paver = f.kind === "paving", cw = paver ? 0.24 : 0.5, cd = paver ? 0.16 : 0.5, th = Math.max(0.01, h);
         const hash = (i, j) => { const v = Math.sin(i * 91.7 + j * 47.3 + f.at[0] * 13.1 + f.at[1] * 7.7) * 43758.5453; return v - Math.floor(v); };
         const tmp = new THREE.Color();
         const nz = Math.max(1, Math.round(d / cd));
@@ -282,11 +284,31 @@ export function furnitureGroup(floor, { cut = null, cutH = 0.9 } = {}) {
           for (let x0 = -w / 2 - off; x0 < w / 2 - 0.001; x0 += cw) {
             const a = Math.max(-w / 2, x0), b = Math.min(w / 2, x0 + cw);
             if (b - a < 0.01) continue;
-            tmp.copy(col).lerp(acc, hash(Math.round(x0 * 10), j) * (paver ? 1 : 0.5));
+            tmp.copy(col).lerp(acc, hash(Math.round(x0 * 25), j) * (paver ? 1 : 0.5));
             box((a + b) / 2, th / 2, z0 + dz / 2, b - a - (paver ? 0.012 : 0), th, dz - (paver ? 0.012 : 0), mat("#" + tmp.getHexString()));
           }
         }
         if (paver) box(0, th * 0.3, 0, w, th * 0.6, d, mat("#3e3b38"));            // lint-ok joints
+        break;
+      }
+      case "grasspaver": {                 // lawn grid: concrete slab with staggered diamond holes full of grass
+        const sx = 0.2, sz = 0.12, nz = Math.max(1, Math.floor(d / sz)), z0 = -(nz - 1) * sz / 2;
+        const shades = [0, 0.18, 0.36].map((k) => mat("#" + acc.clone().lerp(mat("#a39a5e"), k).getHexString()));   // lint-ok winter grass
+        box(0, h / 2, 0, w, h, d, col);
+        for (let j = 0; j < nz; j++) {
+          const n = Math.floor((w - (j % 2 ? sx : 0) - 0.04) / sx), x0 = -(n - 1) * sx / 2;
+          for (let i = 0; i < n; i++) {
+            M.multiplyMatrices(P, new THREE.Matrix4().compose(new THREE.Vector3(x0 + i * sx, h, z0 + j * sz), new THREE.Quaternion(), new THREE.Vector3(0.078, 0.012, 0.07)));
+            add(new THREE.CylinderGeometry(1, 1, 1, 4), shades[(i * 7 + j * 5) % 3]);
+          }
+        }
+        break;
+      }
+      case "manhole": {                    // round cover: iron ring (color) and lid (accent); w = diameter
+        for (const [r, top, c] of [[w / 2, h, col], [w * 0.36, h + 0.008, acc]]) {
+          M.multiplyMatrices(P, new THREE.Matrix4().makeTranslation(0, top / 2, 0));
+          add(new THREE.CylinderGeometry(r, r, top, 32), c);
+        }
         break;
       }
       case "archdoor": {                   // double door with a round arch, on a wall's outside face (front +z): w, h incl. arch
