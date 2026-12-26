@@ -43,3 +43,16 @@ export function turnedStairs({ w, d, h, turn }) {
   });
   return { n, rise, lines: raw.map((l) => ({ inner: world(l.in), outer: world(l.out) })), treads, side: { inner, outer } };
 }
+
+/** A straight flight in the same shape as turnedStairs(); the inner edge is the side of the handrail (rail 1: local +x, else −x). */
+export function straightStairs({ w, d, h, rail }) {
+  const s = rail === 1 ? 1 : -1, n = Math.max(2, Math.round(h / RISE)), rise = h / n;
+  const at = (k) => d / 2 - k * d / n, xi = s * w / 2;
+  const line = (z) => ({ inner: [xi, z], outer: [-xi, z] });
+  const lines = Array.from({ length: n + 1 }, (_, k) => line(at(k)));
+  const treads = lines.slice(0, n).map((_, k) => {
+    const a = line(Math.min(d / 2, at(k) + 0.02)), b = lines[k + 1];
+    return [a.inner, a.outer, b.outer, b.inner];
+  });
+  return { n, rise, lines, treads, side: { inner: lines.map((l, k) => [...l.inner, k]), outer: lines.map((l, k) => [...l.outer, k]) } };
+}
