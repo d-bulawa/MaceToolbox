@@ -27,11 +27,13 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-cat[aria-pressed="true"] .lg-catico { background: var(--cat); color: var(--surface); box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--cat); }
 
 /* ── cards ── */
-.lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-5); }
+/* three sets per row, so the child knows a set by its picture; two where three would make the pictures smaller */
+.lg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.lg-results .lg-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .lg-card { position: relative; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .lg-open { display: flex; flex-direction: column; flex: 1; width: 100%; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
 .lg-open:focus-visible { outline-offset: -4px; border-radius: var(--radius-lg); }
-.lg-pic { --cat: var(--accent); position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: color-mix(in srgb, var(--cat) 16%, var(--surface-2)); }
+.lg-pic { --cat: var(--accent); position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: color-mix(in srgb, var(--cat) 16%, var(--surface-2)); }
 .lg-art, .lg-art > svg, .lg-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lg-pic > img { object-fit: contain; padding: 8px; box-sizing: border-box; opacity: 0; }
 .lg-pic[data-photo] > img { opacity: 1; }
@@ -101,7 +103,7 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 /* ── one set ── */
 .lg-settop { margin: 16px 0; }
 .lg-set { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
-.lg-hugepic { border-radius: var(--radius-xl); }
+.lg-hugepic { aspect-ratio: 16 / 10; border-radius: var(--radius-xl); }
 .lg-hugepic .lg-artico { width: 72px; height: 72px; left: 20px; bottom: 20px; }
 .lg-hugepic .lg-artico svg { width: 46px; height: 46px; }
 .lg-setside { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -195,6 +197,9 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
   .lg-set { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .lg-addwork { grid-template-columns: 300px minmax(0, 1fr); }
   .lg-results .lg-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+@media (max-width: 900px) {
+  .lg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .lg-verbadge { display: none; }
