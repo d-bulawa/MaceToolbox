@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.29.0 New tool Lego: collection for kids with the official instructions page by page
   // 0.28.2 Scrollbalken in allen Tools wie im Dashboard; Firefox bekommt denselben schmalen Balken
   // 0.28.1 Dunkelmodus als Standard für alle Tools, Rahmenfarbe mit genug Kontrast
   // 0.28.0 Dunkelmodus fast schwarz passend zu den Hero-Bildern, Hero-Bilder für Family und Audiobooks, Header-Hintergrund erscheint später, glatter Seitenverlauf
@@ -65,7 +66,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.28.2";
+  const VERSION = "0.29.0";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -154,10 +155,10 @@
       // "Smart Home Code": "vscode",
     },
     // Cards, deren Bild den Namen schon enthält: Hero ohne Titel-Overlay und ohne dunklen Verlauf
-    titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
+    titledImages: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Lego", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
     // Karten mit rundem orangem Symbol images/icons/<slug>.png für Favoriten und Tool-Übersicht
     // (scripts/build-icons.py); alle anderen zeigen dort den Bildausschnitt der Karte.
-    toolIcons: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
+    toolIcons: ["Audiobooks", "Family Tree", "Games", "Guns", "Health", "Internet", "Lego", "Library", "Meals", "Military", "Money", "Music Player", "PDF Editor", "Remote Access", "Smart Home", "Smart Home Code", "Status", "Travel"],
   };
   // ═══ SPRACHE ═══════════════════════════════════════════════════════════════
   // Quelle der Wahrheit ist Englisch: services.yaml / bookmarks.yaml / settings.yaml sind englisch.
@@ -193,6 +194,7 @@
       "Sport shooting: inventory, ammunition, sessions and targets.": "Sportschießen: Bestand, Munition, Termine und Scheiben.",
       "Family recipes with scaling, search and photos.": "Familienrezepte mit Umrechnen, Suche und Fotos.",
       "Reservist kit, storage places and checklists per exercise.": "Reservistenausrüstung, Lagerorte und Checklisten je Übung.",
+      "Lego sets with their building instructions, made for kids.": "Lego-Sets mit ihren Bauanleitungen, für Kinder gemacht.",
       "Scratch map of the places you have been, one layer per person.": "Rubbel-Weltkarte der bereisten Orte, eine Ebene je Person.",
       "Statements, spending and recurring costs at a glance.": "Kontoauszüge, Ausgaben und laufende Kosten im Blick.",
       "Edit your HA configuration and dashboards right in the browser.": "HA-Konfiguration und Dashboards direkt im Browser bearbeiten.",
@@ -209,7 +211,7 @@
       "Home": "Zuhause", "Lights on": "Lichter an", "Playing": "Spielt", "Players": "Player",
       "Titles": "Spiele", "Hours": "Stunden", "Free now": "Gratis jetzt",
       "Paused": "Pausiert", "People": "Personen", "Families": "Familien", "Files": "Dateien",
-      "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen", "Items": "Gegenstände", "Upcoming": "Anstehend", "Due": "Fällig", "Countries": "Länder", "Visits": "Besuche", "People": "Personen",
+      "Built": "Gebaut", "Pieces": "Teile", "Recipes": "Rezepte", "Planned": "Geplant", "To buy": "Einkaufen", "Accounts": "Konten", "Bookings": "Buchungen", "Items": "Gegenstände", "Upcoming": "Anstehend", "Due": "Fällig", "Countries": "Länder", "Visits": "Besuche", "People": "Personen",
       "Latest": "Zuletzt", "Version": "Version", "Update": "Update",
       "Yes": "Ja", "No": "Nein",
       // Wetterlagen des Wetter-Widgets (Open-Meteo, Texte aus Homepages englischer Übersetzung)

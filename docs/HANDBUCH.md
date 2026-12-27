@@ -25,6 +25,7 @@ Ausführliche Beschreibung aller Funktionen, Einstellungen und Tests. Installati
 - [Mace Military (tools/military/ + military-api, Werkzeugkasten für den Reservedienst)](#mace-military-toolsmilitary--military-api-werkzeugkasten-für-den-reservedienst)
 - [Mace Games (tools/games/ + games-api/, Spielebibliothek)](#mace-games-toolsgames--games-api-spielebibliothek)
 - [Mace Travel (tools/travel/ + travel-api, Rubbel-Weltkarte)](#mace-travel-toolstravel--travel-api-rubbel-weltkarte)
+- [Mace Lego (tools/lego/ + lego-api, Lego-Sammlung mit Bauanleitungen)](#mace-lego-toolslego--lego-api-lego-sammlung-mit-bauanleitungen)
 - [Entwicklung mit Claude Code (kleiner Kontext, einheitlicher Stil)](#entwicklung-mit-claude-code-kleiner-kontext-einheitlicher-stil)
 - [Gemeinsame Module (tools/shared/)](#gemeinsame-module-toolsshared)
 - [Grenzen & Fallstricke](#grenzen--fallstricke)
@@ -69,7 +70,7 @@ Container starten, Homepage neu laden, und die Karte erscheint. Das Bild dazu le
 
   | Gruppe | Karten | Notion-Kategorien |
   |---|---|---|
-  | Lifestyle | Family Tree, Guns, Health, Meals, Money, Paperless-ngx, Smart Home (Mace Home) | Haushalt, Dokumente, Automation (HA) |
+  | Lifestyle | Family Tree, Guns, Health, Lego, Meals, Money, Paperless-ngx, Smart Home (Mace Home) | Haushalt, Dokumente, Automation (HA) |
   | Media | Audiobooks (Audiobookshelf), Games, Immich, Jellyfin, Library, Music Player, PDF Editor, Plex | Medien, Dokumente |
   | Network & Security | AdGuard Home, Dozzle, Grafana, Internet (FRITZ!Box), Nginx Proxy Manager, Remote Access (Tailscale), Smart Home Code, Speedtest Tracker, Status, TAK / Meshtastic Node, Uptime Kuma, Vaultwarden, What's Up Docker (FRITZ!Repeater nur als Überwachung) | Netzwerk & Sicherheit, Kommunikation, Monitoring, Automation (HA) |
   | Automation & Dev | Forgejo, n8n, Node-RED | Automation, Entwicklung |
@@ -493,6 +494,21 @@ Eine Weltkarte zum Freirubbeln: Unbereistes ist Goldfolie, bereiste Orte erschei
 - **Kartendaten:** Natural Earth (gemeinfrei), Länderfakten mledoze/countries (ODbL); neu bauen mit `scripts/build-travel-geo.mjs` (Anleitung im Skript).
 - **Ohne Backend testen:** `/tools/travel/index.html?mock=1` (`&state=empty|loading|offline|auth`, `&immich=off`).
 - **Tests:** `node --test tools/travel/tests/*.test.mjs`, `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs travel`.
+
+## Mace Lego (`tools/lego/` + `lego-api`, Lego-Sammlung mit Bauanleitungen)
+
+Die Lego-Sammlung für Kinder: große Bilder und Symbole statt Text, die offiziellen Bauanleitungen Seite für Seite.
+
+- **Aufruf:** Karte „Lego“ in der Gruppe Lifestyle (`/tools/lego/index.html`).
+- **Sammlung:** Kategorien als Bildknöpfe (Polizei, Feuerwehr, Weltraum, …), dazu Filter (Größe, Sterne, Alter), Sortieren und Gruppieren. Herz = Lieblingsset, Stern = gebaut. Zum Start liegen #60419, #60317 und acht ähnliche Polizei-Sets darin.
+- **Set hinzufügen:** Nummer von der Schachtel auf dem Zahlenfeld tippen oder über die Lupe nach Wörtern suchen, dann auf das Plus.
+- **Bauanleitung:** ein großer Knopf öffnet das Heft dort, wo zuletzt gebaut wurde. Immer eine Seite, nie eine Doppelseite; Doppelseiten in der PDF werden in der Mitte geteilt. Blättern mit Pfeilen oder Wischen, Lupe zum Vergrößern, der Bildschirm bleibt an. Nach der letzten Seite geht es zum nächsten Heft oder zum Stern.
+- **Erwachsenenmodus** (Profilmenü): Set entfernen, Kategorie ändern, Teilen der Doppelseiten von Hand umschalten. Ohne ihn kann ein Kind nichts löschen.
+- **Backend `lego-api`:** gleiches Skript wie Family (`family-api/server.mjs` mit `MACE_COLLECTION=lego`), Port 8796, über das Gateway unter `/lego-api`, Anmeldung mit dem HA-Token. Es holt Set-Liste (Rebrickable), Hefte und Bilder (LEGO) und behält sie in `./lego-data/lego` (je Heft etwa 5 bis 40 MB), danach geht das Bauen auch ohne Internet. **Einrichtung:** Block „Mace Lego“ in `.env` (`LEGO_*`, siehe `.env.example`), `docker compose up -d lego-api gateway`, dann einmal auf dem Tablet unter Profil das HA-Token eintragen.
+- **Ohne Backend** (öffentliche Seite): die Sammlung bleibt im Browser des Geräts, die Suche kennt nur die mitgelieferten Sets. Lässt LEGO den Browser ein Heft nicht direkt lesen, bietet das Tool die Seite von LEGO an oder „Heft auswählen“ für eine heruntergeladene PDF.
+- **Noch nicht gegen die echten Seiten geprüft:** Abruf von LEGO und Rebrickable. Im Repo und auf der öffentlichen Seite liegt kein Material von LEGO.
+- **Ohne Backend testen:** `/tools/lego/index.html?mock=1` (`&state=empty|loading|offline|auth|nopdf`).
+- **Tests:** `node --test tools/lego/tests/*.test.mjs`, `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs lego`.
 
 ## Entwicklung mit Claude Code (kleiner Kontext, einheitlicher Stil)
 

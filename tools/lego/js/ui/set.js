@@ -1,0 +1,63 @@
+// One set: big picture, one big button that opens the instructions where the child stopped, the booklets as numbered
+// covers, heart and star. A set that is not in the collection yet shows a big plus instead of heart and star.
+import { h, icon, iconButton, clear } from "./dom.js";
+import { picture } from "./picture.js";
+import { toggles } from "./collection.js";
+import { resultCard } from "./add.js";
+import { CATS, catOf } from "../model/categories.js";
+import { nameIn } from "../model/view.js";
+import { progressOf } from "../model/pages.js";
+import { t, num, getLang } from "../i18n.js";
+
+export const legoPage = (id) => `https://www.lego.com/${getLang() === "de" ? "de-de" : "en-us"}/service/building-instructions/${id}`;
+
+function booklet(app, set, i) {
+  const no = i + 1, p = progressOf(app.progress(set.id, no));
+  const cover = h("span", { class: "lg-cover" }, h("b", {}, String(no)));
+  app.transport.cover(set.id, set.books[i]).then((src) => { const img = h("img", { alt: "", referrerpolicy: "no-referrer", onerror: () => img.remove() }); img.src = src; cover.prepend(img); }).catch(() => {});
+  return h("button", { type: "button", class: "lg-book", "data-done": p >= 1 ? "" : null, "data-fk": `book-${no}`, "aria-label": t("Booklet {n}", { n: no }) + (p > 0 ? `, ${Math.round(p * 100)}%` : ""), onclick: () => app.go({ view: "build", id: set.id, book: no }) },
+    cover, p >= 1 ? h("span", { class: "lg-bookdone" }, icon("check")) : h("span", { class: "lg-bar" }, h("i", { style: { width: `${p * 100}%` } })));
+}
+
+/** The booklet to go on with: the first one started or not yet done. */
+export function nextBook(app, set) {
+  const at = set.books.findIndex((_, i) => progressOf(app.progress(set.id, i + 1)) < 1);
+  return at < 0 ? 1 : at + 1;
+}
+
+export function renderSet(app, root) {
+  const { id } = app.state.get(), set = app.find(id), mine = app.has(id);
+  const top = h("div", { class: "lg-titlerow lg-settop" }, iconButton("back", t("Back"), () => app.back(), { class: "lg-back" }));
+  if (!set) { clear(root, top, h("div", { class: "m-empty lg-empty" }, h("span", { class: "lg-emptyico" }, icon("sad")), h("p", {}, t("Set {n} is unknown.", { n: id })))); return; }
+  const name = nameIn(set, getLang());
+  const fact = (ic, text, label) => h("span", { class: "lg-bigfact", title: label, "aria-label": `${label}: ${text}` }, icon(ic), text);
+  const cat = catOf(set.cat);
+  const started = set.books.some((_, i) => app.progress(id, i + 1)?.leaf > 0);
+
+  const build = set.books.length
+    ? h("button", { type: "button", class: "lg-build", "data-fk": "build", "aria-label": started ? t("Keep Building") : t("Start Building"), onclick: () => app.go({ view: "build", id, book: nextBook(app, set) }) }, icon("book"), h("span", {}, started ? t("Keep Building") : t("Start Building")), icon("next"))
+    : app.looking.has(id) ? h("div", { class: "lg-wait", role: "status", "aria-label": t("Searching…") }, icon("book"), icon("book"), icon("book"))
+      : h("a", { class: "lg-build", href: legoPage(id), target: "_blank", rel: "noopener noreferrer" }, icon("book"), h("span", {}, t("Open at LEGO")), icon("external"));
+
+  let grown = null;
+  if (app.grown && mine) {
+    const select = h("select", { class: "m-select", "aria-label": t("Category"), onchange: () => app.change(id, { cat: select.value }, "Category changed") }, CATS.map((c) => h("option", { value: c.id, selected: c.id === set.cat }, t(c.label))));
+    grown = h("section", { class: "m-card lg-grown", "aria-label": t("For Grown-Ups") }, h("h3", { class: "m-section-title" }, t("For Grown-Ups")),
+      h("label", { class: "m-field" }, h("span", { class: "m-label" }, t("Category")), select),
+      h("div", { class: "lg-endrow" },
+        h("a", { class: "m-btn", "data-variant": "ghost", href: legoPage(id), target: "_blank", rel: "noopener noreferrer" }, icon("external", ""), t("Open at LEGO")),
+        h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => app.remove(id) }, icon("trash", ""), t("Remove Set"))));
+  }
+  const more = app.similar(set);
+  clear(root, top,
+    h("div", { class: "lg-set" },
+      h("div", { class: "lg-setpic" }, picture(app, set, { cls: "lg-hugepic" })),
+      h("div", { class: "lg-setside" },
+        h("h2", { class: "m-heading lg-setname" }, name),
+        h("div", { class: "lg-bigfacts" }, fact("hash", id, t("Number")), fact(cat.id, t(cat.label), t("Category")), set.pieces ? fact("brick", num(set.pieces), t("Pieces")) : null, set.age ? fact("age", `${set.age}+`, t("Age")) : null, set.year ? fact("year", String(set.year), t("Year")) : null),
+        mine ? build : h("button", { type: "button", class: "lg-build", "data-fk": "build", onclick: () => app.add(set) }, icon("plus"), h("span", {}, t("Add to My Sets"))),
+        mine ? h("div", { class: "lg-settoggles" }, toggles(app, set)) : null)),
+    mine && set.books.length > 1 ? h("section", { class: "lg-books", "aria-label": t("Booklets") }, set.books.map((_, i) => booklet(app, set, i))) : null,
+    grown,
+    more.length ? h("section", {}, h("h3", { class: "m-section-title lg-moretitle" }, t("More Like This")), h("div", { class: "lg-grid" }, more.map((s) => resultCard(app, s)))) : null);
+}

@@ -1,0 +1,5 @@
+// Version of Mace Lego (shown in the profile menu and bottom right). Pre-launch 0.MINOR.PATCH: MINOR for a round of
+// new features, PATCH for fixes. Keep ?v= in index.html and the row in the root CLAUDE.md in step.
+// 0.1.0 First version: collection by category with filter, sort and group, set search by number pad or text,
+//       official instructions page by page (spreads cut in half), favorites and built stars, lego-api.
+export const VERSION = "0.1.0";

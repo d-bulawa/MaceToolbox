@@ -12,7 +12,7 @@ Ein Dashboard für Zuhause: Smart Home, Netzwerk, NAS und 14 eigene Tools auf ei
 <br>
 
 <details>
-<summary><b>Die 14 Tools im Überblick</b></summary>
+<summary><b>Die 15 Tools im Überblick</b></summary>
 
 <br>
 
@@ -46,6 +46,10 @@ Die Bilder zeigen Beispieldaten aus der Demo.
 <tr>
 <td width="50%" valign="top"><a href="https://d-bulawa.github.io/MaceToolbox/tools/pdf-editor/index.html"><img src="docs/screenshots/pdf-editor.webp" alt="Mace PDF"></a><br><b>Mace PDF</b><br>PDFs bearbeiten, ausfüllen, unterschreiben<br><a href="https://d-bulawa.github.io/MaceToolbox/tools/pdf-editor/index.html">Demo</a> · <a href="docs/HANDBUCH.md#mace-pdf-toolspdf-editor">Details</a></td>
 <td width="50%" valign="top"><a href="https://d-bulawa.github.io/MaceToolbox/tools/status/index.html"><img src="docs/screenshots/status.webp" alt="Mace Status"></a><br><b>Mace Status</b><br>Läuft alles? Dienste, Updates, Internet<br><a href="https://d-bulawa.github.io/MaceToolbox/tools/status/index.html">Demo</a> · <a href="docs/HANDBUCH.md#mace-status-toolsstatus-betriebsübersicht">Details</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://d-bulawa.github.io/MaceToolbox/tools/lego/index.html"><img src="docs/screenshots/lego.webp" alt="Mace Lego"></a><br><b>Mace Lego</b><br>Lego-Sammlung für Kinder mit Bauanleitungen<br><a href="https://d-bulawa.github.io/MaceToolbox/tools/lego/index.html">Demo</a> · <a href="docs/HANDBUCH.md#mace-lego-toolslego--lego-api-lego-sammlung-mit-bauanleitungen">Details</a></td>
+<td width="50%" valign="top"></td>
 </tr>
 </table>
 
@@ -320,7 +324,7 @@ Nach jeder Änderung an der `.env`: `docker compose up -d`. Weitere Fälle: [Gre
 | Ordner | Inhalt |
 |---|---|
 | `config/` | Karten, Layout, Aussehen des Dashboards |
-| `tools/` | die 14 Tools, dazu `shared/` und `design/` |
+| `tools/` | die 15 Tools, dazu `shared/` und `design/` |
 | `*-api/` | Backends der Tools |
 | `*-data/` | deine Daten, nie im Repo |
 | `gateway/` | ein Port (3080) für Dashboard und Backends |

@@ -59,6 +59,29 @@
         href: /tools/health/index.html
         description: Workouts, trained muscle zones and a training coach.
 
+    # Eigenes Tool Mace Lego (tools/lego + Container lego-api): Lego-Sammlung für Kinder mit Set-Suche und den
+    # offiziellen Bauanleitungen Seite für Seite. KPIs aus lego-api (/api/summary, nur Anzahlen).
+    - Lego:
+        icon: mdi-toy-brick
+        href: /tools/lego/index.html
+        description: Lego sets with their building instructions, made for kids.
+        widget:
+          type: customapi
+          url: "{{HOMEPAGE_VAR_LEGO_API}}/api/summary"
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_HA_TOKEN}}"
+          refreshInterval: 300000
+          mappings:
+            - field: sets
+              label: Sets
+              format: number
+            - field: built
+              label: Built
+              format: number
+            - field: pieces
+              label: Pieces
+              format: number
+
     - Meals:
         icon: mdi-silverware-fork-knife
         href: /tools/meals/index.html

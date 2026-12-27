@@ -11,6 +11,8 @@
 //                                     templates, checklists) at /api/kit, MILITARY_* settings (images only)
 //   MACE_COLLECTION=travel            Mace Travel: the scratch map (people, visits) at /api/travel, TRAVEL_*
 //                                     settings, with the Immich proxy (photo places, albums)
+//   MACE_COLLECTION=lego              Mace Lego: the set collection at /api/lego, LEGO_* settings, plus set search and
+//                                     the official building instructions under /api/lego/… (lego.mjs)
 //
 //   GET  /api/health                     no auth; { ok, auth, version, immich, emergency }
 //   GET  /api/whoami                     { name }
@@ -45,17 +47,19 @@ import path from "node:path";
 import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import net from "node:net";
+import { legoSources } from "./lego.mjs";
 
-const COLLECTION = ["meals", "home", "military", "travel"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
+const COLLECTION = ["meals", "home", "military", "travel", "lego"].includes(process.env.MACE_COLLECTION) ? process.env.MACE_COLLECTION : "family";
 const MEALS = COLLECTION === "meals";
 const HOME = COLLECTION === "home";
 const MILITARY = COLLECTION === "military";
 const TRAVEL = COLLECTION === "travel";
+const LEGO = COLLECTION === "lego";
 const FAMILY = COLLECTION === "family";
 const PREFIX = COLLECTION.toUpperCase();
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith(`${PREFIX}_`)).map(([k, v]) => [`FAMILY_${k.slice(PREFIX.length + 1)}`, v]));
 const NAME = `${COLLECTION}-api`;
-const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792, military: 8793, travel: 8794 }[COLLECTION]);
+const PORT = Number(env.FAMILY_PORT || { family: 8787, meals: 8788, home: 8792, military: 8793, travel: 8794, lego: 8796 }[COLLECTION]);
 const DATA = path.resolve(env.FAMILY_DATA_DIR || `./${COLLECTION}-data`);
 const ORIGINS = String(env.FAMILY_ALLOWED_ORIGINS || "").split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
 const AUTH = ["none", "password", "homeassistant"].includes(env.FAMILY_AUTH) ? env.FAMILY_AUTH : "homeassistant";
@@ -64,7 +68,7 @@ const HA_URL = String(env.FAMILY_HA_URL || "").replace(/\/+$/, "");
 const HA_USERS = String(env.FAMILY_HA_USERS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const IMMICH_URL = !(FAMILY || TRAVEL) ? "" : String(env.FAMILY_IMMICH_URL || "").replace(/\/+$/, "");
 const MAX_FILE = Number(env.FAMILY_MAX_FILE_MB || 20) * 1024 * 1024;
-const MAX_TREE = ({ family: 16, meals: 32, home: 8, military: 8, travel: 16 })[COLLECTION] * 1024 * 1024;
+const MAX_TREE = ({ family: 16, meals: 32, home: 8, military: 8, travel: 16, lego: 4 })[COLLECTION] * 1024 * 1024;
 const WEB_IMPORT = MEALS && String(env.FAMILY_WEB_IMPORT || "on").toLowerCase() !== "off";
 const VERSION = "1";
 // What differs per collection: the document's route, key in the JSON bodies, file, check and count.
@@ -74,6 +78,7 @@ const DOC = {
   home: { route: "/api/house", key: "house", file: "house.json", user: "x-home-user", fallbackUser: "home", what: "the house plan", count: "floors" },
   military: { route: "/api/kit", key: "kit", file: "kit.json", user: "x-military-user", fallbackUser: "military", what: "the kit", count: "items" },
   travel: { route: "/api/travel", key: "travel", file: "travel.json", user: "x-travel-user", fallbackUser: "travel", what: "the travel map", count: "visits" },
+  lego: { route: "/api/lego", key: "lego", file: "lego.json", user: "x-lego-user", fallbackUser: "lego", what: "the Lego collection", count: "sets" },
 }[COLLECTION];
 
 // Started as root with FAMILY_UID (the compose file does this): make the data folder ours,
@@ -141,6 +146,7 @@ const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {})
 const emptyTree = () => MEALS ? { schema: 1, recipes: {}, files: {} }
   : HOME ? { schema: 1, v: 1, name: "Home", floors: [], devices: [], files: {} }
   : MILITARY ? { schema: 1, items: {}, places: {}, templates: {}, checklists: {}, docs: {}, files: {} }
+  : LEGO ? { schema: 1, sets: {} }
   : TRAVEL ? { schema: 1, people: {}, visits: {}, meta: {}, dismissed: {} }
   : { schema: 1, meta: { homeId: null }, people: {}, unions: {}, files: {} };
 
@@ -159,6 +165,7 @@ function checkTree(t) {
   if (HOME) return checkHouse(t, obj);
   if (MILITARY) return checkKit(t, obj);
   if (TRAVEL) return checkTravel(t, obj);
+  if (LEGO) return checkLego(t, obj);
   if (!obj(t) || t.schema !== 1 || !obj(t.people) || !obj(t.unions) || !obj(t.files) || !obj(t.meta)) throw new HttpError(400, "Not a family tree");
   for (const [id, p] of Object.entries(t.people)) if (!obj(p) || p.id !== id) throw new HttpError(400, "Broken person entry");
   for (const [id, u] of Object.entries(t.unions)) if (!obj(u) || u.id !== id || !Array.isArray(u.partners) || !Array.isArray(u.children)) throw new HttpError(400, "Broken relationship entry");
@@ -211,6 +218,13 @@ function checkTravel(m, obj) {
     if (Object.keys(m[key]).length > 50000) throw new HttpError(400, `Too many ${key}`);
     for (const [id, x] of Object.entries(m[key])) if (!obj(x) || x.id !== id) throw new HttpError(400, `Broken ${key} entry`);
   }
+}
+
+// The Lego collection (Mace Lego, model in tools/lego/js/model/book.js): sets by number, deleted ones as tombstones.
+function checkLego(b, obj) {
+  if (!obj(b) || b.schema !== 1 || !obj(b.sets)) throw new HttpError(400, "Not a Lego collection");
+  if (Object.keys(b.sets).length > 5000) throw new HttpError(400, "Too many sets");
+  for (const [id, x] of Object.entries(b.sets)) if (!obj(x) || x.id !== id || !/^\d{3,7}$/.test(id)) throw new HttpError(400, "Broken set entry");
 }
 
 /** A change log entry from the client: English summary plus a message code and its values (for translation). */
@@ -498,12 +512,14 @@ async function importRoute(req, res, user) {
   return send(res, 200, { url: r.url, html });
 }
 
+const lego = LEGO ? legoSources({ dir: DATA, HttpError, send, sniff }) : null;
+
 // ── routes ──
 
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
-  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME || MILITARY ? { collection: COLLECTION } : TRAVEL ? { collection: COLLECTION, immich: !!IMMICH_URL } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
+  if (p === "/api/health" && req.method === "GET") return send(res, 200, { ok: true, auth: AUTH, version: VERSION, ...(MEALS ? { collection: COLLECTION, webImport: WEB_IMPORT } : HOME || MILITARY || LEGO ? { collection: COLLECTION } : TRAVEL ? { collection: COLLECTION, immich: !!IMMICH_URL } : { immich: !!IMMICH_URL }), emergency: AUTH === "homeassistant" && !!PASSWORD });
   if (!p.startsWith("/api/")) throw new HttpError(404, "Not found");
   const user = await authenticate(req);
 
@@ -527,6 +543,10 @@ async function handle(req, res) {
       const live = (o) => Object.values(o || {}).filter((x) => x && !x.deleted);
       const visits = live(t.visits);
       return send(res, 200, { countries: new Set(visits.map((v) => v.place?.country).filter(Boolean)).size, visits: visits.length, people: live(t.people).length });
+    }
+    if (LEGO) {
+      const sets = Object.values(t.sets || {}).filter((x) => x && !x.deleted);
+      return send(res, 200, { sets: sets.length, built: sets.filter((x) => x.built).length, pieces: sets.reduce((s, x) => s + (Number(x.pieces) || 0), 0) });
     }
     if (HOME) {
       const floors = Array.isArray(t.floors) ? t.floors : [];
@@ -625,6 +645,7 @@ async function handle(req, res) {
     return send(res, 200, lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean));
   }
 
+  if (LEGO && p.startsWith("/api/lego/") && await lego(req, res, url)) return;
   if (MEALS && p === "/api/import" && req.method === "POST") return importRoute(req, res, user);
   if ((FAMILY || TRAVEL) && p.startsWith("/api/immich/")) return immichProxy(req, res, p.slice("/api/immich".length), url.search);
 
@@ -639,10 +660,10 @@ function cors(req, res) {
   if (!ORIGINS.includes(origin)) return false;
   res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Expose-Headers", "ETag");
+  res.setHeader("Access-Control-Expose-Headers", LEGO ? "ETag, Accept-Ranges, Content-Range, Content-Length" : "ETag");
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", MEALS ? "Authorization, Content-Type, If-Match, X-File-Name, X-Meals-User" : HOME ? "Authorization, Content-Type, If-Match, X-File-Name, X-Home-User" : MILITARY ? "Authorization, Content-Type, If-Match, X-File-Name, X-Military-User" : "Authorization, Content-Type, If-Match, X-File-Name, X-Family-User, X-Immich-Key, X-Immich-Url");
+    res.setHeader("Access-Control-Allow-Headers", LEGO ? "Authorization, Content-Type, If-Match, Range, X-Lego-User" : MEALS ? "Authorization, Content-Type, If-Match, X-File-Name, X-Meals-User" : HOME ? "Authorization, Content-Type, If-Match, X-File-Name, X-Home-User" : MILITARY ? "Authorization, Content-Type, If-Match, X-File-Name, X-Military-User" : "Authorization, Content-Type, If-Match, X-File-Name, X-Family-User, X-Immich-Key, X-Immich-Url");
     res.setHeader("Access-Control-Max-Age", "600");
   }
   return true;
