@@ -27,7 +27,7 @@ The Lego collection of a five-year-old (Dennis, 2026-12-27): look through the se
 
 ## Reader
 
-`leavesOf()` cuts a PDF page in the middle when an inner page is about twice as wide as the cover (0.7 → 1.4); Grown-Up Mode has a button to force or stop it per booklet (`lg-split-<num>-<book>`). One leaf at a time, arrows, swipe, arrow keys, magnifier (2.2×, then the finger scrolls), wake lock, neighbors drawn ahead, at most 8 megapixels per canvas. The last page leads to the next booklet or to the star ("Built"). The reader is a view (`data-np-route`), not an overlay.
+`leavesOf()` cuts a PDF page in the middle when an inner page is about twice as wide as the cover (0.7 → 1.4); Grown-Up Mode has a button to force or stop it per booklet (`lg-split-<num>-<book>`). One leaf at a time, arrows, swipe, arrow keys, magnifier (2.2×, then the finger scrolls), pinch and Ctrl + wheel up to 5× (`zoomTo`: only the page grows; `touch-action` without `pinch-zoom` keeps the browser from zooming the interface), wake lock, neighbors drawn ahead, at most 8 megapixels per canvas. The last page leads to the next booklet or to the star ("Built"). The reader is a view (`data-np-route`), not an overlay.
 
 ## Deliberate deviations from the UI standards
 
