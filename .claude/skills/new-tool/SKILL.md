@@ -58,6 +58,7 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 | Area chart | `areaPath()`, color via `--m-area` | flat or semi-transparent fill |
 | Canvas or 3D | colors read from the tokens, redrawn on theme change | fixed colors |
 | Unsaved edits | save state in the header only while unsaved, `beforeunload` warning | permanent "Saved" |
+| Something read or followed for a long time | `keepAwake()` while it is open | own wake lock code |
 | Change log | `logName()` for the person | a name field |
 
 ### Persistent data

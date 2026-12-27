@@ -6,6 +6,7 @@ import { h, icon, iconButton, clear } from "./dom.js";
 import { openBooklet } from "./pdf.js";
 import { nameIn } from "../model/view.js";
 import { legoPage, coverOf } from "./set.js";
+import { keepAwake } from "../../../shared/awake.js";
 import { t } from "../i18n.js";
 
 const ZOOM = 2.2, MAX_ZOOM = 5;
@@ -13,7 +14,7 @@ const ZOOM = 2.2, MAX_ZOOM = 5;
 export function mountReader(app, { id, book }) {
   const set = app.find(id), pdfId = set?.books[book - 1], total = set ? app.booklets(set) : 0, many = total > 1;
   const prevFocus = document.activeElement;
-  let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), wake = null, finished = false, cover = false;
+  let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), finished = false, cover = false;
 
   const stage = h("div", { class: "lg-stage" });
   const prev = h("button", { type: "button", class: "lg-turn lg-prev", "aria-label": t("Page Back"), onclick: () => go(-1) }, icon("back"));
@@ -184,9 +185,7 @@ export function mountReader(app, { id, book }) {
   let timer = 0;
   const onResize = () => { clearTimeout(timer); timer = setTimeout(() => { if (doc && !finished) show(); }, 150); };
   window.addEventListener("resize", onResize);
-  const awake = async () => { if (!document.hidden) try { const w = await navigator.wakeLock?.request("screen"); if (gone) w?.release(); else wake = w; } catch { /* not allowed */ } };
-  document.addEventListener("visibilitychange", awake);
-  awake();
+  const letSleep = keepAwake();   // no screen lock while the instructions are open
 
   document.body.append(el);
   document.body.classList.add("lg-locked");
@@ -195,8 +194,8 @@ export function mountReader(app, { id, book }) {
   return {
     destroy() {
       gone = true; doc?.close(); cache.clear(); clearTimeout(timer); clearTimeout(settle);
-      wake?.release().catch(() => {});
-      document.removeEventListener("keydown", onKey, true); document.removeEventListener("visibilitychange", awake); window.removeEventListener("resize", onResize);
+      letSleep();
+      document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
       el.remove(); document.body.classList.remove("lg-locked");
       if (prevFocus && document.contains(prevFocus)) prevFocus.focus({ preventScroll: true });
     },
