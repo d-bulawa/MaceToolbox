@@ -6,6 +6,7 @@ import { launcherLogo } from "../../../shared/launcher.js";
 import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { headerSearch } from "../../../shared/search.js";
 import { filterSeries, emptyFilters } from "../logic/catalog.js";
+import { batcaveSearchUrl } from "../logic/covers.js";
 import { openProfile } from "./profile.js";
 import { t, tn, num } from "../i18n.js";
 
@@ -17,19 +18,22 @@ export function mountHeader(app, root) {
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "lb-logofallback m-grad", "aria-hidden": "true" })));
   const avatar = h("button", { type: "button", class: "m-avatar", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => openProfile(app, avatar) });
   const tabs = h("nav", { class: "m-tabs lb-tabs", "aria-label": t("Sections") });
-  // header search (shared): filters the current tab live and previews series, the current tab first
+  // header search (shared): filters the current tab live and previews series, the current tab first;
+  // above them a link that runs the same query on BatCave (cover reference, new tab)
   const TABS = [["comics", "Comics"], ["ebooks", "Ebooks"]];
   const curView = () => store.get().views[store.get().tab];
   const search = headerSearch({
-    label: t("Search"), placeholder: t("Search Title, Publisher, Genre"), clearLabel: t("Clear Search"),
+    label: t("Search"), placeholder: t("Search Title, Publisher, Genre"), clearLabel: t("Clear Search"), max: 9,
     onQuery: (q) => { const s = store.get(); if (s.route.name !== "library") location.hash = "#/"; app.setView(s.tab, { ...curView(), filters: { ...curView().filters, q } }); },
     results: (q) => {
       const s = store.get();
       const hits = filterSeries(s.series, { ...emptyFilters(), q });
       const order = [...TABS].sort(([a], [b]) => (a === s.tab ? -1 : b === s.tab ? 1 : 0));
-      return order.map(([id, label]) => ({ label: t(label), items: hits.filter((x) => x.tab === id).slice(0, 6).map((x) => ({
+      const covers = { label: t("Cover Reference"), items: [{ title: t("Search BatCave for “{q}”", { q }), sub: t("Opens in a new tab"),
+        icon: icon("external", { cls: "" }), onSelect: () => window.open(batcaveSearchUrl(q), "_blank", "noopener,noreferrer") }] };
+      return [covers, ...order.map(([id, label]) => ({ label: t(label), items: hits.filter((x) => x.tab === id).slice(0, 6).map((x) => ({
         title: x.title, sub: tn(x.booksCount, "{n} book", "{n} books"), icon: icon(id === "ebooks" ? "book" : "comic", { cls: "" }),
-        onSelect: () => { search.close(); app.openSeries(x.id); } })) }));
+        onSelect: () => { search.close(); app.openSeries(x.id); } })) }))];
     },
   });
 
