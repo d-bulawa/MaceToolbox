@@ -30,6 +30,7 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 - `js/`: plain ES modules, no build. Data behind an interface with a **mock implementation** reachable by `?mock=1` (and `&state=empty|loading|offline`), so the tool can be tested without a backend.
 - UI text: English Title Case in US spelling, German in `js/i18n-de.js` (exact English → German). The title ("Mace <Name>" in header and `document.title`) is a literal English string, never `t()`. No emoji, no `alert/confirm/prompt`, red only for real errors.
 - Version: `js/version.js` (`VERSION`, starts at `0.1.0`, `?v=` in `index.html` in step) and the small `<prefix>-verbadge` bottom right (copy from status: `main.js` and CSS). Bump it with every change to the tool.
+- `PREFIXES` in `tools/shared/account.js`: add the tool's `localStorage` prefix, so Log Out also forgets its stored token.
 - `config.example.json` (add the real `tools/<folder>/config.json` to `.gitignore`).
 - `CLAUDE.md` of the tool: registry pointer first (copy it from another tool), then structure, data model, gotchas, test commands.
 

@@ -17,6 +17,8 @@
 #            Immich-Zugang); Anmeldung macht travel-api selbst (HA-Token)
 #   /games-api/… → Backend von Mace Games (GAMES_API_UPSTREAM, Standard games-api:8795; Spielebibliothek,
 #            Gratis-Spiele); Anmeldung macht games-api selbst (HA-Token), der Proxy fügt nichts hinzu
+#   /lego-api/… → Backend von Mace Lego (LEGO_API_UPSTREAM, Standard lego-api:8796; Sammlung, Set-Suche,
+#            Bauanleitungen); Anmeldung macht lego-api selbst (HA-Token)
 #   /audiobookshelf/… → Audiobookshelf (ABS_UPSTREAM, Standard audiobookshelf:80; Compose-Profil
 #            "audiobooks"), Backend von Mace Audiobooks. Pfad bleibt erhalten (ABS lauscht selbst unter
 #            /audiobookshelf), WebSocket inklusive; läuft der Container nicht, antwortet der Pfad mit 502
@@ -62,6 +64,10 @@
 	handle_path /games-api/* {
 		# Host bleibt der des Browsers: games-api erkennt daran Anfragen vom selben Ursprung
 		reverse_proxy {$GAMES_API_UPSTREAM}
+	}
+	handle_path /lego-api/* {
+		# Host bleibt der des Browsers: lego-api erkennt daran Anfragen vom selben Ursprung
+		reverse_proxy {$LEGO_API_UPSTREAM}
 	}
 	handle /audiobookshelf* {
 		# Hörbücher hochladen kann groß sein: keine Begrenzung hier

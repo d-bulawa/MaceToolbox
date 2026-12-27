@@ -8,8 +8,8 @@
 //   left: Node[],                                      page buttons before the icons (Storage Places …)
 //   filter: { count, build, onReset, openSheet, closeSheet, endrow },   build() → filterOption(…) nodes, rebuilt on Reset;
 //                                                      openSheet/closeSheet = the tool's own sheet, endrow = class of its button row
-//   sort:  { options: [[value, label]], value, onPick },
-//   group: { options: [[value, label]], value, onPick },
+//   sort:  { options: [[value, label, icon?]], value, onPick },   icon: () => Node before the label (optional)
+//   group: { options: [[value, label, icon?]], value, onPick },
 //   collapse: { keys, fold, onToggle },                hidden without keys
 // }) → Node
 // filterChips([[label, onClear], …])  → chip row or null
@@ -64,10 +64,10 @@ export function viewBar({ left = [], filter = null, sort = null, group = null, c
     const b = circle(name, `${title}: ${cur}`, () => openPopover({
       id: `view-${name}`, anchor: b, label: title, width: 230, role: "dialog",
       content: () => h("div", {}, h("div", { class: "m-pop-title" }, title),
-        h("div", { role: "radiogroup", "aria-label": title }, m.options.map(([v, label]) => h("button", {
+        h("div", { role: "radiogroup", "aria-label": title }, m.options.map(([v, label, pic]) => h("button", {
           type: "button", class: "m-menu-item", role: "radio", "aria-checked": String(v === m.value), "aria-current": v === m.value ? "true" : null, "data-v": v, "data-autofocus": v === m.value ? "" : null,
           onclick: () => { closePopover(); if (v !== m.value) { m.onPick(v); refocus(`view-${name}`); } },
-        }, h("span", {}, label), v === m.value ? svg("check") : null)))),
+        }, pic ? pic() : null, h("span", {}, label), v === m.value ? svg("check") : null)))),
     }), { "aria-haspopup": "dialog", "aria-expanded": "false" });
     return b;
   };

@@ -24,6 +24,7 @@ SAMPLE = {
  ('Meals','Recipes'):'86', ('Meals','Planned'):'4', ('Meals','To buy'):'12',
  ('Military','Items'):'110', ('Military','Upcoming'):'2', ('Military','Due'):'2',
  ('Travel','Countries'):'19', ('Travel','Visits'):'26', ('Travel','People'):'3',
+ ('Lego','Sets'):'10', ('Lego','Built'):'2', ('Lego','Pieces'):'5604',
  ('Money','Accounts'):'3', ('Money','Bookings'):'1240', ('Money','Latest'):'Dec 5',
  ('Games','Titles'):'2061', ('Games','Hours'):'13780', ('Games','Free now'):'2', ('Games','New'):'1',
 }
@@ -33,7 +34,7 @@ e = html.escape
 def href_of(h):
     # Demo ohne echte Adressen: nur die eigenen Tools (relativ) und öffentliche Doku-Links bleiben Links
     h = h or ''
-    if h.startswith(('/tools/family/', '/tools/meals/', '/tools/music-player/', '/tools/library/', '/tools/status/', '/tools/health/', '/tools/pdf-editor/', '/tools/money/', '/tools/guns/', '/tools/home/', '/tools/military/', '/tools/audiobooks/', '/tools/travel/', '/tools/games/')): return h[1:]   # diese Tools stehen auf der Seite (Games nur mit der Beispielbibliothek; Travel nur mit erfundenen Beispielreisen; Music Player, Library, Status, Health und Guns mit Beispieldaten; PDF Editor im Browser-Modus ohne Backend; Money nur mit selbst erzeugten Beispieldaten; Smart Home = Mace Home nur mit dem selbst gezeichneten Beispielhaus und Mock-HA; Military nur mit erfundener Beispielausrüstung; Audiobooks nur mit der erfundenen Beispielbibliothek ohne Audio)
+    if h.startswith(('/tools/family/', '/tools/meals/', '/tools/music-player/', '/tools/library/', '/tools/status/', '/tools/health/', '/tools/pdf-editor/', '/tools/money/', '/tools/guns/', '/tools/home/', '/tools/military/', '/tools/audiobooks/', '/tools/travel/', '/tools/games/', '/tools/lego/')): return h[1:]   # diese Tools stehen auf der Seite (Games nur mit der Beispielbibliothek; Lego im lokalen Modus, Sammlung nur im Browser; Travel nur mit erfundenen Beispielreisen; Music Player, Library, Status, Health und Guns mit Beispieldaten; PDF Editor im Browser-Modus ohne Backend; Money nur mit selbst erzeugten Beispieldaten; Smart Home = Mace Home nur mit dem selbst gezeichneten Beispielhaus und Mock-HA; Military nur mit erfundener Beispielausrüstung; Audiobooks nur mit der erfundenen Beispielbibliothek ohne Audio)
     if h.startswith('https://gethomepage.dev'): return h
     return '#'
 def card(name, c):

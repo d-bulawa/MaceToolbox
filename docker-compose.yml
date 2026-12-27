@@ -33,6 +33,7 @@ services:
       # Backends der eigenen Tools im Compose-Netz (KPIs der Karten über /api/summary)
       - HOMEPAGE_VAR_FAMILY_API=${HOMEPAGE_VAR_FAMILY_API:-http://family-api:8787}
       - HOMEPAGE_VAR_GAMES_API=${HOMEPAGE_VAR_GAMES_API:-http://games-api:8795}
+      - HOMEPAGE_VAR_LEGO_API=${HOMEPAGE_VAR_LEGO_API:-http://lego-api:8796}
       - HOMEPAGE_VAR_MEALS_API=${HOMEPAGE_VAR_MEALS_API:-http://meals-api:8788}
       - HOMEPAGE_VAR_MILITARY_API=${HOMEPAGE_VAR_MILITARY_API:-http://military-api:8793}
       - HOMEPAGE_VAR_MONEY_API=${HOMEPAGE_VAR_MONEY_API:-http://money-api:8789}
@@ -50,7 +51,7 @@ services:
   # MA_UPSTREAM (Music Assistant, auch WebSocket), /pdf/… an STIRLING_UPSTREAM (PDF-Backend
   # des PDF Editors, nur wenn das Profil "pdf" läuft), /music-api/… an das Datei-Backend von Mace
   # Music (Profil "music"), /guns-api/… an das Backend von Mace Guns, /home-api/… an das von Mace Home, /military-api/… an das von Mace Military, /travel-api/… an das von Mace Travel,
-  # /games-api/… an das von Mace Games,
+  # /games-api/… an das von Mace Games, /lego-api/… an das von Mace Lego,
   # alles andere an Homepage. Damit reicht
   # für HTTPS ein einziges `tailscale serve` auf GATEWAY_PORT, und der Music Player nimmt
   # als Adresse einfach "/ma", der PDF Editor "/pdf". Nur im LAN/VPN; Music Assistant verlangt weiter sein Token.
@@ -68,6 +69,7 @@ services:
       - MILITARY_API_UPSTREAM=${MILITARY_API_UPSTREAM:-military-api:8793}
       - TRAVEL_API_UPSTREAM=${TRAVEL_API_UPSTREAM:-travel-api:8794}
       - GAMES_API_UPSTREAM=${GAMES_API_UPSTREAM:-games-api:8795}
+      - LEGO_API_UPSTREAM=${LEGO_API_UPSTREAM:-lego-api:8796}
       - ABS_UPSTREAM=${ABS_UPSTREAM:-audiobookshelf:80}
     ports:
       - "${GATEWAY_PORT:-3080}:80"
@@ -304,6 +306,43 @@ services:
     volumes:
       - ./family-api:/app:ro
       - ./travel-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:          # nur für den Start: Datenordner übernehmen, dann Rechte abgeben
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Mace Lego: Backend der Lego-Sammlung (tools/lego/). Dasselbe server.mjs wie family-api mit MACE_COLLECTION=lego
+  # plus lego.mjs: Set-Suche (freie Liste von Rebrickable) und die offiziellen Bauanleitungen von LEGO, die der Browser
+  # selbst nicht holen darf (CORS). Einmal geholte Hefte und Bilder bleiben in ./lego-data/lego (je Heft 5 bis 40 MB).
+  # Nur im LAN/VPN; das Tool erreicht es über den Gateway-Pfad /lego-api.
+  lego-api:
+    image: node:22-alpine
+    container_name: lego-api
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - MACE_COLLECTION=lego
+      - LEGO_UID=${PUID:-1000}
+      - LEGO_GID=${PGID:-1000}
+      - LEGO_PORT=8796
+      - LEGO_DATA_DIR=/data
+      - LEGO_ALLOWED_ORIGINS=${LEGO_ALLOWED_ORIGINS:-http://localhost:3000}
+      - LEGO_AUTH=${LEGO_AUTH:-homeassistant}
+      - LEGO_PASSWORD=${LEGO_PASSWORD:-}
+      - LEGO_HA_URL=${LEGO_HA_URL:-}
+      - LEGO_HA_USERS=${LEGO_HA_USERS:-}
+    ports:
+      - "${LEGO_API_PORT:-8796}:8796"
+    volumes:
+      - ./family-api:/app:ro
+      - ./lego-data:/data
     read_only: true
     cap_drop:
       - ALL

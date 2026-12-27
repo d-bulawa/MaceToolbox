@@ -19,7 +19,7 @@ const tx = (k) => (TEXT[getLang()] || TEXT.en)[k];
 const OWN = [
   ["Audiobooks", "Hörbücher", "audiobooks", "audiobooks"], ["Family Tree", "Stammbaum", "family", "family-tree"], ["Games", "Spiele", "games", "games"],
   ["Health", "Gesundheit", "health", "health"],
-  ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"], ["Military", "Militär", "military", "military"],
+  ["Lego", "Lego", "lego", "lego"], ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"], ["Military", "Militär", "military", "military"],
   ["Money", "Finanzen", "money", "money"], ["Music Player", "Music Player", "music-player", "music-player"],
   ["PDF Editor", "PDF Editor", "pdf-editor", "pdf-editor"], ["Smart Home", "Smart Home", "home", "smart-home"],
   ["Status", "Status", "status", "status"], ["Travel", "Reisen", "travel", "travel"],

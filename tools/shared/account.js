@@ -15,7 +15,7 @@ export const DEMO_USER = Object.freeze({ name: "Dennis", picture: "../../images/
 const USER_KEY = "np-user";
 // Stored secrets of the tools: <prefix>-[...-]token|key|pass|password (ab-key, gm-token, fam-ha-token,
 // st-dns-pass, mn-pl-token, …). Addresses, user names and view settings stay.
-const PREFIXES = ["ab", "fam", "gm", "gn", "hl", "hm", "lb", "meals", "mi", "mn", "mp", "pe", "st", "tv"];
+const PREFIXES = ["ab", "fam", "gm", "gn", "hl", "hm", "lb", "lg", "meals", "mi", "mn", "mp", "pe", "st", "tv"];
 const SECRET = new RegExp(`^(?:${PREFIXES.join("|")})-(?:[a-z]+-)*(?:token|key|pass|password)$`);
 
 /** The person to show in the profile menu: demo user, the user the tool knows, or the published one. */
