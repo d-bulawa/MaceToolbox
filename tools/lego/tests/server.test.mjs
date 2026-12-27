@@ -6,7 +6,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { parseCsv, buildCatalog, searchCatalog, parseSetPage, legoSources } from "../../../family-api/lego.mjs";
+import { parseCsv, buildCatalog, searchCatalog, compactCatalog, parseSetPage, legoSources } from "../../../family-api/lego.mjs";
+import { catalogSearch } from "../js/model/catalog.js";
 
 const THEMES = "id,name,parent_id\n52,City,\n61,Police,52\n";
 const SETS = `set_num,name,year,theme_id,num_parts,img_url\n60419-1,Police Prison Island,2024,61,980,https://cdn.rebrickable.com/media/sets/60419-1.jpg\n60316-1,"Station, ""big""",2022,61,668,\nK60-1,Bundle,2020,52,5,\n`
@@ -18,6 +19,13 @@ test("catalog and search", () => {
   const c = buildCatalog(SETS, THEMES);
   assert.equal(c[0].theme, "City · Police"); assert.ok(!c.some((s) => s.name === "Bundle"));
   assert.equal(searchCatalog(c, "60419")[0].id, "60419"); assert.deepEqual(searchCatalog(c, "police big").map((s) => s.id), ["60316"]); assert.equal(searchCatalog(c, "").length, 0);
+});
+test("the compact list is searched on the device: number, name, theme and German category", () => {
+  const find = catalogSearch(JSON.parse(JSON.stringify(compactCatalog(buildCatalog(SETS, THEMES)))));
+  const ids = (q) => find(q).map((s) => s.id);
+  assert.equal(ids("60419")[0], "60419"); assert.deepEqual(ids("604"), ["60419"]); assert.deepEqual(ids("prison"), ["60419"]);
+  assert.deepEqual(ids("polizei").sort(), ["60316", "60419"]); assert.deepEqual(ids("polizei big"), ["60316"]);
+  assert.equal(find("60419")[0].img, "https://cdn.rebrickable.com/media/sets/60419-1.jpg"); assert.deepEqual(ids(" "), []); assert.deepEqual(ids("xyz"), []);
 });
 test("LEGO's page, addresses in markup or embedded JSON", () => {
   const p = parseSetPage(PAGE, "60419");
@@ -47,6 +55,7 @@ test("routes: cached booklet with Range, only allowed hosts", async (t) => {
   const get = (p, headers) => fetch(`http://127.0.0.1:${srv.address().port}${p}`, { headers });
 
   assert.equal((await (await get("/api/lego/search?q=60419")).json()).sets[0].name, "Police Prison Island");
+  assert.equal((await (await get("/api/lego/catalog")).json()).sets.length, 122);
   const set = await (await get("/api/lego/sets/60419")).json();
   assert.equal(set.name, "Police Prison Island"); assert.equal(set.books.length, 2);
   const part = await get("/api/lego/pdf/60419/6492957", { Range: "bytes=0-4" });

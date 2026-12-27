@@ -2,4 +2,6 @@
 // new features, PATCH for fixes. Keep ?v= in index.html and the row in the root CLAUDE.md in step.
 // 0.1.0 First version: collection by category with filter, sort and group, set search by number pad or text,
 //       official instructions page by page (spreads cut in half), favorites and built stars, lego-api.
-export const VERSION = "0.1.0";
+// 0.2.0 Search in all LEGO sets by number or words, English and German, also without a server; booklets from files for
+//       sets whose official booklets are not known on the device.
+export const VERSION = "0.2.0";
