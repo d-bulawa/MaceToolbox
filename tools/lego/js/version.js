@@ -6,4 +6,5 @@
 //       sets whose official booklets are not known on the device.
 // 0.3.0 Search and names by LEGO's German titles; a booklet that cannot be read here shows its
 //       cover, and the arrows go through all booklets of the set.
-export const VERSION = "0.3.0";
+// 0.3.1 Pinching enlarges only the booklet page.
+export const VERSION = "0.3.1";

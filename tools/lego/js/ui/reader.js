@@ -8,7 +8,7 @@ import { nameIn } from "../model/view.js";
 import { legoPage, coverOf } from "./set.js";
 import { t } from "../i18n.js";
 
-const ZOOM = 2.2;
+const ZOOM = 2.2, MAX_ZOOM = 5;
 
 export function mountReader(app, { id, book }) {
   const set = app.find(id), pdfId = set?.books[book - 1], total = set ? app.booklets(set) : 0, many = total > 1;
@@ -34,7 +34,7 @@ export function mountReader(app, { id, book }) {
   function close() { app.up({ view: "set", id }); }
   /** The next or previous booklet of the set, round and round. */
   const other = (d) => { if (many) app.go({ view: "build", id, book: ((book - 1 + d + total) % total) + 1 }); };
-  const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
+  const size = () => ({ w: stage.offsetWidth, h: stage.offsetHeight });
   /** Drawn pages around the current one; a page is drawn once per size and zoom. */
   function drawn(i, z = 1) {
     const { w, h: hh } = size(), key = `${i}/${z}/${w}x${hh}`;
@@ -71,6 +71,38 @@ export function mountReader(app, { id, book }) {
       if (zoom > 1) { stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; stage.scrollTop = 0; }
       else for (const i of [leaf + 1, leaf - 1]) if (i >= 0 && i < doc.count) drawn(i).catch(() => {});
     } catch (err) { if (!gone && mine === turn) failed(err); } finally { clearTimeout(slow); }
+  }
+  // Pinching (also on a touchpad: Ctrl + wheel) enlarges the page only, never the buttons (Dennis 2026-12-27).
+  let settle = 0;
+  /** Enlarges the page around a point of the screen; the picture is stretched at once and drawn sharp afterwards. */
+  function zoomTo(z, x, y) {
+    const canvas = stage.querySelector("canvas");
+    if (!doc || finished || !canvas) return;
+    z = Math.max(1, Math.min(MAX_ZOOM, z));
+    const a = canvas.getBoundingClientRect(), k = z / zoom, fx = (x - a.left) / a.width, fy = (y - a.top) / a.height;
+    if (k === 1) return;
+    cache.clear();   // the kept drawing is about to be stretched
+    turn++;   // a drawing still under way would undo this
+    zoom = z;
+    canvas.style.width = `${a.width * k}px`; canvas.style.height = `${a.height * k}px`;
+    stage.toggleAttribute("data-zoom", zoom > 1);
+    const b = canvas.getBoundingClientRect();
+    stage.scrollLeft += b.left + fx * b.width - x; stage.scrollTop += b.top + fy * b.height - y;
+    controls();
+    clearTimeout(settle); settle = setTimeout(sharpen, 180);
+  }
+  async function sharpen() {
+    if (gone || !doc || finished) return;
+    if (zoom < 1.05) { zoom = 1; show(); return; }
+    const mine = ++turn, { w, h: hh } = size();
+    try {
+      const canvas = await doc.draw(leaf, w, hh, zoom);   // not kept: every pinch has another size
+      if (gone || mine !== turn) return;
+      canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", t("Page {n} of {of}", { n: leaf + 1, of: doc.count }));
+      const { scrollLeft, scrollTop } = stage;
+      stage.querySelector("canvas")?.replaceWith(canvas);
+      stage.scrollLeft = scrollLeft; stage.scrollTop = scrollTop;
+    } catch { /* the stretched picture stays */ }
   }
   function go(d) {
     if (cover) { other(d); return; }
@@ -126,6 +158,17 @@ export function mountReader(app, { id, book }) {
   stage.addEventListener("pointerdown", (e) => { from = zoom === 1 && e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
   stage.addEventListener("pointerup", (e) => { if (!from) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; from = null; if (Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) go(dx < 0 ? 1 : -1); });
   stage.addEventListener("pointercancel", () => { from = null; });
+  let pinch = null;
+  const span = ([a, b]) => ({ d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+  el.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { from = null; pinch = { d: span(e.touches).d, zoom }; } }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    if (e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    if (pinch && e.touches.length === 2) { const s = span(e.touches); zoomTo((pinch.zoom * s.d) / pinch.d, s.x, s.y); }
+  }, { passive: false });
+  for (const type of ["touchend", "touchcancel"]) el.addEventListener(type, (e) => { if (e.touches.length < 2) pinch = null; });
+  el.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomTo(zoom * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) * 0.01), e.clientX, e.clientY); }, { passive: false });
+  el.addEventListener("gesturestart", (e) => e.preventDefault());   // Safari
   const onKey = (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (zoom > 1) { zoom = 1; show(); } else close(); }
     else if (["ArrowRight", "PageDown"].includes(e.key) && zoom === 1) { e.preventDefault(); go(1); }
@@ -151,7 +194,7 @@ export function mountReader(app, { id, book }) {
   start();
   return {
     destroy() {
-      gone = true; doc?.close(); cache.clear(); clearTimeout(timer);
+      gone = true; doc?.close(); cache.clear(); clearTimeout(timer); clearTimeout(settle);
       wake?.release().catch(() => {});
       document.removeEventListener("keydown", onKey, true); document.removeEventListener("visibilitychange", awake); window.removeEventListener("resize", onResize);
       el.remove(); document.body.classList.remove("lg-locked");
