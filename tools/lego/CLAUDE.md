@@ -33,6 +33,7 @@ The Lego collection of a five-year-old (Dennis, 2026-12-27): look through the se
 
 - Phones keep the tab icons and hide the tab text (elsewhere the other way round): the child finds the tabs by picture.
 - The categories stand as big picture buttons below the title, in addition to filter, sort and group in `viewBar()`; the menus there have icons (`viewBar` options take a third element, a function returning a node).
+- Big pictures (Dennis 2026-12-27): three sets per row (`.lg-grid`, pictures 4:3), two up to 900 px and on phones, where three would make them smaller; the search results next to the number pad fit as many as are at least 260 px wide.
 - Sort, group and filter labels stay as small text for grown-ups.
 
 ## Settings and keys

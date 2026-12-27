@@ -7,4 +7,5 @@
 // 0.3.0 Search and names by LEGO's German titles; a booklet that cannot be read here shows its
 //       cover, and the arrows go through all booklets of the set.
 // 0.3.1 Pinching enlarges only the booklet page.
-export const VERSION = "0.3.1";
+// 0.3.2 Bigger pictures in the collection: three sets per row, two on narrow screens.
+export const VERSION = "0.3.2";

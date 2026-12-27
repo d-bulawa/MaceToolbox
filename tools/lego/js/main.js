@@ -90,7 +90,7 @@ async function start() {
       snack(t("{name} removed.", { name: nameIn(gone[0][1]) }), t("Undo"), () => repo.restore(gone, `Set ${id} restored`));
     },
     /** Same kind of picture, not in the collection yet. */
-    similar: (set) => [...new Map([...starter, ...found]).values()].filter((s) => s.id !== set.id && !app.has(s.id) && s.cat === set.cat).slice(0, 4),
+    similar: (set) => [...new Map([...starter, ...found]).values()].filter((s) => s.id !== set.id && !app.has(s.id) && s.cat === set.cat).slice(0, 6),
 
     // ── search ──
     /** Sets for a query, own list first; asks the server in the background. Empty query: ideas to add. */
