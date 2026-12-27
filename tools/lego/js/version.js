@@ -8,4 +8,5 @@
 //       cover, and the arrows go through all booklets of the set.
 // 0.3.1 Pinching enlarges only the booklet page.
 // 0.3.2 Bigger pictures in the collection: three sets per row, two on narrow screens.
-export const VERSION = "0.3.2";
+// 0.3.3 The screen reliably stays on while instructions are open (asked again with every tap, silent video as a fallback).
+export const VERSION = "0.3.3";
