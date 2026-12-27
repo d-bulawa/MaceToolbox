@@ -1,9 +1,9 @@
 // LEGO sources of Mace Lego (server.mjs with MACE_COLLECTION=lego). The browser cannot read them itself (no CORS),
 // and once fetched everything stays in the data folder, so building works without the internet afterwards.
 //
-//   GET /api/lego/search?q=        sets by number or words: [{ id, name, year, pieces, theme }]
+//   GET /api/lego/search?q=        sets by number or words: [{ id, name, nameDe, year, pieces, theme }]
+//                                  from LEGO's own German instructions search; beginnings of numbers, and all of it while LEGO is away,
 //                                  from Rebrickable's free set list (sets.csv.gz, themes.csv.gz; refreshed weekly)
-//   GET /api/lego/catalog          the whole set list, compact, for searching on the device (tools/lego/js/model/catalog.js)
 //   GET /api/lego/sets/:num        one set with its booklets: { id, name, nameDe, year, pieces, age, theme, img, books: [pdf ids] }
 //                                  from LEGO's public building instructions page (cached for 30 days)
 //   GET /api/lego/image/:num       box picture
@@ -58,12 +58,20 @@ export function buildCatalog(setsCsv, themesCsv) {
   return out.sort((a, b) => b.year - a.year || Number(b.id) - Number(a.id));
 }
 
-/** The list in a small form: { date, themes: [names], sets: [[id, name, year, pieces, theme index, picture]] }. */
-export function compactCatalog(list) {
-  const themes = [...new Set(list.map((s) => s.theme))], at = new Map(themes.map((x, i) => [x, i]));
-  const base = "https://cdn.rebrickable.com/media/sets/";
-  return { date: new Date().toISOString().slice(0, 10), themes, sets: list.map((s) => [s.id, s.name, s.year, s.pieces, at.get(s.theme), s.img.startsWith(base) ? s.img.slice(base.length) : ""]) };
+/** The list in a small form: { date, themes: [names], sets: [[id, name, year, pieces, theme index, picture, German title, LEGO's picture, [booklet ids]]] }.
+ *  titles: Map id → { nameDe, year, img, books (once read) } from LEGO; sets only LEGO knows are added. */
+export function compactCatalog(list, titles = new Map()) {
+  const all = [...list, ...[...titles].filter(([id]) => !list.some((s) => s.id === id)).map(([id, t]) => ({ id, name: t.nameDe, year: t.year, pieces: 0, theme: "", img: "" }))]
+    .sort((a, b) => b.year - a.year || Number(b.id) - Number(a.id));
+  const themes = [...new Set(all.map((s) => s.theme))], at = new Map(themes.map((x, i) => [x, i]));
+  const base = "https://cdn.rebrickable.com/media/sets/", cut = (v, start) => (v?.startsWith(start) ? v.slice(start.length) : "");
+  return { date: new Date().toISOString().slice(0, 10), themes, sets: all.map((s) => {
+    const t = titles.get(s.id), row = [s.id, s.name, s.year, s.pieces, at.get(s.theme), cut(s.img, base)];
+    return t ? [...row, t.nameDe, cut(t.img, ASSETS), ...(t.books ? [t.books] : [])] : row;
+  }) };
 }
+/** The German titles (and booklets) back out of a compact list. */
+export const titlesOf = (compact) => new Map((compact?.sets || []).filter((s) => s[6]).map((s) => [s[0], { nameDe: s[6], year: s[2], img: s[7] ? ASSETS + s[7] : "", ...(s[8] ? { books: s[8] } : {}) }]));
 
 const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /** Numbers match from the start, words anywhere in name or theme (all of them). */
@@ -82,22 +90,37 @@ export function searchCatalog(catalog, q, max = 40) {
   return hits.slice(0, max);
 }
 
-/**
- * What LEGO's building instructions page says about a set. Works on the raw HTML, whether the values sit in the
- * markup or in the page's embedded JSON (there "/" may be written as \u002F or \/).
- */
+const ASSETS = "https://imageresizer.prod.dbix.i.lego.com/legocdn/live/cdn/cs/catalog/assets/";
+const text = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 120);
+const count = (v) => Number(String(v || "").match(/\d[\d.,]*/)?.[0].replace(/[.,]/g, "")) || 0;
+const legoImage = (v) => (/^https:\/\/([a-z0-9-]+\.)*lego\.com\//.test(v || "") ? v : "");
+/** The answer LEGO's page carries for one of its queries (embedded as __NEXT_DATA__), or null. */
+function pageData(html, query) {
+  const json = String(html).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  if (!json) return null;
+  let data;
+  try { data = JSON.parse(json)?.props?.pageProps?.__APOLLO_STATE__?.ROOT_QUERY?.customerService; } catch { return null; }
+  const key = Object.keys(data || {}).find((k) => k.startsWith(`${query}(`));
+  return key ? data[key] : null;
+}
+
+/** LEGO's building instructions page of a set (shape checked against the real page on 2026-12-27). */
 export function parseSetPage(html, num) {
-  const src = String(html).replace(/\\u002[fF]/g, "/").replace(/\\\//g, "/").replace(/&amp;/g, "&");
-  const books = [];
-  const re = new RegExp(`https://[a-z0-9.-]*lego\\.com/(?:pdf/${num}|cdn/product-assets/product\\.bi\\.[a-z.]*pdf)/(\\d{5,9})\\.pdf`, "gi");
-  for (const m of src.matchAll(re)) if (!books.includes(m[1])) books.push(m[1]);
-  const img = src.match(new RegExp(`https://[a-z0-9.-]*lego\\.com/[^"'\\s<>()\\\\]*${num}[^"'\\s<>()\\\\]*box1[^"'\\s<>()\\\\]*\\.(?:png|jpe?g)`, "i"))?.[0] || "";
-  const text = src.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|\u00a0/g, " ").replace(/\s+/g, " ");
-  const n = (r) => Number(text.match(r)?.[1]?.replace(/[.,]/g, "")) || 0;
-  const heading = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, " ") || "";
-  const name = heading.replace(/&#x([0-9a-f]{1,5});/gi, (_, c) => String.fromCodePoint(parseInt(c, 16))).replace(/&#(\d{1,6});/g, (_, c) => String.fromCodePoint(Number(c))).replace(/&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
-  return { books, img, name: /^(LEGO|Building|Bauanleit)/i.test(name) ? "" : name.slice(0, 120),
-    pieces: n(/([\d.,]{1,7}) ?(?:Teile|pieces|pcs)\b/i), age: n(/\b(\d{1,2}) ?(?:\+|-\d{1,2}\b)/), year: n(/(?:Jahr|Year):? ?((?:19|20)\d\d)/i) };
+  const d = pageData(html, "getBuildingInstructionsForSet")?.data;
+  if (!d || String(d.setNumber) !== String(num)) return { books: [], img: "", name: "", pieces: 0, age: 0, year: 0 };
+  const list = (d.buildingInstructions || []).filter((b) => !b.isAdditionalInfoBooklet)
+    .sort((a, b) => count(a.sequence?.element) - count(b.sequence?.element));
+  const books = [...new Set(list.map((b) => /\/(\d{5,9})\.pdf$/.exec(b.pdf?.pdfUrl || "")?.[1]).filter(Boolean))];
+  return { books, img: legoImage(d.setImage?.src), name: text(d.name), pieces: count(d.setPieceCount), age: count(d.ageRating), year: count(d.year) };
+}
+
+export const searchUrl = (q, page = 1) => `https://www.lego.com/de-de/service/building-instructions/search-results?searchString=${encodeURIComponent(q)}${page > 1 ? `&page=${page}` : ""}`;
+/** One page (20 sets) of LEGO's German instructions search: { total, sets: [{ id, nameDe, year, img }] }; null when the page looks different. */
+export function parseSearchPage(html) {
+  const d = pageData(html, "buildingInstructionsSearchData");
+  if (!d || !d.meta) return null;
+  return { total: count(d.meta.total), sets: (d.data || []).filter((s) => /^\d{3,7}$/.test(s.setNumber || "") && s.name)
+    .map((s) => ({ id: s.setNumber, nameDe: text(s.name), year: count(s.year), img: legoImage(s.images?.[0]?.src) })) };
 }
 
 // ── the routes ──
@@ -166,6 +189,23 @@ export function legoSources({ dir, HttpError, send, sniff, agent = "Mozilla/5.0 
     return catalog || [];
   }
 
+  const asked = new Map();   // query → { at, sets }
+  /** LEGO's own search by German title or whole number, the first 60 hits; answers are kept for a day. */
+  async function ask(q) {
+    const key = q.toLowerCase(), old = asked.get(key);
+    if (!key) return [];
+    if (old && Date.now() - old.at < DAY) return old.sets;
+    return once(`search-${key}`, async () => {
+      const page = async (n) => { const r = parseSearchPage(await (await get(searchUrl(q, n), "text/html")).text()); if (!r) throw new HttpError(502, "LEGO's search page has changed"); return r; };
+      const first = await page(1), more = Math.min(3, Math.ceil(first.total / 20));
+      const rest = await Promise.all(Array.from({ length: Math.max(0, more - 1) }, (_, i) => page(i + 2)));
+      const sets = [...new Map([first, ...rest].flatMap((r) => r.sets).map((s) => [s.id, s])).values()];
+      if (asked.size > 500) asked.delete(asked.keys().next().value);
+      asked.set(key, { at: Date.now(), sets });
+      return sets;
+    });
+  }
+
   async function lookup(num) {
     const f = file("sets", `${num}.json`);
     const old = await readJson(f);
@@ -218,21 +258,14 @@ export function legoSources({ dir, HttpError, send, sniff, agent = "Mozilla/5.0 
   return async function handle(req, res, url) {
     const p = url.pathname;
     if (req.method !== "GET") return false;
-    if (p === "/api/lego/catalog") {
-      const list = await sets();
-      if (!list.length) throw new HttpError(503, "The set list is not here yet");
-      const body = zlib.gzipSync(JSON.stringify(compactCatalog(list)));
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Content-Encoding": "gzip", "Content-Length": body.length, "Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff" });
-      res.end(body);
-      return true;
-    }
     if (p === "/api/lego/search") {
       const q = String(url.searchParams.get("q") || "").slice(0, 80).trim();
-      const list = await sets();
-      let hits = searchCatalog(list, q);
-      // very new sets are not in the list yet: ask LEGO for the exact number
-      if (/^\d{4,7}$/.test(q) && !hits.some((s) => s.id === q)) { const one = await lookup(q).catch(() => null); if (one) hits = [one, ...hits]; }
-      send(res, 200, { ready: list.length > 0, sets: hits.map(({ id, name, nameDe, year, pieces, theme }) => ({ id, name, ...(nameDe ? { nameDe } : {}), year, pieces, theme })) });
+      const list = await sets(), byId = new Map(list.map((s) => [s.id, s]));
+      const german = await ask(q).catch((err) => { console.warn(`lego-api: search: ${err.message}`); return null; });
+      let hits = (german || []).map((s) => ({ ...byId.get(s.id), ...s, name: byId.get(s.id)?.name || s.nameDe }));
+      // LEGO finds whole numbers only: the beginning of one, and everything while LEGO is away, comes from the list
+      if (!german || /^\d+$/.test(q)) hits = [...hits, ...searchCatalog(list, q).filter((s) => !hits.some((h) => h.id === s.id))];
+      send(res, 200, { ready: !!german || list.length > 0, sets: hits.map(({ id, name, nameDe, year, pieces = 0, theme = "" }) => ({ id, name, ...(nameDe ? { nameDe } : {}), year, pieces, theme })) });
       return true;
     }
     let m = /^\/api\/lego\/(sets|image)\/(\d{3,7})$/.exec(p);

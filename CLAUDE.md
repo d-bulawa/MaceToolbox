@@ -67,7 +67,7 @@ Every own tool, its state and what it offers to the others. **Exists** = code on
 | Mace Guns | `guns` | Guns · Lifestyle (hidden) | 0.14.1 | sample data | `guns-api` | — | — |
 | Mace Health | `health` | Health · Lifestyle | 0.7.3 | mock | planned `health-api` (not built) | .ics export of the coach plan | Garmin (unverified) |
 | Mace Travel | `travel` | Travel · Lifestyle | 0.4.1 | invented people and trips, sample Immich | `travel-api` | KPIs `/api/summary` (countries, visits, people) | Immich (photo places of linked people, albums; via the server proxy) |
-| Mace Lego | `lego` | Lego · Lifestyle | 0.2.0 | local mode (IndexedDB), booklets from LEGO if the browser may read them | `lego-api` | KPIs `/api/summary` (sets, built, pieces) | LEGO building instructions, Rebrickable set list (via `lego-api`, unverified); pdf.js copy from Mace PDF |
+| Mace Lego | `lego` | Lego · Lifestyle | 0.3.0 | local mode (IndexedDB), booklets from LEGO if the browser may read them | `lego-api` | KPIs `/api/summary` (sets, built, pieces) | LEGO building instructions, Rebrickable set list (via `lego-api`, unverified); pdf.js copy from Mace PDF |
 | Mace Status | `status` | Status · Network & Security | 0.4.1 | mock | none | — | Uptime Kuma, Speedtest Tracker, WUD, AdGuard (unverified) |
 
 Shared by all: `tools/shared/*` (launcher, prefs, profile, net, chart), `tools/design/*`, the tool list `np-apps` in `localStorage`. Cross-tool links use relative paths (`../home/index.html`) and the same origin, so tools share `localStorage` and the HA token.

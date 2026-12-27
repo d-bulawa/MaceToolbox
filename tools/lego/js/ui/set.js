@@ -13,10 +13,15 @@ export const legoPage = (id) => `https://www.lego.com/${getLang() === "de" ? "de
 
 function booklet(app, set, i) {
   const no = i + 1, p = progressOf(app.progress(set.id, no));
-  const cover = h("span", { class: "lg-cover" }, h("b", {}, String(no)));
-  if (set.books[i]) app.transport.cover(set.id, set.books[i]).then((src) => { const img = h("img", { alt: "", referrerpolicy: "no-referrer", onerror: () => img.remove() }); img.src = src; cover.prepend(img); }).catch(() => {});
   return h("button", { type: "button", class: "lg-book", "data-done": p >= 1 ? "" : null, "data-fk": `book-${no}`, "aria-label": t("Booklet {n}", { n: no }) + (p > 0 ? `, ${Math.round(p * 100)}%` : ""), onclick: () => app.go({ view: "build", id: set.id, book: no }) },
-    cover, p >= 1 ? h("span", { class: "lg-bookdone" }, icon("check")) : h("span", { class: "lg-bar" }, h("i", { style: { width: `${p * 100}%` } })));
+    coverOf(app, set, no), p >= 1 ? h("span", { class: "lg-bookdone" }, icon("check")) : h("span", { class: "lg-bar" }, h("i", { style: { width: `${p * 100}%` } })));
+}
+
+/** LEGO's picture of a booklet, on top of its number as soon as it has loaded. */
+export function coverOf(app, set, no) {
+  const el = h("span", { class: "lg-cover" }, h("b", {}, String(no))), id = set.books[no - 1];
+  if (id) app.transport.cover(set.id, id).then((src) => { const img = h("img", { alt: "", referrerpolicy: "no-referrer", onerror: () => img.remove() }); img.src = src; el.prepend(img); }).catch(() => {});
+  return el;
 }
 
 /** The booklet to go on with: the first one started or not yet done. */
@@ -37,14 +42,15 @@ export function renderSet(app, root) {
   const { id } = app.state.get(), set = app.find(id), mine = app.has(id);
   const top = h("div", { class: "lg-titlerow lg-settop" }, iconButton("back", t("Back"), () => app.back(), { class: "lg-back" }));
   if (!set) { clear(root, top, h("div", { class: "m-empty lg-empty" }, h("span", { class: "lg-emptyico" }, icon("sad")), h("p", {}, t("Set {n} is unknown.", { n: id })))); return; }
-  const name = nameIn(set, getLang());
+  const name = nameIn(set);
   const fact = (ic, text, label) => h("span", { class: "lg-bigfact", title: label, "aria-label": `${label}: ${text}` }, icon(ic), text);
   const cat = catOf(set.cat);
   const count = app.booklets(set), books = Array.from({ length: count });
   const started = books.some((_, i) => app.progress(id, i + 1)?.leaf > 0);
 
+  const label = !books.some((_, i) => app.opens(id, i + 1)) ? t("Show Booklets") : started ? t("Keep Building") : t("Start Building");
   const build = count
-    ? h("button", { type: "button", class: "lg-build", "data-fk": "build", "aria-label": started ? t("Keep Building") : t("Start Building"), onclick: () => app.go({ view: "build", id, book: nextBook(app, set) }) }, icon("book"), h("span", {}, started ? t("Keep Building") : t("Start Building")), icon("next"))
+    ? h("button", { type: "button", class: "lg-build", "data-fk": "build", "aria-label": label, onclick: () => app.go({ view: "build", id, book: nextBook(app, set) }) }, icon("book"), h("span", {}, label), icon("next"))
     : app.looking.has(id) ? h("div", { class: "lg-wait", role: "status", "aria-label": t("Searching…") }, icon("book"), icon("book"), icon("book"))
       : h("a", { class: "lg-build", href: legoPage(id), target: "_blank", rel: "noopener noreferrer" }, icon("book"), h("span", {}, t("Open at LEGO")), icon("external"));
 
@@ -67,7 +73,7 @@ export function renderSet(app, root) {
         mine ? build : h("button", { type: "button", class: "lg-build", "data-fk": "build", onclick: () => app.add(set) }, icon("plus"), h("span", {}, t("Add to My Sets"))),
         mine && !set.books.length && !app.looking.has(id) ? fileButton(app, id, count + 1) : null,
         mine ? h("div", { class: "lg-settoggles" }, toggles(app, set)) : null)),
-    mine && count > 1 ? h("section", { class: "lg-books", "aria-label": t("Booklets") }, books.map((_, i) => booklet(app, set, i))) : null,
+    count > 1 || (count && !mine) ? h("section", { class: "lg-books", "aria-label": t("Booklets") }, books.map((_, i) => booklet(app, set, i))) : null,
     grown,
     more.length ? h("section", {}, h("h3", { class: "m-section-title lg-moretitle" }, t("More Like This")), h("div", { class: "lg-grid" }, more.map((s) => resultCard(app, s)))) : null);
 }

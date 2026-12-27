@@ -1,18 +1,19 @@
 // The instructions, one page at a time over the whole window (Dennis: page by page, no spread). Made for a child: two
 // big arrows, swiping, a bar that fills up like bricks, a magnifier. The last page leads to the next booklet or to the
-// star. The place in every booklet is remembered on the device, and the screen stays on while building.
+// star. A booklet that cannot be read here shows its cover, and the arrows go through all booklets of the set
+// (Dennis 2026-12-27); the button with the number does that for every booklet. The place in every booklet is remembered on the device, and the screen stays on while building.
 import { h, icon, iconButton, clear } from "./dom.js";
 import { openBooklet } from "./pdf.js";
 import { nameIn } from "../model/view.js";
-import { legoPage } from "./set.js";
-import { t, getLang } from "../i18n.js";
+import { legoPage, coverOf } from "./set.js";
+import { t } from "../i18n.js";
 
 const ZOOM = 2.2;
 
 export function mountReader(app, { id, book }) {
   const set = app.find(id), pdfId = set?.books[book - 1], total = set ? app.booklets(set) : 0, many = total > 1;
   const prevFocus = document.activeElement;
-  let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), wake = null, finished = false;
+  let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), wake = null, finished = false, cover = false;
 
   const stage = h("div", { class: "lg-stage" });
   const prev = h("button", { type: "button", class: "lg-turn lg-prev", "aria-label": t("Page Back"), onclick: () => go(-1) }, icon("back"));
@@ -24,13 +25,15 @@ export function mountReader(app, { id, book }) {
   const splitBtn = app.grown ? iconButton("split", t("Cut Double Pages"), () => {
     const v = doc.split ? "0" : "1"; app.setSplit(id, book, v); cache.clear(); leaf = doc.setSplit(v, leaf); show();
   }, { "aria-pressed": "false" }) : null;
-  const el = h("div", { class: "lg-reader", role: "dialog", "aria-modal": "true", "data-np-route": "", "aria-label": set ? `${nameIn(set, getLang())}, ${t("Booklet {n}", { n: book })}` : t("Instructions"), tabindex: "-1" },
+  const el = h("div", { class: "lg-reader", role: "dialog", "aria-modal": "true", "data-np-route": "", "aria-label": set ? `${nameIn(set)}, ${t("Booklet {n}", { n: book })}` : t("Instructions"), tabindex: "-1" },
     h("div", { class: "lg-readbar" }, iconButton("close", t("Close"), close, { class: "lg-closebtn" }),
-      many ? h("span", { class: "lg-bookno", role: "img", "aria-label": t("Booklet {n}", { n: book }) }, icon("book"), String(book)) : null,
+      many ? h("button", { type: "button", class: "lg-bookno", title: t("Next Booklet"), "aria-label": `${t("Booklet {n}", { n: book })}, ${t("Next Booklet")}`, onclick: () => other(1) }, icon("book"), `${book}/${total}`) : null,
       track, no, splitBtn, zoomBtn),
     prev, stage, next);
 
   function close() { app.up({ view: "set", id }); }
+  /** The next or previous booklet of the set, round and round. */
+  const other = (d) => { if (many) app.go({ view: "build", id, book: ((book - 1 + d + total) % total) + 1 }); };
   const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
   /** Drawn pages around the current one; a page is drawn once per size and zoom. */
   function drawn(i, z = 1) {
@@ -42,7 +45,9 @@ export function mountReader(app, { id, book }) {
 
   function controls() {
     const n = doc?.count || 0;
-    prev.disabled = !doc || (leaf === 0 && !finished); next.disabled = !doc || finished;
+    prev.disabled = cover ? !many : !doc || (leaf === 0 && !finished); next.disabled = cover ? !many : !doc || finished;
+    prev.setAttribute("aria-label", t(cover ? "Previous Booklet" : "Page Back")); next.setAttribute("aria-label", t(cover ? "Next Booklet" : "Next Page"));
+    track.style.visibility = cover ? "hidden" : "";
     no.textContent = n ? String(Math.min(leaf + 1, n)) : "";
     if (n) no.setAttribute("aria-label", t("Page {n} of {of}", { n: leaf + 1, of: n }));
     fill.style.width = n ? `${((finished ? n : leaf + 1) / n) * 100}%` : "0";
@@ -68,6 +73,7 @@ export function mountReader(app, { id, book }) {
     } catch (err) { if (!gone && mine === turn) failed(err); } finally { clearTimeout(slow); }
   }
   function go(d) {
+    if (cover) { other(d); return; }
     if (!doc) return;
     if (finished) { if (d < 0) show(); return; }
     if (d > 0 && leaf >= doc.count - 1) { finish(); return; }
@@ -88,22 +94,24 @@ export function mountReader(app, { id, book }) {
     button.focus({ preventScroll: true });
   }
 
-  /** The browser may not read LEGO's file (no server yet) or there is no connection: the way out is one tap. */
+  /** LEGO does not let the browser read its file (no server) or there is no connection: the cover, and LEGO one tap away. */
   function failed(err) {
-    console.warn("Mace Lego: booklet not shown:", err?.message || err);
-    doc?.close(); doc = null; controls();
+    if (err) console.warn("Mace Lego: booklet not shown:", err.message || err);
+    doc?.close(); doc = null; cover = true; controls();
     const pick = h("input", { type: "file", accept: "application/pdf,.pdf", class: "lg-hidden", "aria-label": t("Choose the Booklet") });
     pick.addEventListener("change", async () => { const f = pick.files?.[0]; if (f) { await app.keepPdf(id, book, f); start(); } });
-    clear(stage, h("div", { class: "lg-failed", role: "alert" }, h("span", { class: "lg-emptyico" }, icon("sad")), h("p", { class: "m-heading" }, t("The booklet does not open here.")),
+    clear(stage, h("div", { class: "lg-failed" },
+      set ? h("div", { class: "lg-bigcover", role: "img", "aria-label": t("Booklet {n}", { n: book }) }, coverOf(app, set, book)) : h("span", { class: "lg-emptyico" }, icon("sad")),
       h("a", { class: "lg-build", href: pdfId ? `https://assets.prod.dbix.i.lego.com/pdf/${id}/${pdfId}.pdf` : legoPage(id), target: "_blank", rel: "noopener noreferrer" }, icon("book"), h("span", {}, t("Open at LEGO")), icon("external")),
       h("div", { class: "lg-forgrown" }, h("p", {}, app.server ? t("For grown-ups: the Lego server cannot be reached or could not fetch the booklet. A downloaded booklet works as well; it stays on this device.") : t("For grown-ups: without the home server, download the booklet at LEGO and choose the file here. It then opens page by page and stays on this device.")),
         h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => pick.click() }, icon("file", ""), t("Choose the Booklet")), pick,
-        h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => start() }, icon("sync", ""), t("Try Again")))));
+        app.server ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => start() }, icon("sync", ""), t("Try Again")) : null)));
   }
   async function start() {
+    cover = false;
+    if (!app.opens(id, book)) { failed(); return; }
     clear(stage, waiting(0)); controls();
     try {
-      if (!pdfId && !app.kept(id, book)) throw new Error("no booklet");
       const d = await openBooklet(await app.booklet(id, book), { split: app.split(id, book), onProgress: (p) => { if (!doc && !gone) clear(stage, waiting(p)); } });
       if (gone) { d.close(); return; }
       doc = d;

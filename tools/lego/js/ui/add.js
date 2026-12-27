@@ -3,10 +3,10 @@
 import { h, icon, iconButton, clear } from "./dom.js";
 import { picture } from "./picture.js";
 import { nameIn } from "../model/view.js";
-import { t, num, getLang } from "../i18n.js";
+import { t, num } from "../i18n.js";
 
 export function resultCard(app, set) {
-  const mine = app.has(set.id), name = nameIn(set, getLang());
+  const mine = app.has(set.id), name = nameIn(set);
   return h("article", { class: "m-card lg-card", "data-mine": mine ? "" : null },
     h("button", { type: "button", class: "lg-open", "aria-label": `${name}, ${set.id}`, onclick: () => app.go({ view: "set", id: set.id }) }, picture(app, set),
       h("span", { class: "lg-cardtext" }, h("span", { class: "lg-name" }, name),

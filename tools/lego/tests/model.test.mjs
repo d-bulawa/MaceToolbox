@@ -35,10 +35,10 @@ test("enrich fills gaps only and reports nothing new as null", () => {
   assert.equal(full.name, "Fire Station"); assert.equal(full.cat, "fire"); assert.equal(full.fav, true); assert.equal(full.books.length, 1);
   assert.equal(enrich(full, { name: "Other", pieces: 1, books: ["6400453"] }), null);
 });
-test("search by number from the start and by words in both languages", () => {
+test("search by number from the start and by words of the German title", () => {
   const find = (q) => names(starter.filter((s) => matches(s, q)));
   assert.deepEqual(find("60419"), ["60419"]); assert.deepEqual(find("#60419"), ["60419"]); assert.ok(!find("0419").length);
-  assert.ok(find("feuerwache").includes("60320")); assert.ok(find("police bank").includes("60317"));
+  assert.ok(find("feuerwache").includes("60320")); assert.ok(find("banküberfall").includes("60317")); assert.ok(!find("prison").length);
 });
 test("filter, sort and group", () => {
   assert.ok(filterSets(starter, { size: "small" }).every((s) => s.pieces <= 250));

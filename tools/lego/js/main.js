@@ -1,7 +1,7 @@
 // Entry point: opens the collection on the device (IndexedDB), syncs it with lego-api when there is one, and shows the
 // view the address names: "" | favorites | built | add | set/<number> | build/<number>/<booklet>.
 // Without a server (config "storage": "local", GitHub Pages) the collection stays on the device. window.lgApp for tests.
-import { initLang, initTheme, applyTheme, t, getLang } from "./i18n.js";
+import { initLang, initTheme, applyTheme, t } from "./i18n.js";
 import * as S from "./settings.js";
 import { createStore } from "./store.js";
 import { VERSION } from "./version.js";
@@ -78,7 +78,7 @@ async function start() {
     async add(raw) {
       const set = normSet({ ...starter.get(raw.id), ...raw, fav: false, built: false, deleted: false, added: Date.now() });
       await repo.change((m) => { m.sets[set.id] = set; return m; }, `Set ${set.id} added`);
-      toast(t("{name} is in your sets!", { name: nameIn(set, getLang()) }));
+      toast(t("{name} is in your sets!", { name: nameIn(set) }));
       lookup(set.id);
     },
     change: (id, patch, summary) => repo.change((m) => { m.sets[id] = { ...m.sets[id], ...patch }; return m; }, summary),
@@ -87,7 +87,7 @@ async function start() {
     async remove(id) {
       const gone = await repo.remove("sets", [id], `Set ${id} removed`);
       app.go({ view: "all" });
-      snack(t("{name} removed.", { name: nameIn(gone[0][1], getLang()) }), t("Undo"), () => repo.restore(gone, `Set ${id} restored`));
+      snack(t("{name} removed.", { name: nameIn(gone[0][1]) }), t("Undo"), () => repo.restore(gone, `Set ${id} restored`));
     },
     /** Same kind of picture, not in the collection yet. */
     similar: (set) => [...new Map([...starter, ...found]).values()].filter((s) => s.id !== set.id && !app.has(s.id) && s.cat === set.cat).slice(0, 4),
@@ -132,7 +132,9 @@ async function start() {
     },
     async keepPdf(id, book, file) { await local.putPdf(`${id}/${book}`, file); kept.add(`${id}/${book}`); draw(); },
     kept: (id, book) => kept.has(`${id}/${book}`),
-    /** Number of booklets: LEGO's, or those chosen from files when LEGO's are not known here. */
+    /** Can this booklet be read page by page here? Without the server only when a grown-up chose the file. */
+    opens: (id, book) => kept.has(`${id}/${book}`) || (transport.kind !== "direct" && !!app.find(id)?.books[book - 1]),
+    /** Number of booklets, whether they open here or only show their cover. */
     booklets(set) { let n = set.books.length; while (kept.has(`${set.id}/${n + 1}`)) n++; return n; },
 
     reconnect() { transport = makeTransport(); searches.clear(); openRepo(); },
@@ -158,9 +160,9 @@ async function start() {
   }
   /** Booklets and missing facts of a set from the server. */
   async function lookup(id) {
-    if (!server || app.looking.has(id)) return;
+    if (MOCK || app.looking.has(id)) return;
     const set = app.find(id);
-    if (set?.books.length && set.age) return;
+    if (set?.books.length && (set.age || !server)) return;
     app.looking.add(id); draw();
     try {
       const info = await transport.lookup(id);
@@ -168,6 +170,13 @@ async function start() {
       else { const n = normSet(info); if (n) found.set(id, n); }
     } catch { /* the page offers LEGO's own page */ }
     app.looking.delete(id); draw();
+  }
+  /** Sets added before the German titles were known get theirs, and their booklets. */
+  async function fillTitles() {
+    for (const { id } of app.sets().filter((s) => !s.nameDe || !s.books.length)) {
+      const info = await transport.lookup(id).catch(() => null), next = info && app.has(id) && enrich(repo.map.sets[id], info);
+      if (next) await repo.change((m) => { m.sets[id] = next; return m; }, `Set ${id} completed`);
+    }
   }
 
   function snack(text, label, fn) {
@@ -197,7 +206,7 @@ async function start() {
   /** Header search and "Add Set" for the current page. */
   function bindHeader() {
     const { view } = state.get(), list = view in LISTS;
-    const hit = (s) => ({ title: nameIn(s, getLang()), sub: `#${s.id}`, icon: icon(app.has(s.id) ? s.cat : "plus", ""), onSelect: () => app.go({ view: "set", id: s.id }) });
+    const hit = (s) => ({ title: nameIn(s), sub: `#${s.id}`, icon: icon(app.has(s.id) ? s.cat : "plus", ""), onSelect: () => app.go({ view: "set", id: s.id }) });
     app.search.bind({
       label: t("Search Sets"), placeholder: t("Name or Number"), value: view === "add" ? app.addQuery : list ? app.filter.q : "", emptyText: t("Nothing found."),
       onQuery: (q) => { if (view === "add") app.setAddQuery(q); else if (list) app.setFilter({ q }); },
@@ -252,6 +261,7 @@ async function start() {
   const ready = openRepo();   // the device copy is there after the first turn, the server answers later
   mount();
   await ready;
+  fillTitles();
   if (state.get().view === "set") lookup(state.get().id);
 }
 
