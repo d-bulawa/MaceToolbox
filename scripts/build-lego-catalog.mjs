@@ -2,9 +2,9 @@
 //   - alle Sets aus den freien Listen von Rebrickable (rebrickable.com/downloads, Nutzung für alle Zwecke erlaubt)
 //   - deutsche Titel und Schachtelbilder aus LEGOs eigener Anleitungssuche (etwa 340 Seiten, laut robots.txt erlaubt).
 //     Nur mit --titles (einmal pro Woche) oder wenn noch keine da sind; sonst aus der zuletzt veröffentlichten Datei.
-//   - Nummern der Anleitungshefte (für die Titelbilder) von den Set-Seiten, neueste zuerst, höchstens 8 Minuten je Lauf mit --titles, sonst 1;
+//   - Nummern der Anleitungshefte (für die Titelbilder) von den Set-Seiten, neueste zuerst, höchstens 8 Minuten je Lauf mit --titles, 12 mit --books (nur Hefte, von Hand gestartet), sonst 1;
 //     der nächste Lauf macht weiter, jede Set-Seite wird nur einmal gelesen (neue Sets ohne Hefte noch einmal)
-//   node scripts/build-lego-catalog.mjs <ziel.json> <Adresse der zuletzt veröffentlichten Datei> [--titles]
+//   node scripts/build-lego-catalog.mjs <ziel.json> <Adresse der zuletzt veröffentlichten Datei> [--titles|--books]
 import fs from "node:fs/promises";
 import zlib from "node:zlib";
 import { buildCatalog, compactCatalog, titlesOf, parseSearchPage, parseSetPage, searchUrl } from "../family-api/lego.mjs";
@@ -41,7 +41,7 @@ async function booklets(titles) {
   // zuerst nie gelesene, dann neue Sets, zu denen LEGO noch keine Hefte hatte (angekündigte Sets bekommen sie später)
   const recent = new Date().getFullYear() - 1;
   const todo = [...newest([...titles].filter(([, t]) => !t.books)), ...newest([...titles].filter(([, t]) => t.books && !t.books.length && t.year >= recent))], total = todo.length;
-  const end = Date.now() + (flag === "--titles" ? 8 : 1) * 60_000;   // ein normaler Deploy wartet nicht lange
+  const end = Date.now() + ({ "--titles": 8, "--books": 12 }[flag] || 1) * 60_000;   // ein normaler Deploy wartet nicht lange
   let done = 0, missed = 0;
   await Promise.all([1, 2, 3].map(async () => {
     while (todo.length && missed < 10 && Date.now() < end) {
