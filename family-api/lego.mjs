@@ -3,6 +3,7 @@
 //
 //   GET /api/lego/search?q=        sets by number or words: [{ id, name, year, pieces, theme }]
 //                                  from Rebrickable's free set list (sets.csv.gz, themes.csv.gz; refreshed weekly)
+//   GET /api/lego/catalog          the whole set list, compact, for searching on the device (tools/lego/js/model/catalog.js)
 //   GET /api/lego/sets/:num        one set with its booklets: { id, name, nameDe, year, pieces, age, theme, img, books: [pdf ids] }
 //                                  from LEGO's public building instructions page (cached for 30 days)
 //   GET /api/lego/image/:num       box picture
@@ -55,6 +56,13 @@ export function buildCatalog(setsCsv, themesCsv) {
     if (m && Number(s.num_parts) > 0) out.push({ id: m[1], name: s.name, year: Number(s.year) || 0, pieces: Number(s.num_parts) || 0, theme: names(s.theme_id), img: /^https:\/\/cdn\.rebrickable\.com\//.test(s.img_url || "") ? s.img_url : "" });
   }
   return out.sort((a, b) => b.year - a.year || Number(b.id) - Number(a.id));
+}
+
+/** The list in a small form: { date, themes: [names], sets: [[id, name, year, pieces, theme index, picture]] }. */
+export function compactCatalog(list) {
+  const themes = [...new Set(list.map((s) => s.theme))], at = new Map(themes.map((x, i) => [x, i]));
+  const base = "https://cdn.rebrickable.com/media/sets/";
+  return { date: new Date().toISOString().slice(0, 10), themes, sets: list.map((s) => [s.id, s.name, s.year, s.pieces, at.get(s.theme), s.img.startsWith(base) ? s.img.slice(base.length) : ""]) };
 }
 
 const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -210,6 +218,14 @@ export function legoSources({ dir, HttpError, send, sniff, agent = "Mozilla/5.0 
   return async function handle(req, res, url) {
     const p = url.pathname;
     if (req.method !== "GET") return false;
+    if (p === "/api/lego/catalog") {
+      const list = await sets();
+      if (!list.length) throw new HttpError(503, "The set list is not here yet");
+      const body = zlib.gzipSync(JSON.stringify(compactCatalog(list)));
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Content-Encoding": "gzip", "Content-Length": body.length, "Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff" });
+      res.end(body);
+      return true;
+    }
     if (p === "/api/lego/search") {
       const q = String(url.searchParams.get("q") || "").slice(0, 80).trim();
       const list = await sets();

@@ -15,6 +15,8 @@ export function resultCard(app, set) {
       : iconButton("plus", t("Add {name}", { name }), () => app.add(set), { class: "lg-addbtn", "data-fk": `add-${set.id}` })));
 }
 
+const PAGE = 24;
+
 export function renderAdd(app, root) {
   const q = app.addQuery;
   const type = (d) => app.setAddQuery(/^\d*$/.test(q) ? (q + d).slice(0, 7) : d);
@@ -24,16 +26,22 @@ export function renderAdd(app, root) {
     h("div", { class: "lg-display", role: "status", "aria-label": digits ? `${t("Number on the Box")}: ${digits}` : t("Number on the Box") },
       Array.from({ length: Math.max(5, digits.length) }, (_, i) => h("span", { class: "lg-digit", "data-on": digits[i] ? "" : null }, digits[i] || ""))),
     h("div", { class: "lg-keys" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => key(d, d, () => type(d))),
-      key(t("Clear"), icon("close"), () => app.setAddQuery(""), "lg-keyalt"), key("0", "0", () => type("0")), key(t("Delete Last Digit"), icon("erase"), () => app.setAddQuery(q.slice(0, -1)), "lg-keyalt")));
+      key(t("Clear"), icon("close"), () => app.setAddQuery(""), "lg-keyalt"), key("0", "0", () => type("0")), key(t("Delete Last Digit"), icon("erase"), () => app.setAddQuery(q.slice(0, -1)), "lg-keyalt"),
+      key(t("Search by Name"), [icon("abc"), icon("search")], () => { if (digits) app.setAddQuery(""); app.search.open(); }, "lg-keyalt lg-keyword")));
   const found = app.results(q);
   let list;
   if (!found.sets.length && found.loading) list = h("div", { class: "lg-wait", role: "status", "aria-label": t("Searching…") }, icon("brick"), icon("brick"), icon("brick"));
   else if (!found.sets.length) {
     const unknown = /^\d{4,7}$/.test(q);
     list = h("div", { class: "m-empty lg-empty" }, h("span", { class: "lg-emptyico" }, icon(unknown ? "brick" : "sad")),
-      h("p", {}, unknown ? t("Set {n} is not in the list. Add it anyway?", { n: q }) : t("Nothing found.")),
+      h("p", {}, unknown ? t("Set {n} is not in the list. Add it anyway?", { n: q }) : found.failed ? t("The set list cannot be reached.") : t("Nothing found.")),
       unknown ? iconButton("plus", t("Add {name}", { name: q }), () => app.add({ id: q }), { class: "lg-bigbtn lg-addbtn" }) : null);
-  } else list = h("div", { class: "lg-grid" }, found.sets.map((s) => resultCard(app, s)));
+  } else {
+    const max = app.addMax || PAGE, more = found.sets.length > max;
+    list = [h("div", { class: "lg-grid" }, found.sets.slice(0, max).map((s) => resultCard(app, s))),
+      found.loading ? h("div", { class: "lg-wait", role: "status", "aria-label": t("Searching…") }, icon("brick"), icon("brick"), icon("brick")) : null,
+      more ? h("div", { class: "lg-morerow" }, iconButton("bricks", t("Show More"), () => { app.addMax = max + PAGE; app.redraw(); }, { class: "lg-bigbtn", "data-fk": "more" })) : null];
+  }
   clear(root,
     h("div", { class: "m-pagehead lg-pagehead" }, h("div", { class: "lg-titlerow" }, iconButton("back", t("Back"), () => app.back(), { class: "lg-back" }), h("h2", { class: "m-heading" }, q && !digits ? `“${q}”` : t("Add Set")))),
     h("div", { class: "lg-addwork" }, pad, h("section", { class: "lg-results", "aria-label": t("Sets"), "aria-live": "polite" }, list)));

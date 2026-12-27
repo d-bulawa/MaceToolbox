@@ -93,6 +93,9 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-key:hover { background: var(--accent-soft); }
 .lg-key:active { transform: scale(.95); }
 .lg-keyalt { color: var(--text-2); }
+.lg-keyword { grid-column: 1 / -1; grid-auto-flow: column; justify-content: center; gap: 14px; }
+.lg-morerow { display: flex; justify-content: center; padding: var(--space-6) 0; }
+.lg-forgrown.lg-keep { justify-content: flex-start; margin-top: 4px; }
 .lg-keyalt svg { width: 32px; height: 32px; }
 
 /* ── one set ── */

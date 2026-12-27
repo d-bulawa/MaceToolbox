@@ -10,7 +10,7 @@ import { t, getLang } from "../i18n.js";
 const ZOOM = 2.2;
 
 export function mountReader(app, { id, book }) {
-  const set = app.find(id), pdfId = set?.books[book - 1], many = (set?.books.length || 0) > 1;
+  const set = app.find(id), pdfId = set?.books[book - 1], total = set ? app.booklets(set) : 0, many = total > 1;
   const prevFocus = document.activeElement;
   let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), wake = null, finished = false;
 
@@ -79,7 +79,7 @@ export function mountReader(app, { id, book }) {
     turn++; finished = true; zoom = 1;
     stage.removeAttribute("data-zoom");
     controls();
-    const more = book < set.books.length;
+    const more = book < total;
     const button = more
       ? h("button", { type: "button", class: "lg-build", onclick: () => app.go({ view: "build", id, book: book + 1 }) }, icon("book"), h("b", {}, String(book + 1)), icon("next"))
       : h("button", { type: "button", class: "lg-build", onclick: () => { app.mark(id, "built", true); close(); } }, icon("star"), h("span", {}, t("Built!")), icon("check"));
@@ -103,7 +103,7 @@ export function mountReader(app, { id, book }) {
   async function start() {
     clear(stage, waiting(0)); controls();
     try {
-      if (!pdfId) throw new Error("no booklet");
+      if (!pdfId && !app.kept(id, book)) throw new Error("no booklet");
       const d = await openBooklet(await app.booklet(id, book), { split: app.split(id, book), onProgress: (p) => { if (!doc && !gone) clear(stage, waiting(p)); } });
       if (gone) { d.close(); return; }
       doc = d;

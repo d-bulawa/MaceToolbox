@@ -10,6 +10,8 @@ export const DE = {
   "Newest First": "Neueste zuerst", "Biggest First": "Größte zuerst", "Smallest First": "Kleinste zuerst", "No Groups": "Keine Gruppen",
   "Police": "Polizei", "Fire": "Feuerwehr", "Space": "Weltraum", "Planes": "Flugzeuge", "Trains": "Züge", "Ships": "Schiffe", "Animals": "Tiere", "Heroes": "Helden", "Cars": "Autos", "Houses": "Häuser", "More": "Mehr",
   "Nothing found.": "Nichts gefunden.", "Tap the heart on a set you love.": "Tippe auf das Herz bei einem Set, das du magst.", "Tap the star when a set is built.": "Tippe auf den Stern, wenn ein Set gebaut ist.", "No sets yet.": "Noch keine Sets.", "Show All": "Alle zeigen",
+  "Search by Name": "Nach Namen suchen", "Show More": "Mehr zeigen", "The set list cannot be reached.": "Die Set-Liste ist nicht erreichbar.", "Choose Booklet {n}": "Heft {n} auswählen",
+  "For grown-ups: download the booklet at LEGO and choose the file here. It then opens page by page and stays on this device.": "Für Erwachsene: Das Heft bei LEGO herunterladen und die Datei hier auswählen. Danach geht es Seite für Seite auf und bleibt auf diesem Gerät.",
   "Number on the Box": "Nummer auf der Schachtel", "Clear": "Leeren", "Delete Last Digit": "Letzte Ziffer löschen", "Searching…": "Suche …", "Sets": "Sets", "Back": "Zurück", "Close": "Schließen",
   "Set {n} is not in the list. Add it anyway?": "Set {n} ist nicht in der Liste. Trotzdem hinzufügen?", "Set {n} is unknown.": "Set {n} ist unbekannt.",
   "Booklet {n}": "Heft {n}", "Booklets": "Hefte", "Start Building": "Los geht's", "Keep Building": "Weiterbauen", "Open at LEGO": "Bei LEGO öffnen", "More Like This": "Ähnliche Sets", "{p}% built": "{p} % gebaut",

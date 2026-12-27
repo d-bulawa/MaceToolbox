@@ -61,12 +61,13 @@ async function start() {
   const state = createStore({ view: "all", id: "", book: 0 });
   const starter = new Map(STARTER.map((s) => [s.id, normSet(s)]));
   const found = new Map();        // sets the server found, by number
-  const searches = new Map();     // query → { loading, ids }
+  const searches = new Map();     // query → { loading, failed, ids }
+  let kept = new Set();           // booklets stored on this device ("60419/1")
   let progress = S.getJson("progress", {}), origin = { view: "all" };
   const trail = [];               // the pages before this one, to go back instead of adding another entry
 
   const app = {
-    state, config, server, mock: MOCK, demo: MOCK || config.demo === true, addQuery: "", looking: new Set(),
+    state, config, server, mock: MOCK, demo: MOCK || config.demo === true, addQuery: "", addMax: 0, looking: new Set(),
     get repo() { return repo; }, get transport() { return transport; },
     filter: { cat: "", size: "", age: "", state: "", q: "" }, sort: S.get("sort", "added"), group: S.get("group", "cat"), fold: foldState(S, "closed"), grown: S.get("grown") === "1",
 
@@ -99,11 +100,13 @@ async function start() {
       const label = (s) => `${catOf(s.cat).label} ${t(catOf(s.cat).label)}`;
       const sets = known.filter((s) => matches(s, q, label(s)));
       const remote = searches.get(q);
-      if (!remote && transport.kind !== "direct" && q.length > 1) ask(q);
-      for (const id of remote?.ids || []) if (!sets.some((s) => s.id === id)) sets.push(app.find(id));
-      return { loading: !!searches.get(q)?.loading, sets: sets.filter(Boolean).slice(0, 40) };
+      if (!remote && q.length > 1) ask(q);
+      const ids = new Set(sets.map((s) => s.id));
+      for (const id of remote?.ids || []) if (!ids.has(id)) sets.push(app.find(id));
+      const list = sets.filter(Boolean);
+      return { loading: !!searches.get(q)?.loading, failed: !!remote?.failed, sets: list };
     },
-    setAddQuery(q) { app.addQuery = q; if (state.get().view === "add") draw(); else app.go({ view: "add" }); },
+    setAddQuery(q) { app.addQuery = q; app.addMax = 0; if (state.get().view === "add") draw(); else app.go({ view: "add" }); },
 
     // ── view ──
     go(next) { state.set({ id: "", book: 0, ...next }); },
@@ -127,7 +130,10 @@ async function start() {
       const kept = await local.getPdf(`${id}/${book}`).catch(() => null);
       return kept ? { data: new Uint8Array(await kept.arrayBuffer()) } : transport.pdf(id, app.find(id).books[book - 1]);
     },
-    keepPdf: (id, book, file) => local.putPdf(`${id}/${book}`, file),
+    async keepPdf(id, book, file) { await local.putPdf(`${id}/${book}`, file); kept.add(`${id}/${book}`); draw(); },
+    kept: (id, book) => kept.has(`${id}/${book}`),
+    /** Number of booklets: LEGO's, or those chosen from files when LEGO's are not known here. */
+    booklets(set) { let n = set.books.length; while (kept.has(`${set.id}/${n + 1}`)) n++; return n; },
 
     reconnect() { transport = makeTransport(); searches.clear(); openRepo(); },
     async wipe() { await local.clear(); for (const k of ["progress", "sort", "group", "closed"]) S.set(k, null); location.hash = ""; location.reload(); },
@@ -139,10 +145,11 @@ async function start() {
     searches.set(q, { loading: true, ids: [] });
     clearTimeout(askTimer);
     askTimer = setTimeout(async () => {
-      let ids = [];
+      let ids = [], failed = false;
       try { const list = await transport.search(q); for (const s of list) { const n = normSet(s); if (n) { found.set(n.id, { ...starter.get(n.id), ...n, img: n.img || starter.get(n.id)?.img || "", books: n.books.length ? n.books : starter.get(n.id)?.books || [], age: n.age || starter.get(n.id)?.age || 0, nameDe: n.nameDe || starter.get(n.id)?.nameDe || "" }); ids.push(n.id); } } }
-      catch { /* offline: the sets known here stay */ }
-      searches.set(q, { loading: false, ids });
+      catch { failed = true; /* offline: the sets known here stay */ }
+      searches.set(q, { loading: false, failed, ids });
+      if (failed) setTimeout(() => searches.delete(q), 5000);   // then it may be asked again
       app.search?.refresh();
       if (state.get().view === "add" && app.addQuery === q) draw();
     }, 220);
@@ -194,7 +201,7 @@ async function start() {
     app.search.bind({
       label: t("Search Sets"), placeholder: t("Name or Number"), value: view === "add" ? app.addQuery : list ? app.filter.q : "", emptyText: t("Nothing found."),
       onQuery: (q) => { if (view === "add") app.setAddQuery(q); else if (list) app.setFilter({ q }); },
-      results: (q) => { const all = app.results(q).sets; return [{ label: t("My Sets"), items: all.filter((s) => app.has(s.id)).map(hit) }, { label: t("More Sets"), items: all.filter((s) => !app.has(s.id)).map(hit) }]; },
+      results: view === "add" ? null : (q) => { const all = app.results(q).sets; return [{ label: t("My Sets"), items: all.filter((s) => app.has(s.id)).map(hit) }, { label: t("More Sets"), items: all.filter((s) => !app.has(s.id)).map(hit) }]; },
     });
     app.headAdd.bind(view === "add" ? null : { label: t("Add Set"), onClick: () => { app.addQuery = ""; app.go({ view: "add" }); } });
   }
@@ -241,6 +248,7 @@ async function start() {
   window.addEventListener("online", () => repo.sync());
   document.addEventListener("visibilitychange", () => { if (!document.hidden && server && Date.now() - (repo.state.lastSync || 0) > 60_000) repo.sync(); });
 
+  local.pdfKeys().then((keys) => { kept = new Set(keys); draw(); }).catch(() => {});
   const ready = openRepo();   // the device copy is there after the first turn, the server answers later
   mount();
   await ready;

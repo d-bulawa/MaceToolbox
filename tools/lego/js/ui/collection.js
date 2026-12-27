@@ -21,7 +21,7 @@ export function toggles(app, set) {
 }
 
 /** How far the child is in all booklets of a set, 0 … 1. */
-export const setProgress = (app, set) => (set.books.length ? set.books.reduce((s, _, i) => s + progressOf(app.progress(set.id, i + 1)), 0) / set.books.length : 0);
+export const setProgress = (app, set) => (app.booklets(set) ? Array.from({ length: app.booklets(set) }).reduce((s, _, i) => s + progressOf(app.progress(set.id, i + 1)), 0) / set.books.length : 0);
 
 export function setCard(app, set) {
   const name = nameIn(set, getLang()), p = setProgress(app, set);
