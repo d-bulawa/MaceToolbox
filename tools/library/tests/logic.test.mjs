@@ -6,6 +6,7 @@ import * as P from "../js/logic/pages.js";
 import * as M from "../js/logic/mode.js";
 import * as R from "../js/logic/progress.js";
 import { LruCache } from "../js/logic/lru.js";
+import { batcaveSearchUrl } from "../js/logic/covers.js";
 import { isAppleMobile, opdsUrls } from "../js/logic/device.js";
 
 const S = (o) => ({ id: o.id, title: o.title, titleSort: o.titleSort, libraryId: o.lib || "L1", booksCount: 4, unread: 4, read: 0, inProgress: 0,
@@ -194,4 +195,9 @@ test("device detection incl. iPadOS desktop mode, OPDS urls", () => {
   assert.ok(!isAppleMobile({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", maxTouchPoints: 0 }));
   assert.ok(!isAppleMobile({ userAgent: "Mozilla/5.0 (Linux; Android 14)", maxTouchPoints: 5 }));
   assert.deepEqual(opdsUrls("http://nas:25600/"), { v1: "http://nas:25600/opds/v1.2/catalog", v2: "http://nas:25600/opds/v2/catalog" });
+});
+
+test("BatCave search address encodes spaces and special characters", () => {
+  assert.equal(batcaveSearchUrl(" Batman: Year One "), "https://batcave.biz/search/Batman%3A%20Year%20One?noprefs=1");
+  assert.equal(batcaveSearchUrl("What's Up? (50%/50) Ä!"), "https://batcave.biz/search/What%27s%20Up%3F%20%2850%25%2F50%29%20%C3%84%21?noprefs=1");
 });
