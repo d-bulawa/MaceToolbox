@@ -38,7 +38,7 @@ async function germanTitles() {
 /** Heftnummern der Sets, die noch keine haben; bricht ab, wenn LEGO wiederholt nicht antwortet. */
 async function booklets(titles) {
   const todo = [...titles].filter(([, t]) => !t.books).sort(([a, x], [b, y]) => y.year - x.year || Number(b) - Number(a)), total = todo.length;
-  const end = Date.now() + 15 * 60_000;
+  const end = Date.now() + (flag === "--titles" ? 15 : 2) * 60_000;   // ein normaler Deploy wartet nicht lange
   let done = 0, missed = 0;
   await Promise.all([1, 2, 3].map(async () => {
     while (todo.length && missed < 10 && Date.now() < end) {
