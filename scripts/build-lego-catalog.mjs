@@ -3,7 +3,7 @@
 //   - deutsche Titel und Schachtelbilder aus LEGOs eigener Anleitungssuche (etwa 340 Seiten, laut robots.txt erlaubt).
 //     Nur mit --titles (einmal pro Woche) oder wenn noch keine da sind; sonst aus der zuletzt veröffentlichten Datei.
 //   - Nummern der Anleitungshefte (für die Titelbilder) von den Set-Seiten, neueste zuerst, höchstens 15 Minuten je Lauf;
-//     der nächste Lauf macht weiter, jede Set-Seite wird nur einmal gelesen
+//     der nächste Lauf macht weiter, jede Set-Seite wird nur einmal gelesen (neue Sets ohne Hefte noch einmal)
 //   node scripts/build-lego-catalog.mjs <ziel.json> <Adresse der zuletzt veröffentlichten Datei> [--titles]
 import fs from "node:fs/promises";
 import zlib from "node:zlib";
@@ -37,7 +37,10 @@ async function germanTitles() {
 
 /** Heftnummern der Sets, die noch keine haben; bricht ab, wenn LEGO wiederholt nicht antwortet. */
 async function booklets(titles) {
-  const todo = [...titles].filter(([, t]) => !t.books).sort(([a, x], [b, y]) => y.year - x.year || Number(b) - Number(a)), total = todo.length;
+  const newest = (list) => list.sort(([a, x], [b, y]) => y.year - x.year || Number(b) - Number(a));
+  // zuerst nie gelesene, dann neue Sets, zu denen LEGO noch keine Hefte hatte (angekündigte Sets bekommen sie später)
+  const recent = new Date().getFullYear() - 1;
+  const todo = [...newest([...titles].filter(([, t]) => !t.books)), ...newest([...titles].filter(([, t]) => t.books && !t.books.length && t.year >= recent))], total = todo.length;
   const end = Date.now() + (flag === "--titles" ? 15 : 2) * 60_000;   // ein normaler Deploy wartet nicht lange
   let done = 0, missed = 0;
   await Promise.all([1, 2, 3].map(async () => {
