@@ -3,12 +3,13 @@ import { CATS } from "./categories.js";
 
 /** Small up to 250 pieces, big from 700. */
 export const sizeOf = (s) => (!s.pieces ? "" : s.pieces <= 250 ? "small" : s.pieces < 700 ? "medium" : "big");
-export const nameIn = (s, lang) => (lang === "de" && s.nameDe) || s.name;
+/** The German title of the box, also in the English interface (Dennis 2026-12-27); English only where there is none. */
+export const nameIn = (s) => s.nameDe || s.name;
 const fold = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss");
 
-/** Every word must be found: numbers from the start of the set number, the rest anywhere in both names, theme or category label. */
+/** Every word must be found: numbers from the start of the set number, the rest anywhere in the shown title, theme or category label. */
 export function matches(s, q, catLabel = "") {
-  const text = fold(`${s.name} ${s.nameDe || ""} ${s.theme || ""} ${catLabel}`);
+  const text = fold(`${nameIn(s)} ${s.theme || ""} ${catLabel}`);
   return fold(q).replace(/#/g, " ").split(/\s+/).filter(Boolean).every((w) => (/^\d+$/.test(w) && s.id.startsWith(w)) || text.includes(w));
 }
 
@@ -19,7 +20,7 @@ export function filterSets(sets, f, labelOf = () => "") {
 }
 
 export function sortSets(sets, by, lang) {
-  const name = (a, b) => nameIn(a, lang).localeCompare(nameIn(b, lang), lang) || a.id.localeCompare(b.id);
+  const name = (a, b) => nameIn(a).localeCompare(nameIn(b), lang) || a.id.localeCompare(b.id);
   const cmp = {
     added: (a, b) => b.added - a.added || name(a, b), name, number: (a, b) => Number(a.id) - Number(b.id),
     big: (a, b) => b.pieces - a.pieces || name(a, b), small: (a, b) => a.pieces - b.pieces || name(a, b), year: (a, b) => b.year - a.year || name(a, b),

@@ -21,10 +21,10 @@ export function toggles(app, set) {
 }
 
 /** How far the child is in all booklets of a set, 0 … 1. */
-export const setProgress = (app, set) => (app.booklets(set) ? Array.from({ length: app.booklets(set) }).reduce((s, _, i) => s + progressOf(app.progress(set.id, i + 1)), 0) / set.books.length : 0);
+export const setProgress = (app, set) => (app.booklets(set) ? Array.from({ length: app.booklets(set) }).reduce((s, _, i) => s + progressOf(app.progress(set.id, i + 1)), 0) / app.booklets(set) : 0);
 
 export function setCard(app, set) {
-  const name = nameIn(set, getLang()), p = setProgress(app, set);
+  const name = nameIn(set), p = setProgress(app, set);
   return h("article", { class: "m-card lg-card" },
     h("button", { type: "button", class: "lg-open", "data-fk": `set-${set.id}`, "aria-label": `${name}, ${set.id}`, onclick: () => app.go({ view: "set", id: set.id }) },
       picture(app, set),

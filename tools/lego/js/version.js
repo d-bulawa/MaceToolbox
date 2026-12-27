@@ -4,4 +4,6 @@
 //       official instructions page by page (spreads cut in half), favorites and built stars, lego-api.
 // 0.2.0 Search in all LEGO sets by number or words, English and German, also without a server; booklets from files for
 //       sets whose official booklets are not known on the device.
-export const VERSION = "0.2.0";
+// 0.3.0 Search and names by LEGO's German titles; a booklet that cannot be read here shows its
+//       cover, and the arrows go through all booklets of the set.
+export const VERSION = "0.3.0";

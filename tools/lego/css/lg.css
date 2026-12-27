@@ -156,7 +156,7 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-readbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
 .lg-readbar .m-circle { flex: none; width: 60px; height: 60px; }
 .lg-readbar .m-circle svg { width: 30px; height: 30px; stroke-width: 2.3; }
-.lg-bookno { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 800 24px/1 var(--font-sans); }
+.lg-bookno { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 18px; border: 0; border-radius: var(--radius-round); background: var(--surface); box-shadow: var(--shadow-soft); color: var(--text); cursor: pointer; font: 800 24px/1 var(--font-sans); }
 .lg-bookno svg { width: 30px; height: 30px; }
 .lg-track { flex: 1; height: 18px; border-radius: var(--radius-pill); background: var(--seg-track); overflow: hidden; }
 .lg-track i { width: 0; transition: width .25s ease; }
@@ -170,6 +170,10 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-stage[data-zoom] { display: block; overflow: auto; touch-action: auto; overscroll-behavior: contain; }
 .lg-stage canvas { display: block; border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
 .lg-finish, .lg-failed { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: 100%; max-height: 100%; overflow-y: auto; text-align: center; }
+.lg-bigcover { flex: 0 1 auto; width: min(640px, 92%, 62vh); }
+.lg-bigcover .lg-cover { width: 100%; aspect-ratio: 320 / 205; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.lg-bigcover .lg-cover > b:only-child { font-size: 120px; }
+.lg-bigcover .lg-cover img + b { width: 64px; height: 64px; font-size: 34px; left: 12px; bottom: 12px; }
 .lg-finish { height: 100%; overflow: hidden; }
 .lg-finish p, .lg-failed p { margin: 0; }
 .lg-bigstar svg { display: block; width: 150px; height: 150px; fill: var(--warn); stroke: color-mix(in srgb, var(--warn) 65%, var(--ink)); stroke-width: 1; animation: lg-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
@@ -218,5 +222,6 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
   .lg-books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
   .lg-readbar { gap: 10px; }
   .lg-readbar .m-circle { width: 52px; height: 52px; }
+  .lg-bookno { min-height: 52px; padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .lg-wait svg, .lg-bigstar svg, .lg-party i { animation: none; } .lg-track i, #lg-toast { transition: none; } .lg-party { display: none; } }

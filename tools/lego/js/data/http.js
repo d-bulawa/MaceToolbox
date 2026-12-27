@@ -2,7 +2,7 @@
 // Same interface as the mock (mock.js):
 //   health()   whoami() → { name }   load() → { map, version }
 //   save(map, version, changes) → version (TransportError "conflict" with .map/.version on 409)
-//   search(q) → [set] from the whole set list (model/catalog.js)   lookup(num) → set with its booklets
+//   search(q) → [set] by German title or number (server: LEGO's own search; without one: model/catalog.js)   lookup(num) → set with its booklets
 //   image(num), cover(num, book) → object URL (needs the token, so no plain <img src>)
 //   pdf(num, book) → what pdf.js needs to load the booklet page by page
 import { serviceBase } from "../../../shared/net.js";
@@ -39,7 +39,6 @@ export function httpTransport({ base, token, user = "" }) {
     }
     return pictures.get(path);
   };
-  const all = catalog(() => json("/api/lego/catalog"));
   return {
     kind: "http",
     health: () => json("/api/health"),
@@ -55,13 +54,7 @@ export function httpTransport({ base, token, user = "" }) {
       if (!r.ok) throw await fail(r);
       return (await r.json()).version;
     },
-    async search(q) {
-      const hits = await all().then((find) => find(q)).catch(() => null);
-      // no list, or a number too new for it: the server asks LEGO
-      if (hits && !(/^\d{4,7}$/.test(q) && hits[0]?.id !== q)) return hits;
-      const more = (await json(`/api/lego/search?q=${encodeURIComponent(q)}`)).sets;
-      return [...more, ...(hits || []).filter((s) => !more.some((m) => m.id === s.id))];
-    },
+    search: async (q) => (await json(`/api/lego/search?q=${encodeURIComponent(q)}`)).sets,
     lookup: (num) => json(`/api/lego/sets/${num}`),
     image: (num) => picture(`/api/lego/image/${num}`),
     cover: (num, book) => picture(`/api/lego/cover/${num}/${book}`),
@@ -70,12 +63,14 @@ export function httpTransport({ base, token, user = "" }) {
 }
 
 /** No server (GitHub Pages, or before the NAS): the collection stays on this device; pictures and booklets come from
- *  LEGO's own addresses when the browser lets them through (<img> needs no permission, reading a PDF does: CORS). */
+ *  LEGO's own addresses. Pictures work; reading a PDF is refused by LEGO (no CORS, checked 2026-12-27), so booklets come
+ *  from files a grown-up chose. */
 export function directTransport() {
   const all = catalog(async () => { const r = await fetch("./catalog.json"); if (!r.ok) throw new TransportError("error", `HTTP ${r.status}`); return r.json(); });
   const none = async () => { throw new TransportError("unconfigured"); };
   return {
-    kind: "direct", health: none, whoami: none, load: none, save: none, lookup: none,
+    kind: "direct", health: none, whoami: none, load: none, save: none,
+    async lookup(num) { const s = (await all())(num)[0]; if (s?.id !== num) throw new TransportError("error", "Set not found"); return s; },
     search: async (q) => (await all())(q),
     image: async (num, set) => set?.img || Promise.reject(new TransportError("error", "No picture")),
     cover: async (num, book) => `https://imageresizer.prod.dbix.i.lego.com/products/pdf/${num}/${book}.png`,

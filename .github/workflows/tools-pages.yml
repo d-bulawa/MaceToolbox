@@ -136,7 +136,7 @@ jobs:
           rm -f _site/tools/lego/config.json _site/tools/lego/config.example.json
           printf '{ "storage": "local", "demo": true, "dashboardUrl": "../../" }\n' > _site/tools/lego/config.json
           # Liste aller Sets (Rebrickable, frei nutzbar) für die Suche; ohne sie bleibt der Rest der Seite heil
-          node scripts/build-lego-catalog.mjs _site/tools/lego/catalog.json https://d-bulawa.github.io/MaceToolbox/tools/lego/catalog.json || echo "::warning::Mace Lego ohne Set-Liste"
+          node scripts/build-lego-catalog.mjs _site/tools/lego/catalog.json https://d-bulawa.github.io/MaceToolbox/tools/lego/catalog.json ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--titles' || '' }} || echo "::warning::Mace Lego ohne Set-Liste"
           # Tests gehören nicht auf die Seite
           rm -rf _site/tools/lego/tests _site/tools/travel/tests _site/tools/games/tests _site/tools/audiobooks/tests _site/tools/military/tests _site/tools/guns/tests _site/tools/meals/tests _site/tools/library/tests _site/tools/status/tests _site/tools/health/tests _site/tools/pdf-editor/tests _site/tools/money/tests _site/tools/home/tests
           # Mace Music TV: neueste APK aus den Releases unter kurzer Adresse (…/tv.apk), zum Eintippen am Fernseher
