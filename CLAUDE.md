@@ -104,6 +104,7 @@ The visual language of this dashboard (tokens, components, tool gradients, rules
 - `node scripts/sync-design.mjs [--write]`: tokens.json ⇄ tokens.css ⇄ custom.css.
 - `node scripts/bump-version.mjs patch|minor "Text" | --check`: Toolbox version (see the Version bullet); new card or new tool = MINOR.
 - Project skills in `.claude/skills/`: `new-tool` (build and integrate a new tool) and `restyle-all` (change the look everywhere).
+- **Keep the skills current** (Dennis 2026-12-27): a change that affects how a new tool is built or wired in (UI standard, shared module, `m-*` class or token rule, required picture, dashboard/Pages/compose/check step) also updates `.claude/skills/new-tool/SKILL.md` in the same PR, when applicable; a change to how a restyle is done (token source, sync or check scripts, design artifact) updates `restyle-all` the same way. The rule itself stays here; the skill only gets the step or a line in its checklist. Changes inside a single tool do not touch the skills.
 
 ## Gotchas
 

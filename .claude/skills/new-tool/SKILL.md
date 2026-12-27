@@ -6,34 +6,79 @@ description: Build a new own tool for the Mace Toolbox (tools/<name>/) in the sh
 # New Mace tool
 
 Goal: a tool that looks and behaves like the others and costs little context. Do not read the other tools' code
-wholesale: copy the skeleton of the smallest one and read only the files named below.
+wholesale: copy the skeleton named below and read only the files named here.
+
+The rules themselves are in the root `CLAUDE.md` ("UI standards", "Own tools"); this file is the order of work and the
+checklist. Where the two differ, the root `CLAUDE.md` wins: follow it and correct this file in the same PR.
+
+Two names: `<folder>` = folder under `tools/`, hero image, screenshot (`family`); `<slug>` = card name in lowercase,
+special chars → `-`, for card image and icon (`family-tree`). Often the same, not always.
 
 ## 1. Read (only this)
-- Root `CLAUDE.md` section "Tool registry" (which tools exist and what they offer: reuse them, e.g. Mace Home storage pins or Mace PDF form filling, instead of rebuilding), bullets "Own tools" and "Design system"; the design system artifact `project/README.md` for component classes (`m-*`).
-- `tools/music-player/index.html` and `tools/shared/*.js` as the skeleton (`dom.js`, `prefs.js`, `popover.js`, `profile.js`, `net.js`).
-- UI standards (root `CLAUDE.md`, "UI standards"): the avatar opens `profileMenu()` (`shared/profile.js`) with the tool's own settings as `settings` and storage/demo hints as `notes` (data kept on the device: `wipe`); undo/redo = `undoKeys()` (`shared/undo-keys.js`), keyboard only, never buttons; paint the avatar with `paintAvatar(avatar, currentUser({ demo }))` (`shared/account.js`); a searchable tool puts `headerSearch()` (`shared/search.js`) in the header actions left of the avatar, never a search field on the page; `main.js` calls `enhanceControls()` (`shared/controls.js`) once so `<select>` and `<input type=date>` get the Mace dropdown and date picker.
-- Nothing from `tools/family` or `tools/meals` unless the new tool reuses their data model or backend.
+- Root `CLAUDE.md`: "Tool registry" (which tools exist and what they offer: reuse them, e.g. Mace Home storage pins or Mace PDF form filling, instead of rebuilding), all of "UI standards", the bullets "Own tools" and "Tool icons", "Design system".
+- The design system artifact `project/README.md` for the component classes (`m-*`).
+- `tools/status/` (the smallest tool: `index.html`, `js/main.js`, `js/ui/header.js`, `js/ui/profile.js`) as the skeleton. For more, only the matching part of: `tools/health` (tabs in the header, routed by hash), `tools/military` (list pages with view tools, alerts, Add button, own data with sync), `tools/travel` (full-width working area with Full Screen).
+- The usage comment at the top of each `tools/shared/*.js` you use.
+- Nothing from `tools/family` or `tools/meals` unless the new tool reuses their data model.
 
-## 2. Create `tools/<slug>/`
-- `index.html`: viewport meta, pre-paint theme script, `../design/tokens.css`, `../design/bundle.css`, own `css/<prefix>.css`, `<script type="module" src="js/main.js">`. Copy from music-player.
-- `css/<prefix>.css`: class prefix of two letters (`fam-`, `ml-`, `mp-`: pick a free one). Colors, radii, shadows and spacing only from `var(--…)` in `tools/design/tokens.css`. A missing token goes into `tools/design/tokens.json` (then `node scripts/sync-design.mjs --write`), never as a literal in the tool.
-- `js/`: plain ES modules, no build. Data behind an interface with a **mock implementation** reachable by `?mock=1` (and `&state=empty|loading|offline`), so the tool can be tested without a backend. Language and theme via `shared/prefs.js` (`np-lang`, `theme-mode`).
-- UI text: English Title Case, German in `js/i18n-de.js` (exact English → German). The brand title ("Mace <Name>" in the header and `document.title`) is a literal English string, never `t()`. Header logo (back of the coin): `../../images/logo.png`; favicon: `../../images/icons/<slug>.png` (relative, so both also work on GitHub Pages; icons see root CLAUDE.md "Tool icons"); copy the header from music-player. The logo is `launcherLogo(logo, { current: "<Card name>", dashboardUrl: app.config.dashboardUrl })` from `../../../shared/launcher.js` (opens the tool overview, which also links the dashboard), so no Home/Back-to-Dashboard button. If the tool should appear in that overview before the dashboard was opened once, add it to `OWN` in `tools/shared/launcher.js`. No emoji, no `alert/confirm/prompt`, red only for real errors. Area charts use `areaPath()` from `../../../shared/chart.js` (gradient fill from `bundle.css` `.m-area`, colour via `--m-area`), never a flat or semi-transparent fill.
-- Version: `js/version.js` (`VERSION`, pre-launch `0.MINOR.PATCH`, `?v=` in `index.html` in step), shown small at the bottom right like every tool: `main.js` appends `h("div", { class: "<prefix>-verbadge", "aria-hidden": "true", title: "Mace <Name> " + VERSION }, "v" + VERSION)` right after `initTheme()`; CSS `.<prefix>-verbadge { position: fixed; right: 12px; bottom: 5px; z-index: 1; font: 500 10px/1 var(--font-sans); letter-spacing: .04em; color: var(--text-2); opacity: .55; pointer-events: none; user-select: none; }`, hidden under 760px. Bump it with every change to the tool.
-- `config.example.json` (real `config.json` is gitignored: add it to `.gitignore`), a section in `docs/HANDBUCH.md` (German, plus its line in the table of contents), a row with screenshot in the README section "Die Tools" (`docs/screenshots/<name>.webp`, sample data only) and `CLAUDE.md` for the tool (structure, data model, gotchas, test commands).
-- Need persistent data? Prefer the existing backend: add a collection to `family-api/server.mjs` (`DOC` table), a compose service, variables in `.env.example`, a data folder in `.gitignore`. Data never goes under `tools/` (served without login).
+**Ask Dennis early for the three pictures** (he makes them; build on with the fallback meanwhile and say what is missing):
+hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, card image (1280 × 640, name and icon baked in on the left).
+
+## 2. Create `tools/<folder>/`
+- `index.html`: viewport meta, pre-paint theme script, preload of the hero, `../design/tokens.css`, `../design/bundle.css`, own `css/<prefix>.css`, `<script type="module" src="js/main.js">`, all own files with `?v=<version>`; favicon `../../images/icons/<slug>.png`. Paths always relative (GitHub Pages).
+- `css/<prefix>.css`: free class prefix of two letters (taken: `grep -rhoE "^\.[a-z]{2,3}-version" tools/*/css | sort -u`). Colors, radii, shadows and spacing only from `var(--…)` in `tools/design/tokens.css`; a missing token goes into `tools/design/tokens.json` (then `node scripts/sync-design.mjs --write`), never as a literal. No own header sizes, page `max-width`, dark colors or scrollbars: they come from `bundle.css`.
+- `js/`: plain ES modules, no build. Data behind an interface with a **mock implementation** reachable by `?mock=1` (and `&state=empty|loading|offline`), so the tool can be tested without a backend.
+- UI text: English Title Case in US spelling, German in `js/i18n-de.js` (exact English → German). The title ("Mace <Name>" in header and `document.title`) is a literal English string, never `t()`. No emoji, no `alert/confirm/prompt`, red only for real errors.
+- Version: `js/version.js` (`VERSION`, starts at `0.1.0`, `?v=` in `index.html` in step) and the small `<prefix>-verbadge` bottom right (copy from status: `main.js` and CSS). Bump it with every change to the tool.
+- `config.example.json` (add the real `tools/<folder>/config.json` to `.gitignore`).
+- `CLAUDE.md` of the tool: registry pointer first (copy it from another tool), then structure, data model, gotchas, test commands.
+
+### Shared parts every tool uses
+| Part | How |
+|---|---|
+| Start | `enhanceControls()`, `backHistory()` (with `{read, apply}` unless views route by hash), `initLang()`, `initTheme()` |
+| Hero image | `heroImage({ src: "../../images/heroes/<folder>.webp", focus })`, `hero.set("full")`, `hero.attach(header)`, `hero.space` after the header; `hero.toStart()` on a new view; `"slim"` for editors, detail pages with their own picture and full-height views. Until the picture exists leave `heroImage` and its preload out (plain header) |
+| Page width | `m-main` on `main` and on banner/toolbar hosts |
+| Header | `.m-header`; left `launcherLogo(logo, { current: "<Card Name>", dashboardUrl })`, no Home button; center tabs with icons; right save/sync state, search, bell, tool buttons, primary button, avatar |
+| Profile menu | the avatar (`paintAvatar`) opens `profileMenu()`; the tool's options as `settings`, storage and demo hints as `notes`, `wipe` when data is kept on the device. No other settings menu |
+| Popovers, sheets | `popover.js` (bottom sheet with a working grip on phones); own sheets need `sheetGrip()` + `sheetDrag()`, `aria-modal="true"` and close on Escape |
+
+### Use when the tool has it
+| Has | Use | Never |
+|---|---|---|
+| Search | `headerSearch()`, bound per view | search field on the page |
+| "Add …" | `headerAdd()`, bound per view | button on the page or floating |
+| Alerts | `headerAlerts()` (bell) | counters or dots on tabs |
+| Lists with filter, sort, group | `viewBar()`, `foldState`/`foldGroup` in the title line | text buttons spread over the page |
+| Second level of views | `m-seg m-subnav` in `m-subnavwrap`, title in `m-pagehead`; filter chips with `m-glass` | grouping on the second level, values in the header |
+| Map, plan, graph, tree | full-width working area: `m-herofill` and `hero.fill(el)`, `fullScreen()`, dot matrix (`m-viewport`/`m-dots`), details to the right (bottom sheet on phones) | details on top of the area |
+| Something undoable | `undoKeys()`, `undoHint()` | undo/redo buttons |
+| Tags or categories | `tagPicker()` | comma-separated text field |
+| Area chart | `areaPath()`, color via `--m-area` | flat or semi-transparent fill |
+| Canvas or 3D | colors read from the tokens, redrawn on theme change | fixed colors |
+| Unsaved edits | save state in the header only while unsaved, `beforeunload` warning | permanent "Saved" |
+| Change log | `logName()` for the person | a name field |
+
+### Persistent data
+Prefer the existing backend: a collection in `family-api/server.mjs` (`DOC` table and its check, see `family-api/CLAUDE.md`), a service in `docker-compose.yml`, the `/<name>-api/*` route in `gateway/Caddyfile` with its `…_API_UPSTREAM`, variables in `.env.example`, the data folder in `.gitignore`. Data never goes under `tools/` (served without login); addresses and tokens only in `.env` or the tool's own `localStorage` keys.
 
 ## 3. Integrate into the dashboard
-- Card in `config/services.yaml`, group `Lifestyle` (or the group that fits; alphabetical; description English; name without "Mace" prefix), `href: /tools/<slug>/index.html`. Group name and layout in `settings.yaml` must still match.
-- Text of the card needs an `I18N.de` entry in `config/custom.js`; card image `images/tiles/<slug>.webp` (slug = lowercase name, special chars → `-`; 1280×640, the name and a round icon baked in on the left like the other tool images, then add the name to `CONFIG.titledImages`; until there is one, a `.svg` placeholder); optional `CONFIG.toolColors`. Round icons for favorites, tool menu, tool header and favicon: root CLAUDE.md "Tool icons" (`scripts/build-icons.py`, `CONFIG.toolIcons`); ask Dennis for the orange picture, until then favorites show a crop of the card image and the header the Toolbox logo.
-- Public demo/Pages: allow the tool's link in `scripts/build-demo.py` (`href_of`) and copy it in `.github/workflows/tools-pages.yml` only if it works without a backend (local mode); otherwise leave it out.
+- Card in `config/services.yaml` (group that fits, alphabetical, English description, name without "Mace"), `href: /tools/<folder>/index.html`; group names must match `settings.yaml`. KPIs via `customapi` on `/api/summary`, with sample values in `SAMPLE` of `scripts/build-demo.py`.
+- `config/custom.js`: `I18N.de` entries for the card's texts; card name in `CONFIG.titledImages` (picture with the name in it) and `CONFIG.toolIcons` (icon exists).
+- Pictures: `images/tiles/<slug>.webp` (until then an `.svg` placeholder), `images/icons/<slug>.png` via `python3 scripts/build-icons.py <sheet>.png <slug>` (until then favorites show a crop of the card image and the header the Toolbox logo), `images/heroes/<folder>.webp`.
+- `OWN` in `tools/shared/launcher.js`, so the tool menu knows it before the dashboard was opened once.
+- Public demo, only with invented sample data or local mode: `href_of` in `scripts/build-demo.py`; in `.github/workflows/tools-pages.yml` the `paths`, the `cp` line, the demo `config.json`, the removal of `tests/` and, with a backend, its data folder in the safety net.
+- Docs in German: section in `docs/HANDBUCH.md` (plus table of contents), a row in the README section "Die Tools" with `docs/screenshots/<folder>.webp` (sample data only).
 
 ## 4. Verify before pushing
 ```bash
 node scripts/sync-design.mjs                       # tokens in sync
-NODE_PATH=$(npm root -g) node scripts/check-tools.mjs <slug> --shots /tmp/shots   # lint + light/dark × desktop/phone
+NODE_PATH=$(npm root -g) node scripts/check-tools.mjs <folder> --shots /tmp/shots   # lint + light/dark × desktop/phone
 ```
-Look at the screenshots. A shared module change needs `node scripts/check-tools.mjs` for all tools.
+A missing file fails the check; while Dennis' icon is pending, its 404 is the only one allowed. Look at the screenshots and compare them with another tool. Also scroll once (hero turns into the header backdrop, sub-tabs stick below it), press Back in every view and with a sheet open, and switch to German. A shared module change needs `check-tools.mjs` for all tools.
 
 ## 5. Finish
-Update the tool's `CLAUDE.md`, add one line to the root `CLAUDE.md` index of tool files and a row to its "Tool registry" (start the tool's `CLAUDE.md` with the registry pointer the other tools carry; `check-tools.mjs` checks both), bump the Toolbox version (a new card/tool is a feature: `node scripts/bump-version.mjs minor "New tool <Name>"` before committing; the pre-commit hook would otherwise only add a patch) and push to `main`.
+- Root `CLAUDE.md`: row in "Tool registry", the tool's `CLAUDE.md` in the list "Tools have their own `CLAUDE.md`" and, with a backend, the compose service in "Architecture".
+- `node scripts/bump-version.mjs minor "New tool <Name>"` before committing (the pre-commit hook would only add a patch).
+- Open the PR and merge it.
+- A step here was missing, wrong or outdated? Correct this file in the same PR.
