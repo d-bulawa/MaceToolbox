@@ -1,7 +1,7 @@
-// The picture of a set: a drawn one (brick build in the color of the category) that is always there, and LEGO's box
+// The picture of a set: a drawn one (brick build in the color of its first tag) that is always there, and LEGO's box
 // picture on top as soon as it has loaded. Nothing of LEGO's is stored in this repository.
 import { h, icon } from "./dom.js";
-import { catOf } from "../model/categories.js";
+import { mainTag } from "../model/tags.js";
 
 /** A little pile of bricks, wider for bigger sets; one shape per set number. */
 function pile(set) {
@@ -19,11 +19,11 @@ function pile(set) {
 }
 
 export function picture(app, set, { cls = "" } = {}) {
-  const art = h("div", { class: "lg-art" });
+  const tag = mainTag(set), art = h("div", { class: "lg-art" });
   art.innerHTML = pile(set);
-  art.append(h("span", { class: "lg-artico" }, icon(set.cat)));
+  art.append(h("span", { class: "lg-artico" }, icon(tag.icon)));
   const el = h("div", { class: `lg-pic ${cls}`.trim(), "aria-hidden": "true" }, art);
-  el.style.setProperty("--cat", `var(--chart-${catOf(set.cat).color})`);
+  el.style.setProperty("--cat", `var(--chart-${tag.color})`);
   const show = () => app.transport.image(set.id, set).then((src) => {
     const img = h("img", { alt: "", decoding: "async", referrerpolicy: "no-referrer", onload: () => el.setAttribute("data-photo", ""), onerror: () => img.remove() });
     img.src = src;

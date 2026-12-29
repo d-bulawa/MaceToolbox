@@ -12,7 +12,7 @@ import { mockTransport } from "./data/mock.js";
 import { STARTER, OWNED } from "./data/starter.js";
 import { setsOf, normSet, enrich } from "./model/book.js";
 import { matches, nameIn } from "./model/view.js";
-import { catOf } from "./model/categories.js";
+import { mainTag } from "./model/tags.js";
 import { h, icon, clear } from "./ui/dom.js";
 import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet } from "./ui/sheet.js";
@@ -20,6 +20,7 @@ import { mountHeader } from "./ui/header.js";
 import { renderCollection } from "./ui/collection.js";
 import { renderAdd, addKeys } from "./ui/add.js";
 import { renderSet } from "./ui/set.js";
+import { firstPage } from "./ui/pdf.js";
 import { mountReader } from "./ui/reader.js";
 import { backHistory } from "../../shared/history.js";
 import { heroImage } from "../../shared/hero.js";
@@ -64,12 +65,14 @@ async function start() {
   const searches = new Map();     // query → { loading, failed, ids }
   let kept = new Set();           // booklets stored on this device ("60419/1")
   let progress = S.getJson("progress", {}), origin = { view: "all" };
+  const thumbs = new Map();       // first pages of kept booklets, "60419/1" → address of the picture
+  const common = (a, b) => a.tags.filter((x) => b.tags.includes(x)).length;
   const trail = [];               // the pages before this one, to go back instead of adding another entry
 
   const app = {
     state, config, server, mock: MOCK, demo: MOCK || config.demo === true, addQuery: "", addMax: 0, looking: new Set(),
     get repo() { return repo; }, get transport() { return transport; },
-    filter: { cat: "", size: "", age: "", state: "", q: "" }, sort: S.get("sort", "added"), group: S.get("group", "cat"), fold: foldState(S, "closed"), grown: S.get("grown") === "1",
+    filter: { tag: "", size: "", age: "", state: "", q: "" }, sort: S.get("sort", "added"), group: S.get("group", "tag").replace(/^cat$/, "tag"), fold: foldState(S, "closed"), grown: S.get("grown") === "1",
 
     // ── the collection ──
     sets: () => setsOf(repo.map),
@@ -89,16 +92,15 @@ async function start() {
       app.go({ view: "all" });
       snack(t("{name} removed.", { name: nameIn(gone[0][1]) }), t("Undo"), () => repo.restore(gone, `Set ${id} restored`));
     },
-    /** Same kind of picture, not in the collection yet. */
-    similar: (set) => [...new Map([...starter, ...found]).values()].filter((s) => s.id !== set.id && !app.has(s.id) && s.cat === set.cat).slice(0, 6),
+    /** Sets that share tags, the most in common first, not in the collection yet. */
+    similar: (set) => [...new Map([...starter, ...found]).values()].filter((s) => s.id !== set.id && !app.has(s.id) && common(s, set)).sort((a, b) => common(b, set) - common(a, set)).slice(0, 6),
 
     // ── search ──
     /** Sets for a query, own list first; asks the server in the background. Empty query: ideas to add. */
     results(q) {
       const known = [...new Map([...starter, ...found, ...app.sets().map((s) => [s.id, s])]).values()];
       if (!q) return { loading: false, sets: known.sort((a, b) => app.has(a.id) - app.has(b.id)).slice(0, 12) };
-      const label = (s) => `${catOf(s.cat).label} ${t(catOf(s.cat).label)}`;
-      const sets = known.filter((s) => matches(s, q, label(s)));
+      const sets = known.filter((s) => matches(s, q));
       const remote = searches.get(q);
       if (!remote && q.length > 1) ask(q);
       const ids = new Set(sets.map((s) => s.id));
@@ -130,7 +132,26 @@ async function start() {
       const kept = await local.getPdf(`${id}/${book}`).catch(() => null);
       return kept ? { data: new Uint8Array(await kept.arrayBuffer()) } : transport.pdf(id, app.find(id).books[book - 1]);
     },
-    async keepPdf(id, book, file) { await local.putPdf(`${id}/${book}`, file); kept.add(`${id}/${book}`); draw(); },
+    async keepPdf(id, book, file) {
+      const key = `${id}/${book}`;
+      await local.putPdf(key, file); await local.dropPdf(`thumb:${key}`);
+      thumbs.delete(key); kept.add(key); draw();
+    },
+    /** Preview of a booklet chosen from a file: its first page, drawn once and kept on the device. */
+    thumb(id, book) {
+      const key = `${id}/${book}`;
+      if (!kept.has(key)) return Promise.reject(new Error("No file"));
+      if (!thumbs.has(key)) {
+        const p = (async () => {
+          let pic = await local.getPdf(`thumb:${key}`).catch(() => null);
+          if (!pic) { pic = await firstPage(await app.booklet(id, book)); local.putPdf(`thumb:${key}`, pic).catch(() => {}); }
+          return URL.createObjectURL(pic);
+        })();
+        thumbs.set(key, p);
+        p.catch((err) => { console.warn("Mace Lego: no preview:", err?.message || err); });
+      }
+      return thumbs.get(key);
+    },
     kept: (id, book) => kept.has(`${id}/${book}`),
     /** Can this booklet be read page by page here? Without the server only when a grown-up chose the file. */
     opens: (id, book) => kept.has(`${id}/${book}`) || (transport.kind !== "direct" && !!app.find(id)?.books[book - 1]),
@@ -207,7 +228,7 @@ async function start() {
   /** Header search and "Add Set" for the current page. */
   function bindHeader() {
     const { view } = state.get(), list = view in LISTS;
-    const hit = (s) => ({ title: nameIn(s), sub: `#${s.id}`, icon: icon(app.has(s.id) ? s.cat : "plus", ""), onSelect: () => app.go({ view: "set", id: s.id }) });
+    const hit = (s) => ({ title: nameIn(s), sub: `#${s.id}`, icon: icon(app.has(s.id) ? mainTag(s).icon : "plus", ""), onSelect: () => app.go({ view: "set", id: s.id }) });
     app.search.bind({
       label: t("Search Sets"), placeholder: t("Name or Number"), value: view === "add" ? app.addQuery : list ? app.filter.q : "", emptyText: t("Nothing found."),
       onQuery: (q) => { if (view === "add") app.setAddQuery(q); else if (list) app.setFilter({ q }); },

@@ -136,9 +136,9 @@ export function mountReader(app, { id, book }) {
     clear(stage, h("div", { class: "lg-failed" },
       set ? h("div", { class: "lg-bigcover", role: "img", "aria-label": t("Booklet {n}", { n: book }) }, coverOf(app, set, book)) : h("span", { class: "lg-emptyico" }, icon("sad")),
       h("a", { class: "lg-build", href: pdfId ? `https://assets.prod.dbix.i.lego.com/pdf/${id}/${pdfId}.pdf` : legoPage(id), target: "_blank", rel: "noopener noreferrer" }, icon("book"), h("span", {}, t("Open at LEGO")), icon("external")),
-      h("div", { class: "lg-forgrown" }, h("p", {}, app.server ? t("For grown-ups: the Lego server cannot be reached or could not fetch the booklet. A downloaded booklet works as well; it stays on this device.") : t("For grown-ups: without the home server, download the booklet at LEGO and choose the file here. It then opens page by page and stays on this device.")),
-        h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => pick.click() }, icon("file", ""), t("Choose the Booklet")), pick,
-        app.server ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => start() }, icon("sync", ""), t("Try Again")) : null)));
+      app.server && set ? h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => start() }, icon("sync", ""), t("Try Again")) : null,
+      app.grown ? h("div", { class: "lg-forgrown" }, h("p", {}, app.server ? t("For grown-ups: the Lego server cannot be reached or could not fetch the booklet. A downloaded booklet works as well; it stays on this device.") : t("For grown-ups: without the home server, download the booklet at LEGO and choose the file here. It then opens page by page and stays on this device.")),
+        h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => pick.click() }, icon("file", ""), t("Choose the Booklet")), pick) : null));
   }
   async function start() {
     cover = false;

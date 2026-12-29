@@ -26,6 +26,7 @@ export function openSheet({ title, body, onClose }) {
     h("div", { class: "lg-sheetbody" }, body(closeSheet)));
   panel.querySelector(".m-circle").dataset.size = "sm";
   const onKey = (e) => {
+    if (e.key === "Escape" && panel.querySelector('[role="combobox"][aria-expanded="true"]')) return;   // closes the open list first
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSheet(); }
     else if (e.key === "Tab") {
       const items = [...panel.querySelectorAll("button:not([disabled]), input:not([disabled]), select, [tabindex='0']")].filter((x) => x.offsetParent !== null);

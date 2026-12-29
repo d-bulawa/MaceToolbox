@@ -1,4 +1,4 @@
-// Profile menu: the switch for grown-ups (remove sets, change the category, booklets from a file, cut pages) and the
+// Profile menu: the switch for grown-ups (remove sets, change the tags, booklets from a file, cut pages) and the
 // connection to lego-api.
 import { h, icon } from "./dom.js";
 import { openPopover, closePopover, toast } from "./popover.js";
@@ -25,7 +25,7 @@ export function openProfile(app, anchor) {
 function grownRow(app) {
   const sw = h("button", { type: "button", class: "m-switch", role: "switch", "aria-checked": String(app.grown), "aria-label": t("Grown-Up Mode"),
     onclick: () => { app.setGrown(!app.grown); sw.setAttribute("aria-checked", String(app.grown)); } });
-  return h("div", {}, h("div", { class: "m-row" }, h("span", {}, t("Grown-Up Mode")), sw), h("p", { class: "m-hint lg-hint" }, t("Shows removing, categories and cutting double pages.")));
+  return h("div", {}, h("div", { class: "m-row" }, h("span", {}, t("Grown-Up Mode")), sw), h("p", { class: "m-hint lg-hint" }, t("Shows choosing booklets, tags, removing and cutting double pages.")));
 }
 
 function connection(app) {

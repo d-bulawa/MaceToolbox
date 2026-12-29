@@ -1,7 +1,7 @@
 // The collection (pure, unit tested): { schema: 1, sets: { "60419": Set } }, keyed by LEGO's set number.
-// Set { id, name, nameDe, year, pieces, age, theme, cat, img, books: [booklet ids], fav, built, added, updatedAt };
+// Set { id, name, nameDe, year, pieces, age, theme, tags: [ids or own words], img, books: [booklet ids], fav, built, added, updatedAt };
 // removed sets stay as tombstones { id, deleted: true, updatedAt } so other devices learn of it.
-import { CATS, categoryOf } from "./categories.js";
+import { TAGS, autoTags, cleanTags } from "./tags.js";
 
 export const SECTIONS = ["sets"];
 export const emptyMap = () => ({ schema: 1, sets: {} });
@@ -20,7 +20,8 @@ export function normSet(s) {
     books: (Array.isArray(s.books) ? s.books : []).map(String).filter((b) => /^\d{5,9}$/.test(b)).slice(0, 40),
     fav: !!s.fav, built: !!s.built, added: Number(s.added) || 0, updatedAt,
   };
-  out.cat = CATS.some((c) => c.id === s.cat) ? s.cat : categoryOf(out);
+  // sets saved before the tags (Lego < 0.4.0) held one category: it stays, the other tags come from the words
+  out.tags = Array.isArray(s.tags) ? cleanTags(s.tags) : cleanTags([...(TAGS.some((x) => x.id === s.cat) ? [s.cat] : []), ...autoTags(out)]);
   return out;
 }
 
@@ -40,6 +41,6 @@ export function enrich(set, found) {
   if (!set.books.length && found.books?.length) patch.books = found.books;
   if (!Object.keys(patch).length) return null;
   const next = { ...set, ...patch };
-  if (set.cat === "other") next.cat = categoryOf(next);
+  if (!set.tags.length) delete next.tags;   // found again with the new words
   return normSet(next);
 }
