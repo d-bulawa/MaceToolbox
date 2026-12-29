@@ -173,6 +173,8 @@ Danach `docker compose up -d` ausführen.
 
 <br>
 
+Ausführlich mit allen Befehlen, Sicherung und Pflege: **[Schritt-für-Schritt-Anleitung für die DS225+](https://claude.ai/artifact/PQSHFuCkEbr2ZbZpbBxKAD)** (privates Dokument, nur mit Freigabe lesbar). Hier die Kurzfassung:
+
 **Vorbereiten**
 
 1. Dem NAS in der FRITZ!Box eine **feste IP-Adresse** geben, z. B. `192.168.178.20`.
@@ -231,6 +233,8 @@ Kostenlos, verschlüsselt und ohne offenen Port im Router.
    - `HOMEPAGE_EXTERNAL_URL`: `https://<gerät>.<netz>.ts.net`
    - `FAMILY_ALLOWED_ORIGINS`, `MEALS_ALLOWED_ORIGINS`, `MONEY_ALLOWED_ORIGINS`: `,https://<gerät>.<netz>.ts.net` anhängen
 5. `https://<gerät>.<netz>.ts.net` öffnen.
+
+**Nur eine Adresse:** Mit eingeschaltetem Login klappt die Anmeldung nur über die Adresse in `HOMEPAGE_EXTERNAL_URL`. Nach der Umstellung also auf allen Geräten die Tailscale-Adresse nutzen, auch zu Hause (Tailscale muss dort laufen). Zurück zum Heimnetz: `HOMEPAGE_EXTERNAL_URL` wieder auf `http://<NAS-IP>:3080` setzen und `docker compose up -d` ausführen.
 
 **Wichtig:** Kein Port-Forwarding und kein Tailscale Funnel. Der Login ist nicht für das offene Internet gebaut. [Mehr dazu](docs/HANDBUCH.md#von-unterwegs-per-https-kostenlos-ohne-port-freigabe)
 
@@ -297,6 +301,7 @@ Mehr dazu: [Look und Cards](docs/HANDBUCH.md#look-und-cards) · [Header und Favo
 | Problem | Lösung |
 |---|---|
 | „Host validation failed“ | Die Adresse aus dem Browser (mit Port) in `HOMEPAGE_ALLOWED_HOSTS` ergänzen |
+| Anmeldung springt auf eine andere Adresse oder kommt immer wieder | Die Adresse aus `HOMEPAGE_EXTERNAL_URL` verwenden, nur sie funktioniert mit Login |
 | Seite lädt nicht | Läuft Docker Desktop? Dann `docker compose ps` und `docker compose logs homepage` ansehen |
 | Karten zeigen `{{HOMEPAGE_VAR_…}}` oder einen YAML-Fehler | In der `.env` fehlt eine Zeile aus `.env.example` |
 | Karte zeigt 0 oder „–“ | Der Gerätename (Entity-ID) in `config/services.yaml` passt nicht zu deinem Home Assistant |
