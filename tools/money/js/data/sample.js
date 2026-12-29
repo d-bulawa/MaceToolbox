@@ -64,6 +64,17 @@ function savingsMonth(ym) {
   return [{ date: `${ym}-02`, amount: 20000, payee: "Eigenes Girokonto", purpose: "Sparrate", type: "Gutschrift" }];
 }
 
+/** Invented assets next to the accounts (one of each kind that people ask about). */
+export const SAMPLE_ASSETS = [
+  { id: "a55e700000000001", type: "fund", name: "World Index ETF", qty: 120, unit: "shares", cost: 960000, bought: "2024-05-14", note: "", values: [["2025-06-30", 1068000], ["2025-12-31", 1140000], ["2026-06-30", 1188000], ["2026-11-30", 1254000]] },
+  { id: "a55e700000000002", type: "stock", name: "Beispiel Motoren AG", qty: 40, unit: "shares", cost: 312000, bought: "2025-02-03", note: "", values: [["2025-12-31", 298000], ["2026-11-30", 274000]] },
+  { id: "a55e700000000003", type: "crypto", name: "Bitcoin", qty: 0.085, unit: "coins", cost: 420000, bought: "2025-03-10", note: "", values: [["2025-12-31", 650000], ["2026-06-30", 590000], ["2026-11-30", 705000]] },
+  { id: "a55e700000000004", type: "nft", name: "Pixel Fox #1204", qty: null, unit: "", cost: 45000, bought: "2025-08-21", note: "", values: [["2026-11-30", 18000]] },
+  { id: "a55e700000000005", type: "land", name: "Meadow near Musterstadt", qty: 2400, unit: "m²", cost: 1680000, bought: "2024-09-01", note: "Leased until 2029", values: [["2025-12-31", 1750000], ["2026-10-15", 1800000]] },
+  { id: "a55e700000000006", type: "metal", name: "Gold Bars", qty: 100, unit: "g", cost: 780000, bought: "2025-01-20", note: "", values: [["2025-12-31", 1090000], ["2026-11-30", 1165000]] },
+  { id: "a55e700000000007", type: "jewelry", name: "Wedding Jewelry", qty: null, unit: "", cost: null, bought: null, note: "Appraised", values: [["2026-03-12", 340000]] },
+].map((a) => ({ ...a, values: a.values.map(([date, value]) => ({ date, value })) }));
+
 /** Whole sample: months ending at `end` (ISO date, default fixed for the demo so numbers stay stable). */
 export function makeSample({ end = "2026-11-30", months = 14, seed = 7 } = {}) {
   const r = rng(seed);

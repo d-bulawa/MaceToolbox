@@ -10,7 +10,7 @@ import { openProfile } from "./profile.js";
 import { computeAlerts } from "./alerts.js";
 import { t, tn } from "../i18n.js";
 
-export const TABS = [["overview", "Overview", "chart"], ["transactions", "Transactions", "list"], ["recurring", "Recurring", "repeat"], ["categories", "Categories", "tag"], ["import", "Import", "upload"], ["accounts", "Accounts", "bank"]];
+export const TABS = [["overview", "Overview", "chart"], ["assets", "Assets", "gem"], ["transactions", "Transactions", "list"], ["recurring", "Recurring", "repeat"], ["categories", "Categories", "tag"], ["import", "Import", "upload"], ["accounts", "Accounts", "bank"]];
 
 export function mountHeader(app, root) {
   const { store } = app;

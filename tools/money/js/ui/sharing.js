@@ -14,12 +14,13 @@ export async function loadUsers(app) {
 
 export function openShareDialog(app, docId, anchor, users) {
   openPopover({
-    id: "share", anchor, label: t("Share Account"), width: 440,
+    id: "share", anchor, label: t("Share"), width: 440,
     content: () => {
       const box = h("div", { class: "mn-share" });
       let adding = { user: "", role: "read" };
       const draw = () => {
-        const doc = app.store.get().docs[docId];
+        const doc = app.doc(docId);
+        const assets = doc?.kind === "assets";
         if (!doc) return closePopover();
         const shares = doc.shares || {};
         const list = people(shares, users);
@@ -27,8 +28,8 @@ export function openShareDialog(app, docId, anchor, users) {
         if (!free.some((u) => u.id === adding.user)) adding.user = free[0]?.id || "";
         const save = (next) => app.act(async () => { await app.setShares(docId, next); draw(); });
         clear(box,
-          h("h2", { class: "mn-h3" }, t("Share {name}", { name: doc.name })),
-          h("p", { class: "mn-pnote" }, t("People you add see every booking of this account. “Read Only” can look, “Can Edit” can also import and change categories. Only you can share, rename or delete it.")),
+          h("h2", { class: "mn-h3" }, assets ? t("Share My Assets") : t("Share {name}", { name: doc.name })),
+          h("p", { class: "mn-pnote" }, assets ? t("People you add see all your assets and their values. “Read Only” can look, “Can Edit” can also add, change and delete assets.") : t("People you add see every booking of this account. “Read Only” can look, “Can Edit” can also import and change categories. Only you can share, rename or delete it.")),
           h("ul", { class: "mn-rulelist", "aria-label": t("People with access") },
             h("li", { class: "mn-rule" }, h("span", { class: "mn-rulewhat" }, h("b", {}, doc.ownerName || t("You")), h("span", { class: "m-hint" }, ` ${t("Owner")}`))),
             list.map((p) => h("li", { class: "mn-rule" }, h("span", { class: "mn-rulewhat" }, h("b", {}, p.name)),
@@ -46,7 +47,7 @@ export function openShareDialog(app, docId, anchor, users) {
           h("div", { class: "mn-endrow" }, h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => closePopover() }, h("span", {}, t("Done")))));
       };
       draw();
-      const unsub = app.store.subscribe((c) => { if (c.has("docs") && box.isConnected) draw(); });
+      const unsub = app.store.subscribe((c) => { if ((c.has("docs") || c.has("vaults")) && box.isConnected) draw(); });
       new MutationObserver((_, o) => { if (!box.isConnected) { unsub(); o.disconnect(); } }).observe(document.body, { childList: true });
       return box;
     },

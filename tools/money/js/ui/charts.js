@@ -87,7 +87,8 @@ export function lineChart(box, points, { describe }) {
     // x labels: first of the month on a few evenly spread months
     const months = [...new Set(points.map((p) => p.date.slice(0, 7)))];
     const every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor(plotW / 80))));
-    months.forEach((ym, i) => { if (i % every) return; const first = points.find((p) => p.date.startsWith(ym)); svg.append(s("text", { x: Math.min(Math.max(x(first.date), AXIS.left + 12), w - AXIS.right - 12), y: H - 8, class: "mn-tick", "text-anchor": "middle" }, monthLabel(ym, getLang(), "short"))); });
+    let lastX = -Infinity;     // values on irregular days (assets) can lie close together: no label over another
+    months.forEach((ym, i) => { if (i % every) return; const first = points.find((p) => p.date.startsWith(ym)); const lx = Math.min(Math.max(x(first.date), AXIS.left + 12), w - AXIS.right - 12); if (lx - lastX < 62) return; lastX = lx; svg.append(s("text", { x: lx, y: H - 8, class: "mn-tick", "text-anchor": "middle" }, monthLabel(ym, getLang(), "short"))); });
     box.replaceChildren(svg);
   });
 }

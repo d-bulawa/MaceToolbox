@@ -174,3 +174,28 @@ test("a booking may carry a document link, cut to length; a broken one is droppe
   assert.equal("link" in checkData({ txns: { "0123456789abcdef": txn({ link: "javascript:1" }) } }, acc).txns["0123456789abcdef"], false);
   assert.equal("link" in checkData({ txns: { "0123456789abcdef": txn({ link: { src: "paperless" } }) } }, acc).txns["0123456789abcdef"], false);
 });
+
+test("server: assets document has the same rights, is checked, and stays out of the account counts", async () => {
+  for (const u of ["erin", "finn"]) await call(u, "GET", "/api/whoami");
+  await call("erin", "POST", "/api/accounts", { name: "Bank", kind: "giro" });
+  const c = await call("erin", "POST", "/api/accounts", { name: "Assets", kind: "assets", currency: "EUR" });
+  assert.equal(c.status, 201); assert.deepEqual(c.json.assets, {});
+  const id = c.json.id, url = `/api/accounts/${id}`;
+  const a = { id: "00000000000000aa", type: "metal", name: "Gold", qty: 10.5, unit: "g", cost: 50000, bought: "2025-01-01", note: "", values: [{ date: "2026-02-01", value: 90000 }, { date: "2026-01-01", value: 80000 }], evil: 1 };
+  const put = (user, assets, v) => call(user, "PUT", `${url}/data`, { txns: {}, assets }, { "If-Match": `"${v}"` });
+  assert.equal((await put("finn", { [a.id]: a }, 1)).status, 404);
+  assert.equal((await put("erin", { [a.id]: a }, 1)).status, 200);
+  const got = (await call("erin", "GET", url)).json.assets[a.id];
+  assert.deepEqual(got.values.map((v) => v.date), ["2026-01-01", "2026-02-01"]);
+  assert.equal("evil" in got, false);
+  for (const bad of [{ type: "house" }, { name: " " }, { qty: -1 }, { cost: 1.5 }, { values: [] }, { values: [{ date: "2026-01-01", value: -5 }] }, { values: [{ date: "2999-01-01", value: 5 }] }, { bought: "2026-02-30" }]) {
+    assert.equal((await put("erin", { [a.id]: { ...a, ...bad } }, 2)).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await call("erin", "PUT", `${url}/data`, { txns: {} }, { "If-Match": '"2"' })).status, 400);   // an old client cannot wipe the assets
+  assert.equal((await call("erin", "PATCH", url, { kind: "giro" })).status, 400);
+  assert.equal((await call("erin", "GET", "/api/summary")).json.accounts, 1);
+  await call("erin", "PUT", `${url}/shares`, { shares: { finn: "read" } });
+  assert.equal((await call("finn", "GET", url)).json.assets[a.id].name, "Gold");
+  assert.equal((await put("finn", {}, 3)).status, 403);
+  assert.equal((await call("erin", "GET", `${url}/backups`)).json[0].count, 1);
+});

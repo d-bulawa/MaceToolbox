@@ -14,7 +14,8 @@
 //   GET  /api/accounts                    accounts the user may see, with their role
 //   POST /api/accounts                    create (the user becomes the owner)
 //   GET  /api/accounts/:id                the account with bookings (ETag = version); shares only for the owner
-//   PUT  /api/accounts/:id/data           If-Match; { txns, statements, rules, categories, dismissed, changes } (edit)
+//   PUT  /api/accounts/:id/data           If-Match; { txns, statements, rules, categories, dismissed, changes } (edit);
+//                                         an account of kind "assets" also carries { assets }
 //   PATCH /api/accounts/:id               name, bank, kind, iban (owner)
 //   PUT  /api/accounts/:id/shares         { shares: { userId: "read" | "edit" } } (owner)
 //   DELETE /api/accounts/:id              moves the account to trash/ (owner)
@@ -209,7 +210,7 @@ async function handle(req, res) {
     for (const n of await fs.readdir(ACCOUNTS)) {
       if (!n.endsWith(".json")) continue;
       const a = await readJson(path.join(ACCOUNTS, n), null);
-      if (!a || roleOf(a, user.id) === "none") continue;
+      if (!a || a.kind === "assets" || roleOf(a, user.id) === "none") continue;   // assets are no bank account
       const st = stats(a);
       accounts += 1; transactions += st.count;
       if (st.to && (!latest || st.to > latest)) latest = st.to;
@@ -231,7 +232,7 @@ async function handle(req, res) {
   if (p === "/api/accounts" && req.method === "POST") {
     const meta = checkMetaOr400(await readJsonBody(req, 64 * 1024));
     return serial(async () => {
-      const acc = { schema: 1, id: `a_${crypto.randomBytes(6).toString("hex")}`, ...meta, owner: user.id, ownerName: user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, version: 0 };
+      const acc = { schema: 1, id: `a_${crypto.randomBytes(6).toString("hex")}`, ...meta, owner: user.id, ownerName: user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, ...(meta.kind === "assets" ? { assets: {} } : {}), version: 0 };
       await saveAccount(acc, user);
       await log(user, acc.id, "Account created");
       send(res, 201, view(acc, "owner"));
@@ -247,7 +248,9 @@ async function handle(req, res) {
     const body = await readJsonBody(req, 64 * 1024);
     return serial(async () => {
       const { acc } = await needAccount(m[1], user, "meta");
-      Object.assign(acc, checkMetaOr400(body, true));
+      const meta = checkMetaOr400(body, true);
+      if (meta.kind && (meta.kind === "assets") !== (acc.kind === "assets")) throw new HttpError(400, "Assets and bank accounts cannot be turned into each other");
+      Object.assign(acc, meta);
       await saveAccount(acc, user); await log(user, acc.id, "Account details changed");
       send(res, 200, view(acc, "owner"));
     });
@@ -298,7 +301,7 @@ async function handle(req, res) {
     await needAccount(m[1], user, "restore");
     let names = []; try { names = (await fs.readdir(path.join(BACKUPS, m[1]))).filter((n) => n.endsWith(".json")).sort().reverse().slice(0, 100); } catch { /* none */ }
     const out = [];
-    for (const n of names) { const b = await readJson(path.join(BACKUPS, m[1], n), {}); out.push({ id: n.slice(0, -5), at: fromStamp(n.slice(0, -5)).toISOString(), count: Object.keys(b.txns || {}).length }); }
+    for (const n of names) { const b = await readJson(path.join(BACKUPS, m[1], n), {}); out.push({ id: n.slice(0, -5), at: fromStamp(n.slice(0, -5)).toISOString(), count: Object.keys((b.kind === "assets" ? b.assets : b.txns) || {}).length }); }
     return send(res, 200, out);
   }
   m = /^\/api\/accounts\/(a_[a-f0-9]{12})\/backups\/([\w-]{10,40})\/restore$/.exec(p);

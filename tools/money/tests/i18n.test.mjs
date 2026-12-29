@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DE } from "../js/i18n-de.js";
 import { DEFAULT_CATEGORIES } from "../js/model/categories.js";
+import { ASSET_TYPES, UNITS } from "../js/model/assets.js";
 import { PERIODS } from "../js/model/stats.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "js");
@@ -27,6 +28,7 @@ const EXTRA = [
   "This does not look like a PayPal activity file.", "The file has no completed payments.", "This does not look like an Amazon order history.", "The file has no orders.",
   "Paperless is not reachable", "Paperless refused the token", "Amount fits", "Date fits", "Sender fits", "PayPal activity (CSV)", "Amazon order history (CSV)",
   // labels kept in tables
+  "Assets", "Digital", "Physical", "Value", "Change", "Name", "Last Update",
   "Checking Account", "Savings Account", "Credit Card", "Securities Account", "Owner", "Can Edit", "Read Only",
   "{n} booking would match", "{n} bookings would match", "Overview", "Transactions", "Recurring", "Categories", "Import", "Accounts",
   "Payee or Purpose", "Payee", "Purpose", "Income and Expenses", "Expenses", "Income",
@@ -48,6 +50,8 @@ function strings() {
   walk(root);
   for (const x of EXTRA) out.add(x);
   for (const c of DEFAULT_CATEGORIES) out.add(c.name);
+  for (const x of ASSET_TYPES) out.add(x.label);
+  for (const u of UNITS) if (u) out.add(u);
   for (const [, label] of PERIODS) out.add(label);
   return out;
 }

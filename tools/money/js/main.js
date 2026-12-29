@@ -18,6 +18,7 @@ import { mountImport } from "./ui/import.js";
 import { mountTransactions } from "./ui/transactions.js";
 import { mountAccounts } from "./ui/accounts.js";
 import { mountOverview } from "./ui/overview.js";
+import { mountAssets } from "./ui/assets.js";
 import { mountRecurring } from "./ui/recurring.js";
 import { mountCategories } from "./ui/categories.js";
 import { DEFAULT_FILTERS } from "./model/view.js";
@@ -36,7 +37,7 @@ async function loadConfig() {
   try { const res = await fetch("./config.json", { cache: "no-store" }); return res.ok ? await res.json() : {}; } catch { return {}; }
 }
 
-const DATA_KEYS = ["txns", "statements", "rules", "categories", "dismissed"];
+const DATA_KEYS = ["txns", "statements", "rules", "categories", "dismissed", "assets"];
 
 async function start() {
   initLang();
@@ -46,7 +47,8 @@ async function start() {
   const demo = config.demo === true;
   const MOCK = MOCK_PARAM || demo;
   const root = document.getElementById("app");
-  const store = createStore({ tab: "overview", filters: { ...DEFAULT_FILTERS }, status: "loading", error: "", errorKind: "", user: null, accounts: [], docs: {} });
+  const store = createStore({ tab: "overview", filters: { ...DEFAULT_FILTERS }, status: "loading", error: "", errorKind: "", user: null, accounts: [], docs: {}, vaults: {}, assetGroup: "all" });
+  // docs = bank accounts, vaults = documents of kind "assets" (own and shared ones), never mixed into the account lists
   let backend = MOCK ? new MockBackend({ state: MOCK_STATE }) : null;
   let views = [];
   let jump = null;     // { tab, prev, applied } while a jump's filters are in force
@@ -87,10 +89,12 @@ async function start() {
         const health = await backend.health();
         if (!MOCK && health.auth === "homeassistant" && !S.get("ha-token")) return store.set({ status: "unconfigured" });
         const user = await backend.whoami();
-        const accounts = await backend.listAccounts();
-        const docs = {};
-        for (const a of accounts) docs[a.id] = await backend.loadAccount(a.id);
-        store.set({ status: "ready", user, accounts, docs, tab: accounts.length ? store.get().tab : "import" });
+        const all = await backend.listAccounts();
+        const accounts = all.filter((a) => a.kind !== "assets");
+        const docs = {}, vaults = {};
+        for (const a of all) (a.kind === "assets" ? vaults : docs)[a.id] = await backend.loadAccount(a.id);
+        const empty = !all.length && store.get().tab === "overview";
+        store.set({ status: "ready", user, accounts, docs, vaults, tab: empty ? "import" : store.get().tab });
       } catch (err) {
         if (err instanceof AuthError) store.set({ status: "unconfigured", error: err.message });
         else if (err instanceof NetworkError) store.set({ status: "offline", error: err.message });
@@ -98,9 +102,12 @@ async function start() {
       }
     },
 
+    /** A bank account or an assets document by id. */
+    doc(id) { const s = store.get(); return s.docs[id] || s.vaults[id]; },
     /** Replace one account's document and keep the account list in step. */
     setDoc(doc) {
       const s = store.get();
+      if (doc.kind === "assets") return store.set({ vaults: { ...s.vaults, [doc.id]: doc } });
       const docs = { ...s.docs, [doc.id]: doc };
       const accounts = s.accounts.some((a) => a.id === doc.id) ? s.accounts.map((a) => (a.id === doc.id ? { ...a, name: doc.name, bank: doc.bank, kind: doc.kind, iban: doc.iban, shares: doc.shares, role: doc.role } : a)) : [...s.accounts, doc];
       store.set({ docs, accounts });
@@ -117,9 +124,9 @@ async function start() {
      */
     async update(id, fn, summary) {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const doc = store.get().docs[id];
+        const doc = app.doc(id);
         if (!doc) throw new Error("Account not found");
-        const data = structuredClone(Object.fromEntries(DATA_KEYS.map((k) => [k, doc[k]])));
+        const data = structuredClone(Object.fromEntries(DATA_KEYS.filter((k) => doc[k] !== undefined).map((k) => [k, doc[k]])));
         fn(data);
         try {
           const r = await backend.saveData(id, doc.version, data, summary ? [{ summary }] : []);
@@ -135,7 +142,7 @@ async function start() {
     async createAccount(meta) { const doc = await backend.createAccount(meta); app.setDoc(doc); return doc; },
     async patchAccount(id, meta) { const doc = await backend.patchAccount(id, meta); app.setDoc({ ...store.get().docs[id], ...doc }); },
     async deleteAccount(id) { await backend.deleteAccount(id); app.removeDoc(id); },
-    async setShares(id, shares) { const doc = await backend.setShares(id, shares); app.setDoc({ ...store.get().docs[id], ...doc }); },
+    async setShares(id, shares) { const doc = await backend.setShares(id, shares); app.setDoc({ ...app.doc(id), ...doc }); },
 
     /** Runs fn; failures become a toast. */
     async act(fn) {
@@ -143,11 +150,18 @@ async function start() {
     },
   };
 
-  // Browser Back: "#/<tab>".
-  const nav = backHistory({ read: () => store.get().tab, apply: (tab) => app.setTab(TABS.some(([x]) => x === tab) ? tab : "overview") });
-  store.subscribe((changed) => { if (changed.has("tab")) nav.sync(); });
+  // Browser Back: "#/<tab>", "#/assets/<digital|physical>".
+  const nav = backHistory({
+    read: () => { const s = store.get(); return s.tab === "assets" && s.assetGroup !== "all" ? `assets/${s.assetGroup}` : s.tab; },
+    apply: (path) => {
+      const [tab, group] = String(path || "").split("/");
+      if (tab === "assets") store.set({ assetGroup: ["digital", "physical"].includes(group) ? group : "all" });
+      app.setTab(TABS.some(([x]) => x === tab) ? tab : "overview");
+    },
+  });
+  store.subscribe((changed) => { if (changed.has("tab") || changed.has("assetGroup")) nav.sync(); });
 
-  const MOUNTS = { overview: mountOverview, recurring: mountRecurring, categories: mountCategories, import: mountImport, transactions: mountTransactions, accounts: mountAccounts };
+  const MOUNTS = { overview: mountOverview, assets: mountAssets, recurring: mountRecurring, categories: mountCategories, import: mountImport, transactions: mountTransactions, accounts: mountAccounts };
 
   const hero = app.hero = heroImage({ src: "../../images/heroes/money.webp", focus: "67%" });
   hero.set("full");

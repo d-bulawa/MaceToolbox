@@ -2,7 +2,7 @@
 // same interface as the HTTP backend, including roles. State "empty" starts without accounts,
 // "offline" fails every call, "loading" never answers.
 
-import { makeSample } from "./sample.js";
+import { makeSample, SAMPLE_ASSETS } from "./sample.js";
 import { normalize, planImport } from "../model/txn.js";
 import { roleOf, can } from "../model/access.js";
 import { ConflictError, NetworkError, ServerError } from "./errors.js";
@@ -28,6 +28,7 @@ export class MockBackend {
         const statements = dates.length ? [{ id: "s_sample", at: "2026-12-01T08:00:00Z", by: "Sample", format: "sample", from: dates[0], to: "2026-11-30", opening, closing: balance + extra.reduce((x, t) => x + t.amount, 0), count: mine.length, added: mine.length, check: "ok" }] : [];
         this.docs.set(a.id, { schema: 1, ...meta, openingBalance: opening, txns: Object.fromEntries(mine.map((t) => [t.id, t])), statements, rules: [], categories: [], dismissed: {}, version: 1 });
       }
+      this.docs.set("a_assets", { schema: 1, id: "a_assets", name: "Assets", bank: "", kind: "assets", currency: "EUR", iban: "", owner: ME.id, ownerName: ME.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, assets: Object.fromEntries(clone(SAMPLE_ASSETS).map((a) => [a.id, a])), version: 1 });
     }
   }
 
@@ -62,7 +63,7 @@ export class MockBackend {
   async createAccount(meta) {
     await this.gate();
     const id = `a_${Math.random().toString(16).slice(2, 14).padEnd(12, "0")}`;
-    const doc = { schema: 1, id, name: meta.name, bank: meta.bank || "", kind: meta.kind || "giro", currency: meta.currency || "EUR", iban: (meta.iban || "").replace(/\s+/g, "").toUpperCase(), owner: this.user.id, ownerName: this.user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, version: 1 };
+    const doc = { schema: 1, id, name: meta.name, bank: meta.bank || "", kind: meta.kind || "giro", currency: meta.currency || "EUR", iban: (meta.iban || "").replace(/\s+/g, "").toUpperCase(), owner: this.user.id, ownerName: this.user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, ...(meta.kind === "assets" ? { assets: {} } : {}), version: 1 };
     this.docs.set(id, doc);
     return this.view(doc);
   }
