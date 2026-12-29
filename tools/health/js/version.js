@@ -9,5 +9,6 @@
 // 0.7.1 Phones: sheets are pulled down at the grip to close them; the page behind stays still, no accidental reload (shared/sheet-drag.js).
 // 0.7.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.7.3 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
-// 0.7.4 Columns end on the same line (m-cols) in every tab; Show More sits below both columns.
-export const VERSION = "0.7.4";
+// 0.7.4 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
+// 0.7.5 Columns end on the same line (m-cols) in every tab; Show More sits below both columns.
+export const VERSION = "0.7.5";

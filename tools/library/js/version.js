@@ -9,4 +9,5 @@
 // 0.4.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.4.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.5.0 Search: the first hit opens the same query on BatCave in a new tab (cover reference).
-export const VERSION = "0.5.0";
+// 0.5.1 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
+export const VERSION = "0.5.1";

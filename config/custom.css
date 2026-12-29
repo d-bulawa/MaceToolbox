@@ -769,6 +769,10 @@ body.np-drag-active * { cursor: grabbing !important; }
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* Runde Popover: Balken endet, wo die Ecken beginnen, sonst ragt er heraus */
+.np-popover::-webkit-scrollbar { width: 10px; }
+.np-popover::-webkit-scrollbar-thumb { border-right: 4px solid transparent; border-radius: 3px 7px 7px 3px / 3px; background-clip: padding-box; }
+.np-popover::-webkit-scrollbar-track { margin-block: 22px; }
 /* Firefox kennt ::-webkit-scrollbar nicht. Die Tools haben denselben Block in tools/design/bundle.css. */
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }

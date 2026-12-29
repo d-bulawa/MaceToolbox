@@ -27,6 +27,14 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* Rounded boxes that scroll themselves: the bar ends where the corners begin and keeps 4px to the edge, otherwise
+   it sticks out of the box (same visible width; the dashboard has it for .np-popover) */
+:is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar { width: 10px; }
+:is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar-thumb { border-right: 4px solid transparent; border-radius: 3px 7px 7px 3px / 3px; background-clip: padding-box; }
+:is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar-track { margin-block: var(--radius-xl); }
+/* m-scrollbox: a smaller rounded list that scrolls; m-scrollend: scrolling body at the round bottom of a sheet */
+:is(.m-textarea, .m-scrollbox)::-webkit-scrollbar-track { margin-block: var(--radius-md); }
+.m-scrollend:last-child::-webkit-scrollbar-track { margin-bottom: var(--radius-xl); }
 /* Firefox has no ::-webkit-scrollbar */
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }

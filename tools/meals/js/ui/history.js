@@ -85,7 +85,7 @@ export function importArchive(app) {
           t("{a} new, {c} changed, {s} unchanged.", { a: tn(cmp.added.length, "{n} Recipe", "{n} Recipes"), c: cmp.changed.length, s: cmp.same.length }), " ",
           t("Nothing is deleted. You can undo the import."))),
         cmp.changed.length ? [h("div", { class: "m-label" }, t("Changed Recipes: Use the Archive's Version?")),
-          h("div", { class: "ml-importlist" }, cmp.changed.map(({ mine, theirs }) => {
+          h("div", { class: "ml-importlist m-scrollbox" }, cmp.changed.map(({ mine, theirs }) => {
             const sw = h("button", { type: "button", class: "m-switch", role: "switch", "aria-checked": "false", "aria-label": t("Use the Archive's Version of {title}", { title: mine.title }),
               onclick: () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", String(on)); if (on) take.add(theirs.id); else take.delete(theirs.id); } });
             return h("div", { class: "m-row" }, h("span", { lang: mine.lang }, mine.title, h("small", { class: "ml-logwho" }, ` · ${formatStamp(mine.updated)} → ${formatStamp(theirs.updated)}`)), sw);

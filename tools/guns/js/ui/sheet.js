@@ -26,7 +26,7 @@ export function openSheet({ title, body, wide = false, onClose }) {
   const panel = h("div", { class: phone ? "m-sheet gn-sheetpanel" : `m-dialog gn-dialog${wide ? " gn-wide" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
     phone ? sheetGrip() : null,
     h("div", { class: "gn-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "gn-close" })),
-    h("div", { class: "gn-sheetbody" }, body(closeSheet)));
+    h("div", { class: "gn-sheetbody m-scrollend" }, body(closeSheet)));
   const root = h("div", { class: "gn-layer" }, h("div", { class: "m-scrim gn-scrim", onclick: () => closeSheet() }), panel);
   panel.querySelector(".m-circle")?.setAttribute("data-size", "sm");
   const onKey = (e) => {
