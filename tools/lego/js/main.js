@@ -18,7 +18,7 @@ import { closePopover, toast } from "./ui/popover.js";
 import { closeSheet } from "./ui/sheet.js";
 import { mountHeader } from "./ui/header.js";
 import { renderCollection } from "./ui/collection.js";
-import { renderAdd } from "./ui/add.js";
+import { renderAdd, addKeys } from "./ui/add.js";
 import { renderSet } from "./ui/set.js";
 import { mountReader } from "./ui/reader.js";
 import { backHistory } from "../../shared/history.js";
@@ -141,6 +141,7 @@ async function start() {
     async wipe() { await local.clear(); for (const k of ["progress", "sort", "group", "closed"]) S.set(k, null); location.hash = ""; location.reload(); },
   };
   window.lgApp = app;
+  addKeys(app);
 
   let askTimer = 0;
   function ask(q) {
