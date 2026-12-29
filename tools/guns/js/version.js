@@ -102,4 +102,6 @@
 //
 // 0.15.0  Statistics: tooltip per value, a month picked in one chart filters the page; new chart colors.
 // 0.15.1  Area of the result trend in the color of its line.
-export const VERSION = "0.15.1";
+// 0.15.2  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.15.2";

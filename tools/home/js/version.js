@@ -92,4 +92,6 @@
 // 0.25.3 Device list: rooms of a row have the same height.
 //
 // 0.25.4  New chart colors in the design tokens.
-export const VERSION = "0.25.4";
+// 0.25.5  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.25.5";

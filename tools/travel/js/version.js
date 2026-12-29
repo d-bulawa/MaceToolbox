@@ -16,4 +16,6 @@
 // 0.4.3 Trip cards of a row have the same height; Statistics: a single last box takes the full width.
 //
 // 0.5.0  Statistics: tooltip per bar; person, continent or year picked in one chart filters the others; new person colors.
-export const VERSION = "0.5.0";
+// 0.5.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.5.1";

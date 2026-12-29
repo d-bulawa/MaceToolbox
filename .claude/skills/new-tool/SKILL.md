@@ -45,6 +45,7 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 | Profile menu | the avatar (`paintAvatar`) opens `profileMenu()`; the tool's options as `settings`, storage and demo hints as `notes`, `wipe` when data is kept on the device. No other settings menu |
 | Popovers, sheets | `popover.js` (bottom sheet with a working grip on phones); own sheets need `sheetGrip()` + `sheetDrag()`, `aria-modal="true"` and close on Escape |
 | Rounded lists that scroll | class `m-scrollbox` (popovers, dialogs and cards do it themselves), the scrolling body at the round bottom of a dialog `m-scrollend`: the scrollbar stays inside the corners |
+| A view that covers the whole window (reader, player, own full screen) | `html:has(<view>) { scrollbar-gutter: auto; }` in the tool CSS: `bundle.css` keeps the room of the page scrollbar free so nothing shifts, such a view gives it back |
 
 ### Use when the tool has it
 | Has | Use | Never |

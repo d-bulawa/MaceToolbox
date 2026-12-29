@@ -27,13 +27,21 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* The page keeps the room of its scrollbar even when it is too short to scroll or a dialog locks it: header, picture
+   and content stay in the same place from tab to tab. Views that cover the whole window give the room back (a tool's
+   own full screen or reader does the same with html:has(...)). */
+html { scrollbar-gutter: stable; }
+html:has(> body[data-m-full]) { scrollbar-gutter: auto; }
+/* only the page's background color shows in that room: it dims together with the page behind a dialog */
+body.m-page:has(.m-scrim) { background-color: color-mix(in srgb, #0c0d0f 42%, var(--bg)); }   /* lint-ok: = .m-scrim over --bg */
 /* Rounded boxes that scroll themselves: the bar ends where the corners begin and keeps 4px to the edge, otherwise
    it sticks out of the box (same visible width; the dashboard has it for .np-popover) */
 :is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar { width: 10px; }
 :is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar-thumb { border-right: 4px solid transparent; border-radius: 3px 7px 7px 3px / 3px; background-clip: padding-box; }
 :is(.m-popover, .m-dialog, .m-card)::-webkit-scrollbar-track { margin-block: var(--radius-xl); }
 /* m-scrollbox: a smaller rounded list that scrolls; m-scrollend: scrolling body at the round bottom of a sheet */
-:is(.m-textarea, .m-scrollbox)::-webkit-scrollbar-track { margin-block: var(--radius-md); }
+.m-scrollbox::-webkit-scrollbar-track { margin-block: var(--radius-md); }
+.m-textarea::-webkit-scrollbar-track { margin-block: var(--radius-lg); }
 .m-scrollend:last-child::-webkit-scrollbar-track { margin-bottom: var(--radius-xl); }
 /* Firefox has no ::-webkit-scrollbar */
 @supports not selector(::-webkit-scrollbar) {
@@ -306,11 +314,12 @@ body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { di
 /* Forms: field, fuzzy date, select, textarea, buttons */
 .m-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .m-label { font: 600 11.5px/1.2 var(--font-sans); color: var(--text-2); }
-.m-input, .m-select, .m-textarea { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font: 500 13px/1.2 var(--font-sans); }
+/* one fixed corner radius at every height (20px, half of the 40px field), never the pill: a taller field keeps its corners */
+.m-input, .m-select, .m-textarea { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-lg); background: var(--surface-2); color: var(--text); font: 500 13px/1.2 var(--font-sans); }
 .m-input::placeholder, .m-textarea::placeholder { color: var(--muted); }
 .m-input:focus, .m-select:focus, .m-textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 .m-select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%); background-position: calc(100% - 18px) 18px, calc(100% - 13px) 18px; background-size: 5px 5px; background-repeat: no-repeat; }
-.m-textarea { height: auto; min-height: 76px; padding: 11px 14px; border-radius: var(--radius-md); resize: vertical; line-height: 1.45; }
+.m-textarea { height: auto; min-height: 76px; padding: 11px 14px; resize: vertical; line-height: 1.45; }
 .m-hint { font: 500 11px/1.35 var(--font-sans); color: var(--text-2); }
 .m-date { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px; }
 .m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 18px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--accent-from), var(--accent-to)); color: var(--accent-ink); font: 700 13px/1 var(--font-sans); cursor: pointer; white-space: nowrap; }
@@ -849,14 +858,19 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 }
 
 /* Tag picker (tagPicker in tools/shared/controls.js): chips + text field in an m-input pill; the list is an m-popover with m-menu-item rows */
-.m-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; height: auto; min-height: 40px; padding: 6px 8px 6px 10px; cursor: text; }
+/* always one line: chips that do not fit are counted in a "+ X" chip (fit() in controls.js) */
+.m-tags { display: flex; align-items: center; gap: 6px; padding: 0 8px; contain: inline-size; overflow: hidden; cursor: text; }
 .m-tags:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
 .m-tags-chips { display: contents; }
-.m-tags-chip { gap: 4px; height: 26px; padding: 0 4px 0 10px; max-width: 100%; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; }
-.m-tags-x { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: inherit; cursor: pointer; }
+.m-tags-chip { gap: 4px; height: 26px; padding: 0 4px 0 10px; flex: none; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; }
+.m-tags-chip[data-shrink] { flex: 0 1 auto; min-width: 0; }   /* the only chip shown and still too long: its text is cut */
+.m-tags-chip[hidden] { display: none; }
+.m-tags-more { padding: 0 10px; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.m-tags-more:hover, .m-tags-more:focus-visible { background: var(--surface); outline: none; }
+.m-tags-x { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: inherit; cursor: pointer; }
 .m-tags-x:hover, .m-tags-x:focus-visible { background: var(--surface); outline: none; }
 .m-tags-x .m-ico { width: 12px; height: 12px; stroke-width: 2.6; }
-.m-tags-input { flex: 1 1 90px; min-width: 90px; height: 28px; padding: 0 4px; border: 0; background: transparent; color: var(--text); font: 500 13px/1.2 var(--font-sans); outline: none; }
+.m-tags-input { flex: 1 1 0; min-width: 28px; height: 28px; padding: 0 4px; border: 0; background: transparent; color: var(--text); font: 500 13px/1.2 var(--font-sans); outline: none; }
 .m-tags-input::placeholder { color: var(--muted); }
 .m-tags .m-tags-input:focus, .m-tags .m-tags-input:focus-visible { outline: none; box-shadow: none; }
 .m-tags-new { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--accent-text); }

@@ -24,4 +24,6 @@
 // 0.4.4 Files and Convert & Sign: columns end on the same line (m-cols), the drop zone takes the free room.
 //
 // 0.4.5  New chart colors in the design tokens.
-export const VERSION = "0.4.5";
+// 0.4.6  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.4.6";

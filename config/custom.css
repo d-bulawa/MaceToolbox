@@ -769,6 +769,16 @@ body.np-drag-active * { cursor: grabbing !important; }
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+/* Homepage setzt scrollbar-color auf html/body; damit ignoriert Chrome die Regeln oben */
+@supports selector(::-webkit-scrollbar) {
+  html.theme-slate, html.theme-slate body { scrollbar-color: auto; }
+}
+/* Platz des Balkens bleibt immer frei, damit Header, Hintergrund und Karten nicht springen (Tools: bundle.css).
+   Homepage scrollt in #inner_wrapper, die Demo in der Seite. Der Header liegt über dem Balken und rückt seinen
+   Inhalt um dessen Breite ein (--np-bar aus custom.js), so steht er wie in den Tools. */
+#inner_wrapper.overflow-auto { scrollbar-gutter: stable; }
+html:not(:has(#inner_wrapper.overflow-auto)) { scrollbar-gutter: stable; }
+#np-header { padding-right: var(--np-bar, 0px); }
 /* Runde Popover: Balken endet, wo die Ecken beginnen, sonst ragt er heraus */
 .np-popover::-webkit-scrollbar { width: 10px; }
 .np-popover::-webkit-scrollbar-thumb { border-right: 4px solid transparent; border-radius: 3px 7px 7px 3px / 3px; background-clip: padding-box; }

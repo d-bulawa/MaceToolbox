@@ -19,4 +19,6 @@
 //
 // 0.5.2  New chart colors in the design tokens.
 // 0.5.3 Back from a set to the list returns to the same place in it (Back, arrow and tab).
-export const VERSION = "0.5.3";
+// 0.5.4  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.5.4";

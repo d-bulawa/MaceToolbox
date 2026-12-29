@@ -59,4 +59,6 @@
 // 0.22.4 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 //
 // 0.23.0  Statistics: a segment picked in one chart filters all others and the key figures; shared tooltip, gradient bars.
-export const VERSION = "0.23.0";
+// 0.23.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.23.1";
