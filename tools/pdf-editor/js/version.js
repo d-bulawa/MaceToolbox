@@ -22,4 +22,6 @@
 // 0.4.2 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.4.3 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 // 0.4.4 Files and Convert & Sign: columns end on the same line (m-cols), the drop zone takes the free room.
-export const VERSION = "0.4.4";
+//
+// 0.4.5  New chart colors in the design tokens.
+export const VERSION = "0.4.5";

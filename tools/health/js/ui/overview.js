@@ -103,7 +103,10 @@ function heatPanel(activities, ctx, onPick) {
     }
     ctx.pickZone = pick;
     if (picked && !result.max) picked = null;
-    map = result.max ? bodyMap(result, { onZone, onPick: (z) => pick(picked === z ? null : z), selected: picked }) : null;
+    map = result.max ? bodyMap(result, { onZone, onPick: (z) => pick(picked === z ? null : z), selected: picked, tip: (z, level) => {
+      const from = ctx.now() - w * 7 * DAY, n = activities.filter((a) => new Date(a.start).getTime() >= from && (a.zones?.[z] || 0) >= ZONE_HIT).length;
+      return { title: t(ZONE_LABEL[z]), rows: [{ value: t(LEVEL_LABEL[level]) }, { value: tn(n, "{n} workout", "{n} workouts") }] };
+    } }) : null;
     const rested = ordered.filter((z) => result.zones[z].level === 0).map((z) => t(ZONE_LABEL[z]));
     clear(host,
       h("div", { class: "hl-heathead" },

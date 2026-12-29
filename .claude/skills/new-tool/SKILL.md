@@ -57,7 +57,8 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 | Map, plan, graph, tree | full-width working area: `m-herofill` and `hero.fill(el)`, `fullScreen()`, dot matrix (`m-viewport`/`m-dots`), details to the right (bottom sheet on phones) | details on top of the area |
 | Something undoable | `undoKeys()`, `undoHint()` | undo/redo buttons |
 | Tags or categories | `tagPicker()` | comma-separated text field |
-| Area chart | `areaPath()`, color via `--m-area` | flat or semi-transparent fill |
+| Any chart | `tools/shared/chart.js`: `mark()`/`scrub()` (tooltip per value), one `crossFilter()` per view with `m-xf` chips, `areaPath()`/`barFill()`/`m-bar` gradients, `CHART_ORDER` | chart without tooltip or cross-filter, flat fill, own tooltip |
+| Value with a history (key figure, list row) | `sparkline()` | number alone |
 | Canvas or 3D | colors read from the tokens, redrawn on theme change | fixed colors |
 | Unsaved edits | save state in the header only while unsaved, `beforeunload` warning | permanent "Saved" |
 | Something read or followed for a long time | `keepAwake()` while it is open | own wake lock code |

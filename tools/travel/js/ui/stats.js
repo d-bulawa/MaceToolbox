@@ -1,8 +1,11 @@
 // Statistics view: key figures and fun facts over the visible people (model/stats.js). Plain HTML bars with
-// direct value labels; people in their layer colour (--chart-N), single series in --accent.
+// direct value labels; people in their layer colour (--chart-N), single series in --accent. A person, continent or
+// year picked in a chart filters everything else on the page (crossFilter).
 
-import { h, clear, icon, personDot } from "./dom.js";
-import { computeStats, WORLD_COUNTRIES } from "../model/stats.js";
+import { h, clear, personColor, personDot } from "./dom.js";
+import { chartTip, crossFilter, mark, tipOn } from "../../../shared/chart.js";
+import { filterChips } from "../../../shared/viewbar.js";
+import { computeStats, journeys, WORLD_COUNTRIES } from "../model/stats.js";
 import { countryName, languageName, continentOf } from "../model/geo.js";
 import { t, tn, num, pct, fmtRange, getLang } from "../i18n.js";
 
@@ -15,12 +18,18 @@ function fact(title, big, sub, ...rest) {
     sub ? h("p", { class: "tv-factsub" }, sub) : null,
     ...rest);
 }
-function bar(label, value, max, text, color) {
-  const fill = h("i", {});
+/** One bar row. tip = tooltip rows, seg = { key, on, off, pick } when it can be picked. */
+function bar(label, value, max, text, { color, tip, seg, name = label } = {}) {
+  const fill = h("i", { class: "m-bar" });
   fill.style.width = `${max ? Math.max(2, (value / max) * 100) : 0}%`;
-  if (color) fill.style.setProperty("--bar", color);
-  return h("div", { class: "tv-bar" }, h("span", { class: "tv-barlabel" }, label), h("span", { class: "tv-bartrack" }, fill), h("b", { class: "tv-barval" }, text));
+  if (color) fill.style.setProperty("--c", color);
+  const el = h("div", { class: "tv-bar" }, h("span", { class: "tv-barlabel" }, label), h("span", { class: "tv-bartrack" }, fill), h("b", { class: "tv-barval" }, text));
+  const content = () => ({ title: name, rows: tip || [{ value: text, color: color || "var(--accent)" }] });
+  return seg ? mark(el, { ...seg, tip: content, label: `${name}: ${text}` }) : tipOn(el, content);
 }
+let redraw = () => {};
+const xf = crossFilter(() => redraw());
+
 function progress(value, label) {
   const fill = h("i", {});
   fill.style.width = `${Math.min(100, Math.max(0.6, value * 100))}%`;
@@ -28,6 +37,8 @@ function progress(value, label) {
 }
 
 export function renderStats(app, host) {
+  redraw = () => renderStats(app, host);
+  chartTip.hide();
   const lang = getLang();
   const { countries, facts } = app.geo;
   const people = app.people().filter((p) => app.state.get().visible.has(p.id));
@@ -37,7 +48,19 @@ export function renderStats(app, host) {
     clear(host, h("div", { class: "m-empty tv-empty" }, h("b", {}, t("No statistics yet.")), h("span", {}, t("Statistics appear once the people shown have visits."))));
     return;
   }
-  const s = computeStats({ visits, people, home, countries, facts });
+  const all = computeStats({ visits, people, home, countries, facts });
+  if (xf.get("person") && !people.some((p) => p.id === xf.get("person"))) xf.drop("person");
+  if (xf.get("continent") && !all.continents.has(xf.get("continent"))) xf.drop("continent");
+  if (xf.get("year") && !all.perYear.some((y) => y.year === xf.get("year"))) xf.drop("year");
+  const inYear = xf.get("year") ? new Set(journeys(visits).filter((j) => j.from.startsWith(xf.get("year"))).flatMap((j) => j.visits)) : null;
+  /** The figures with every pick applied except the one of dimension `own` (a chart keeps all its own segments). */
+  const statsFor = (own) => (xf.size === (xf.get(own) ? 1 : 0) ? all : computeStats({ people, home, countries, facts, visits: visits.filter((v) =>
+    (own === "person" || !xf.get("person") || v.people.includes(xf.get("person")))
+    && (own === "continent" || !xf.get("continent") || continentOf(countries, v.place.country) === xf.get("continent"))
+    && (own === "year" || !inYear || inYear.has(v))) }));
+  const s = statsFor(null), byPerson = statsFor("person").perPerson, byContinent = statsFor("continent").continents;
+  const yearly = new Map(statsFor("year").perYear.map((y) => [y.year, y])), perYear = all.perYear.map((y) => yearly.get(y.year) || { year: y.year, trips: 0, newCountries: 0 });
+  const segment = (dim, key, label) => ({ key: `${dim}:${key}`, on: xf.on(dim, key), off: xf.off(dim, key), pick: () => xf.toggle(dim, key, label) });
   const cname = (iso) => countryName(countries, iso, lang);
   const pname = (v) => (v.place.level === "country" ? cname(v.place.country) : `${v.place.name}, ${cname(v.place.country)}`);
   const km = (x) => `${num(Math.round(x))} km`;
@@ -83,26 +106,31 @@ export function renderStats(app, host) {
 
   // wide cards
   const wide = [];
-  if (s.perPerson.length > 1) {
-    const max = Math.max(...s.perPerson.map((x) => x.countries), 1);
-    wide.push(fact(t("Who Traveled Most"), null, null, h("div", { class: "tv-bars" }, s.perPerson.slice().sort((a, b) => b.countries - a.countries).map((x) =>
-      bar(h("span", { class: "tv-barperson" }, personDot(x.person), x.person.name), x.countries, max, tn(x.countries, "{n} country", "{n} countries"), `var(--chart-${x.person.color})`))),
+  if (byPerson.length > 1) {
+    const max = Math.max(...byPerson.map((x) => x.countries), 1);
+    wide.push(fact(t("Who Traveled Most"), null, null, h("div", { class: "tv-bars" }, byPerson.slice().sort((a, b) => b.countries - a.countries).map((x) =>
+      bar(h("span", { class: "tv-barperson" }, personDot(x.person), x.person.name), x.countries, max, tn(x.countries, "{n} country", "{n} countries"), {
+        name: x.person.name, color: personColor(x.person), seg: segment("person", x.person.id, x.person.name),
+        tip: [{ color: personColor(x.person), value: num(x.countries), label: t("Countries") }, { value: num(x.regions), label: t("Regions") }, { value: num(x.cities), label: t("Cities") }, { value: num(Math.round(x.flightKm)), label: t("Km Flown") }] }))),
     h("table", { class: "tv-table" }, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, t("Countries")), h("th", {}, t("Regions")), h("th", {}, t("Cities")), h("th", {}, t("Km Flown")))),
-      h("tbody", {}, s.perPerson.map((x) => h("tr", {}, h("th", {}, personDot(x.person), x.person.name), h("td", {}, num(x.countries)), h("td", {}, num(x.regions)), h("td", {}, num(x.cities)), h("td", {}, num(Math.round(x.flightKm)))))))));
+      h("tbody", {}, byPerson.map((x) => h("tr", {}, h("th", {}, personDot(x.person), x.person.name), h("td", {}, num(x.countries)), h("td", {}, num(x.regions)), h("td", {}, num(x.cities)), h("td", {}, num(Math.round(x.flightKm)))))))));
   }
   const conts = CONTINENTS.filter((c) => totals.get(c));
   wide.push(fact(t("Continents"), null, null, h("div", { class: "tv-bars" }, conts.map((c) => {
-    const n = s.continents.get(c)?.countries.size || 0;
-    return bar(t(c), n, totals.get(c), `${n}/${totals.get(c)}`, "var(--accent)");
+    const e = byContinent.get(c), n = e?.countries.size || 0;
+    return bar(t(c), n, totals.get(c), `${n}/${totals.get(c)}`, { color: "var(--chart-3)", seg: all.continents.has(c) ? segment("continent", c, t(c)) : null,
+      tip: [{ color: "var(--chart-3)", value: `${n}/${totals.get(c)}`, label: t("Countries") }, e?.days ? { value: tn(e.days, "{n} day", "{n} days") } : null] });
   }))));
-  if (s.perYear.length) {
-    const max = Math.max(...s.perYear.map((y) => y.trips), 1);
-    wide.push(fact(t("Trips per Year"), null, t("Bar: trips. Label: new countries that year."), h("div", { class: "tv-years" }, s.perYear.map((y) => {
-      const col = h("i", {}); col.style.height = `${Math.max(4, (y.trips / max) * 100)}%`;
-      return h("div", { class: "tv-yearcol", title: `${y.year}: ${tn(y.trips, "{n} trip", "{n} trips")}, ${tn(y.newCountries, "{n} new country", "{n} new countries")}` },
-        h("b", {}, y.newCountries ? `+${y.newCountries}` : ""), h("span", { class: "tv-yeartrack" }, col), h("small", {}, `’${y.year.slice(2)}`));
+  if (perYear.length) {
+    const max = Math.max(...perYear.map((y) => y.trips), 1);
+    wide.push(fact(t("Trips per Year"), null, t("Bar: trips. Label: new countries that year."), h("div", { class: "tv-years" }, perYear.map((y) => {
+      const col = h("i", { class: "m-bar", "data-up": "" }); col.style.height = `${y.trips ? Math.max(4, (y.trips / max) * 100) : 0}%`;
+      const el = h("div", { class: "tv-yearcol" }, h("b", {}, y.newCountries ? `+${y.newCountries}` : ""), h("span", { class: "tv-yeartrack" }, col), h("small", {}, `’${y.year.slice(2)}`));
+      return mark(el, { ...segment("year", y.year, y.year), label: `${y.year}: ${tn(y.trips, "{n} trip", "{n} trips")}, ${tn(y.newCountries, "{n} new country", "{n} new countries")}`,
+        tip: () => ({ title: y.year, rows: [{ color: "var(--accent)", value: tn(y.trips, "{n} trip", "{n} trips") }, { value: tn(y.newCountries, "{n} new country", "{n} new countries") }] }) });
     }))));
   }
 
-  clear(host, kpis, h("div", { class: "tv-facts" }, cards), h("div", { class: "tv-wide" }, wide));
+  const picks = xf.size ? h("div", { class: "m-xf tv-xf", role: "status" }, filterChips(xf.chips())) : null;
+  clear(host, picks, kpis, h("div", { class: "tv-facts" }, cards), h("div", { class: "tv-wide" }, wide));
 }

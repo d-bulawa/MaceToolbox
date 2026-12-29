@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ASSET_TYPES, assetSeries, byType, change, listAssets, parseQuantity, quantityToInput, totalOf, wealth, withValue } from "../js/model/assets.js";
+import { ASSET_TYPES, assetSeries, byType, change, gainSeries, listAssets, parseQuantity, quantityToInput, totalOf, wealth, wealthHistory, withValue } from "../js/model/assets.js";
 import { ASSET_TYPES as SERVER_TYPES } from "../../../money-api/validate.mjs";
 import { SAMPLE_ASSETS } from "../js/data/sample.js";
 
@@ -51,4 +51,13 @@ test("total wealth: accounts + digital + physical, other currencies left out", (
 test("sample assets are valid for the server", async () => {
   const { checkAsset } = await import("../../../money-api/validate.mjs");
   for (const a of SAMPLE_ASSETS) assert.deepEqual(checkAsset(a.id, a, "2026-12-31"), a);
+});
+
+test("history of gain and wealth", () => {
+  const a = asset({ cost: 80, bought: "2025-12-01", values: [{ date: "2026-01-01", value: 100 }, { date: "2026-03-01", value: 60 }] });
+  assert.deepEqual(gainSeries([a, asset({ id: "b" })]).map((p) => p.balance), [0, 20, -20]);
+  const h = wealthHistory({ b: bank() }, { v: box([a]) }), w = wealth({ b: bank() }, { v: box([a]) });
+  assert.deepEqual(h.map((m) => m.ym), [...h.map((m) => m.ym)].sort());
+  assert.equal(h.at(-1).total, w.total);
+  assert.deepEqual(wealthHistory({}, {}), []);
 });

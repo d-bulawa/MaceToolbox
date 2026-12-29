@@ -204,7 +204,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-stat .m-table td:first-child, .gn-stat .m-table th:first-child { padding-left: var(--space-5); }
 .gn-stat .m-table td:last-child, .gn-stat .m-table th:last-child { padding-right: var(--space-5); }
 .gn-whiskerkey { display: inline-flex; align-items: center; gap: 6px; }
-.gn-whiskerkey::before { content: ""; width: 2px; height: 12px; border-radius: 1px; background: var(--chart-1); opacity: .45; }
+.gn-whiskerkey::before { content: ""; width: 2px; height: 12px; border-radius: 1px; background: var(--chart-2); opacity: .45; }
 .gn-meterbox { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .gn-mrow { gap: var(--space-4); }
 @media (max-width: 760px) {

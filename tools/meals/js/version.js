@@ -43,4 +43,6 @@
 // 0.8.4 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.8.5 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 // 0.8.6 Recipe, editor and plan: columns end on the same line (m-cols); Duplicate and Delete sit below both editor columns.
-export const VERSION = "0.8.6";
+//
+// 0.8.7  New chart colors in the design tokens.
+export const VERSION = "0.8.7";

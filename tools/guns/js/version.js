@@ -99,4 +99,6 @@
 // 0.14.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.14.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 // 0.14.3 Graph and list on Home, target pages: columns end on the same line (m-cols).
-export const VERSION = "0.14.3";
+//
+// 0.15.0  Statistics: tooltip per value, a month picked in one chart filters the page; new chart colors.
+export const VERSION = "0.15.0";

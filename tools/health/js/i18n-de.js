@@ -192,4 +192,6 @@ export const DE = {
   "{n} workouts trained {zone}": "{n} Trainings für {zone}",
   "Clear Highlight": "Markierung aufheben",
   "Tap a zone to highlight its workouts.": "Tippe auf eine Zone, um ihre Trainings zu markieren.",
+  "{n} workout": "{n} Training",
+  "{n} workouts": "{n} Trainings",
 };

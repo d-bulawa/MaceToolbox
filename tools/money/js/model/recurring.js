@@ -1,7 +1,7 @@
 // Recurring costs (pure, tested): bookings of the same payee and purpose that come back at a steady interval
 // with a steady amount. Only expenses; own-account transfers are ignored. Nothing here acts on a contract:
 // it detects, sums up and predicts, the user decides.
-import { addMonths, addDays, diffDays } from "./dates.js";
+import { addMonths, addDays, diffDays, monthOf } from "./dates.js";
 import { hash } from "./txn.js";
 import { payeeKey } from "./categories.js";
 
@@ -121,6 +121,25 @@ function build(key, s, anchor) {
 export function recurringTotals(list) {
   const act = list.filter((x) => x.active);
   return { count: act.length, perMonth: act.reduce((s, x) => s + x.perMonth, 0), perYear: act.reduce((s, x) => s + x.perYear, 0) };
+}
+
+/**
+ * What the series cost per month over time: [{ ym, perMonth }] from the month of `from` to that of `to`. A contract
+ * counts with the amount known by then; before its first booking only when the data starts within its interval.
+ */
+export function recurringHistory(list, from, to) {
+  if (!from || !to) return [];
+  const out = [];
+  for (let ym = monthOf(from); ym <= monthOf(to); ym = monthOf(addMonths(`${ym}-01`, 1))) {
+    const end = `${ym}-31`;
+    out.push({ ym, perMonth: list.reduce((sum, x) => {
+      const iv = INTERVALS.find((i) => i.id === x.interval);
+      if (!x.active && x.lastDate < `${ym}-01`) return sum;
+      const known = x.history.filter((e) => e.date <= end).pop() || (diffDays(x.firstDate, from) <= iv.days * 1.2 ? x.history[0] : null);
+      return known ? sum + perMonth(known.amount, iv) : sum;
+    }, 0) });
+  }
+  return out;
 }
 
 /** The next debits first: active series sorted by their expected date. */

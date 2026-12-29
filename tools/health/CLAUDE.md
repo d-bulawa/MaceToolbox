@@ -80,3 +80,7 @@ Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode
 
 ## Hero image
 `heroImage()` (root `CLAUDE.md` "UI standards"), created once in `main.js`, full on all three tabs. The header is sticky, so the content of the heatmap and coach form cards (`m-stick`; the cards themselves stretch to the end of the column beside them, `m-cols`) sits at `--m-head` plus the gap.
+
+## Interactive charts
+
+Rules in root CLAUDE.md "Charts". Trained Zones: `tipOn` tooltip with level and number of workouts, a tap filters the workouts.

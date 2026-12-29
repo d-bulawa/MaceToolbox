@@ -4,16 +4,17 @@
 import { h, icon, btn, select, seg, clear } from "./dom.js";
 import { t, tn, getLang, num } from "../i18n.js";
 import { money, date, month, pctText } from "./fmt.js";
-import { lineChart, donut } from "./charts.js";
+import { lineChart, donut, trend } from "./charts.js";
+import { CHART_ORDER, crossFilter, mark } from "../../../shared/chart.js";
 import { openShareDialog, loadUsers } from "./sharing.js";
 import * as S from "../settings.js";
-import { viewBar, foldState, foldGroup } from "../../../shared/viewbar.js";
+import { viewBar, foldState, foldGroup, filterChips } from "../../../shared/viewbar.js";
 import { parseAmount, amountToInput } from "../model/money.js";
 import { todayIso } from "../model/dates.js";
 import { mainCurrency, monthEndBalances, topN } from "../model/stats.js";
-import { ASSET_TYPES, UNITS, assetType, assetSeries, byType, change, listAssets, parseQuantity, quantityToInput, totalOf, withValue } from "../model/assets.js";
+import { ASSET_TYPES, UNITS, assetType, assetSeries, assetSteps, byType, change, gainSeries, valueAt, listAssets, parseQuantity, quantityToInput, totalOf, withValue } from "../model/assets.js";
 
-const CLASSES = ["mn-c1", "mn-c2", "mn-c3", "mn-c4", "mn-c5", "mn-c6", "mn-c7"];
+const CLASSES = CHART_ORDER.map((n) => `mn-c${n}`);
 const GROUPS = [["all", "All"], ["digital", "Digital"], ["physical", "Physical"]];
 const SORTS = [["value", "Value"], ["change", "Change"], ["name", "Name"], ["date", "Last Update"]];
 const newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -24,6 +25,7 @@ export function mountAssets(app, root) {
   let q = "", users = [];
   const mode = { split: "chart", curve: "chart" };
   const fold = foldState(S, "assets-fold");
+  const xf = crossFilter(() => draw());       // a type picked in the allocation, a day picked on the curve
   const wrap = h("div", { class: "m-subnavwrap mn-assets" });
   clear(root, wrap);
   loadUsers(app).then((u) => { users = u; });
@@ -48,7 +50,12 @@ export function mountAssets(app, root) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = list.filter((a) => words.every((w) => `${a.name} ${a.note} ${t(assetType(a.type).label)}`.toLowerCase().includes(w)));
     const sort = SORTS.some(([v]) => v === S.get("assets-sort")) ? S.get("assets-sort") : "value";
-    const groups = byType(hits);
+    const all = byType(list), top = topN(all, 7);
+    if (xf.get("type") && !top.some((c) => c.cat === xf.get("type"))) xf.drop("type");
+    if (xf.get("day") && !assetSeries(list).some((p) => p.date === xf.get("day"))) xf.drop("day");
+    const pickedTypes = xf.get("type") ? new Set(xf.get("type") === "__rest" ? all.slice(6).map((c) => c.cat) : [xf.get("type")]) : null;
+    const inType = (a) => !pickedTypes || pickedTypes.has(a.type);
+    const groups = byType(hits.filter(inType));
     const mine = own();
     const shareBtn = mine ? btn(t("Share"), (e) => openShareDialog(app, mine.id, e.currentTarget, users), { variant: "ghost", iconName: "share" }) : null;
     shareBtn?.setAttribute("aria-haspopup", "dialog");
@@ -61,7 +68,8 @@ export function mountAssets(app, root) {
         })),
       form === "new" ? assetForm(null) : null,
       every.length > usable.length ? h("div", { class: "m-notice", role: "status", "data-level": "warn" }, h("span", {}, t("Assets in another currency are left out: {names}.", { names: [...new Set(every.filter((a) => !usable.includes(a)).map((a) => a.name))].join(", ") }))) : null,
-      list.length ? [summary(list, cur), words.length ? null : charts(list, cur)] : null,
+      xf.size ? h("div", { class: "m-xf", role: "status" }, filterChips(xf.chips())) : null,
+      list.length ? [summary(list.filter(inType), cur, xf.get("day")), words.length ? null : charts(list, cur, all, top, inType)] : null,
       groups.length ? groups.map((g) => foldGroup({
         key: g.cat, title: t(assetType(g.cat).label), count: money(g.total, cur), fold, onToggle: draw, open: words.length > 0 || hits.some((a) => a.id === form && a.type === g.cat),
         body: () => h("div", { class: "mn-assetlist" }, sorted(hits.filter((a) => a.type === g.cat), sort).map((a) => (a.id === form ? assetForm(a) : row(a, cur)))),
@@ -81,19 +89,23 @@ export function mountAssets(app, root) {
     return list.slice().sort(cmp);
   }
 
-  function summary(list, cur) {
-    const total = list.reduce((s, a) => s + a.value, 0);
+  function summary(list, cur, day) {
+    const total = list.reduce((s, a) => s + (day ? valueAt(a, day) : a.value), 0);
     const paid = list.filter((a) => a.cost != null);
-    const cost = paid.reduce((s, a) => s + a.cost, 0), diff = paid.reduce((s, a) => s + a.value, 0) - cost;
+    const gains = gainSeries(paid), series = assetSeries(list);
+    const cost = paid.reduce((s, a) => s + (!day || assetSteps(a)[0].date <= day ? a.cost : 0), 0);
+    const diff = day ? gains.filter((p) => p.date <= day).pop()?.balance || 0 : paid.reduce((s, a) => s + a.value, 0) - cost;
     const oldest = list.reduce((m, a) => (a.asOf < m.asOf ? a : m), list[0]);
-    const kpi = (label, value, sub, tone) => h("div", { class: "mn-kpi", "data-tone": tone || null }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), h("span", { class: "mn-kposub m-hint" }, sub));
+    const kpi = (label, value, sub, tone, graph) => h("div", { class: "mn-kpi", "data-tone": tone || null }, h("div", { class: "mn-kpitext" }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), h("span", { class: "mn-kposub m-hint" }, sub)), graph);
+    const graph = (points, label) => trend(points.map((p) => ({ date: p.date, value: p.balance })), { currency: cur, sel: day ? points.findIndex((p) => p.date === day) : -1, label: t("{name}: trend over time", { name: label }) });
     return h("div", { class: "mn-kpis mn-kpis3", role: "group", "aria-label": t("Key Figures") },
-      kpi(t("Total Value"), money(total, cur), tn(list.length, "{n} asset", "{n} assets")),
-      kpi(t("Gain or Loss"), paid.length ? money(diff, cur, { sign: true }) : "–", paid.length ? `${cost ? `${pctText(diff / cost)} · ` : ""}${tn(paid.length, "{n} asset with a purchase price", "{n} assets with a purchase price")}` : t("Enter purchase prices to see this"), paid.length && diff > 0 ? "in" : null),
+      kpi(t("Total Value"), money(total, cur), day ? t("As of {date}", { date: date(day) }) : tn(list.length, "{n} asset", "{n} assets"), null, graph(series, t("Total Value"))),
+      kpi(t("Gain or Loss"), paid.length ? money(diff, cur, { sign: true }) : "–", paid.length ? `${cost ? `${pctText(diff / cost)} · ` : ""}${tn(paid.length, "{n} asset with a purchase price", "{n} assets with a purchase price")}` : t("Enter purchase prices to see this"), paid.length && diff > 0 ? "in" : null, graph(gains, t("Gain or Loss"))),
       kpi(t("Oldest Value"), date(oldest.asOf), oldest.name));
   }
 
-  function charts(list, cur) {
+  function charts(list, cur, all, top, inType) {
+    const day = xf.get("day"), type = xf.get("type");
     const table = (head, rows) => h("div", { class: "mn-tablebox" }, h("table", { class: "m-table mn-datatable" },
       h("thead", {}, h("tr", {}, head.map((c, i) => h("th", { scope: "col", class: i ? "m-num" : null }, c)))),
       h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h("td", { "data-label": head[i], class: i ? "m-num" : null }, c)))))));
@@ -101,19 +113,27 @@ export function mountAssets(app, root) {
       h("div", { class: "mn-charthead" }, h("h3", { class: "mn-h3" }, title), seg([["chart", t("Chart")], ["table", t("Table")]], mode[key], (v) => { mode[key] = v; draw(); }, t("Show {name} as", { name: title }))), content);
     const pct = (x) => `${num(x * 100, x > 0 && x < 0.1 ? 1 : 0)} %`;
 
-    const all = byType(list), top = topN(all, 7);
     const label = (c) => (c.cat === "__rest" ? t("{n} More Types", { n: c.count }) : t(assetType(c.cat).label));
     const cls = top.map((c, i) => (c.cat === "__rest" ? "mn-cother" : CLASSES[i]));
-    const split = mode.split === "table" ? table([t("Type"), t("Value"), t("Share %")], all.map((c) => [label(c), money(c.total, cur), pct(c.share)]))
+    // a picked day shows the allocation of that day; colors and order stay those of today
+    const now = day ? byType(list.map((a) => ({ ...a, value: valueAt(a, day) })).filter((a) => a.value)) : all;
+    const typesOf = (c) => new Set(c.cat === "__rest" ? all.slice(6).map((x) => x.cat) : [c.cat]);
+    const sumOf = (keys) => now.filter((c) => keys.has(c.cat)).reduce((a, c) => ({ total: a.total + c.total, share: a.share + c.share }), { total: 0, share: 0 });
+    const shown = top.map((c) => ({ ...c, ...sumOf(typesOf(c)) }));
+    const pick = (c) => xf.toggle("type", c.cat, label(c));
+    const split = mode.split === "table" ? table([t("Type"), t("Value"), t("Share %")], now.map((c) => [label(c), money(c.total, cur), pct(c.share)]))
       : h("div", { class: "mn-catbody" },
-        h("div", { class: "mn-donutbox" }, donut(top, cls, { describe: t("Value by type, {n} types. Use the table view for the values.", { n: all.length }), centerTop: money(Math.round(list.reduce((s, a) => s + a.value, 0) / 100) * 100, cur).replace(/[.,]00(?=\D*$)/, ""), centerBottom: t("Total") })),
-        h("ul", { class: "mn-catlist" }, top.map((c, i) => h("li", {}, h("span", { class: "mn-catrow" }, h("i", { class: `mn-sw mn-bg-${cls[i].slice(3)}` }), h("span", { class: "mn-catname" }, label(c)), h("span", { class: "mn-catamt" }, money(c.total, cur)), h("span", { class: "mn-catpct m-hint" }, pct(c.share)))))));
+        h("div", { class: "mn-donutbox" }, donut(shown, cls, { names: top.map(label), picked: type, onPick: pick, value: (c) => ({ value: money(c.total, cur), label: pct(c.share) }), describe: t("Value by type, {n} types. Use the table view for the values.", { n: all.length }), centerTop: money(Math.round(now.reduce((s, c) => s + c.total, 0) / 100) * 100, cur).replace(/[.,]00(?=\D*$)/, ""), centerBottom: day ? date(day) : t("Total") })),
+        h("ul", { class: "mn-catlist" }, shown.map((c, i) => h("li", {}, mark(h("button", { type: "button", class: "mn-catbtn", "aria-pressed": String(type === c.cat), title: t("Filter the other charts") },
+          h("span", { class: "mn-catrow" }, h("i", { class: `mn-sw mn-bg-${cls[i].slice(3)}` }), h("span", { class: "mn-catname" }, label(c)),
+            trend(assetSeries(list.filter((a) => typesOf(c).has(a.type))).map((p) => ({ date: p.date, value: p.balance })), { currency: cur, tone: cls[i].slice(4), cls: "mn-cattrend" }) || h("i"),
+            h("span", { class: "mn-catamt" }, money(c.total, cur)), h("span", { class: "mn-catpct m-hint" }, pct(c.share)))), { key: `type:${c.cat}`, focus: false, on: type === c.cat, off: !!type && type !== c.cat, pick: () => pick(c) })))));
 
-    const points = assetSeries(list);
+    const points = assetSeries(list.filter(inType));
     let curve;
     if (points.length < 2) curve = h("p", { class: "m-hint mn-pad" }, t("The curve appears once an asset has values from two different days."));
     else if (mode.curve === "table") curve = table([t("Month"), t("Value")], monthEndBalances(points).map((m) => [month(m.ym, "long"), money(m.balance, cur)]));
-    else { curve = h("div", { class: "mn-chartbox" }); lineChart(curve, points, { describe: t("Value over time, {n} data points. Use the table view for the values.", { n: points.length }) }); }
+    else { curve = h("div", { class: "mn-chartbox" }); lineChart(curve, points, { currency: cur, band: day ? { from: day, to: day } : null, onPick: (p) => xf.toggle("day", p.date, t("As of {date}", { date: date(p.date) })), describe: t("Value over time, {n} data points. Use the table view for the values.", { n: points.length }) }); }
     return h("div", { class: "mn-ovgrid m-cols" }, card("split", t("Allocation"), split), card("curve", t("Value over Time"), curve));
   }
 
@@ -124,6 +144,7 @@ export function mountAssets(app, root) {
     const inner = [
       h("span", { class: "mn-asseticon" }, icon(assetType(a.type).icon)),
       h("span", { class: "mn-assetwhat" }, h("b", {}, a.name), h("span", { class: "m-hint" }, [quantity(a), t("As of {date}", { date: date(a.asOf) }), vaults().length > 1 ? vaultName(v) : null].filter(Boolean).join(" · ")), a.note ? h("span", { class: "m-hint mn-assetnote" }, a.note) : null),
+      trend(assetSteps(a), { currency: cur, cls: "mn-rowtrend" }),
       h("span", { class: "mn-assetval" }, h("b", {}, money(a.value, cur)), c ? h("span", { class: "m-hint", "data-up": c.diff > 0 ? "" : null }, `${money(c.diff, cur, { sign: true })}${c.ratio != null ? ` (${pctText(c.ratio)})` : ""}`) : null),
     ];
     return edit ? h("button", { type: "button", class: "mn-card mn-assetrow", "data-asset": a.id, title: t("Edit"), onclick: () => open(a.id) }, inner, icon("edit", { cls: "mn-ico mn-assetedit" }))

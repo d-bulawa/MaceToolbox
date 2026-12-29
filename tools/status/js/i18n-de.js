@@ -60,4 +60,7 @@ export const DE = {
   "Services": "Dienste",
   "Internet Speed": "Internetgeschwindigkeit",
   "DNS": "DNS",
+  "Test {when}": "Test {when}",
+  "Allowed": "Erlaubt",
+  "As of {when}": "Stand {when}",
 };
