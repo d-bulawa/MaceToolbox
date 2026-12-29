@@ -67,11 +67,11 @@ function jump(app, a) {
 
 /** What the summary line counts, in this order; everything that is only worth knowing is a notification. */
 const COUNTS = [
-  ["overdraft", "{n} Overdrawn Account", "{n} Overdrawn Accounts"], ["low", "{n} Low Balance", "{n} Low Balances"],
-  ["high", "{n} High Booking", "{n} High Bookings"], ["double", "{n} Double Booking", "{n} Double Bookings"],
-  ["price", "{n} Price Increase", "{n} Price Increases"], ["info", "{n} Notification", "{n} Notifications"]];
+  ["overdraft", "Overdrawn Account", "{n} Overdrawn Accounts"], ["low", "Low Balance", "{n} Low Balances"],
+  ["high", "High Booking", "{n} High Bookings"], ["double", "Double Booking", "{n} Double Bookings"],
+  ["price", "Price Increase", "{n} Price Increases"], ["info", "Notification", "{n} Notifications"]];
 
-/** "2 High Bookings, 1 Price Increase, 1 Notification" */
+/** "2 High Bookings, Price Increase, Notification": the number only when there is more than one (Dennis 2026-12-29). */
 export function alertSummary(open) {
   const kindOf = (a) => (a.level !== "info" && COUNTS.some(([k]) => k === a.kind) ? a.kind : "info");
   return COUNTS.map(([k, one, many]) => [open.filter((a) => kindOf(a) === k).length, one, many]).filter(([n]) => n).map(([n, one, many]) => tn(n, one, many)).join(", ");
@@ -116,7 +116,7 @@ export function openAlerts(app) {
     const s = app.store.get(), { open, dismissed, currency } = computeAlerts(s);
     const ctx = { docs: s.docs, name: catNamer(s.docs), cur: currency };
     const folded = !body.querySelector(".mn-hist")?.open, at = body.scrollTop;
-    count.hidden = !open.length; count.textContent = String(open.length); count.setAttribute("aria-label", t("{n} open", { n: open.length }));
+    count.hidden = open.length < 2; count.textContent = String(open.length); count.setAttribute("aria-label", t("{n} open", { n: open.length }));
     clear(body,
       open.length ? h("ul", { class: "mn-alertlist" }, open.map((a) => {
         const d = describeAlert(a, ctx), contract = a.kind === "price" || a.kind === "new";

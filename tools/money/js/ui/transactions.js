@@ -9,6 +9,7 @@ import { openCategoryEditor } from "./cat-edit.js";
 import { catNamer } from "./cats.js";
 import { buildView } from "../model/view.js";
 import { totals } from "../model/stats.js";
+import { isLargeBooking } from "../model/large.js";
 import { can } from "../model/access.js";
 import { openDocLink, paperlessClient } from "./enrich.js";
 
@@ -58,7 +59,7 @@ export function mountTransactions(app, root) {
           r.link || (client && editable && r.amount !== 0) ? clipButton(app, r, !!r.link) : null),
         h("td", { "data-label": t("Category"), class: "mn-catcol" }, tag),
         many ? h("td", { "data-label": t("Account"), class: "mn-acctcol" }, h("span", { class: "m-tag" }, accountName(r.account))) : null,
-        h("td", { "data-label": t("Amount"), class: "m-num mn-amt", "data-sign": r.amount < 0 ? "out" : "in" }, money(r.amount, r.currency, { sign: true }))));
+        h("td", { "data-label": t("Amount"), class: "m-num mn-amt", "data-sign": r.amount < 0 ? "out" : "in", "data-large": isLargeBooking(r, s.largeFrom) ? "" : null }, money(r.amount, r.currency, { sign: true }))));
     }
     list.append(table);
     if (rows.length > slice.length) list.append(h("div", { class: "mn-more" }, h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => { shown += PAGE; drawList(); } }, h("span", {}, t("Show More ({n} left)", { n: num(rows.length - slice.length) })))));
@@ -68,7 +69,7 @@ export function mountTransactions(app, root) {
   let lastFilters = store.get().filters;
   const unsub = store.subscribe((changed) => {
     if (changed.has("filters") && store.get().filters !== lastFilters) { lastFilters = store.get().filters; shown = PAGE; }
-    if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) drawList();
+    if (changed.has("docs") || changed.has("accounts") || changed.has("filters") || changed.has("largeFrom")) drawList();
   });
   return { destroy() { unsub(); filters.destroy(); } };
 }

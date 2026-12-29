@@ -21,6 +21,7 @@ import { mountOverview } from "./ui/overview.js";
 import { mountAssets } from "./ui/assets.js";
 import { mountRecurring } from "./ui/recurring.js";
 import { mountCategories } from "./ui/categories.js";
+import { largeLimit } from "./model/large.js";
 import { DEFAULT_FILTERS } from "./model/view.js";
 import { backHistory } from "../../shared/history.js";
 import { heroImage } from "../../shared/hero.js";
@@ -47,7 +48,7 @@ async function start() {
   const demo = config.demo === true;
   const MOCK = MOCK_PARAM || demo;
   const root = document.getElementById("app");
-  const store = createStore({ tab: "overview", filters: { ...DEFAULT_FILTERS }, status: "loading", error: "", errorKind: "", user: null, accounts: [], docs: {}, vaults: {}, assetGroup: "all" });
+  const store = createStore({ tab: "overview", filters: { ...DEFAULT_FILTERS }, status: "loading", error: "", errorKind: "", user: null, accounts: [], docs: {}, vaults: {}, assetGroup: "all", largeFrom: largeLimit(S.get("large-from")) });
   // docs = bank accounts, vaults = documents of kind "assets" (own and shared ones), never mixed into the account lists
   let backend = MOCK ? new MockBackend({ state: MOCK_STATE }) : null;
   let views = [];
@@ -75,6 +76,8 @@ async function start() {
       store.set({ filters: applied });
       app.setTab(tab);
     },
+    /** Expenses from this many cents on are orange (0 = off); remembered in this browser. */
+    setLargeFrom(cents) { S.set("large-from", cents); store.set({ largeFrom: cents }); },
     remount: () => mount(),
     writable: () => Object.values(store.get().docs).filter((d) => can(d.role, "write")),
     can,

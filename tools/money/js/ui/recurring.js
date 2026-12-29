@@ -10,6 +10,7 @@ import { catNamer } from "./cats.js";
 import { buildView } from "../model/view.js";
 import { matchesQuery } from "../model/stats.js";
 import { detectRecurring, recurringTotals, recurringHistory, upcoming, CANCELLABLE } from "../model/recurring.js";
+import { isLarge } from "../model/large.js";
 
 const INTERVAL_LABEL = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" };
 
@@ -65,7 +66,7 @@ export function mountRecurring(app, root) {
     const soon = upcoming(shown, 5);
     if (soon.length) {
       body.append(h("section", { class: "mn-card mn-pane", "aria-label": t("Coming Up") }, h("h2", { class: "mn-h3" }, t("Coming Up")),
-        h("ul", { class: "mn-rulelist" }, soon.map((x) => h("li", { class: "mn-rule" }, h("span", { class: "mn-date" }, date(x.nextDate)), h("span", { class: "mn-rulewhat" }, h("b", {}, x.payee)), h("span", { class: "mn-catamt" }, money(x.amount, cur)))))));
+        h("ul", { class: "mn-rulelist" }, soon.map((x) => h("li", { class: "mn-rule" }, h("span", { class: "mn-date" }, date(x.nextDate)), h("span", { class: "mn-rulewhat" }, h("b", {}, x.payee)), h("span", { class: "mn-catamt", "data-large": large(x.amount) }, money(x.amount, cur)))))));
     }
 
     const many = s.accounts.length > 1;
@@ -76,6 +77,7 @@ export function mountRecurring(app, root) {
     body.append(table);
   }
 
+  const large = (cents) => (isLarge(cents, store.get().largeFrom) ? "" : null);   // single debits only, not the converted sums
   const kpi = (label, value, sub, graph) => h("div", { class: "mn-kpi" }, h("div", { class: "mn-kpitext" }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), sub ? h("span", { class: "mn-kposub m-hint" }, sub) : null), graph);
 
   function row(x, name, cur, many, s) {
@@ -90,18 +92,18 @@ export function mountRecurring(app, root) {
       h("div", { class: "mn-rdetbody" },
         h("p", { class: "m-hint" }, [name(x.category), x.purpose, many ? s.docs[x.account]?.name : null].filter(Boolean).join(" · ")),
         hint.map((p) => h("p", { class: "mn-rhint" }, p)),
-        h("ul", { class: "mn-rhist", "aria-label": t("Bookings") }, [...x.history].reverse().slice(0, 12).map((e) => h("li", {}, h("span", {}, date(e.date)), h("span", { class: "mn-catamt" }, money(e.amount, cur)), e.twice ? h("span", { class: "m-tag" }, t("Debited twice")) : null)))));
+        h("ul", { class: "mn-rhist", "aria-label": t("Bookings") }, [...x.history].reverse().slice(0, 12).map((e) => h("li", {}, h("span", {}, date(e.date)), h("span", { class: "mn-catamt", "data-large": large(e.amount) }, money(e.amount, cur)), e.twice ? h("span", { class: "m-tag" }, t("Debited twice")) : null)))));
     return h("tr", { "data-active": String(x.active) },
       h("td", { "data-label": t("Payee"), class: "mn-rwho" }, details),
       h("td", { "data-label": t("Interval") }, t(INTERVAL_LABEL[x.interval])),
       h("td", { "data-label": t("Trend"), class: "mn-trendcol" }, trend(x.history.map((e) => ({ date: e.date, value: e.amount })), { currency: cur, tone: 1, cls: "mn-rowtrend" }) || "–"),
-      h("td", { "data-label": t("Amount"), class: "m-num" }, money(x.amount, cur)),
+      h("td", { "data-label": t("Amount"), class: "m-num", "data-large": large(x.amount) }, money(x.amount, cur)),
       h("td", { "data-label": t("Per Month"), class: "m-num mn-amt" }, money(x.perMonth, cur)),
       h("td", { "data-label": t("Last"), class: "mn-date" }, date(x.lastDate)),
       h("td", { "data-label": t("Next"), class: "mn-date" }, x.active ? date(x.nextDate) : "–"));
   }
 
   drawLocal(); drawBody();
-  const unsub = store.subscribe((changed) => { if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) drawBody(); });
+  const unsub = store.subscribe((changed) => { if (changed.has("docs") || changed.has("accounts") || changed.has("filters") || changed.has("largeFrom")) drawBody(); });
   return { destroy() { unsub(); filters.destroy(); } };
 }

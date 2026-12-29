@@ -128,7 +128,7 @@ try {
 
   // alerts: summary line and bell open the same dialog
   await page.click(".mn-center .m-tab[data-tab='overview']");
-  assert.equal(await page.locator(".mn-alertline").textContent(), "1 High Booking, 1 Double Booking, 1 Price Increase, 1 Notification");
+  assert.equal(await page.locator(".mn-alertline").textContent(), "High Booking, Double Booking, Price Increase, Notification");
   await page.click(".mn-alertline");
   assert.equal(await page.locator(".mn-alert").count(), 4);
   await shot(page, "alerts");
