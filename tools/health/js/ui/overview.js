@@ -29,11 +29,12 @@ export function overviewTab(r, ctx) {
     daily?.bodyBattery != null ? kpi(num(daily.bodyBattery), t("Body Battery")) : null);
   const recent = recentList(activities, ctx);
   const panel = heatPanel(activities, ctx, (zone, days) => recent.mark(zone, days));
-  return h("div", { class: "hl-overview" }, kpis, recent.host, panel);
+  return h("div", { class: "hl-overview m-cols" }, kpis, recent.host, panel, recent.more);
 }
 
 function recentList(activities, ctx) {
   const host = h("section", { class: "hl-recent", "aria-labelledby": "hl-recent-h" });
+  const more = h("div", { class: "hl-morerow" });   // below both columns, so they end on the same line
   let shown = PAGE;
   let zone = null, days = 28;
   const hits = () => {
@@ -58,12 +59,13 @@ function recentList(activities, ctx) {
           if (hit) card.setAttribute(hit.has(a.id) ? "data-hit" : "data-dim", "");
           return card;
         }))
-        : h("div", { class: "m-card hl-panel" }, empty(t("No workouts in the last six weeks."))),
-      activities.length > count ? h("button", { type: "button", class: "m-btn hl-more", "data-variant": "ghost", text: t("Show More"), onclick: () => { shown = count + PAGE; draw(); } }) : null);
+        : h("div", { class: "m-card hl-panel" }, empty(t("No workouts in the last six weeks."))));
+    clear(more, activities.length > count ? h("button", { type: "button", class: "m-btn hl-more", "data-variant": "ghost", text: t("Show More"), onclick: () => { shown = count + PAGE; draw(); } }) : null);
   }
   draw();
   return {
     host,
+    more,
     mark(z, d) {
       const changed = z !== zone;
       zone = z; days = d;
@@ -76,7 +78,8 @@ function recentList(activities, ctx) {
 }
 
 function heatPanel(activities, ctx, onPick) {
-  const host = h("section", { class: "m-card hl-heat", "aria-labelledby": "hl-heat-h" });
+  const host = h("div", { class: "m-stick" });
+  const card = h("section", { class: "m-card hl-heat", "aria-labelledby": "hl-heat-h" }, host);
   const weeks = Number(S.get("weeks", "4")) || 4;
   function draw(w) {
     const result = heat(activities, { now: ctx.now(), days: w * 7 });
@@ -114,5 +117,5 @@ function heatPanel(activities, ctx, onPick) {
   }
   draw(weeks);
   queueMicrotask(() => onPick(picked, weeks * 7));
-  return host;
+  return card;
 }

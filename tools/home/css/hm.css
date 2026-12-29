@@ -245,7 +245,7 @@ body[data-m-full] .hm-edside { border-left-width: 1px; }
 .hm-listhost { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .hm-list { display: flex; flex-direction: column; gap: var(--space-6); padding-bottom: var(--space-6); }
 .hm-lfloortitle { margin: 0 0 var(--space-3); }
-.hm-lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); align-items: start; }
+.hm-lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
 .hm-lroom { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
 .hm-lroom > .m-btn, .hm-room > .m-btn { align-self: flex-start; }
 @media (max-width: 759px) {

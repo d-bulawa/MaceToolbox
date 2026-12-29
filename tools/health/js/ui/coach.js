@@ -22,10 +22,11 @@ export function coachTab(r, ctx) {
   const saved = S.getJson("plan", null);
   draft ??= { goal: "10k", focus: [], days: 3, weeks: 8, start: nextMonday(new Date(ctx.now())), time: "18:00", notes: "", text: "", ...(saved?.input || {}) };
   const input = draft;
-  const host = h("div", { class: "hl-coach" });
-  const formHost = h("section", { class: "m-card hl-panel hl-coachform", "aria-labelledby": "hl-goal-h" });
-  const planHost = h("section", { class: "hl-plan", "aria-live": "polite" });
-  host.append(formHost, planHost);
+  const host = h("div", { class: "hl-coach m-cols" });
+  const formHost = h("div", { class: "m-stick" });
+  const formCard = h("section", { class: "m-card hl-panel hl-coachform", "aria-labelledby": "hl-goal-h" }, formHost);
+  const planHost = h("section", { class: "hl-plan m-col", "aria-live": "polite" });
+  host.append(formCard, planHost);
 
   function drawForm() {
     const chip = (key, label, pressed, onclick, ico) => h("button", { type: "button", class: "m-chip", "aria-pressed": String(pressed), onclick }, ico ? icon(ico, { cls: "" }) : null, label);
@@ -87,7 +88,7 @@ export function coachTab(r, ctx) {
 
   function drawPlan() {
     const st = S.getJson("plan", null);
-    if (!st?.input) { clear(planHost, h("div", { class: "m-card hl-panel" }, h("p", { class: "hl-empty", text: t("Pick a goal and create a plan. It adapts to your workouts of the last four weeks.") }))); return; }
+    if (!st?.input) { clear(planHost, h("div", { class: "m-card hl-panel hl-noplan" }, h("p", { class: "hl-empty", text: t("Pick a goal and create a plan. It adapts to your workouts of the last four weeks.") }))); return; }
     const base = baseline(activities, ctx.now());
     const plan = st.custom || makePlan(st.input, base);
     const exportIcs = () => {

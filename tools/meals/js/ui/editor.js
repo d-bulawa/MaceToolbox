@@ -538,11 +538,11 @@ export function mountEditor(app, root, id) {
         h("span", { class: "ml-flex" }),
         h("span", { class: "m-hint ml-autosave" }, t("Changes are saved automatically.")),
         h("a", { class: "m-btn ml-donebtn", onclick: (e) => { if (isEmptyNew(R())) e.currentTarget.setAttribute("href", "#/"); }, href: `#/r/${encodeURIComponent(id)}` }, icon("check"), t("Done"))),
-      h("div", { class: "ml-ecols" },
-        h("div", { class: "ml-ecol" }, basics(r), photo(r), amounts(r)),
-        h("div", { class: "ml-ecol ml-ecolwide" }, ingredientsSection(r), stepsSection(r), extras(r),
-          h("div", { class: "ml-btnrow ml-dangerrow" },
-            h("button", { type: "button", class: "m-pill", onclick: () => app.duplicate(id) }, icon("copy"), t("Duplicate")), del)))));
+      h("div", { class: "ml-ecols m-cols" },
+        h("div", { class: "ml-ecol m-col" }, basics(r), photo(r), amounts(r)),
+        h("div", { class: "ml-ecol m-col ml-ecolwide" }, ingredientsSection(r), stepsSection(r), extras(r))),
+      h("div", { class: "ml-btnrow ml-dangerrow" },
+        h("button", { type: "button", class: "m-pill", onclick: () => app.duplicate(id) }, icon("copy"), t("Duplicate")), del)));
   }
   function renderNow() {
     // keep the field with focus (and its caret) across a re-render

@@ -20,15 +20,16 @@ export function s(tag, attrs = {}, ...kids) {
 /** "1.5K" / "1,5 Tsd." style short axis label for an amount in cents. */
 export const axisLabel = (cents) => new Intl.NumberFormat(locale(), { notation: "compact", maximumFractionDigits: 1 }).format(cents / 100);
 
-/** Calls draw(width) now and whenever the box changes width; returns the box. */
+/** Calls draw(width, height) now and whenever the box changes its size (it grows with the box beside it); returns the box. */
 export function responsive(box, draw) {
-  let last = 0;
-  const run = () => { const w = Math.floor(box.clientWidth); if (w > 0 && w !== last) { last = w; draw(w); } };
+  let last = "";
+  const run = () => { const w = Math.floor(box.clientWidth), H = Math.max(MIN_H, Math.floor(box.clientHeight)); if (w > 0 && `${w}x${H}` !== last) { last = `${w}x${H}`; draw(w, H); } };
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(run).observe(box);
   queueMicrotask(run);
   return box;
 }
 
+const MIN_H = 230;   // min-height of .mn-chartbox in mn.css
 const AXIS = { left: 46, right: 10, top: 10, bottom: 26 };
 
 function yAxis(svg, ticks, y, w, { zero = true } = {}) {
@@ -40,8 +41,8 @@ function yAxis(svg, ticks, y, w, { zero = true } = {}) {
 
 /** Grouped bars per month: months [{ ym, income, expenses }]. */
 export function barChart(box, months, { labelIncome, labelExpenses, describe }) {
-  return responsive(box, (w) => {
-    const H = 230, plotW = w - AXIS.left - AXIS.right, plotH = H - AXIS.top - AXIS.bottom;
+  return responsive(box, (w, H) => {
+    const plotW = w - AXIS.left - AXIS.right, plotH = H - AXIS.top - AXIS.bottom;
     const max = Math.max(1, ...months.flatMap((m) => [m.income, m.expenses]));
     const ticks = niceTicks(0, max, 4);
     const top = ticks[ticks.length - 1] || 1;
@@ -67,8 +68,8 @@ export function barChart(box, months, { labelIncome, labelExpenses, describe }) 
 
 /** Line with a gradient area (shared areaPath) for the balance: points [{ date, balance }]. */
 export function lineChart(box, points, { describe }) {
-  return responsive(box, (w) => {
-    const H = 230, plotW = w - AXIS.left - AXIS.right, plotH = H - AXIS.top - AXIS.bottom;
+  return responsive(box, (w, H) => {
+    const plotW = w - AXIS.left - AXIS.right, plotH = H - AXIS.top - AXIS.bottom;
     const vals = points.map((p) => p.balance);
     const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals), 4);
     const lo = ticks[0], hi = ticks[ticks.length - 1] || 1;
@@ -88,7 +89,7 @@ export function lineChart(box, points, { describe }) {
     const months = [...new Set(points.map((p) => p.date.slice(0, 7)))];
     const every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor(plotW / 80))));
     let lastX = -Infinity;     // values on irregular days (assets) can lie close together: no label over another
-    months.forEach((ym, i) => { if (i % every) return; const first = points.find((p) => p.date.startsWith(ym)); const lx = Math.min(Math.max(x(first.date), AXIS.left + 12), w - AXIS.right - 12); if (lx - lastX < 62) return; lastX = lx; svg.append(s("text", { x: lx, y: H - 8, class: "mn-tick", "text-anchor": "middle" }, monthLabel(ym, getLang(), "short"))); });
+    months.forEach((ym, i) => { if (i % every) return; const first = points.find((p) => p.date.startsWith(ym)); const lx = Math.min(Math.max(x(first.date), AXIS.left + 12), w - 28); if (lx - lastX < 62) return; lastX = lx; svg.append(s("text", { x: lx, y: H - 8, class: "mn-tick", "text-anchor": "middle" }, monthLabel(ym, getLang(), "short"))); });
     box.replaceChildren(svg);
   });
 }

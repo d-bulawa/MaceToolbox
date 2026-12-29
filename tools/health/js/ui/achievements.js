@@ -19,7 +19,7 @@ export function achievementsTab(r, ctx) {
         : h("div", { class: "m-card hl-panel" }, empty(t("Pin a workout in Overview to keep it here."))));
   };
   drawPins();
-  if (r.state !== "ok") return h("div", { class: "hl-ach" }, h("section", { class: "m-card hl-panel" }, stateBody(r, ctx)), pinsHost);
+  if (r.state !== "ok") return h("div", { class: "hl-ach m-cols" }, h("section", { class: "m-card hl-panel" }, stateBody(r, ctx)), pinsHost);
 
   const { badges, records, activities } = r.data;
   const sum = totals(activities);
@@ -49,7 +49,7 @@ export function achievementsTab(r, ctx) {
       badges.inProgress.length ? [h("div", { class: "m-section-title", text: t("In Progress") }), h("ul", { class: "hl-badgegrid" }, badges.inProgress.map(badgeTile))] : null,
     ] : empty(t("No badges yet.")));
 
-  return h("div", { class: "hl-ach" }, badgeSec, stats, pinsHost);
+  return h("div", { class: "hl-ach m-cols" }, badgeSec, stats, pinsHost);
 }
 
 function progress(b) {

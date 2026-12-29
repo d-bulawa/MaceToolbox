@@ -98,4 +98,5 @@
 // 0.14.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.14.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.14.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
-export const VERSION = "0.14.2";
+// 0.14.3 Graph and list on Home, target pages: columns end on the same line (m-cols).
+export const VERSION = "0.14.3";

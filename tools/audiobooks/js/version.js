@@ -11,4 +11,5 @@
 // 0.3.2 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.3.3 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.3.4 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
-export const VERSION = "0.3.4";
+// 0.3.5 Import: both columns end on the same line (m-cols), Merge moved to the left column.
+export const VERSION = "0.3.5";

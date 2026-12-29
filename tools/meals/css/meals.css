@@ -120,10 +120,9 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-source { font: 500 13px/1.4 var(--font-sans); color: var(--text-2); }
 .ml-source a { color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; }
 .ml-source svg { width: 13px; height: 13px; }
-.ml-rbody { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ml-rbody { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; }
 .ml-ingcard, .ml-stepcard, .ml-notes { padding: 18px 20px; }
 .ml-ingcard:hover, .ml-stepcard:hover, .ml-notes:hover { border-color: var(--line); }
-.ml-ingcard { position: sticky; top: 104px; }
 .ml-inghead { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
 .ml-inghead .m-section-title { margin: 0; }
 .ml-servlabel { cursor: pointer; }
@@ -139,7 +138,7 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .m-ing-pop { white-space: normal; }
 .ml-popsub { font-size: 11px; color: var(--muted); }
 .ml-temp { font-weight: 650; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; cursor: help; }
-.ml-rmain { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ml-rmain { gap: 20px; }
 .ml-notes p { margin: 0; font: 400 14.5px/1.6 var(--font-sans); white-space: pre-line; }
 .ml-nutrition { display: flex; flex-direction: column; gap: 4px; }
 .ml-nutrihead { font: 600 10px/1.3 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); cursor: help; }
@@ -150,8 +149,8 @@ a.m-btn, a.m-pill { text-decoration: none; }
 .ml-editor { display: flex; flex-direction: column; gap: 16px; }
 .ml-edittitle { margin: 0 0 0 6px; font: 800 22px/1.2 var(--font-sans); letter-spacing: -0.02em; }
 .ml-autosave { margin: 0; }
-.ml-ecols { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.7fr); gap: 18px; align-items: start; }
-.ml-ecol { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ml-ecols { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.7fr); gap: 18px; }
+.ml-ecol { gap: 18px; }
 .ml-esec { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
 .ml-esec:hover { border-color: var(--line); }
 .ml-esec > .m-section-title { margin: 0; }
@@ -272,6 +271,14 @@ body[data-page="plan"] .ml-stage { flex: 1; min-height: 0; width: 100%; padding-
 .ml-shopsec .m-section-title { justify-content: flex-start; gap: 8px; }
 .ml-rowmore { flex: none; box-shadow: none; background: transparent; }
 .ml-week { display: flex; flex-direction: column; gap: 10px; }
+/* both panes fill the window: the days share the free room, in the list the last section takes it */
+@media (min-width: 901px) {
+  .ml-panescroll { display: flex; flex-direction: column; }
+  .ml-week, .ml-shopbody { flex: 1 0 auto; }
+  .ml-week > .m-day { flex: 1 0 auto; }
+  .ml-shopbody { display: flex; flex-direction: column; align-items: stretch; }
+  .ml-shopbody > .ml-shopsec:last-child { flex: 1 0 auto; }
+}
 .ml-weeknav { display: inline-flex; align-items: center; gap: 6px; }
 .ml-dayadd { align-self: start; }
 .ml-shopped { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 600; }
@@ -330,7 +337,6 @@ body[data-page="cook"] .ml-stage { padding: 0; max-width: none; }
 }
 @media (max-width: 900px) {
   .ml-rbody { grid-template-columns: 1fr; }
-  .ml-ingcard { position: static; }
   .ml-save { display: none; }
 }
 @media (max-width: 760px) {
