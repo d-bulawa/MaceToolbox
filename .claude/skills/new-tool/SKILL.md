@@ -70,7 +70,7 @@ Prefer the existing backend: a collection in `family-api/server.mjs` (`DOC` tabl
 - Card in `config/services.yaml` (group that fits, alphabetical, English description, name without "Mace"), `href: /tools/<folder>/index.html`; group names must match `settings.yaml`. KPIs via `customapi` on `/api/summary`, with sample values in `SAMPLE` of `scripts/build-demo.py`.
 - `config/custom.js`: `I18N.de` entries for the card's texts; card name in `CONFIG.titledImages` (picture with the name in it) and `CONFIG.toolIcons` (icon exists).
 - Pictures: `images/tiles/<slug>.webp` (until then an `.svg` placeholder), `images/icons/<slug>.png` via `python3 scripts/build-icons.py <sheet>.png <slug>` (until then favorites show a crop of the card image and the header the Toolbox logo), `images/heroes/<folder>.webp`.
-- `OWN` in `tools/shared/launcher.js`, so the tool menu knows it before the dashboard was opened once.
+- `OWN` in `tools/shared/launcher.js`, so the tool menu knows it before the dashboard was opened once. The menu always shows the English tool name of the title "Mace <Name>", never a translation; if the card is named differently, add it to `CONFIG.menuNames` too.
 - Public demo, only with invented sample data or local mode: `href_of` in `scripts/build-demo.py`; in `.github/workflows/tools-pages.yml` the `paths`, the `cp` line, the demo `config.json`, the removal of `tests/` and, with a backend, its data folder in the safety net.
 - Docs in German: section in `docs/HANDBUCH.md` (plus table of contents), a row in the README section "Die Tools" with `docs/screenshots/<folder>.webp` (sample data only).
 

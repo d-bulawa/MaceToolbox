@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.29.2 Tool-Übersicht zeigt immer die englischen Tool-Namen (Family, Music, PDF, Home …), auch auf Deutsch
   // 0.29.1 Balken in runden Popovern bleibt innerhalb der Ecken
   // 0.29.0 New tool Lego: collection for kids with the official instructions page by page
   // 0.28.2 Scrollbalken in allen Tools wie im Dashboard; Firefox bekommt denselben schmalen Balken
@@ -67,7 +68,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.29.1";
+  const VERSION = "0.29.2";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -105,6 +106,9 @@
     renamedServices: { "Mace Family": "Family Tree", "Home Assistant": "Smart Home", "FRITZ!Box 7690": "Internet",
       "Tailscale": "Remote Access", "Studio Code Server": "Smart Home Code", "Reader": "Library", "Komga": "Library",
       "Audiobookshelf": "Audiobooks" },
+    // Tool-Übersicht: immer der englische Tool-Name wie im Titel „Mace <Name>“, auch auf Deutsch (nie übersetzt).
+    // Nur Karten, die anders heißen als ihr Tool; Karte und Favoriten behalten ihren Namen.
+    menuNames: { "Family Tree": "Family", "Music Player": "Music", "PDF Editor": "PDF", "Smart Home": "Home" },
     // Auf iPhone/iPad öffnen diese Karten eine App statt der Web-Seite: { "Karte": { ios: "<URL-Schema>" } }.
     // Nur das Schema (z. B. "meineapp" → meineapp://), keine Serveradresse. Leer = Web-Seite.
     // Schemata nicht raten: nur eintragen, was die App dokumentiert (siehe README „Mace Library“).
@@ -1143,9 +1147,10 @@
 
   // Tool-Übersicht (Klick aufs Logo): orange Symbole (toolIcons), sonst der Bildausschnitt der Karte.
   // Favoriten in ihrer Reihenfolge oben, darunter alle übrigen Karten alphabetisch nach dem
-  // angezeigten Namen (je nach Sprache).
+  // angezeigten Namen (englischer Tool-Name, in jeder Sprache gleich).
   // Ohne ausgeblendete Karten, Platzhalter (kein Ziel) und reine Überwachungs-Karten.
   const iconUrl = (name) => CONFIG.toolIcons.includes(name) ? `images/icons/${slug(name)}.png` : null;
+  const menuName = (name) => CONFIG.menuNames[name] || name;
   function appTile(it) {
     const icon = el("span", { class: "np-app-icon", "aria-hidden": "true" });
     const cut = iconUrl(it.name);
@@ -1161,12 +1166,12 @@
         icon.style.setProperty("--np-hero", `url("${url}")`);
       });
     }
-    return el("a", { class: "np-app", href: it.href, target: it.target, rel: "noreferrer", title: tr(it.name) }, [
-      icon, el("span", { class: "np-app-name", text: tr(it.name) }),
+    return el("a", { class: "np-app", href: it.href, target: it.target, rel: "noreferrer", title: menuName(it.name) }, [
+      icon, el("span", { class: "np-app-name", text: menuName(it.name) }),
     ]);
   }
   // Gleiche Liste für die Tool-Übersicht der eigenen Tools (tools/shared/launcher.js): gleiche Origin, also
-  // per localStorage "np-apps" (absolute Adressen, Bild schon aufgelöst, deutscher Name). Favoriten-Reihenfolge
+  // per localStorage "np-apps" (absolute Adressen, Bild schon aufgelöst, angezeigter Name). Favoriten-Reihenfolge
   // liest das Tool selbst aus "np-favorites".
   let appsJson = "";
   function publishApps() {
@@ -1176,7 +1181,7 @@
       const json = JSON.stringify({
         v: 1, dashboard: abs(location.pathname + location.search),
         items: usable.map((it, i) => ({
-          name: it.name, de: I18N.de[it.name] || it.name, href: abs(it.href),
+          name: it.name, label: menuName(it.name), href: abs(it.href),
           img: urls[i] ? abs(urls[i]) : null, icon: iconUrl(it.name) ? abs(iconUrl(it.name)) : null, titled: CONFIG.titledImages.includes(it.name), colors: gradientFor(it.name),
         })),
       });
@@ -1194,7 +1199,7 @@
     const byName = new Map(usable.map((it) => [it.name, it]));
     const favs = favorites.filter((n) => byName.has(n)).map((n) => byName.get(n));
     const rest = usable.filter((it) => !favorites.includes(it.name))
-      .sort((a, b) => tr(a.name).localeCompare(tr(b.name), "de"));
+      .sort((a, b) => menuName(a.name).localeCompare(menuName(b.name), "en"));
     [[S("favorites"), favs], [S("allTools"), rest]].forEach(([title, list]) => {
       if (!list.length) return;
       pop.appendChild(el("div", { class: "np-pop-title", text: title }));
