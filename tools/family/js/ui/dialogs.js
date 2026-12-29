@@ -108,7 +108,7 @@ export function openLightbox(items, index = 0, { title = t("Preview") } = {}) {
       else {
         const text = await (await fetch(url)).text();
         if (my !== token) return;
-        clear(stage, h("pre", { class: "fam-lbtext", tabindex: "0" }, text));
+        clear(stage, h("pre", { class: "fam-lbtext m-scrollbox", tabindex: "0" }, text));
       }
     } catch (err) {
       if (my === token) clear(stage, h("div", { class: "m-notice", "data-level": "error", role: "alert" }, t("Could Not Load the File: {msg}", { msg: err?.message || "" })));

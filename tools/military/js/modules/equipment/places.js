@@ -64,7 +64,7 @@ export function openPlace(app, id) {
     try {
       const pins = await app.homeLink.list();
       if (!pins.length) return drawRef({ msg: t("Mace Home has no storage pins yet.") });
-      drawRef({ list: h("ul", { class: "mi-list mi-pinlist" }, pins.map((pin) => h("li", {},
+      drawRef({ list: h("ul", { class: "mi-list mi-pinlist m-scrollbox" }, pins.map((pin) => h("li", {},
         h("button", { type: "button", class: "mi-lirow", "aria-pressed": String(ref?.id === pin.id), onclick: () => { ref = { kind: "home-pin", id: pin.id, name: pin.name }; drawRef(); } },
           h("b", {}, pin.name || pin.id), h("span", { class: "mi-meta" }, pin.placed ? t("On the plan") : t("Waiting to be placed")))))) });
     } catch (err) { drawRef({ msg: homeError(err) }); }

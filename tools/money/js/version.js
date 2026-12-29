@@ -46,4 +46,5 @@
 // 0.9.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.10.0 Assets section: digital (stocks, funds, crypto, NFTs …) and physical (real estate, land, gold, jewelry …) with quantity,
 //        value history, purchase price, allocation and value curve, shared like an account; Total Wealth on the Overview.
-export const VERSION = "0.10.0";
+// 0.10.1 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
+export const VERSION = "0.10.1";

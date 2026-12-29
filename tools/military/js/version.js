@@ -35,4 +35,5 @@
 // 0.6.3 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.7.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.7.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
-export const VERSION = "0.7.1";
+// 0.7.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
+export const VERSION = "0.7.2";
