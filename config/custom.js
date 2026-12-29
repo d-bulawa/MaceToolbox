@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.29.1 Balken in runden Popovern bleibt innerhalb der Ecken
   // 0.29.0 New tool Lego: collection for kids with the official instructions page by page
   // 0.28.2 Scrollbalken in allen Tools wie im Dashboard; Firefox bekommt denselben schmalen Balken
   // 0.28.1 Dunkelmodus als Standard für alle Tools, Rahmenfarbe mit genug Kontrast
@@ -66,7 +67,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.29.0";
+  const VERSION = "0.29.1";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")

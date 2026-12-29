@@ -20,4 +20,5 @@
 // 0.4.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.4.1 Files: the "Combine into One PDF" box moves up into the hero image as far as needed, so the page has no scrollbar.
 // 0.4.2 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
-export const VERSION = "0.4.2";
+// 0.4.3 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
+export const VERSION = "0.4.3";

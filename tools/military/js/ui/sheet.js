@@ -42,7 +42,7 @@ export function openSheet({ title, body, wide = false, onClose }) {
   const panel = h("div", { class: phone ? "m-sheet mi-sheetpanel" : `m-dialog mi-dialog${wide ? " mi-wide" : ""}`, role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
     phone ? sheetGrip() : null,
     h("div", { class: "mi-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "mi-close" })),
-    ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "mi-sheetbody" }, content), foot]; })());
+    ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "mi-sheetbody m-scrollend" }, content), foot]; })());
   const root = h("div", { class: "mi-layer" }, h("div", { class: "m-scrim mi-scrim", onclick: () => closeSheet() }), panel);
   panel.querySelector(".m-circle")?.setAttribute("data-size", "sm");
   const onKey = (e) => {

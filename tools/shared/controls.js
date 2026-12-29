@@ -104,6 +104,7 @@ function labelOf(native) {
 }
 
 // ── one floating panel at a time ──
+const PANEL_MAX = 360, GAP = 6;   // px: tallest list, distance to its control
 let open = null;
 function closePanel(focusBack = true) {
   if (!open) return;
@@ -114,7 +115,8 @@ function closePanel(focusBack = true) {
   ctrl.setAttribute("aria-expanded", "false");
   if (focusBack && document.contains(ctrl)) ctrl.focus({ preventScroll: true });
 }
-function openPanel(ctrl, panel, { onKey, minWidth = true } = {}) {
+// whole: the panel is shown in full (calendar), it may cover its control rather than scroll
+function openPanel(ctrl, panel, { onKey, minWidth = true, whole = false } = {}) {
   closePanel(false);
   // inside a modal <dialog> the panel must live in the dialog (top layer), else on the body
   const host = ctrl.closest("dialog[open]") || document.body;
@@ -125,12 +127,19 @@ function openPanel(ctrl, panel, { onKey, minWidth = true } = {}) {
     const r = ctrl.getBoundingClientRect();
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     if (minWidth) panel.style.minWidth = `${Math.round(r.width)}px`;
-    const w = panel.offsetWidth, ph = panel.offsetHeight;
+    const w = panel.offsetWidth;
+    // the content's own height, whatever limit an earlier call set: the side and the distance to the control
+    // must follow the height the panel really gets, or a long list floats away from its field
+    const scrolled = panel.scrollTop;
+    panel.style.maxHeight = "none";
+    const full = panel.getBoundingClientRect().height, want = Math.min(full, whole ? vh - 16 : PANEL_MAX);
     const left = Math.max(8, Math.min(r.left, vw - w - 8));
-    const below = vh - r.bottom - 8, above = r.top - 8;
-    const up = ph > below && above > below;
-    panel.style.maxHeight = `${Math.max(160, Math.min(up ? above : below, 360)) - 6}px`;
-    const top = up ? Math.max(8, r.top - Math.min(ph, above) - 6) : r.bottom + 6;
+    const below = vh - r.bottom - GAP - 8, above = r.top - GAP - 8;
+    const up = want > below && above > below;
+    const ph = whole ? want : Math.min(want, Math.max(160, up ? above : below));
+    // no limit when everything fits: a rounded one would bring a scrollbar for a fraction of a pixel
+    if (ph < full) { panel.style.maxHeight = `${ph}px`; panel.scrollTop = scrolled; }
+    const top = Math.max(8, Math.min(up ? r.top - GAP - ph : r.bottom + GAP, vh - 8 - ph));
     panel.style.left = `${left}px`;
     panel.style.top = `${top}px`;
     // a transformed ancestor (sheet, dialog) moves "fixed": correct by the measured offset
@@ -333,7 +342,7 @@ function openCalendar(input, ctrl) {
       : new Date(focus.getFullYear(), focus.getMonth(), focus.getDate() + days);
     focus = n; draw();
   };
-  place = openPanel(ctrl, panel, { minWidth: false, onKey: (e) => {
+  place = openPanel(ctrl, panel, { minWidth: false, whole: true, onKey: (e) => {
     if (mode !== "days" || !e.target.classList?.contains("m-cal-day")) return;
     const map = { ArrowLeft: [-1], ArrowRight: [1], ArrowUp: [-7], ArrowDown: [7], PageUp: [0, -1], PageDown: [0, 1] };
     if (map[e.key]) { e.preventDefault(); move(...map[e.key]); }

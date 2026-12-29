@@ -68,7 +68,7 @@ export function openSheet({ title, body, wide = false, dock = false, onClose }) 
   const panel = h("div", { class: phone ? "m-sheet tv-sheetpanel" : work ? "m-panel tv-dock" : `m-dialog tv-dialog${wide ? " tv-wide" : ""}`, role: work ? "region" : "dialog", "aria-modal": work ? null : "true", "aria-label": title, tabindex: "-1" },
     phone ? sheetGrip() : null,
     h("div", { class: "tv-sheethead" }, h("h2", { class: "m-dialog-title" }, title), iconButton("close", t("Close"), () => closeSheet(), { cls: "tv-close" })),
-    ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "tv-sheetbody" }, content), foot]; })());
+    ...(() => { const content = typeof body === "function" ? body(closeSheet) : body; const foot = takeFooter(content); return [h("div", { class: "tv-sheetbody m-scrollend" }, content), foot]; })());
   panel.querySelector(".m-circle")?.setAttribute("data-size", "sm");
   const onKey = (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSheet(); }

@@ -16,10 +16,11 @@ let current = null;
 
 export function closePopover({ restoreFocus = true } = {}) {
   if (!current) return;
-  const { root, backdrop, anchor, onClose, onKey, onDown } = current;
+  const { root, backdrop, anchor, onClose, onKey, onDown, detach } = current;
   current = null;
   document.removeEventListener("keydown", onKey, true);
   document.removeEventListener("pointerdown", onDown, true);
+  detach?.();
   root.remove();
   backdrop?.remove();
   anchor?.setAttribute?.("aria-expanded", "false");
@@ -51,7 +52,7 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
   document.body.append(root);
   anchor?.setAttribute?.("aria-expanded", "true");
 
-  if (!asSheet && anchor) position(root, anchor, placement);
+  const detach = !asSheet && anchor ? attach(root, anchor, placement) : null;
   // only while it is still this popover: another one may have opened during the closing move
   if (asSheet) sheetDrag({ sheet: root, backdrop, anywhere: true, close: () => { if (current?.root === root) closePopover(); } });
 
@@ -66,7 +67,7 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
   document.addEventListener("keydown", onKey, true);
   // closed again within the same tick: no listener, it would outlive this popover and close every later one
   setTimeout(() => { if (current?.root === root) document.addEventListener("pointerdown", onDown, true); }, 0);
-  current = { id, root, backdrop, anchor, onClose, onKey, onDown };
+  current = { id, root, backdrop, anchor, onClose, onKey, onDown, detach };
   if (focus) {
     const first = root.querySelector("[data-autofocus]") || root.querySelector("input, button:not([disabled]), [tabindex='0'], [role=menuitem], [role=radio][aria-checked=true]");
     (first || root).focus({ preventScroll: true });
@@ -74,19 +75,41 @@ export function openPopover({ id, anchor, label, role = "dialog", content, width
   return root;
 }
 
-function position(root, anchor, placement) {
-  const r = anchor.getBoundingClientRect();
-  const w = root.offsetWidth, hgt = root.offsetHeight;
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  let left = r.right - w;
-  if (left < 12) left = Math.min(r.left, vw - w - 12);
-  left = Math.max(12, Math.min(left, vw - w - 12));
-  let top = placement === "above" ? r.top - hgt - 8 : r.bottom + 8;
-  if (top + hgt > vh - 12) top = Math.max(12, r.top - hgt - 8);
-  if (top < 12) top = 12;
-  root.style.left = `${left + window.scrollX}px`;
-  root.style.top = `${top + window.scrollY}px`;
-  root.style.maxHeight = `${vh - 24}px`;
+/** Places the popover at its anchor and keeps it there; returns the function that stops that. */
+function attach(root, anchor, placement) {
+  const GAP = 8, EDGE = 12, MIN = 240;   // MIN: with less room than this on both sides it may cover the anchor
+  let up = null, offset = 0;
+  const place = () => {
+    if (!anchor.isConnected) return;     // redrawn page: stay where it is
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const w = root.offsetWidth;
+    const want = root.scrollHeight + root.offsetHeight - root.clientHeight;   // without the height limit
+    const above = r.top - GAP - EDGE, below = vh - r.bottom - GAP - EDGE;
+    // the side is chosen once, so the popover does not jump while its content changes
+    up ??= placement === "above" ? want <= above || above >= below : want > below && above > below;
+    const room = up ? above : below;
+    const hgt = Math.min(want, room >= MIN ? room : vh - 2 * EDGE);
+    let left = r.right - w;
+    if (left < EDGE) left = r.left;
+    left = Math.max(EDGE, Math.min(left, vw - w - EDGE));
+    const top = Math.max(EDGE, Math.min(up ? r.top - GAP - hgt : r.bottom + GAP, vh - EDGE - hgt));
+    root.style.maxHeight = `${hgt < want ? hgt : room >= MIN ? room : vh - 2 * EDGE}px`;
+    root.style.left = `${left + window.scrollX}px`;
+    root.style.top = `${top + window.scrollY}px`;
+    offset = top - r.top;
+  };
+  // an anchor in the fixed header stays while the page scrolls, one in the page moves along
+  const follow = (e) => {
+    if (root.contains(e.target) || !anchor.isConnected) return;
+    root.style.top = `${anchor.getBoundingClientRect().top + offset + window.scrollY}px`;
+  };
+  place();
+  const ro = new ResizeObserver(place);
+  ro.observe(root);
+  window.addEventListener("scroll", follow, true);
+  window.addEventListener("resize", place);
+  return () => { ro.disconnect(); window.removeEventListener("scroll", follow, true); window.removeEventListener("resize", place); };
 }
 
 function trapTab(e, root) {
