@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -126,7 +127,10 @@ def write_json(path: str, data: dict) -> None:
     """Write data as pretty JSON, creating parent directories as needed."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Through a temporary file: a sync and a play report (server.py) may write the summary at the same time.
+    tmp = out.with_name(f"{out.name}.{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, out)
 
 
 # ── IGDB / Twitch auth ────────────────────────────────────────────────────────

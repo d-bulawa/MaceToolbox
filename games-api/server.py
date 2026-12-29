@@ -11,6 +11,7 @@ Epic/GOG/Amazon, IGDB metadata, free-games tracker) on its own schedule and serv
   GET  /api/free      current free games (PS Plus, Epic, Steam, Luna), new ones marked; Steam wishlist sales and releases
   GET  /api/status    last sync / free-games run, running flag, next runs, missing credentials
   POST /api/sync      start a sync now (202, 409 while one runs)
+  POST /api/play      play sessions of Dennis' own games (GAMES_PLAY_TOKEN only)
   POST /api/heroic    upload of the Heroic export from the Windows PC (GAMES_UPLOAD_TOKEN only)
 
 Auth: GAMES_AUTH=homeassistant (default) checks the caller's own Home Assistant token against
@@ -18,6 +19,7 @@ GAMES_HA_URL (GET /api/ with that token, cached 10 min); none = dev/test only.
 Data: GAMES_DATA_DIR (/data): games.db, overrides.yaml, *.json. See games-api/CLAUDE.md.
 """
 
+import contextlib
 import gzip
 import hashlib
 import hmac
@@ -33,7 +35,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 ENV = os.environ.get
 PORT = int(ENV("GAMES_PORT", "8795"))
@@ -42,6 +44,7 @@ AUTH = ENV("GAMES_AUTH", "homeassistant").strip().lower()
 HA_URL = ENV("GAMES_HA_URL", "").strip().rstrip("/")
 ALLOWED_ORIGINS = {o.strip().rstrip("/") for o in ENV("GAMES_ALLOWED_ORIGINS", "").split(",") if o.strip()}
 UPLOAD_TOKEN = ENV("GAMES_UPLOAD_TOKEN", "").strip()
+PLAY_TOKEN = ENV("GAMES_PLAY_TOKEN", "").strip()
 SYNC_HOURS = float(ENV("GAMES_SYNC_HOURS", "2"))
 FREE_HOURS = float(ENV("GAMES_FREE_HOURS", "6"))
 MAX_UPLOAD = int(float(ENV("GAMES_MAX_UPLOAD_MB", "8")) * 1024 * 1024)
@@ -463,6 +466,8 @@ class Handler(BaseHTTPRequestHandler):
             JOBS.soon("sync", 60)
             log(f"heroic: {data['game_count']} entries received")
             return self.json(202, {"received": data["game_count"], "sync": "within a minute"})
+        if r == "/api/play":
+            return self.play()
         if not r.startswith("/api/"):
             return self.error(404, "Not found")
         authenticate(self)
@@ -473,6 +478,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(409, {"error": "Already running", "code": "running"})
             return self.json(202, {"started": job})
         return self.error(404, "Not found")
+
+    def play(self):
+        if not PLAY_TOKEN:
+            return self.error(403, "Play reports are off: GAMES_PLAY_TOKEN is not set", "play-off")
+        ip = self.client_address[0]
+        if throttled(ip):
+            return self.error(429, "Too many failed reports, wait a minute")
+        if not hmac.compare_digest(bearer(self.headers).encode(), PLAY_TOKEN.encode()):
+            _fails.setdefault(ip, []).append(time.time())
+            return self.error(401, "Wrong play token")
+        import gaming_db_export
+        import gaming_own_games
+        try:
+            result = gaming_own_games.save_play(json.loads(self.read_body().decode("utf-8")))
+        except KeyError:
+            return self.error(404, "Unknown game: not in own_games.json", "unknown-game")
+        except (ValueError, UnicodeDecodeError) as e:
+            return self.error(400, f"Invalid report: {e}")
+        # Show it at once. Without a first sync there is no library to refresh: the sync adds it then.
+        if os.path.exists(path("games_summary.json")):
+            with contextlib.redirect_stdout(sys.stderr):
+                gaming_db_export.main()
+        return self.json(200, result)
 
 
 def main():
