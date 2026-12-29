@@ -1,6 +1,6 @@
 // The device copy (offline) in IndexedDB "mace-lego": store "state" holds one record { kit, base: { version, stamps },
-// pending, conflicts, lastSync }, store "pdf" the booklets a grown-up put on this device (key "60419/1" → Blob)
-// and the previews of them ("thumb:60419/1").
+// pending, conflicts, lastSync }, store "pdf" the booklets a grown-up put on this device (key "60419/6492957" or "60419/f…" → Blob)
+// and the previews of them ("thumb:60419/f…").
 // Works without a connection. The memory variant is used by ?mock=1 (leaves nothing behind) and by the unit tests.
 
 export function memoryLocal(initial = null) {

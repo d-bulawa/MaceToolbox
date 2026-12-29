@@ -116,7 +116,6 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-keyalt { color: var(--text-2); }
 .lg-keyword { grid-column: 1 / -1; grid-auto-flow: column; justify-content: center; gap: 14px; }
 .lg-morerow { display: flex; justify-content: center; padding: var(--space-6) 0; }
-.lg-forgrown.lg-keep { justify-content: flex-start; max-width: none; }
 .lg-forgrown p { margin: 0; }
 .lg-keyalt svg { width: 32px; height: 32px; }
 
@@ -135,10 +134,25 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-build:active { transform: scale(.98); }
 .lg-build svg { width: 42px; height: 42px; stroke-width: 2.1; }
 .lg-build b { font-size: 34px; }
+.lg-settags { margin-top: calc(8px - var(--space-6)); }
+.lg-edittags { border: 0; padding: 0 12px; color: var(--accent-text); cursor: pointer; }
+.lg-nobuild { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 84px; border-radius: var(--radius-xl); background: var(--surface-2); color: var(--text-2); font: 600 16px/1.2 var(--font-sans); }
+.lg-nobuild svg { width: 30px; height: 30px; }
 .lg-settoggles { display: flex; gap: 14px; }
 .lg-settoggles .lg-toggle { width: 76px; height: 76px; }
 .lg-settoggles .lg-toggle svg { width: 42px; height: 42px; }
+.lg-settoggles .lg-tolego { border-radius: var(--radius-pill); display: flex; align-items: center; gap: 10px; width: auto; padding: 0 24px 0 20px; font: 700 16px/1.2 var(--font-sans); text-decoration: none; white-space: nowrap; }
+.lg-settoggles .lg-tolego svg { width: 28px; height: 28px; }
 .lg-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-5); margin-top: var(--space-8); }
+.lg-bookbox { position: relative; display: grid; }
+.lg-books[data-edit] [data-key] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.lg-books[data-edit] [data-key] .lg-book { cursor: grab; }
+.lg-bookbox[data-drag] { z-index: 5; pointer-events: none; opacity: .92; }
+.lg-bookbox[data-drag] .lg-book { box-shadow: var(--shadow-pop); }
+.m-circle.lg-bookdel { position: absolute; top: -8px; right: -8px; width: 34px; height: 34px; box-shadow: var(--shadow-soft); }
+.lg-bookadd .lg-cover { background: transparent; box-shadow: none; border: 2px dashed var(--border); color: var(--accent-text); }
+.lg-bookadd .lg-cover svg { width: 46px; height: 46px; stroke-width: 2.4; }
+.lg-bookadd .lg-bar { visibility: hidden; }
 .lg-book { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 0; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); color: var(--text); cursor: pointer; }
 .lg-cover { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--accent-soft); overflow: hidden; }
 .lg-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -146,8 +160,6 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-cover img + b { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-round); background: var(--surface); font-size: 18px; }
 .lg-bookdone { display: grid; place-items: center; height: 10px; color: var(--online); }
 .lg-bookdone svg { width: 26px; height: 26px; stroke-width: 3.4; }
-.lg-grown { margin-top: var(--space-8); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-.lg-grown .m-section-title { margin: 0; }
 .lg-moretitle { margin: var(--space-8) 0 var(--space-4); }
 
 /* ── filter sheet, profile ── */
@@ -165,7 +177,6 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-sheetbody { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 4px var(--space-6) var(--space-6); }
 .lg-sheetpanel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; display: flex; flex-direction: column; background: var(--surface); outline: none; padding-bottom: env(safe-area-inset-bottom); }
 .lg-pop { position: absolute; z-index: 80; overflow-y: auto; overscroll-behavior: contain; max-height: calc(100vh - 24px); }
-.lg-main .lg-endrow a.m-btn { text-decoration: none; }
 :is(.lg-pop, .lg-sheet) .m-menu-item svg:first-child { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 :is(.lg-pop, .lg-sheet) [role="radio"] { min-height: 48px; }
 :is(.lg-pop, .lg-sheet) [role="radio"] span { flex: 1; }
@@ -231,6 +242,13 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
   .lg-grid, .lg-results .lg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lg-pic { aspect-ratio: 1; }
   .lg-hugepic { aspect-ratio: 16 / 11; }
+  .lg-bigfacts { gap: 6px; }
+  .lg-bigfact { gap: 6px; height: 40px; padding: 0 11px 0 9px; font-size: 14px; }
+  .lg-bigfact svg { width: 20px; height: 20px; }
+  .lg-settags { margin-top: calc(6px - var(--space-6)); }
+  .lg-settoggles .lg-tolego { width: 76px; padding: 0; justify-content: center; }
+  .lg-tolego span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lg-settoggles .lg-tolego svg { width: 36px; height: 36px; }
   .lg-cardacts { top: 6px; right: 6px; gap: 4px; }
   .lg-toggle, .lg-mine { width: 46px; height: 46px; }
   .lg-cardtext { padding: 12px; }

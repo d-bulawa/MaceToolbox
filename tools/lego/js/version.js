@@ -13,4 +13,6 @@
 // 0.4.0 Tags instead of one category (a set can have several, also own ones), filter, sort, group and small tag pictures
 //       stay while scrolling, choosing booklets only in Grown-Up Mode, previews of booklets from files, button "BUILD",
 //       a crossed-out booklet marks sets without instructions.
-export const VERSION = "0.4.0";
+// 0.5.0 Set page: add booklets from files with a plus box and sort them by drag and drop (Grown-Up Mode), LEGO's page and
+//       removing next to heart and star, tags in a row of their own. Files and progress belong to a booklet, not its number.
+export const VERSION = "0.5.0";
