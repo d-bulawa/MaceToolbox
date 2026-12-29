@@ -55,4 +55,6 @@
 //        a category keeps its color in every tab and period; an account box opens its bookings; areas in the color of their line.
 // 0.12.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
-export const VERSION = "0.12.1";
+// 0.13.0  Expenses of 200 € or more stand in orange in Transactions and Recurring; the amount is set in the profile menu.
+//        Alert summary line: a number only when there is more than one of a kind.
+export const VERSION = "0.13.0";

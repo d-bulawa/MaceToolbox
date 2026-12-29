@@ -30,8 +30,8 @@ const EXTRA = [
   // labels kept in tables
   "Assets", "Digital", "Physical", "Value", "Change", "Name", "Last Update",
   "Checking Account", "Savings Account", "Credit Card", "Securities Account", "Full Access", "Can Edit", "Read Only",
-  "{n} Overdrawn Account", "{n} Overdrawn Accounts", "{n} Low Balance", "{n} Low Balances", "{n} High Booking", "{n} High Bookings", "{n} Double Booking", "{n} Double Bookings",
-  "{n} Price Increase", "{n} Price Increases", "{n} Notification", "{n} Notifications",
+  "Overdrawn Account", "{n} Overdrawn Accounts", "Low Balance", "{n} Low Balances", "High Booking", "{n} High Bookings", "Double Booking", "{n} Double Bookings",
+  "Price Increase", "{n} Price Increases", "Notification", "{n} Notifications",
   "{n} booking would match", "{n} bookings would match", "Overview", "Transactions", "Recurring", "Categories", "Import", "Accounts",
   "Payee or Purpose", "Payee", "Purpose", "Income and Expenses", "Expenses", "Income",
   "every week", "every month", "every quarter", "every year", "Weekly", "Monthly", "Quarterly", "Yearly", "Active", "Ended", "All",

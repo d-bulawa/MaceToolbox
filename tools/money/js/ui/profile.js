@@ -1,11 +1,13 @@
 // Profile popover: dark mode and language (shared rows), then the connection (server address, Home
-// Assistant address and token; stored only in this browser, never in config.json).
+// Assistant address and token; stored only in this browser, never in config.json). First the amount from
+// which expenses are orange: it works while typing, no Save button.
 
 import { h } from "./dom.js";
 import { openPopover, closePopover } from "./popover.js";
 import { profileMenu } from "../../../shared/profile.js";
 import * as S from "../settings.js";
-import { t } from "../i18n.js";
+import { t, getLang } from "../i18n.js";
+import { parseAmount, amountToInput } from "../model/money.js";
 import { VERSION } from "../version.js";
 
 export function openProfile(app, anchor) {
@@ -16,12 +18,26 @@ export function openProfile(app, anchor) {
       user: app.user, via: "Home Assistant",
       onLang: () => { closePopover({ restoreFocus: false }); app.remount(); },
       settings: h("div", { class: "mn-profile" },
+      largeRow(app),
+      app.mock ? null : h("div", { class: "m-sep" }),
       app.mock ? null : connectionForm(app),
       app.mock ? null : h("div", { class: "m-sep" }),
       app.mock ? null : paperlessForm(app)),
       notes: [app.mock ? t("Sample mode: invented accounts, nothing is saved.") : null],
     }),
   });
+}
+
+function largeRow(app) {
+  const lang = getLang();
+  const text = () => amountToInput(app.store.get().largeFrom, lang).replace(/[.,]00$/, "");
+  const read = () => (input.value.trim() ? parseAmount(input.value, { decimal: lang === "de" ? "," : "." }) : 0);
+  const input = h("input", { class: "m-input", type: "text", inputmode: "decimal", value: text(), autocomplete: "off", "aria-describedby": "mn-large-hint",
+    oninput: () => { const c = read(); const ok = c != null && c >= 0; input.setAttribute("aria-invalid", String(!ok)); if (ok) app.setLargeFrom(c); },
+    onchange: () => { input.value = text(); input.removeAttribute("aria-invalid"); } });
+  return h("div", { class: "mn-large" },
+    h("label", { class: "m-row" }, h("span", {}, t("Highlight Expenses From (€)")), input),
+    h("p", { class: "mn-pnote", id: "mn-large-hint" }, t("Expenses of this amount or more are shown in orange. 0 turns it off.")));
 }
 
 export function connectionFields() {
