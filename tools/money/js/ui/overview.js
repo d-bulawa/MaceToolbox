@@ -10,23 +10,25 @@ import { barChart, lineChart, donut, trend } from "./charts.js";
 import { CHART_ORDER, crossFilter, mark } from "../../../shared/chart.js";
 import { filterChips } from "../../../shared/viewbar.js";
 import { catNamer } from "./cats.js";
-import { computeAlerts, alertsSection } from "./alerts.js";
-import { buildView } from "../model/view.js";
+import { alertLine } from "./alerts.js";
+import { colorSlots } from "../model/colors.js";
+import { buildView, DEFAULT_FILTERS } from "../model/view.js";
 import { wealth, wealthHistory } from "../model/assets.js";
 import { totals, byMonth, byCategory, filterRows, topN, balanceSeries, monthEndBalances } from "../model/stats.js";
 import { addDays, addMonths, monthOf } from "../model/dates.js";
 
-const CLASSES = CHART_ORDER.map((n) => `mn-c${n}`);
+const colorClass = CHART_ORDER.map((n) => `mn-c${n}`);
 const pct = (x) => `${num(x * 100, x > 0 && x < 0.1 ? 1 : 0)} %`;
 
 export function mountOverview(app, root) {
   const { store } = app;
   const mode = { months: "chart", cats: "chart", balance: "chart" };
   const xf = crossFilter(() => draw());
+  const abox = h("div", { class: "mn-alertbox" });
   const wbox = h("div");
   const fbox = h("div");
   const body = h("div", { class: "mn-ovbody" });
-  clear(root, h("div", { class: "mn-overview" }, wbox, fbox, body));
+  clear(root, h("div", { class: "mn-overview" }, abox, wbox, fbox, body));
   const filters = mountFilters(app, fbox, { search: false });
 
   const card = (key, title, hint, content, redraw, { wide = false } = {}) => {
@@ -120,8 +122,6 @@ export function mountOverview(app, root) {
       kpi(t("Net"), money(tot.net, cur, { sign: true }), tot.net >= 0 ? t("Left over in this period") : t("Spent more than earned"), { graph: graph(t("Net"), (m) => m.income - m.expenses, 3) }),
       kpi(t("Balance"), lastBal ? money(lastBal.balance, cur) : "–", lastBal ? t("As of {date}", { date: date(lastBal.date) }) : t("Not enough data"),
         { graph: trend(balPast.map((p) => ({ ym: p.ym, value: p.balance })), { currency: cur, sel: ym ? balPast.findIndex((p) => p.ym === ym) : -1, label: t("{name}: trend by month", { name: t("Balance") }) }) })));
-    const al = computeAlerts(s, s.filters.accountIds);
-    if (al.open.length || al.dismissed.length) body.append(alertsSection(app, al, s));
     if (!v.rows.length) {
       return body.append(h("div", { class: "mn-empty" }, h("b", {}, t("Nothing in this period")), h("p", {}, t("No bookings match the filters. Choose another period or reset the filters."))));
     }
@@ -152,6 +152,8 @@ export function mountOverview(app, root) {
     const catsNow = ym ? byCategory(v.periodRows.filter(inMonth), "out") : catsAll;
     const nowOf = (keys) => catsNow.filter((c) => keys.has(c.cat)).reduce((a, c) => ({ total: a.total + c.total, share: a.share + c.share }), { total: 0, share: 0 });
     const catsShown = ym ? catsTop.map((c) => ({ ...c, ...nowOf(new Set(c.cat === "__rest" ? restOf : [c.cat])) })) : catsTop;
+    // one color per category whatever the period and accounts: the rank among all bookings decides
+    const slots = colorSlots(byCategory(buildView(s, { ...DEFAULT_FILTERS, period: "all" }).all, "out").map((c) => c.cat), catsTop.filter((c) => c.cat !== "__rest").map((c) => c.cat));
     const catRows = v.periodRows.filter((r) => r.amount < 0);
     const catTrend = (c, tone) => {
       const keys = new Set(c.cat === "__rest" ? restOf : [c.cat]);
@@ -167,7 +169,7 @@ export function mountOverview(app, root) {
         content = table([t("Category"), t("Amount"), t("Share %")], catsNow.map((c) => [name(c.cat), money(c.total, cur), pct(c.share)]), [1, 2]);
       } else {
         const pickCat = (c) => xf.toggle("cat", c.cat, label(c));
-        const cls = catsTop.map((c, i) => (c.cat === "__rest" ? "mn-cother" : CLASSES[i]));
+        const cls = catsTop.map((c) => (c.cat === "__rest" ? "mn-cother" : colorClass[slots.get(c.cat)]));
         const ring = donut(catsShown, cls, { names: catsTop.map(label), picked: cat, onPick: pickCat, value: (c) => ({ value: money(c.total, cur), label: pct(c.share) }), describe: t("Spending by category, {n} categories. Use the table view for the values.", { n: catsAll.length }), centerTop: money(total, cur), centerBottom: t("Spent") });
         const list = h("ul", { class: "mn-catlist" }, catsShown.map((c, i) => {
           const row = h("span", { class: "mn-catrow" }, h("i", { class: `mn-sw mn-bg-${cls[i].slice(3)}` }), h("span", { class: "mn-catname" }, label(c)), catTrend(c, cls[i].slice(4)) || h("i"), h("span", { class: "mn-catamt" }, money(c.total, cur)), h("span", { class: "mn-catpct m-hint" }, pct(c.share)));
@@ -198,8 +200,11 @@ export function mountOverview(app, root) {
     grid.append(balEl);
   }
 
+  const drawAlerts = () => clear(abox, alertLine(app));
+
+  drawAlerts();
   drawWealth();
   draw();
-  const unsub = store.subscribe((changed) => { if (changed.has("docs") || changed.has("vaults")) drawWealth(); if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) draw(); });
+  const unsub = store.subscribe((changed) => { if (changed.has("docs")) drawAlerts(); if (changed.has("docs") || changed.has("vaults")) drawWealth(); if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) draw(); });
   return { destroy() { unsub(); filters.destroy(); } };
 }

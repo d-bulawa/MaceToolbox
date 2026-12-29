@@ -31,7 +31,7 @@ export function openShareDialog(app, docId, anchor, users) {
           h("h2", { class: "mn-h3" }, assets ? t("Share My Assets") : t("Share {name}", { name: doc.name })),
           h("p", { class: "mn-pnote" }, assets ? t("People you add see all your assets and their values. “Read Only” can look, “Can Edit” can also add, change and delete assets.") : t("People you add see every booking of this account. “Read Only” can look, “Can Edit” can also import and change categories. Only you can share, rename or delete it.")),
           h("ul", { class: "mn-rulelist", "aria-label": t("People with access") },
-            h("li", { class: "mn-rule" }, h("span", { class: "mn-rulewhat" }, h("b", {}, doc.ownerName || t("You")), h("span", { class: "m-hint" }, ` ${t("Owner")}`))),
+            h("li", { class: "mn-rule" }, h("span", { class: "mn-rulewhat" }, h("b", {}, doc.ownerName || t("You")), h("span", { class: "m-hint" }, ` ${t("Full Access")}`))),
             list.map((p) => h("li", { class: "mn-rule" }, h("span", { class: "mn-rulewhat" }, h("b", {}, p.name)),
               select(ROLE_OPTIONS.map(([v, l]) => [v, t(l)]), p.role, (v) => save(nextShares(shares, p.id, v)), t("Role of {name}", { name: p.name })),
               h("button", { type: "button", class: "m-circle mn-rulerm", "aria-label": t("Remove access for {name}", { name: p.name }), title: t("Remove access"), onclick: () => save(nextShares(shares, p.id, null)) }, icon("trash", { cls: "" }))))),

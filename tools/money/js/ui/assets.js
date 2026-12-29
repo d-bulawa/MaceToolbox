@@ -6,6 +6,8 @@ import { t, tn, getLang, num } from "../i18n.js";
 import { money, date, month, pctText } from "./fmt.js";
 import { lineChart, donut, trend } from "./charts.js";
 import { CHART_ORDER, crossFilter, mark } from "../../../shared/chart.js";
+import { colorSlots } from "../model/colors.js";
+import { ownerField } from "./owners.js";
 import { openShareDialog, loadUsers } from "./sharing.js";
 import * as S from "../settings.js";
 import { viewBar, foldState, foldGroup, filterChips } from "../../../shared/viewbar.js";
@@ -14,9 +16,11 @@ import { todayIso } from "../model/dates.js";
 import { mainCurrency, monthEndBalances, topN } from "../model/stats.js";
 import { ASSET_TYPES, UNITS, assetType, assetSeries, assetSteps, byType, change, gainSeries, valueAt, listAssets, parseQuantity, quantityToInput, totalOf, withValue } from "../model/assets.js";
 
-const CLASSES = CHART_ORDER.map((n) => `mn-c${n}`);
+const colorClass = CHART_ORDER.map((n) => `mn-c${n}`);
 const GROUPS = [["all", "All"], ["digital", "Digital"], ["physical", "Physical"]];
 const SORTS = [["value", "Value"], ["change", "Change"], ["name", "Name"], ["date", "Last Update"]];
+const NO_OWNER = "__none";
+const ownerKey = (a) => (a.owners?.length ? a.owners.slice().sort((x, y) => x.localeCompare(y)).join(", ") : NO_OWNER);
 const newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export function mountAssets(app, root) {
@@ -48,14 +52,19 @@ export function mountAssets(app, root) {
     const usable = every.filter((a) => s.vaults[a.vault].currency === cur);
     const list = usable.filter((a) => s.assetGroup === "all" || a.group === s.assetGroup);
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = list.filter((a) => words.every((w) => `${a.name} ${a.note} ${t(assetType(a.type).label)}`.toLowerCase().includes(w)));
+    const hits = list.filter((a) => words.every((w) => `${a.name} ${a.note} ${(a.owners || []).join(" ")} ${t(assetType(a.type).label)}`.toLowerCase().includes(w)));
     const sort = SORTS.some(([v]) => v === S.get("assets-sort")) ? S.get("assets-sort") : "value";
     const all = byType(list), top = topN(all, 7);
     if (xf.get("type") && !top.some((c) => c.cat === xf.get("type"))) xf.drop("type");
     if (xf.get("day") && !assetSeries(list).some((p) => p.date === xf.get("day"))) xf.drop("day");
     const pickedTypes = xf.get("type") ? new Set(xf.get("type") === "__rest" ? all.slice(6).map((c) => c.cat) : [xf.get("type")]) : null;
     const inType = (a) => !pickedTypes || pickedTypes.has(a.type);
-    const groups = byType(hits.filter(inType));
+    // one color per type in every tab: the rank among all assets decides, not the rank in this tab
+    const slots = colorSlots(byType(usable).map((c) => c.cat), top.filter((c) => c.cat !== "__rest").map((c) => c.cat));
+    const byOwner = S.get("assets-group") === "owner" && list.some((a) => a.owners?.length);
+    const keyOf = (a) => (byOwner ? ownerKey(a) : a.type);
+    const found = hits.filter(inType);
+    const groups = byOwner ? [...new Set(found.map(ownerKey))].map((cat) => ({ cat, total: found.filter((a) => ownerKey(a) === cat).reduce((n, a) => n + a.value, 0) })).sort((a, b) => (a.cat === NO_OWNER) - (b.cat === NO_OWNER) || b.total - a.total) : byType(found);
     const mine = own();
     const shareBtn = mine ? btn(t("Share"), (e) => openShareDialog(app, mine.id, e.currentTarget, users), { variant: "ghost", iconName: "share" }) : null;
     shareBtn?.setAttribute("aria-haspopup", "dialog");
@@ -64,15 +73,16 @@ export function mountAssets(app, root) {
         viewBar({
           left: [shareBtn].filter(Boolean),
           sort: list.length > 1 ? { options: SORTS.map(([v, l]) => [v, t(l)]), value: sort, onPick: (v) => { S.set("assets-sort", v); draw(); } } : null,
+          group: list.some((a) => a.owners?.length) ? { options: [["type", t("Type")], ["owner", t("Owner")]], value: byOwner ? "owner" : "type", onPick: (v) => { S.set("assets-group", v); draw(); } } : null,
           collapse: { keys: groups.map((g) => g.cat), fold, onToggle: draw },
         })),
       form === "new" ? assetForm(null) : null,
       every.length > usable.length ? h("div", { class: "m-notice", role: "status", "data-level": "warn" }, h("span", {}, t("Assets in another currency are left out: {names}.", { names: [...new Set(every.filter((a) => !usable.includes(a)).map((a) => a.name))].join(", ") }))) : null,
       xf.size ? h("div", { class: "m-xf", role: "status" }, filterChips(xf.chips())) : null,
-      list.length ? [summary(list.filter(inType), cur, xf.get("day")), words.length ? null : charts(list, cur, all, top, inType)] : null,
+      list.length ? [summary(list.filter(inType), cur, xf.get("day")), words.length ? null : charts(list, cur, all, top, inType, slots)] : null,
       groups.length ? groups.map((g) => foldGroup({
-        key: g.cat, title: t(assetType(g.cat).label), count: money(g.total, cur), fold, onToggle: draw, open: words.length > 0 || hits.some((a) => a.id === form && a.type === g.cat),
-        body: () => h("div", { class: "mn-assetlist" }, sorted(hits.filter((a) => a.type === g.cat), sort).map((a) => (a.id === form ? assetForm(a) : row(a, cur)))),
+        key: g.cat, title: byOwner ? (g.cat === NO_OWNER ? t("No Owner") : g.cat) : t(assetType(g.cat).label), count: money(g.total, cur), fold, onToggle: draw, open: words.length > 0 || hits.some((a) => a.id === form && keyOf(a) === g.cat),
+        body: () => h("div", { class: "mn-assetlist" }, sorted(found.filter((a) => keyOf(a) === g.cat), sort).map((a) => (a.id === form ? assetForm(a) : row(a, cur)))),
       })) : form === "new" ? null : empty(list.length > 0)));
   }
 
@@ -104,7 +114,7 @@ export function mountAssets(app, root) {
       kpi(t("Oldest Value"), date(oldest.asOf), oldest.name));
   }
 
-  function charts(list, cur, all, top, inType) {
+  function charts(list, cur, all, top, inType, slots) {
     const day = xf.get("day"), type = xf.get("type");
     const table = (head, rows) => h("div", { class: "mn-tablebox" }, h("table", { class: "m-table mn-datatable" },
       h("thead", {}, h("tr", {}, head.map((c, i) => h("th", { scope: "col", class: i ? "m-num" : null }, c)))),
@@ -114,7 +124,7 @@ export function mountAssets(app, root) {
     const pct = (x) => `${num(x * 100, x > 0 && x < 0.1 ? 1 : 0)} %`;
 
     const label = (c) => (c.cat === "__rest" ? t("{n} More Types", { n: c.count }) : t(assetType(c.cat).label));
-    const cls = top.map((c, i) => (c.cat === "__rest" ? "mn-cother" : CLASSES[i]));
+    const cls = top.map((c) => (c.cat === "__rest" ? "mn-cother" : colorClass[slots.get(c.cat)]));
     // a picked day shows the allocation of that day; colors and order stay those of today
     const now = day ? byType(list.map((a) => ({ ...a, value: valueAt(a, day) })).filter((a) => a.value)) : all;
     const typesOf = (c) => new Set(c.cat === "__rest" ? all.slice(6).map((x) => x.cat) : [c.cat]);
@@ -143,7 +153,7 @@ export function mountAssets(app, root) {
     const v = store.get().vaults[a.vault], edit = app.can(v.role, "write"), c = change(a);
     const inner = [
       h("span", { class: "mn-asseticon" }, icon(assetType(a.type).icon)),
-      h("span", { class: "mn-assetwhat" }, h("b", {}, a.name), h("span", { class: "m-hint" }, [quantity(a), t("As of {date}", { date: date(a.asOf) }), vaults().length > 1 ? vaultName(v) : null].filter(Boolean).join(" · ")), a.note ? h("span", { class: "m-hint mn-assetnote" }, a.note) : null),
+      h("span", { class: "mn-assetwhat" }, h("b", {}, a.name), h("span", { class: "m-hint" }, [quantity(a), t("As of {date}", { date: date(a.asOf) }), a.owners?.join(", "), vaults().length > 1 ? vaultName(v) : null].filter(Boolean).join(" · ")), a.note ? h("span", { class: "m-hint mn-assetnote" }, a.note) : null),
       trend(assetSteps(a), { currency: cur, cls: "mn-rowtrend" }),
       h("span", { class: "mn-assetval" }, h("b", {}, money(a.value, cur)), c ? h("span", { class: "m-hint", "data-up": c.diff > 0 ? "" : null }, `${money(c.diff, cur, { sign: true })}${c.ratio != null ? ` (${pctText(c.ratio)})` : ""}`) : null),
     ];
@@ -172,7 +182,8 @@ export function mountAssets(app, root) {
     const cost = text(a?.cost != null ? amountToInput(a.cost, lang) : "", t("Purchase Price"), { inputmode: "decimal", placeholder: t("Optional") });
     const bought = h("input", { class: "m-input", type: "date", value: a?.bought || "", max: todayIso(), "aria-label": t("Purchase Date") });
     const note = text(a?.note || "", t("Note"), { maxlength: 300, placeholder: t("Optional") });
-    const owners = targets();
+    const owner = ownerField(app, a?.owners);
+    const places = targets();
     let target = "own";
     const hint = h("p", { class: "m-hint mn-assethint", hidden: true });
     const err = h("div", { class: "m-notice", "data-level": "error", role: "alert", hidden: true });
@@ -212,7 +223,7 @@ export function mountAssets(app, root) {
       h("div", { class: "mn-problemacts" }, btn(t("Delete Asset"), () => remove(a), { cls: "mn-small", iconName: "trash" }), btn(t("Cancel"), () => ask(false), { variant: "ghost", cls: "mn-small" }))) : null;
     const save = h("button", { type: "submit", class: "m-btn", text: t("Save") });
     const el = h("form", { class: "mn-card mn-form", "data-assetform": "", novalidate: true }, h("h3", { class: "mn-h3" }, a ? t("Edit Asset") : t("New Asset")),
-      h("div", { class: "mn-formgrid" }, f(t("Name"), name), f(t("Type"), type), !a && owners.length > 1 ? f(t("Belongs To"), select(owners, target, (v) => { target = v; }, t("Belongs To"))) : null),
+      h("div", { class: "mn-formgrid" }, f(t("Name"), name), f(t("Type"), type), owner.el, !a && places.length > 1 ? f(t("Save In"), select(places, target, (v) => { target = v; }, t("Save In"))) : null),
       h("div", { class: "mn-formgrid" }, f(t("Quantity"), qty), f(t("Unit"), unit), f(`${t("Price per Unit")} (${cur})`, price)),
       h("div", { class: "mn-formgrid" }, f(`${t("Current Value")} (${cur})`, total), f(t("Value As Of"), asOf), f(`${t("Purchase Price")} (${cur})`, cost), f(t("Purchase Date"), bought)),
       f(t("Note"), note), hint, history, err,
@@ -232,7 +243,7 @@ export function mountAssets(app, root) {
       if (cost.value.trim() && money0(cost) == null) return fail(t("The purchase price is not an amount."), cost);
       if (!asOf.value || asOf.value > todayIso()) return fail(t("The date of the value must not be in the future."), asOf);
       if (bought.value > todayIso()) return fail(t("The purchase date must not be in the future."), bought);
-      const next = { id: a?.id || newId(), type: type.value, name: name.value.trim(), qty: n, unit: n ? unit.value : "", cost: cost.value.trim() ? money0(cost) : null, bought: bought.value || null, note: note.value.trim(),
+      const next = { id: a?.id || newId(), type: type.value, name: name.value.trim(), qty: n, unit: n ? unit.value : "", cost: cost.value.trim() ? money0(cost) : null, bought: bought.value || null, note: note.value.trim(), owners: owner.value(),
         values: touched || dateTouched ? withValue(values, asOf.value, v) : values };
       save.disabled = true;
       const ok = await app.act(async () => {

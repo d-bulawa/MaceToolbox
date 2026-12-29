@@ -1,9 +1,12 @@
-// Anomaly alerts: computed from the bookings, shown in the Overview and counted on the bell in the header.
+// Anomaly alerts: computed from the bookings, summed up in one line at the top of the
+// Overview, with their details in a dialog that this line and the bell in the header open.
 // "In Order" dismisses an alert: for accounts you can edit it is saved in the account (everyone with access
 // sees it), for read-only accounts only in this browser (mn-dismissed). The dashboard's own bell cannot show
 // tool alerts, so they live here only.
-import { h, icon, clear } from "./dom.js";
-import { t } from "../i18n.js";
+import { h, icon, iconButton, clear, isPhone } from "./dom.js";
+import { t, tn } from "../i18n.js";
+import { closePopover } from "./popover.js";
+import { sheetGrip, sheetDrag } from "../../../shared/sheet-drag.js";
 import * as S from "../settings.js";
 import { money, date } from "./fmt.js";
 import { catNamer } from "./cats.js";
@@ -62,34 +65,76 @@ function jump(app, a) {
   else if (a.txnIds?.length) app.jumpTo("transactions", { ...f, q: a.payee, period: "all" });
 }
 
-/** The alert section of the Overview. */
-export function alertsSection(app, { open, dismissed, currency }, state) {
-  const name = catNamer(state.docs);
-  const ctx = { docs: state.docs, name, cur: currency };
-  const SHOW = 4;
-  let all = false;
-  const box = h("section", { class: "mn-card mn-pane mn-alerts", id: "mn-alerts", tabindex: "-1", "aria-label": t("Alerts") });
+/** What the summary line counts, in this order; everything that is only worth knowing is a notification. */
+const COUNTS = [
+  ["overdraft", "{n} Overdrawn Account", "{n} Overdrawn Accounts"], ["low", "{n} Low Balance", "{n} Low Balances"],
+  ["high", "{n} High Booking", "{n} High Bookings"], ["double", "{n} Double Booking", "{n} Double Bookings"],
+  ["price", "{n} Price Increase", "{n} Price Increases"], ["info", "{n} Notification", "{n} Notifications"]];
+
+/** "2 High Bookings, 1 Price Increase, 1 Notification" */
+export function alertSummary(open) {
+  const kindOf = (a) => (a.level !== "info" && COUNTS.some(([k]) => k === a.kind) ? a.kind : "info");
+  return COUNTS.map(([k, one, many]) => [open.filter((a) => kindOf(a) === k).length, one, many]).filter(([n]) => n).map(([n, one, many]) => tn(n, one, many)).join(", ");
+}
+
+/** The one line at the top of the Overview, null while nothing is open. A click opens the details. */
+export function alertLine(app) {
+  const s = app.store.get();
+  const { open } = s.accounts.length ? computeAlerts(s) : { open: [] };
+  if (!open.length) return null;
+  return h("button", { type: "button", class: "mn-card mn-alertline", "aria-haspopup": "dialog", title: t("Show alerts"), "data-level": open.some((a) => a.level === "error") ? "error" : null, onclick: () => openAlerts(app) },
+    icon("bell"), h("span", {}, alertSummary(open)), icon("right"));
+}
+
+let shown = null;
+/** The alerts with their details in a dialog (bottom sheet on phones), opened by the bell and by the summary line. */
+export function openAlerts(app) {
+  if (shown) return;
+  closePopover({ restoreFocus: false });
+  const opener = document.activeElement;
+  const body = h("div", { class: "mn-dialogbody m-scrollend" });
+  const count = h("span", { class: "mn-badge" });
+  const dialog = h("div", { class: "m-dialog mn-dialog mn-alerts", role: "dialog", "aria-modal": "true", "aria-label": t("Alerts"), tabindex: "-1" }, sheetGrip(),
+    h("div", { class: "mn-dialoghead" }, h("h2", { class: "m-dialog-title" }, t("Alerts"), count), iconButton("close", t("Close"), () => close())), body);
+  const scrim = h("div", { class: "m-scrim mn-scrim", onclick: () => close() });
+  const wrap = shown = h("div", { class: "mn-modal" }, scrim, dialog);
+  const close = () => {
+    if (!wrap.isConnected) return;
+    wrap.remove(); shown = null; unsub();
+    document.removeEventListener("keydown", onKey, true);
+    document.body.classList.remove("mn-noscroll");
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key !== "Tab") return;
+    const items = [...dialog.querySelectorAll("button, summary")].filter((x) => x.offsetParent), first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
   const draw = () => {
-    clear(box, h("div", { class: "mn-charthead" }, h("h2", { class: "mn-h2" }, icon("bell", { cls: "mn-h2ico" }), t("Alerts"), open.length ? h("span", { class: "mn-badge", "aria-label": t("{n} open", { n: open.length }) }, String(open.length)) : null)));
-    if (!open.length) box.append(h("p", { class: "m-hint" }, dismissed.length ? t("Nothing needs a look. Dismissed alerts are listed below.") : t("Nothing unusual found in your bookings.")));
-    const list = h("ul", { class: "mn-alertlist" });
-    for (const a of all ? open : open.slice(0, SHOW)) {
-      const d = describeAlert(a, ctx);
-      const target = a.kind === "price" || a.kind === "new" || a.txnIds?.length;
-      list.append(h("li", { class: "mn-alert" },
-        h("div", { class: "m-notice", "data-level": a.level === "info" ? null : a.level },
-          h("span", { class: "mn-alerttext" }, h("b", {}, d.title), h("span", {}, d.text), h("span", { class: "m-hint" }, d.why))),
-        h("div", { class: "mn-alertacts" },
-          target ? h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => jump(app, a) }, h("span", {}, a.kind === "price" || a.kind === "new" ? t("Show Contract") : t("Show Bookings"))) : null,
-          h("button", { type: "button", class: "m-btn mn-small", title: t("Mark as in order: it will not be shown again"), onclick: () => dismiss(app, a) }, icon("check", { cls: "" }), h("span", {}, t("In Order"))))));
-    }
-    if (list.children.length) box.append(list);
-    if (open.length > SHOW) box.append(h("div", { class: "mn-more" }, h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => { all = !all; draw(); } }, h("span", {}, all ? t("Show Fewer") : t("Show All ({n})", { n: open.length })))));
-    if (dismissed.length) {
-      box.append(h("details", { class: "mn-hist" }, h("summary", {}, t("Dismissed ({n})", { n: dismissed.length })),
-        h("ul", { class: "mn-histlist" }, dismissed.map((a) => { const d = describeAlert(a, ctx); return h("li", {}, h("span", {}, `${d.title}: ${d.text}`), h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => restore(app, a) }, h("span", {}, t("Restore")))); }))));
-    }
+    const s = app.store.get(), { open, dismissed, currency } = computeAlerts(s);
+    const ctx = { docs: s.docs, name: catNamer(s.docs), cur: currency };
+    const folded = !body.querySelector(".mn-hist")?.open, at = body.scrollTop;
+    count.hidden = !open.length; count.textContent = String(open.length); count.setAttribute("aria-label", t("{n} open", { n: open.length }));
+    clear(body,
+      open.length ? h("ul", { class: "mn-alertlist" }, open.map((a) => {
+        const d = describeAlert(a, ctx), contract = a.kind === "price" || a.kind === "new";
+        return h("li", { class: "m-notice mn-alert", "data-level": a.level === "info" ? null : a.level },
+          h("div", { class: "mn-alerttext" }, h("b", {}, d.title), h("span", {}, d.text), h("span", { class: "m-hint" }, d.why)),
+          h("div", { class: "mn-alertacts" },
+            contract || a.txnIds?.length ? h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => { close(); jump(app, a); } }, h("span", {}, contract ? t("Show Contract") : t("Show Bookings"))) : null,
+            h("button", { type: "button", class: "m-btn mn-small", title: t("Mark as in order: it will not be shown again"), onclick: async () => { await dismiss(app, a); if (wrap.isConnected) dialog.focus(); } }, icon("check", { cls: "" }), h("span", {}, t("In Order")))));
+      })) : h("p", { class: "m-hint" }, dismissed.length ? t("Nothing needs a look. Dismissed alerts are listed below.") : t("Nothing unusual found in your bookings.")),
+      dismissed.length ? h("details", { class: "mn-hist", open: !folded }, h("summary", {}, t("Dismissed ({n})", { n: dismissed.length })),
+        h("ul", { class: "mn-histlist" }, dismissed.map((a) => { const d = describeAlert(a, ctx); return h("li", {}, h("span", {}, `${d.title}: ${d.text}`), h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => restore(app, a) }, h("span", {}, t("Restore")))); }))) : null);
+    body.scrollTop = at;
   };
   draw();
-  return box;
+  const unsub = app.store.subscribe((changed) => { if (changed.has("docs")) draw(); });
+  sheetDrag({ sheet: dialog, backdrop: scrim, close, handle: ".mn-dialoghead", anywhere: true, when: isPhone });
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(wrap);
+  document.body.classList.add("mn-noscroll");
+  dialog.focus({ preventScroll: true });
 }

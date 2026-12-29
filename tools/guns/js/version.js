@@ -101,4 +101,5 @@
 // 0.14.3 Graph and list on Home, target pages: columns end on the same line (m-cols).
 //
 // 0.15.0  Statistics: tooltip per value, a month picked in one chart filters the page; new chart colors.
-export const VERSION = "0.15.0";
+// 0.15.1  Area of the result trend in the color of its line.
+export const VERSION = "0.15.1";

@@ -177,7 +177,7 @@ async function log(user, account, summary) {
   await fs.appendFile(CHANGES, JSON.stringify({ at: new Date().toISOString(), user: user.name, account, summary: clean(summary, 120) }) + "\n", { mode: 0o600 });
 }
 const stats = (a) => { const t = Object.values(a.txns || {}); const d = t.map((x) => x.date).sort(); return { count: t.length, from: d[0] || null, to: d[d.length - 1] || null }; };
-const summary = (a, role) => ({ id: a.id, name: a.name, bank: a.bank, kind: a.kind, currency: a.currency, iban: a.iban, owner: a.owner, ownerName: a.ownerName, role, version: String(a.version), ...stats(a), ...(role === "owner" ? { shares: a.shares } : {}) });
+const summary = (a, role) => ({ id: a.id, name: a.name, bank: a.bank, kind: a.kind, currency: a.currency, iban: a.iban, owners: a.owners || [], owner: a.owner, ownerName: a.ownerName, role, version: String(a.version), ...stats(a), ...(role === "owner" ? { shares: a.shares } : {}) });
 /** The account as a user may see it: shares only for the owner. */
 const view = (a, role) => { const { shares, ...rest } = a; return { ...rest, role, ...(role === "owner" ? { shares } : {}), version: String(a.version) }; };
 

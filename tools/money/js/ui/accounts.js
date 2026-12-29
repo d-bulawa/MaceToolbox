@@ -5,12 +5,13 @@ import { h, icon, btn, select, clear } from "./dom.js";
 import { t, tn } from "../i18n.js";
 import { money, date, maskIban } from "./fmt.js";
 import { openShareDialog, loadUsers } from "./sharing.js";
+import { ownerField } from "./owners.js";
 import { trend } from "./charts.js";
 import { balanceSeries, monthEndBalances } from "../model/stats.js";
 import { people } from "../model/sharing.js";
 
 export const KIND_LABELS = { giro: "Checking Account", savings: "Savings Account", card: "Credit Card", depot: "Securities Account" };
-export const ROLE_LABELS = { owner: "Owner", edit: "Can Edit", read: "Read Only" };
+export const ROLE_LABELS = { owner: "Full Access", edit: "Can Edit", read: "Read Only" };
 
 export function mountAccounts(app, root) {
   const { store } = app;
@@ -28,17 +29,21 @@ export function mountAccounts(app, root) {
     for (const a of accounts) wrap.append(card(store.get().docs[a.id] || a));
   }
 
+  /** The bookings of one account; the filter ends when you leave the tab (jumpTo). */
+  const show = (doc) => app.jumpTo("transactions", { accountIds: [doc.id], cats: null, q: "", period: "all" });
+
   function card(doc) {
     const owner = doc.role === "owner";
     const n = Object.keys(doc.txns || {}).length;
     const dates = Object.values(doc.txns || {}).map((x) => x.date).sort();
-    const el = h("section", { class: "mn-card mn-acct", "aria-label": doc.name },
+    const el = h("section", { class: "mn-card mn-acct", "aria-label": doc.name, title: t("Show Bookings"), onclick: (e) => { if (!e.target.closest("button, a, input, select, form, details, .m-notice, .m-tags")) show(doc); } },
       h("div", { class: "mn-accthead" },
-        h("div", { class: "mn-itemtitle" }, h("b", {}, doc.name),
+        h("div", { class: "mn-itemtitle" }, h("button", { type: "button", class: "mn-acctname", onclick: () => show(doc) }, doc.name),
           h("span", { class: "m-hint" }, [t(KIND_LABELS[doc.kind] || KIND_LABELS.giro), doc.bank ? doc.bank[0].toUpperCase() + doc.bank.slice(1) : null, doc.iban ? maskIban(doc.iban) : null, doc.currency].filter(Boolean).join(" · "))),
         h("span", { class: "m-tag", "data-accent": owner ? "" : null }, t(ROLE_LABELS[doc.role] || "Read Only"))),
       balance(doc),
       h("div", { class: "mn-chips" },
+        doc.owners?.length ? h("span", { class: "m-tag mn-ownertag", title: t("Owner") }, icon("user"), h("span", {}, doc.owners.join(", "))) : null,
         h("span", { class: "m-tag" }, tn(n, "{n} booking", "{n} bookings")),
         dates.length ? h("span", { class: "m-tag" }, `${date(dates[0])} – ${date(dates[dates.length - 1])}`) : null,
         !owner && doc.ownerName ? h("span", { class: "m-tag" }, t("Shared by {name}", { name: doc.ownerName })) : null),
@@ -85,15 +90,16 @@ export function mountAccounts(app, root) {
     const iban = h("input", { class: "m-input", type: "text", value: doc?.iban || "", maxlength: 40, placeholder: "DE00 0000 0000 0000 0000 00", "aria-label": "IBAN", spellcheck: "false", autocomplete: "off" });
     const kind = select(Object.entries(KIND_LABELS).map(([k, l]) => [k, t(l)]), doc?.kind || "giro", () => {}, t("Type"));
     const cur = h("input", { class: "m-input", type: "text", value: doc?.currency || "EUR", maxlength: 3, "aria-label": t("Currency"), disabled: !!doc });
+    const owners = ownerField(app, doc?.owners);
     const err = h("div", { class: "m-notice", "data-level": "error", role: "alert", hidden: true });
     const f = (label, input) => h("label", { class: "m-field" }, h("span", { class: "m-label" }, label), input);
     const form = h("form", { class: "mn-card mn-form mn-acctform" }, h("h3", { class: "mn-h3" }, title),
-      h("div", { class: "mn-formgrid" }, f(t("Name"), name), f(t("Type"), kind), f(t("Bank"), bank), f("IBAN", iban), f(t("Currency"), cur)), err,
+      h("div", { class: "mn-formgrid" }, f(t("Name"), name), f(t("Type"), kind), owners.el, f(t("Bank"), bank), f("IBAN", iban), f(t("Currency"), cur)), err,
       h("div", { class: "mn-endrow" }, btn(t("Cancel"), onCancel, { variant: "ghost" }), h("button", { type: "submit", class: "m-btn", text: t("Save") })));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!name.value.trim()) { err.hidden = false; err.textContent = t("The account needs a name."); return; }
-      onSave({ name: name.value.trim(), bank: bank.value.trim().toLowerCase(), kind: kind.value, iban: iban.value, ...(doc ? {} : { currency: cur.value.trim().toUpperCase() || "EUR" }) });
+      onSave({ name: name.value.trim(), bank: bank.value.trim().toLowerCase(), kind: kind.value, iban: iban.value, owners: owners.value(), ...(doc ? {} : { currency: cur.value.trim().toUpperCase() || "EUR" }) });
     });
     return form;
   }

@@ -11,4 +11,5 @@
 // 0.4.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 //
 // 0.5.0  Tooltip per heartbeat and speed test; a time picked in one of them is what every card shows.
-export const VERSION = "0.5.0";
+// 0.5.1  Area of the speed chart in the color of its line.
+export const VERSION = "0.5.1";
