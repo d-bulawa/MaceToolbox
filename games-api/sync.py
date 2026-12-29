@@ -1,7 +1,7 @@
 """
 sync.py
 Full library sync (was gaming_db_sync.py, run by a Home Assistant command_line sensor):
-  schema migration -> PSN library fetch -> DB import (PSN, Steam, Heroic)
+  schema migration -> PSN library fetch -> DB import (PSN, Steam, Heroic, own games)
   -> IGDB enrichment of new/unmatched rows (time-boxed) -> export to games_summary.json.
 
 run() returns the result dict that server.py stores in status.json and serves at /api/status:
@@ -24,6 +24,7 @@ import gaming_db_init
 import gaming_psn_library
 import gaming_db_import
 import gaming_heroic_import
+import gaming_own_games
 import gaming_db_igdb_metadata
 import gaming_db_export
 from gaming_utils import db_connect, has_secret, DB_PATH
@@ -62,6 +63,7 @@ def run(log=sys.stderr) -> dict:
     else:
         skipped.append("steam")
     steps.append(("heroic", gaming_heroic_import.main))
+    steps.append(("own", gaming_own_games.import_own))
     if has_secret("igdb_client_id") and has_secret("igdb_client_secret"):
         steps.append(("igdb", lambda: gaming_db_igdb_metadata.enrich(time_budget=IGDB_TIME_BUDGET)))
     else:
@@ -93,6 +95,7 @@ def run(log=sys.stderr) -> dict:
         "epic":         c["by_source"].get("epic", 0),
         "gog":          c["by_source"].get("gog", 0),
         "amazon":       c["by_source"].get("amazon", 0),
+        "own":          c["by_source"].get("mace", 0),
         "total":        sum(c["by_source"].values()),
         "assets":       c["by_kind"].get("asset", 0),
         "igdb_checked": igdb.get("checked", 0),

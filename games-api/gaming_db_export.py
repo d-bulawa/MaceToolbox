@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from gaming_utils import db_connect, group_title_key, write_json, DB_PATH, SUMMARY_FILE
 
 META_FIELDS = ("cover_image_id", "rating", "age_rating", "genres", "themes", "summary", "release_date")
-PLATFORM_ORDER = ["PS5", "PS4", "PS3", "PSVITA", "Steam", "Epic", "GOG", "Amazon"]
+PLATFORM_ORDER = ["PS5", "PS4", "PS3", "PSVITA", "Steam", "Epic", "GOG", "Amazon", "Mace"]
 
 
 class _UnionFind:

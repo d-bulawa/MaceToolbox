@@ -5,6 +5,7 @@ Spawns the server twice (auth none, auth homeassistant against a fake HA on loca
 small games.db and runs the real export (grouping across platforms, FAB assets apart).
 """
 
+import contextlib
 import gzip
 import json
 import os
@@ -93,7 +94,7 @@ class ServerCase(unittest.TestCase):
                        "new_items": [{"id": "epic:a", "title": "A"}], "errors": [], "seen_ids": ["epic:a", "steam:b"]}, f)
         cls.ha = None
         env = {**os.environ, "GAMES_DATA_DIR": cls.data, "GAMES_AUTH": cls.auth, "GAMES_SCHEDULE": "off",
-               "GAMES_UPLOAD_TOKEN": "upload-secret", "GAMES_ALLOWED_ORIGINS": "http://allowed.test"}
+               "GAMES_UPLOAD_TOKEN": "upload-secret", "GAMES_PLAY_TOKEN": "play-secret", "GAMES_ALLOWED_ORIGINS": "http://allowed.test"}
         for k in ("GAMES_STEAM_API_KEY", "GAMES_STEAM_ID", "GAMES_PSN_NPSSO", "GAMES_IGDB_CLIENT_ID", "GAMES_IGDB_CLIENT_SECRET"):
             env.pop(k, None)
         if cls.auth == "homeassistant":
@@ -209,8 +210,46 @@ class OpenServer(ServerCase):
         self.assertEqual(st, 400)
 
 
+    def test_zz_own_game(self):   # last: it adds a game to the library
+        AUTH = {"Authorization": "Bearer play-secret"}
+        def play(*sessions, game="decks"):
+            st, _, body = request(self.base + "/api/play", "POST", json.dumps({"game": game, "sessions": sessions}).encode(), AUTH)
+            return st, json.loads(body)
+        base = {"id": "bbbbbbbb-1", "started": "2026-01-01T10:00:00Z", "last": "2026-01-01T11:00:00Z", "seconds": 1800}
+        self.assertEqual(play(base)[1], {"saved": 1, "rejected": 0, "playtime_hours": 0.5, "last_played": "2026-01-01T11:00:00+00:00"})
+        before = 0.5
+        self.assertEqual(play(base)[1]["playtime_hours"], before)                        # the same report twice
+        self.assertEqual(play({**base, "seconds": 60})[1]["playtime_hours"], before)     # an older one, late
+        later = {**base, "last": "2026-01-01T12:00:00Z", "seconds": 99999}               # longer than it lasted
+        self.assertAlmostEqual(play(later)[1]["playtime_hours"], before + 1.5, places=1)
+        ahead = {"id": "cccccccc-1", "started": "2099-01-01T10:00:00Z", "last": "2099-01-01T11:00:00Z", "seconds": 3600}
+        self.assertLess(play(ahead)[1]["last_played"], "2098")
+        self.assertEqual(play({"id": "x"}, {**base, "seconds": "9"}, {**base, "last": "soon"}, 7)[1]["rejected"], 4)
+        self.assertEqual(play(game="nope")[0], 404)
+        self.assertEqual(request(self.base + "/api/play", "POST", b"[]", AUTH)[0], 400)
+        # in the library at once, with its metadata; a sync keeps both
+        def entry():
+            return next(g for g in json.loads(self.get("/api/library")[2])["all_games"] if g["title"] == "Decks")
+        one = entry()
+        self.assertEqual((one["platform"], one["category"], one["source"]), ("Mace", "Browser", "mace"))
+        self.assertTrue(one["summary"] and one["genres"] and one["last_played"])
+        subprocess.run([sys.executable, "sync.py"], cwd=API, env={**os.environ, "GAMES_DATA_DIR": self.data}, check=True, capture_output=True)
+        self.assertEqual(entry(), one)
+        with contextlib.closing(sqlite3.connect(os.path.join(self.data, "games.db"))) as db:
+            db.execute("UPDATE games SET image_url = 'https://decks.test/c.jpg' WHERE source = 'mace'")
+            db.commit()
+            play({**base, "id": "dddddddd-1"})   # a change by hand outlives the next report
+            self.assertEqual(entry()["image_url"], "https://decks.test/c.jpg")
+            self.assertEqual(db.execute("SELECT edited, COUNT(*) FROM games WHERE source = 'mace'").fetchone(), (1, 1))
+
+
 class HAServer(ServerCase):
     auth = "homeassistant"
+
+    def test_play_needs_token(self):
+        for h in ({}, {"Authorization": "Bearer good-token"}, {"Authorization": "Bearer upload-secret"}):
+            self.assertEqual(request(self.base + "/api/play", "POST", b"{}", h)[0], 401)
+        self.assertEqual(self.get("/api/library", Authorization="Bearer play-secret")[0], 401)
 
     def test_health_is_open(self):
         self.assertEqual(self.get("/api/health")[0], 200)
