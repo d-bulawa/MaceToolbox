@@ -93,7 +93,7 @@ async function start() {
     toggle: (id, key) => app.mark(id, key, !repo.map.sets[id][key]),
     async remove(id) {
       const gone = await repo.remove("sets", [id], `Set ${id} removed`);
-      app.go({ view: "all" });
+      app.up(origin.view in LISTS ? origin : { view: "all" });
       snack(t("{name} removed.", { name: nameIn(gone[0][1]) }), t("Undo"), () => repo.restore(gone, `Set ${id} restored`));
     },
     /** Sets that share tags, the most in common first, not in the collection yet. */
@@ -318,7 +318,7 @@ async function start() {
   let last = state.get();
   state.subscribe(() => {
     const cur = state.get();
-    if (!fromHistory) trail.push(pathOf(last));
+    if (!fromHistory) { nav.leave(); trail.push(pathOf(last)); }
     last = cur;
     if (!["set", "build"].includes(cur.view)) origin = { view: cur.view };
     closeSheet(); closePopover({ restoreFocus: false });
