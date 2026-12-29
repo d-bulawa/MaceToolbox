@@ -1,4 +1,5 @@
 // Page header: brand, the three views as tabs (all sets, favorites, built), search by text, "Add Set" and the avatar.
+// From a set, a booklet or "Add Set" the tab of the list one came from leads back to the same place in it.
 // Unlike the other tools the tabs keep their icons on phones: the child finds them by picture.
 import { h, icon, clear } from "./dom.js";
 import { launcherLogo } from "../../../shared/launcher.js";
@@ -22,7 +23,7 @@ export function mountHeader(app, root) {
   app.headAdd = headerAdd();
   app.headAdd.bind(null);
   const tabs = h("nav", { class: "m-tabs lg-tabs", "aria-label": t("Views") }, VIEWS.map(([v, text, ic]) =>
-    h("button", { type: "button", class: "m-tab", dataset: { v }, "aria-label": t(text), title: t(text), onclick: () => app.go({ view: v }) }, icon(ic, ""), h("span", {}, t(text)))));
+    h("button", { type: "button", class: "m-tab", dataset: { v }, "aria-label": t(text), title: t(text), onclick: () => (VIEWS.some(([x]) => x === app.state.get().view) ? app.go({ view: v }) : app.up({ view: v })) }, icon(ic, ""), h("span", {}, t(text)))));
   clear(root,
     h("div", { class: "m-brand" },
       launcherLogo(logo, { current: "Lego", dashboardUrl: app.config.dashboardUrl }),

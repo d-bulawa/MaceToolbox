@@ -18,4 +18,5 @@
 // 0.5.1 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 //
 // 0.5.2  New chart colors in the design tokens.
-export const VERSION = "0.5.2";
+// 0.5.3 Back from a set to the list returns to the same place in it (Back, arrow and tab).
+export const VERSION = "0.5.3";

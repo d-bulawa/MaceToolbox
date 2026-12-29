@@ -11,6 +11,7 @@
 //
 // Usage:  const nav = backHistory({ read: () => path, apply: (path) => setState(path) });
 //         store.subscribe(() => nav.sync());          // after every change of the view state
+//         nav.leave();                                // optional, before a view is taken down: Back returns to this scroll position
 //         backHistory();                              // overlays only (tools that route by hash already)
 // Call it once, early in start(), before the tool adds popstate listeners of its own.
 
@@ -22,6 +23,7 @@ let route = null;        // { read, apply }
 let lastPath = null;
 let timer = 0;
 let acted = false;       // view changes before the first tap or key (loading, defaults) replace the entry
+let leftY = null;        // scroll position noted by leave(), until the new view has its entry
 let lateHash = null;     // a hash set while our history.go was on its way (a sheet that closes and opens a view)
 
 const depth = () => history.state?.npOv || 0;
@@ -85,20 +87,24 @@ function onPop(e) {
 /** The view entry: waits while an overlay is open or our own history.go is on its way. */
 function syncNow() {
   if (!route || ignore > 0 || depth() > 0 || modals().length) return;
-  const path = route.read() || "";
+  const path = route.read() || "", y = leftY ?? window.scrollY;
+  leftY = null;
   if (path === lastPath) return;
   lastPath = path;
   if (!acted) { history.replaceState({ ...history.state }, "", urlOf(path)); return; }
-  history.replaceState({ ...history.state, npY: window.scrollY }, "");
+  history.replaceState({ ...history.state, npY: y }, "");
   history.pushState({ npOv: 0 }, "", urlOf(path));
 }
+/** Notes the scroll position while the old view still stands; hiding a hero or drawing the new view moves it. */
+function leave() { leftY ??= window.scrollY; }
 /** After a view change; runs after the same task's DOM changes (a sheet that closes with it). */
 function sync() { clearTimeout(timer); timer = setTimeout(syncNow, 0); }
 
 /**
  * Starts Back handling for this page (once). With { read, apply } also for the tool's views:
  * read() → the current path ("" = start view), apply(path) puts the tool into that view (unknown paths
- * should fall back to the start view). Returns { sync, path }: sync() after a view change (cheap, batched);
+ * should fall back to the start view). Returns { sync, leave, path }: sync() after a view change (cheap, batched);
+ * leave() before it, when the change itself moves the page;
  * path = the path the page was opened with (already applied when not empty).
  */
 export function backHistory(opts = null) {
@@ -118,5 +124,5 @@ export function backHistory(opts = null) {
     lastPath = route.read() || "";
     history.replaceState({ ...history.state, npOv: 0 }, "", urlOf(lastPath));
   }
-  return { sync, path: pathOf() };
+  return { sync, leave, path: pathOf() };
 }
