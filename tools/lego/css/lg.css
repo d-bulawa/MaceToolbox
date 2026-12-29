@@ -1,7 +1,7 @@
 /* Mace Lego: layout and the pieces the design system has no class for. Made for a five-year-old: big targets (56px and
-   more), a picture on everything, few words. Only design-system tokens; categories use --chart-1 … --chart-7. */
+   more), a picture on everything, few words. Only design-system tokens; tags use --chart-1 … --chart-7. */
 
-body { margin: 0; min-height: 100vh; }
+body { margin: 0; min-height: 100vh; overflow-x: clip; }
 body.lg-locked { overflow: hidden; }
 * { -webkit-tap-highlight-color: transparent; }
 button { font-family: var(--font-sans); touch-action: manipulation; }
@@ -13,11 +13,23 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-main { padding: 0 var(--space-8) 72px; outline: none; }
 .lg-main .m-heading { margin: 0; }
 .lg-pagehead { margin-bottom: var(--space-4); }
+
+/* ── title, small tag pictures and filter, sort, group: stays below the header (as in Mace Meals) ── */
+.lg-toolbar { position: sticky; top: var(--m-head, 92px); z-index: 15; display: flex; align-items: center; gap: 12px; min-height: 60px; margin-bottom: var(--space-2); }
+.lg-toolbar::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); opacity: clamp(0, calc(var(--m-hero-p) * 5 - 4), 1); background: color-mix(in srgb, var(--bg-top) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.lg-lead { flex: 1; min-width: 0; display: grid; align-items: center; }
+.lg-lead > * { grid-area: 1 / 1; min-width: 0; transition: opacity .18s ease, visibility .18s; }
+.lg-toolbar .m-viewbar { flex: none; flex-wrap: nowrap; }
+.lg-minis { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: -6px; padding: 6px; }
+.lg-minis::-webkit-scrollbar { display: none; }
+.lg-toolbar:not([data-stuck]) .lg-minis, .lg-toolbar[data-stuck] .m-heading { opacity: 0; visibility: hidden; }
+.lg-list { min-height: calc(100dvh - var(--m-head, 92px) - 60px); }  /* a short list keeps the row in its place too */
+.lg-list .lg-open, .lg-list .m-foldtoggle { scroll-margin-top: 72px; }
 .lg-titlerow { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .m-circle.lg-back { width: 56px; height: 56px; flex: none; }
 .lg-back svg { width: 28px; height: 28px; stroke-width: 2.4; }
 
-/* ── categories: big pictures ── */
+/* ── tags: big pictures ── */
 .lg-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--space-4)) var(--space-5); padding: 6px var(--space-4); }
 .lg-cats::-webkit-scrollbar { display: none; }
 .lg-cat { --cat: var(--accent); flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 88px; padding: 6px 4px; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--text-2); font: 600 13px/1.2 var(--font-sans); cursor: pointer; }
@@ -25,6 +37,11 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-catico svg { width: 38px; height: 38px; }
 .lg-cat[aria-pressed="true"] { color: var(--text); }
 .lg-cat[aria-pressed="true"] .lg-catico { background: var(--cat); color: var(--surface); box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--cat); }
+
+.lg-minis .lg-cat { min-width: 0; padding: 0 2px; border-radius: var(--radius-md); }
+.lg-minis .lg-catico { width: 44px; height: 44px; border-radius: var(--radius-md); }
+.lg-minis .lg-catico svg { width: 28px; height: 28px; }
+.lg-minis .lg-cat[aria-pressed="true"] .lg-catico { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--cat); }
 
 /* ── cards ── */
 /* three sets per row, so the child knows a set by its picture; two where three would make the pictures smaller */
@@ -97,7 +114,8 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-keyalt { color: var(--text-2); }
 .lg-keyword { grid-column: 1 / -1; grid-auto-flow: column; justify-content: center; gap: 14px; }
 .lg-morerow { display: flex; justify-content: center; padding: var(--space-6) 0; }
-.lg-forgrown.lg-keep { justify-content: flex-start; margin-top: 4px; }
+.lg-forgrown.lg-keep { justify-content: flex-start; max-width: none; }
+.lg-forgrown p { margin: 0; }
 .lg-keyalt svg { width: 32px; height: 32px; }
 
 /* ── one set ── */
@@ -123,7 +141,7 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-cover { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: var(--accent-soft); overflow: hidden; }
 .lg-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .lg-cover b { font: 800 54px/1 var(--font-sans); color: var(--accent-text); }
-.lg-cover img + b { position: absolute; left: 8px; bottom: 8px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--radius-round); background: var(--surface); font-size: 26px; }
+.lg-cover img + b { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-round); background: var(--surface); font-size: 18px; }
 .lg-bookdone { display: grid; place-items: center; height: 10px; color: var(--online); }
 .lg-bookdone svg { width: 26px; height: 26px; stroke-width: 3.4; }
 .lg-grown { margin-top: var(--space-8); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -145,9 +163,10 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
 .lg-sheetbody { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 4px var(--space-6) var(--space-6); }
 .lg-sheetpanel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; display: flex; flex-direction: column; background: var(--surface); outline: none; padding-bottom: env(safe-area-inset-bottom); }
 .lg-pop { position: absolute; z-index: 80; overflow-y: auto; overscroll-behavior: contain; max-height: calc(100vh - 24px); }
-.lg-pop .m-menu-item svg:first-child { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.lg-pop [role="radio"] { min-height: 48px; }
-.lg-pop [role="radio"] span { flex: 1; }
+.lg-main .lg-endrow a.m-btn { text-decoration: none; }
+:is(.lg-pop, .lg-sheet) .m-menu-item svg:first-child { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+:is(.lg-pop, .lg-sheet) [role="radio"] { min-height: 48px; }
+:is(.lg-pop, .lg-sheet) [role="radio"] span { flex: 1; }
 .lg-backdrop { position: fixed; inset: 0; z-index: 79; background: var(--scrim); }
 .lg-sheet { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: 4px 10px calc(16px + env(safe-area-inset-bottom)); }
 #lg-toast { position: fixed; z-index: 96; left: 50%; bottom: 28px; transform: translate(-50%, 20px); max-width: min(520px, calc(100vw - 32px)); padding: 14px 20px; border-radius: var(--radius-lg); background: var(--ink); color: var(--on-ink); font: 600 15px/1.35 var(--font-sans); box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
@@ -217,7 +236,10 @@ button { font-family: var(--font-sans); touch-action: manipulation; }
   .lg-facts { gap: 6px 10px; font-size: 13px; }
   .lg-card > .lg-bar { margin: 0 12px 12px; }
   .lg-artico { left: 8px; bottom: 8px; }
-  .lg-cat { min-width: 76px; }
+  .lg-cats .lg-cat { min-width: 76px; }
+  .lg-toolbar { gap: 8px; }
+  .lg-toolbar .m-viewbar { gap: 6px; }
+  .lg-toolbar[data-stuck] .m-viewfold { display: none; }  /* the room goes to the pictures */
   .lg-addwork { grid-template-columns: minmax(0, 1fr); }
   .lg-pad { position: static; padding: 14px; }
   .lg-key { height: 60px; }

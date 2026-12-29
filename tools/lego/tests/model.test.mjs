@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normSet, normalizeMap, emptyMap, setsOf, enrich } from "../js/model/book.js";
-import { categoryOf } from "../js/model/categories.js";
+import { autoTags, tagId, usedTags, mainTag } from "../js/model/tags.js";
 import { filterSets, sortSets, groupSets, matches, sizeOf } from "../js/model/view.js";
 import { isSpread, leavesOf, progressOf } from "../js/model/pages.js";
 import { STARTER, OWNED } from "../js/data/starter.js";
@@ -15,7 +15,7 @@ const names = (list) => list.map((s) => s.id);
 
 test("the first collection holds #60419, #60317 and similar police sets", () => {
   assert.ok(OWNED.includes("60419") && OWNED.includes("60317"));
-  for (const id of OWNED) { const s = starter.find((x) => x.id === id); assert.equal(s.cat, "police", id); assert.ok(s.books.length && s.img, id); }
+  for (const id of OWNED) { const s = starter.find((x) => x.id === id); assert.equal(s.tags[0], "police", id); assert.ok(s.books.length && s.img, id); }
 });
 test("sets are cleaned: numbers only, pictures only from LEGO or Rebrickable", () => {
   assert.equal(normSet({ id: "../x" }), null);
@@ -24,15 +24,25 @@ test("sets are cleaned: numbers only, pictures only from LEGO or Rebrickable", (
   assert.deepEqual(normSet({ id: "60419", books: ["6492957", "x", 6492958] }).books, ["6492957", "6492958"]);
   assert.deepEqual(setsOf(normalizeMap({ sets: { a: { id: "60419", deleted: true }, b: { id: "60312" } } })).map((s) => s.id), ["60312"]);
 });
-test("categories come from the words, police before boats and cars", () => {
-  const cat = (name, theme = "City") => categoryOf({ name, theme });
-  assert.equal(cat("Police Speedboat"), "police"); assert.equal(cat("Express Passenger Train"), "trains"); assert.equal(cat("Passenger Airplane"), "planes");
-  assert.equal(cat("Rocket Launch Center"), "space"); assert.equal(cat("Millennium Falcon", "Star Wars"), "space"); assert.equal(cat("Something", "Art"), "other");
+test("tags come from the words, as many as fit", () => {
+  const tags = (name, theme = "City", nameDe = "") => autoTags({ name, theme, nameDe });
+  assert.deepEqual(tags("Police Speedboat and Crooks' Hideout"), ["police", "crook", "ships"]); assert.deepEqual(tags("Express Passenger Train"), ["trains"]);
+  assert.deepEqual(tags("Rocket Launch Center"), ["space"]); assert.deepEqual(tags("Millennium Falcon", "Star Wars"), ["space"]); assert.deepEqual(tags("Something", "Art"), []);
+  assert.deepEqual(tags("", "", "Krankenhaus"), ["houses"], "no crane"); assert.deepEqual(tags("Diamond Terrace", ""), [], "no moon, no race"); assert.deepEqual(tags("", "", "Flugzeug"), ["planes"], "no train");
+  assert.deepEqual(tags("Heartlake Horse", "Friends"), ["animals"]); assert.deepEqual(tags("Something", "Friends"), ["houses"]);
+  assert.deepEqual(autoTags({ id: "60129", name: "Police Patrol Boat" }), ["police", "crook", "ships"]);
+});
+test("tags are stored by id, own ones as text; the former category moves over", () => {
+  assert.equal(tagId(" polizei "), "police"); assert.equal(tagId("Boat"), "ships"); assert.equal(tagId("Opa  Heinz"), "Opa Heinz");
+  assert.deepEqual(normSet({ id: "60419", tags: ["Polizei", "police", "Opa", "opa", 5, ""] }).tags, ["police", "Opa"]);
+  assert.deepEqual(normSet({ id: "60419", tags: [] , name: "Police" }).tags, [], "all removed by a grown-up");
+  assert.deepEqual(normSet({ id: "1234", name: "Police Car", cat: "animals" }).tags, ["animals", "police", "cars"]); assert.deepEqual(normSet({ id: "1234", name: "X", cat: "other" }).tags, []);
+  assert.deepEqual(usedTags([{ tags: ["Opa", "ships"] }, { tags: [] }, { tags: ["police"] }]), ["police", "ships", "Opa", "other"]); assert.equal(mainTag({ tags: [] }).id, "other");
 });
 test("enrich fills gaps only and reports nothing new as null", () => {
   const typed = normSet({ id: "60320", name: "", fav: true });
   const full = enrich(typed, { name: "Fire Station", nameDe: "Feuerwache", pieces: 540, books: ["6400453"] });
-  assert.equal(full.name, "Fire Station"); assert.equal(full.cat, "fire"); assert.equal(full.fav, true); assert.equal(full.books.length, 1);
+  assert.equal(full.name, "Fire Station"); assert.deepEqual(full.tags, ["fire"]); assert.equal(full.fav, true); assert.equal(full.books.length, 1);
   assert.equal(enrich(full, { name: "Other", pieces: 1, books: ["6400453"] }), null);
 });
 test("search by number from the start and by words of the German title", () => {
@@ -45,8 +55,9 @@ test("filter, sort and group", () => {
   assert.ok(filterSets(starter, { age: "5" }).every((s) => s.age <= 5));
   assert.equal(filterSets(starter, { view: "fav" }).length, 0);
   assert.equal(sortSets(starter, "big", "en")[0].id, "60351");
-  const g = groupSets(starter, "cat");
-  assert.equal(g[0].key, "police"); assert.equal(g.reduce((n, x) => n + x.sets.length, 0), starter.length);
+  const g = groupSets(starter, "tag"), of = (k) => names(g.find((x) => x.key === k).sets);
+  assert.equal(g[0].key, "police"); assert.ok(of("police").includes("60417") && of("crook").includes("60417") && of("ships").includes("60417"), "in the group of each tag");
+  assert.deepEqual(groupSets(starter, "tag", "ships").map((x) => x.key), ["ships"]); assert.ok(names(filterSets(starter, { tag: "crook" })).includes("60419"));
   assert.deepEqual(groupSets([], "none"), []); assert.equal(sizeOf({ pieces: 700 }), "big");
 });
 test("page by page: double pages are cut, single ones stay", () => {

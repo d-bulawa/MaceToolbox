@@ -1,5 +1,5 @@
 // DOM helpers and the icons of Mace Lego (24px grid, stroke, currentColor). The user is a child who cannot read yet:
-// every action and category has a picture of its own, the text next to it is for the grown-ups.
+// every action and tag has a picture of its own, the text next to it is for the grown-ups.
 
 import { h, clear } from "../../../shared/dom.js";
 export { h, clear };
@@ -37,7 +37,7 @@ const PATHS = {
   big: '<path d="M4 16h16v5H4zM4 11h16v5H4zM4 6h16v5H4zM6.5 6V3.5h4V6M13.5 6V3.5h4V6"/>',
   sad: '<circle cx="12" cy="12" r="9"/><path d="M8.5 16.5c2-2.3 5-2.3 7 0M9 9.5v.01M15 9.5v.01"/>',
   all: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
-  // categories
+  // tags
   police: '<path d="M4 9.5C4 6 7.5 4 12 4s8 2 8 5.5l-2 3.5H6zM6 13v2c2 1.3 4 2 6 2s4-.7 6-2v-2M12 6.5l.9 1.7 1.9.2-1.4 1.3.4 1.8L12 10.6l-1.8.9.4-1.8-1.4-1.3 1.9-.2zM8 17.5 9.5 21h5l1.5-3.5"/>',
   fire: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3C5.5 10 10 8.5 10 3c4 1.7 5 4.5 4.8 7 1-.4 1.6-1.2 1.7-2.3 1.4 1.7 2 4 2 6.3C18.5 18 16 21 12 21zM12 21c-1.7 0-2.8-1.2-2.8-2.8 0-2 1.8-2.5 2.8-4.7 1 2.2 2.8 2.7 2.8 4.7 0 1.6-1.1 2.8-2.8 2.8z"/>',
   cars: '<path d="M3 16v-4l3-1 2-4h8l3 4 2 1v4zM8 7v4h11M13 7v4"/><circle cx="7.5" cy="16.5" r="2.2"/><circle cx="16.5" cy="16.5" r="2.2"/>',
@@ -48,6 +48,8 @@ const PATHS = {
   animals: '<path d="M12 12c-2.8 0-5 2.7-5 5 0 1.6 1.2 2.5 2.5 2.5 1 0 1.7-.5 2.5-.5s1.5.5 2.5.5c1.3 0 2.5-.9 2.5-2.5 0-2.3-2.2-5-5-5z"/><ellipse cx="5.5" cy="11.5" rx="1.7" ry="2.2"/><ellipse cx="9.3" cy="6.8" rx="1.7" ry="2.3"/><ellipse cx="14.7" cy="6.8" rx="1.7" ry="2.3"/><ellipse cx="18.5" cy="11.5" rx="1.7" ry="2.2"/>',
   heroes: '<path d="M9 5V3h6v2M6 5h12v12H6zM9 17v3h6v-3M9.5 9.5v.01M14.5 9.5v.01M9 12.5c1.8 1.7 4.2 1.7 6 0"/>',
   houses: '<path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
+  crook: '<path d="M5.5 9.5C5.5 5.8 8.2 3 12 3s6.5 2.8 6.5 6.5M4 9.5h16v4.5c-2.5 1.8-5.5 1.2-8-1-2.5 2.2-5.5 2.8-8 1zM6 15.3c.8 3.4 3 5.7 6 5.7s5.2-2.3 6-5.7M10 18c1.3.8 2.7.8 4 0"/><circle cx="8.3" cy="11.7" r=".9"/><circle cx="15.7" cy="11.7" r=".9"/>',
+  tag: '<path d="M3.5 4h8l9 9-7.5 7.5-9.5-9.5z"/><circle cx="8" cy="8.5" r="1.4"/>',
   other: '<path d="M3 9h18v10H3zM5.5 9V6h4v3M14.5 9V6h4v3"/>',
 };
 

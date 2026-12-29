@@ -42,3 +42,12 @@ export async function openBooklet(source, { split = "", onProgress } = {}) {
     draw, close: () => task.destroy().catch(() => {}),
   };
 }
+
+/** The first page of a booklet as a small picture (Blob), for its preview. */
+export async function firstPage(source) {
+  const doc = await openBooklet(source);
+  try {
+    const canvas = await doc.draw(0, 480, 360);
+    return await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("No picture"))), "image/jpeg", 0.85));
+  } finally { doc.close(); }
+}
