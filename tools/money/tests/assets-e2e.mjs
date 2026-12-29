@@ -96,6 +96,53 @@ try {
   await page.waitForSelector(".mn-share .mn-rulerm");
   await page.keyboard.press("Escape");
 
+  // owner: the group menu, a new name is offered again
+  await page.click(".mn-assetrow:has-text('Bitcoin')");
+  await page.fill("[data-assetform] .m-tags-input", "Robin"); await page.keyboard.press("Enter");
+  await page.click("[data-assetform] button[type=submit]");
+  assert.match(await page.locator(".mn-assetrow:has-text('Bitcoin')").textContent(), /Dennis, Robin/);
+  await page.click(".m-viewbtn[data-view=group]"); await page.click(".m-menu-item[data-v=owner]");
+  await page.waitForSelector(".m-foldname:text-is('Dennis, Robin')");
+  await page.click(".m-viewbtn[data-view=group]"); await page.click(".m-menu-item[data-v=type]");
+
+  // colors: a type looks the same in every tab
+  const color = (name) => page.locator(`.mn-catbtn:has-text('${name}') .mn-sw`).getAttribute("class");
+  const jewelry = await color("Jewelry");
+  await page.click(".m-subnav button:has-text('Physical')");
+  assert.equal(await color("Jewelry"), jewelry);
+  await page.click(".mn-center .m-tab[data-tab='accounts']");
+  await page.click(".mn-acct:has-text('Checking') button:has-text('Edit')");
+  await page.click(".mn-acctform .m-tags-input");
+  await page.click(".m-menu-item[role=option]:has-text('Robin')");
+  await page.keyboard.press("Escape");
+  await page.click(".mn-acctform button[type=submit]");
+  await page.waitForSelector(".mn-acct:has-text('Checking') .mn-ownertag:has-text('Dennis, Robin')");
+
+  // a click on an account box shows only its bookings, until the tab is left
+  await page.click(".mn-acct:has-text('Savings') .mn-acctbal");
+  await page.waitForSelector(".mn-tx-table");
+  assert.match(await page.locator(".mn-count").textContent(), /^14 bookings/);
+  await shot(page, "account-bookings");
+  await page.click(".mn-center .m-tab[data-tab='accounts']");
+  await shot(page, "accounts");
+
+  // alerts: summary line and bell open the same dialog
+  await page.click(".mn-center .m-tab[data-tab='overview']");
+  assert.equal(await page.locator(".mn-alertline").textContent(), "1 High Booking, 1 Double Booking, 1 Price Increase, 1 Notification");
+  await page.click(".mn-alertline");
+  assert.equal(await page.locator(".mn-alert").count(), 4);
+  await shot(page, "alerts");
+  await page.click(".mn-alert:has-text('Bank Fee') button:has-text('In Order')");
+  await page.waitForFunction(() => document.querySelectorAll(".mn-alert").length === 3);
+  await page.click(".mn-alerts .mn-hist summary"); await page.click(".mn-alerts .mn-hist button");
+  await page.waitForFunction(() => document.querySelectorAll(".mn-alert").length === 4);
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".mn-alerts", { state: "detached" });
+  await page.click(".mn-bell");
+  await page.click(".mn-alert:has-text('Double Charge') button:has-text('Show Bookings')");
+  await page.waitForSelector(".mn-tx-table");
+  assert.equal(await page.locator(".mn-alerts").count(), 0);
+
   // nobody has anything yet: the first asset makes the document
   const fresh = await open("?mock=1&state=empty#/assets");
   await fresh.click(".mn-empty button");

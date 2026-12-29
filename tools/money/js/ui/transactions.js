@@ -29,7 +29,7 @@ export function mountTransactions(app, root) {
     const name = catNamer(s.docs);
     clear(list);
     if (!s.accounts.length) return list.append(h("div", { class: "mn-empty" }, icon("bank", { cls: "mn-emptyico" }), h("b", {}, t("No bookings yet")), h("p", {}, t("Import a statement to see your bookings here."))));
-    const v = buildView(s, s.filters);
+    const v = buildView(s, s.filters, { transfers: s.filters.accountIds?.length === 1 }); // one account: its whole statement
     const rows = v.rows;
     if (!rows.length) return list.append(h("div", { class: "mn-empty" }, h("b", {}, t("Nothing found")), h("p", {}, t("No booking matches the filters."))));
     const many = s.accounts.length > 1;

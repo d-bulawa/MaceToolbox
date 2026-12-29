@@ -63,7 +63,7 @@ export class MockBackend {
   async createAccount(meta) {
     await this.gate();
     const id = `a_${Math.random().toString(16).slice(2, 14).padEnd(12, "0")}`;
-    const doc = { schema: 1, id, name: meta.name, bank: meta.bank || "", kind: meta.kind || "giro", currency: meta.currency || "EUR", iban: (meta.iban || "").replace(/\s+/g, "").toUpperCase(), owner: this.user.id, ownerName: this.user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, ...(meta.kind === "assets" ? { assets: {} } : {}), version: 1 };
+    const doc = { schema: 1, id, name: meta.name, bank: meta.bank || "", kind: meta.kind || "giro", currency: meta.currency || "EUR", owners: meta.owners || [], iban: (meta.iban || "").replace(/\s+/g, "").toUpperCase(), owner: this.user.id, ownerName: this.user.name, shares: {}, txns: {}, statements: [], rules: [], categories: [], dismissed: {}, ...(meta.kind === "assets" ? { assets: {} } : {}), version: 1 };
     this.docs.set(id, doc);
     return this.view(doc);
   }

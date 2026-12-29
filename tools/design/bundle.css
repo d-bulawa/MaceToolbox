@@ -543,7 +543,7 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-notice[data-level="ok"]::before { background: var(--online); }
 
 /* Charts. Colors: series take --chart-N in the order 1 3 6 2 4 5 7 (CHART_ORDER in tools/shared/chart.js, checked for
-   color-blind people); a single trend line is the pair teal line (chart-2) on azure area (chart-3). Fills are
+   color-blind people); a single trend is teal (chart-2). An area always has the color of its line. Fills are
    always gradients: opaque at the value, fading towards the baseline (areaPath, barFill, .m-bar). Every chart has a
    tooltip per segment and a table twin; several charts on one page filter each other (crossFilter). */
 .m-area { stroke: none; }
@@ -589,7 +589,7 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-charttip-note { color: var(--text-2); font-size: 11.5px; }
 
 /* Sparkline: the small trend graph in key figures and list rows (sparkline() draws it at the size of this box) */
-.m-spark, .m-trend { --c: var(--chart-2); --m-area: var(--chart-3); }
+.m-spark, .m-trend { --c: var(--chart-2); --m-area: var(--chart-2); }
 .m-spark { display: block; flex: none; width: 110px; height: 44px; }
 .m-spark svg { display: block; overflow: visible; }
 

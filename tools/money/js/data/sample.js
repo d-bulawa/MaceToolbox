@@ -5,9 +5,9 @@ import { normalize, planImport } from "../model/txn.js";
 import { addMonths, addDays, fromDate, toDate, monthOf } from "../model/dates.js";
 
 export const SAMPLE_ACCOUNTS = [
-  { id: "a_giro", name: "Checking (Sparkasse)", bank: "sparkasse", kind: "giro", currency: "EUR", iban: "DE89370400440532013000", opening: 184250 },
-  { id: "a_com", name: "Household (comdirect)", bank: "comdirect", kind: "giro", currency: "EUR", iban: "DE75512108001245126199", opening: 96000 },
-  { id: "a_save", name: "Savings (comdirect)", bank: "comdirect", kind: "savings", currency: "EUR", iban: "DE02120300000000202051", opening: 1500000 },
+  { id: "a_giro", name: "Checking (Sparkasse)", bank: "sparkasse", kind: "giro", currency: "EUR", iban: "DE89370400440532013000", opening: 184250, owners: ["Dennis"] },
+  { id: "a_com", name: "Household (comdirect)", bank: "comdirect", kind: "giro", currency: "EUR", iban: "DE75512108001245126199", opening: 96000, owners: ["Dennis", "Alex"] },
+  { id: "a_save", name: "Savings (comdirect)", bank: "comdirect", kind: "savings", currency: "EUR", iban: "DE02120300000000202051", opening: 1500000, owners: ["Alex"] },
 ];
 
 /** Small deterministic random generator (mulberry32). */
@@ -66,13 +66,13 @@ function savingsMonth(ym) {
 
 /** Invented assets next to the accounts (one of each kind that people ask about). */
 export const SAMPLE_ASSETS = [
-  { id: "a55e700000000001", type: "fund", name: "World Index ETF", qty: 120, unit: "shares", cost: 960000, bought: "2024-05-14", note: "", values: [["2025-06-30", 1068000], ["2025-12-31", 1140000], ["2026-06-30", 1188000], ["2026-11-30", 1254000]] },
-  { id: "a55e700000000002", type: "stock", name: "Beispiel Motoren AG", qty: 40, unit: "shares", cost: 312000, bought: "2025-02-03", note: "", values: [["2025-12-31", 298000], ["2026-11-30", 274000]] },
-  { id: "a55e700000000003", type: "crypto", name: "Bitcoin", qty: 0.085, unit: "coins", cost: 420000, bought: "2025-03-10", note: "", values: [["2025-12-31", 650000], ["2026-06-30", 590000], ["2026-11-30", 705000]] },
-  { id: "a55e700000000004", type: "nft", name: "Pixel Fox #1204", qty: null, unit: "", cost: 45000, bought: "2025-08-21", note: "", values: [["2026-11-30", 18000]] },
-  { id: "a55e700000000005", type: "land", name: "Meadow near Musterstadt", qty: 2400, unit: "m²", cost: 1680000, bought: "2024-09-01", note: "Leased until 2029", values: [["2025-12-31", 1750000], ["2026-10-15", 1800000]] },
-  { id: "a55e700000000006", type: "metal", name: "Gold Bars", qty: 100, unit: "g", cost: 780000, bought: "2025-01-20", note: "", values: [["2025-12-31", 1090000], ["2026-11-30", 1165000]] },
-  { id: "a55e700000000007", type: "jewelry", name: "Wedding Jewelry", qty: null, unit: "", cost: null, bought: null, note: "Appraised", values: [["2026-03-12", 340000]] },
+  { id: "a55e700000000001", type: "fund", name: "World Index ETF", owners: ["Dennis"], qty: 120, unit: "shares", cost: 960000, bought: "2024-05-14", note: "", values: [["2025-06-30", 1068000], ["2025-12-31", 1140000], ["2026-06-30", 1188000], ["2026-11-30", 1254000]] },
+  { id: "a55e700000000002", type: "stock", name: "Beispiel Motoren AG", owners: ["Dennis"], qty: 40, unit: "shares", cost: 312000, bought: "2025-02-03", note: "", values: [["2025-12-31", 298000], ["2026-11-30", 274000]] },
+  { id: "a55e700000000003", type: "crypto", name: "Bitcoin", owners: ["Dennis"], qty: 0.085, unit: "coins", cost: 420000, bought: "2025-03-10", note: "", values: [["2025-12-31", 650000], ["2026-06-30", 590000], ["2026-11-30", 705000]] },
+  { id: "a55e700000000004", type: "nft", name: "Pixel Fox #1204", owners: ["Mia"], qty: null, unit: "", cost: 45000, bought: "2025-08-21", note: "", values: [["2026-11-30", 18000]] },
+  { id: "a55e700000000005", type: "land", name: "Meadow near Musterstadt", owners: ["Dennis", "Alex"], qty: 2400, unit: "m²", cost: 1680000, bought: "2024-09-01", note: "Leased until 2029", values: [["2025-12-31", 1750000], ["2026-10-15", 1800000]] },
+  { id: "a55e700000000006", type: "metal", name: "Gold Bars", owners: ["Dennis"], qty: 100, unit: "g", cost: 780000, bought: "2025-01-20", note: "", values: [["2025-12-31", 1090000], ["2026-11-30", 1165000]] },
+  { id: "a55e700000000007", type: "jewelry", name: "Wedding Jewelry", owners: ["Alex"], qty: null, unit: "", cost: null, bought: null, note: "Appraised", values: [["2026-03-12", 340000]] },
 ].map((a) => ({ ...a, values: a.values.map(([date, value]) => ({ date, value })) }));
 
 /** Whole sample: months ending at `end` (ISO date, default fixed for the demo so numbers stay stable). */

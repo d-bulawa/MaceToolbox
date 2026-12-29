@@ -379,24 +379,43 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
 .mn-rule .mn-date { width: auto; min-width: 96px; }
 @media (max-width: 760px) { .mn-rtable tfoot td.m-num { text-align: left; } .mn-rule { flex-wrap: nowrap; } .mn-rule .mn-rulewhat { flex: 1 1 auto; } .mn-ruleform .mn-rule, .mn-cats .mn-rule { flex-wrap: wrap; } }
 
-/* ── alerts ── */
-.mn-alerts { display: flex; flex-direction: column; gap: var(--space-3); scroll-margin-top: calc(var(--space-8) * 3); }
-.mn-alerts:focus { outline: none; }
-.mn-alertlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.mn-alert { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 12px 16px; }   /* one fixed column for the buttons, so every description box has the same width */
-.mn-alert .m-notice { min-width: 0; }
-.mn-alerttext { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.mn-alerttext b { font-size: 13.5px; }
-.mn-alertacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
-.mn-alertacts .m-btn { justify-content: center; white-space: nowrap; }
-.mn-alertacts .m-btn:last-child { grid-column: 2; }
+/* ── alerts: one line on the Overview, the details in a dialog ── */
+.mn-alertbox:empty { display: none; }
+.mn-alertline { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 11px 16px; color: var(--text); font: 600 13.5px/1.35 var(--font-sans); text-align: left; cursor: pointer; }
+.mn-alertline:hover { border-color: var(--accent); }
+.mn-alertline > span { flex: 1; min-width: 0; }
+.mn-alertline .mn-ico { flex: none; color: var(--text-2); }
+.mn-alertline .mn-ico:first-child { color: var(--accent-text); }
+.mn-alertline[data-level="error"] .mn-ico:first-child { color: var(--alert); }
 .mn-bell { position: relative; }
 .mn-belldot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); box-sizing: content-box; }
+.mn-belldot[hidden] { display: none; }
+.mn-noscroll { overflow: hidden; }
+.mn-modal { position: fixed; inset: 0; z-index: 78; display: grid; place-items: center; padding: 20px; box-sizing: border-box; }
+.mn-dialog { position: relative; display: flex; flex-direction: column; width: min(680px, 100%); max-height: calc(100dvh - 40px); overflow: hidden; outline: none; }
+.mn-dialog > .m-sheet-bar { display: none; }
+.mn-dialoghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 10px 22px; }
+.mn-dialoghead h2 { display: flex; align-items: center; gap: 10px; }
+.mn-dialogbody { display: flex; flex-direction: column; gap: var(--space-3); padding: 4px 22px 22px; overflow-y: auto; overscroll-behavior: contain; }
+.mn-alertlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mn-alert { flex-wrap: wrap; padding: 12px 14px; }
+.mn-alerttext { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mn-alerttext b { font-size: 13.5px; }
+.mn-alertacts { display: flex; justify-content: flex-end; gap: 8px; flex: 0 0 100%; }
 .mn-alerts .mn-hist li .m-btn { flex: none; }
 @media (max-width: 760px) {
-  .mn-alert { grid-template-columns: minmax(0, 1fr); }
-  .mn-alertacts { width: 100%; }
+  .mn-modal { place-items: end center; padding: 0; }
+  .mn-dialog { width: 100%; max-height: 90dvh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .mn-dialog > .m-sheet-bar { display: flex; }
+  .mn-dialoghead { padding: 4px 12px 8px 18px; }
+  .mn-dialogbody { padding: 4px 14px calc(18px + env(safe-area-inset-bottom)); }
 }
+.mn-acct { cursor: pointer; }
+.mn-acct:hover { border-color: var(--accent); }
+.mn-acct :is(form, details, .m-notice) { cursor: auto; }
+.mn-acctname { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.mn-ownertag { display: inline-flex; align-items: center; gap: 5px; }
+.mn-ownertag .mn-ico { width: 12px; height: 12px; }
 
 /* ── sharing ── */
 .mn-access { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }

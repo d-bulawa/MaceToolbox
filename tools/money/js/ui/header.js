@@ -7,7 +7,7 @@ import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { headerSearch } from "../../../shared/search.js";
 import { headerAdd } from "../../../shared/header.js";
 import { openProfile } from "./profile.js";
-import { computeAlerts } from "./alerts.js";
+import { computeAlerts, openAlerts } from "./alerts.js";
 import { t, tn } from "../i18n.js";
 
 export const TABS = [["overview", "Overview", "chart"], ["assets", "Assets", "gem"], ["transactions", "Transactions", "list"], ["recurring", "Recurring", "repeat"], ["categories", "Categories", "tag"], ["import", "Import", "upload"], ["accounts", "Accounts", "bank"]];
@@ -17,7 +17,7 @@ export function mountHeader(app, root) {
   const subtitle = h("div", { class: "m-subtitle mn-subtitle" });
   const logo = h("img", { src: "../../images/logo.png", alt: "" });
   logo.addEventListener("error", () => logo.replaceWith(h("span", { class: "mn-logofallback m-grad", "aria-hidden": "true" })));
-  const bell = h("button", { type: "button", class: "m-circle mn-bell", hidden: true, onclick: () => { app.setTab("overview"); setTimeout(() => document.getElementById("mn-alerts")?.scrollIntoView({ block: "start" }), 50); } }, icon("bell", { cls: "" }), h("span", { class: "mn-belldot", "aria-hidden": "true" }));
+  const bell = h("button", { type: "button", class: "m-circle mn-bell", hidden: true, "aria-haspopup": "dialog", onclick: () => openAlerts(app) }, icon("bell", { cls: "" }), h("span", { class: "mn-belldot", "aria-hidden": "true" }));
   // header search (shared): hidden until a tab binds it (Bookings, Recurring)
   const search = headerSearch({ label: t("Search bookings") });
   search.hidden = true;
@@ -49,7 +49,8 @@ export function mountHeader(app, root) {
     subtitle.textContent = s.status !== "ready" ? (app.mock ? t("Sample data (demo)") : t("Not connected"))
       : n ? `${tn(n, "{n} account", "{n} accounts")} · ${tn(bookings, "{n} booking", "{n} bookings")}` : t("No accounts yet");
     const open = s.status === "ready" && s.accounts.length ? computeAlerts(s, null).open.length : 0;
-    bell.hidden = !open;
+    bell.hidden = s.status !== "ready" || !s.accounts.length;
+    bell.querySelector(".mn-belldot").hidden = !open;
     bell.setAttribute("aria-label", open ? t("{n} open alerts", { n: open }) : t("Alerts"));
     bell.title = bell.getAttribute("aria-label");
     tabs.querySelectorAll(".m-tab").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === s.tab)));

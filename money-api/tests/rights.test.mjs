@@ -50,6 +50,8 @@ test("validation: whole cents, dates, account and currency must match", () => {
   assert.throws(() => checkMeta({ name: "x", iban: "nonsense" }));
   assert.equal(checkMeta({ name: "x", iban: "de89 3704 0044 0532 0130 00" }).iban, "DE89370400440532013000");
   assert.equal(checkMeta({ name: "x", kind: "weird" }).kind, "giro");
+  assert.deepEqual(checkMeta({ owners: ["  Alex ", "Alex", "", "Mia"] }, { partial: true }), { owners: ["Alex", "Mia"] });
+  assert.throws(() => checkMeta({ owners: "Alex" }, { partial: true }));
 });
 
 // ── the server ──

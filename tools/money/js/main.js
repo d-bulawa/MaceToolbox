@@ -109,7 +109,7 @@ async function start() {
       const s = store.get();
       if (doc.kind === "assets") return store.set({ vaults: { ...s.vaults, [doc.id]: doc } });
       const docs = { ...s.docs, [doc.id]: doc };
-      const accounts = s.accounts.some((a) => a.id === doc.id) ? s.accounts.map((a) => (a.id === doc.id ? { ...a, name: doc.name, bank: doc.bank, kind: doc.kind, iban: doc.iban, shares: doc.shares, role: doc.role } : a)) : [...s.accounts, doc];
+      const accounts = s.accounts.some((a) => a.id === doc.id) ? s.accounts.map((a) => (a.id === doc.id ? { ...a, name: doc.name, bank: doc.bank, kind: doc.kind, iban: doc.iban, owners: doc.owners, shares: doc.shares, role: doc.role } : a)) : [...s.accounts, doc];
       store.set({ docs, accounts });
     },
     removeDoc(id) {

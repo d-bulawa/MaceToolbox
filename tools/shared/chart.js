@@ -179,7 +179,7 @@ export function scrub(svg, points, box, { tip: get, pick = null, label = "", key
 /**
  * Small trend graph: line, gradient area, dot at the newest (or picked) value; hover shows each value.
  * points [{ v, x? (number, e.g. a time), title, text }], oldest first; fewer than two return null.
- * color/area = tokens (default: the trend pair teal line on azure). label: name for screen readers; without
+ * color/area = tokens (default: teal, the area in the color of the line). label: name for screen readers; without
  * one the graph is decoration (its values must then be readable elsewhere). focus only outside of buttons.
  */
 export function sparkline(points, { label = "", color = null, area = null, sel = -1, pick = null, focus = false, key = null, cls = "" } = {}) {

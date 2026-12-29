@@ -51,4 +51,6 @@
 //
 // 0.11.0  Trend graphs in the key figures, total wealth, category rows, assets, accounts and recurring costs.
 //        Every chart has a tooltip per value; month, category, type or day picked in one chart filters the others.
-export const VERSION = "0.11.0";
+// 0.12.0  Owner for accounts and assets (Group By Owner in Assets); alerts in a dialog behind the bell, one summary line on the Overview;
+//        a category keeps its color in every tab and period; an account box opens its bookings; areas in the color of their line.
+export const VERSION = "0.12.0";

@@ -12,6 +12,9 @@ export const KINDS = ["giro", "savings", "card", "depot", "assets"];
 export const ASSET_TYPES = ["stock", "fund", "bond", "crypto", "nft", "digital", "realestate", "land", "metal", "jewelry", "watch", "vehicle", "art", "physical"];
 export const LIMITS = { txns: 100_000, statements: 2_000, rules: 1_000, dismissed: 5_000, assets: 2_000, values: 2_000 };
 
+/** Who it belongs to: names only, several for something shared. Has nothing to do with access rights. */
+const checkOwners = (list) => { if (!Array.isArray(list) || list.length > 10) throw new Error("Bad owners"); return [...new Set(list.map((n) => str(n, 40)).filter(Boolean))]; };
+
 export function checkMeta(m, { partial = false } = {}) {
   if (!isObj(m)) throw new Error("Bad account");
   const out = {};
@@ -20,6 +23,7 @@ export function checkMeta(m, { partial = false } = {}) {
   if (!partial || m.kind !== undefined) { out.kind = KINDS.includes(m.kind) ? m.kind : "giro"; }
   if (!partial || m.currency !== undefined) { out.currency = /^[A-Z]{3}$/.test(m.currency) ? m.currency : "EUR"; }
   if (!partial || m.iban !== undefined) { out.iban = str(m.iban, 40).replace(/\s+/g, "").toUpperCase(); if (out.iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(out.iban)) throw new Error("That does not look like an IBAN"); }
+  if (m.owners !== undefined) out.owners = checkOwners(m.owners);
   return out;
 }
 
@@ -53,7 +57,7 @@ export function checkAsset(id, a, today = new Date(Date.now() + 86400000).toISOS
   if (a.qty != null && !(Number.isFinite(a.qty) && a.qty > 0 && a.qty <= 1e15)) throw new Error("Bad asset quantity");
   if (a.cost != null && !cents(a.cost)) throw new Error("Bad purchase price");
   if (a.bought && !day(a.bought)) throw new Error("Bad purchase date");
-  return { id, type: a.type, name, qty: a.qty ?? null, unit: str(a.unit, 12), cost: a.cost ?? null, bought: a.bought || null, note: str(a.note, 300),
+  return { id, type: a.type, name, qty: a.qty ?? null, unit: str(a.unit, 12), cost: a.cost ?? null, bought: a.bought || null, note: str(a.note, 300), owners: checkOwners(a.owners ?? []),
     values: [...byDate].map(([date, value]) => ({ date, value })).sort((x, y) => x.date.localeCompare(y.date)) };
 }
 
