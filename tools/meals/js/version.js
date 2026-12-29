@@ -45,4 +45,6 @@
 // 0.8.6 Recipe, editor and plan: columns end on the same line (m-cols); Duplicate and Delete sit below both editor columns.
 //
 // 0.8.7  New chart colors in the design tokens.
-export const VERSION = "0.8.7";
+// 0.8.8  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.8.8";

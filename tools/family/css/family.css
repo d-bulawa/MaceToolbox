@@ -236,6 +236,7 @@ body[data-m-full] .fam-panel:not(.m-sheet) { border-width: 1px 0 0 1px; border-r
 .fam-noscroll { overflow: hidden; }
 
 /* lightbox */
+html:has(.fam-lightbox) { scrollbar-gutter: auto; }   /* covers the whole window */
 .fam-lightbox { width: 100vw !important; height: 100dvh; max-height: none !important; border-radius: 0 !important; border: 0 !important; }
 .fam-modal:has(.fam-lightbox) { padding: 0; }
 .fam-lbbar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }

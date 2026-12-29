@@ -11,7 +11,8 @@
 // m-input pill with a text field; the field opens the same m-popover list with every earlier value
 // (check on the chosen ones, filtered while typing) and an "Add …" row for a new one. Enter or a
 // comma adds what was typed, Backspace in the empty field removes the last chip. New values join
-// the list at once. Read picker.values (an array); "change" fires on the returned element.
+// the list at once. The field always stays one line high: chips that do not fit are counted in a "+ X"
+// chip, which opens the list (chosen values carry a check there). Read picker.values (an array); "change" fires on the returned element.
 //
 // Dropdown: the closed control keeps the element's classes (usually m-select, a pill with a
 // chevron); the open list is an m-popover with m-menu-item rows like the Audiobooks sort menu:
@@ -26,7 +27,7 @@
 import { getLang } from "./prefs.js";
 import { sheetDrag } from "./sheet-drag.js";
 
-const DE = { "Add “{v}”": "„{v}“ hinzufügen", "Remove {v}": "{v} entfernen", "No earlier entries yet. Type to add one.": "Noch keine früheren Einträge. Tippen, um einen hinzuzufügen.", "Clear": "Löschen", "Today": "Heute", "Select date": "Datum wählen", "Previous month": "Vorheriger Monat",
+const DE = { "Add “{v}”": "„{v}“ hinzufügen", "Remove {v}": "{v} entfernen", "Show {v} more": "{v} weitere anzeigen", "No earlier entries yet. Type to add one.": "Noch keine früheren Einträge. Tippen, um einen hinzuzufügen.", "Clear": "Löschen", "Today": "Heute", "Select date": "Datum wählen", "Previous month": "Vorheriger Monat",
   "Next month": "Nächster Monat", "Previous year": "Vorheriges Jahr", "Next year": "Nächstes Jahr", "Choose month and year": "Monat und Jahr wählen" };
 const tr = (s, v) => ((getLang() === "de" && DE[s]) || s).replace("{v}", v ?? "");
 const locale = () => (getLang() === "de" ? "de-DE" : "en-GB");
@@ -362,6 +363,30 @@ export function tagPicker({ values = [], options = [], multiple = true, label = 
   const field = el("input", { class: "m-tags-input", type: "text", role: "combobox", autocomplete: "off", "aria-autocomplete": "list",
     "aria-expanded": "false", "aria-controls": id, "aria-label": label || null, enterkeyhint: "done" });
   const wrap = el("div", { class: "m-input m-tags", "data-multiple": multiple ? "" : null }, chips, field);
+  const more = el("button", { type: "button", class: "m-tag m-tags-chip m-tags-more", hidden: true, onclick: (e) => { e.stopPropagation(); field.focus(); openIt(); } });
+  // as many chips as fit in one line, the rest as "+ X"; the text field keeps room to type
+  function fit() {
+    const all = [...chips.children].filter((c) => c !== more);
+    for (const c of all) { c.hidden = false; c.removeAttribute("data-shrink"); }
+    more.hidden = true;
+    if (!all.length || !wrap.clientWidth) return;
+    const css = getComputedStyle(wrap), gap = parseFloat(css.columnGap) || 0;
+    const room = wrap.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - (field.value ? 90 : 28);
+    const widths = all.map((c) => c.offsetWidth + gap);
+    const sum = (n) => widths.slice(0, n).reduce((a, b) => a + b, 0);
+    let n = all.length;
+    if (sum(n) > room) {
+      more.hidden = false;
+      const label = (k) => { more.textContent = `+ ${k}`; return more.offsetWidth + gap; };
+      while (n > 1 && sum(n) + (n < all.length ? label(all.length - n) : 0) > room) n--;
+      if (n === 1) all[0].setAttribute("data-shrink", "");
+    }
+    all.forEach((c, i) => { c.hidden = i >= n; });
+    const rest = vals.slice(n);
+    more.hidden = !rest.length;
+    if (rest.length) { more.textContent = `+ ${rest.length}`; more.title = rest.join(", "); more.setAttribute("aria-label", `${tr("Show {v} more", rest.length)}: ${rest.join(", ")}`); }
+  }
+  new ResizeObserver(fit).observe(wrap);
   // focus coming back from the panel (Escape, a picked category) must not open the list again
   let quiet = false;
   wrap.focus = (o) => { quiet = true; field.focus(o); quiet = false; };
@@ -385,8 +410,9 @@ export function tagPicker({ values = [], options = [], multiple = true, label = 
   function render() {
     chips.replaceChildren(...vals.map((v) => el("span", { class: "m-tag m-tags-chip" }, el("span", { class: "m-menu-label", text: v }),
       el("button", { type: "button", class: "m-tags-x", "aria-label": tr("Remove {v}", v), title: tr("Remove {v}", v),
-        onclick: (e) => { e.stopPropagation(); remove(v); wrap.focus(); } }, svg("x")))));
+        onclick: (e) => { e.stopPropagation(); remove(v); wrap.focus(); } }, svg("x")))), more);
     field.placeholder = vals.length && !multiple ? "" : vals.length ? "" : placeholder;
+    fit();
     if (list) fill();
   }
   function fill() {
@@ -439,6 +465,7 @@ export function tagPicker({ values = [], options = [], multiple = true, label = 
   }
   field.addEventListener("keydown", (e) => { if (open?.ctrl !== wrap) keys(e); });
   field.addEventListener("input", () => {
+    fit();
     // a pasted "a, b" adds every part but the last, which stays to be finished
     if (/[,;]/.test(field.value)) { const parts = field.value.split(/[,;]/); const last = parts.pop(); parts.forEach((p) => add(p)); field.value = last; }
     if (list) fill(); else openIt();

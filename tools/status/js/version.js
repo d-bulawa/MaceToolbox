@@ -12,4 +12,6 @@
 //
 // 0.5.0  Tooltip per heartbeat and speed test; a time picked in one of them is what every card shows.
 // 0.5.1  Area of the speed chart in the color of its line.
-export const VERSION = "0.5.1";
+// 0.5.2  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.5.2";

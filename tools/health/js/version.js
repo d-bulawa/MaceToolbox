@@ -13,4 +13,6 @@
 // 0.7.5 Columns end on the same line (m-cols) in every tab; Show More sits below both columns.
 //
 // 0.8.0  Trained Zones: shared tooltip with the number of workouts.
-export const VERSION = "0.8.0";
+// 0.8.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.8.1";

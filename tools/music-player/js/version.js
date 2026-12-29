@@ -42,4 +42,6 @@
 // 0.10.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 //
 // 0.10.3  New chart colors in the design tokens.
-export const VERSION = "0.10.3";
+// 0.10.4  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.10.4";

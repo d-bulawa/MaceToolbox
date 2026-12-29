@@ -53,4 +53,6 @@
 //        Every chart has a tooltip per value; month, category, type or day picked in one chart filters the others.
 // 0.12.0  Owner for accounts and assets (Group By Owner in Assets); alerts in a dialog behind the bell, one summary line on the Overview;
 //        a category keeps its color in every tab and period; an account box opens its bookings; areas in the color of their line.
-export const VERSION = "0.12.0";
+// 0.12.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.12.1";

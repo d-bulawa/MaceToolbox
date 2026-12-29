@@ -16,6 +16,7 @@
   // MINOR für eine Runde neuer Funktionen, PATCH für Korrekturen und Kleinigkeiten; bei jeder
   // Änderung am Dashboard (custom.js/css, Karten, Layout) hochzählen und unten eine Zeile ergänzen.
   //
+  // 0.29.3 Scrollbalken verschiebt Header, Hintergrund und Karten nicht mehr
   // 0.29.2 Tool-Übersicht zeigt immer die englischen Tool-Namen (Family, Music, PDF, Home …), auch auf Deutsch
   // 0.29.1 Balken in runden Popovern bleibt innerhalb der Ecken
   // 0.29.0 New tool Lego: collection for kids with the official instructions page by page
@@ -68,7 +69,7 @@
   // 0.3.0  Header mit Tabs, Wetter-Pille, Suche und Hinweisen
   // 0.2.0  Neues Design (graue Fläche, weiße Karten, Orange, Hell/Dunkel)
   // 0.1.0  Erste Version: Homepage mit HA-, FRITZ!Box- und Tool-Karten
-  const VERSION = "0.29.2";
+  const VERSION = "0.29.3";
 
   const CONFIG = {
     brandBold: "Mace",               // Titel im Header: fett + normal ("Mace Toolbox")
@@ -728,7 +729,11 @@
     $("#np-search").addEventListener("transitionend", () => placeFixedPops());
 
     // Höhe des Headers als CSS-Variable (Platzhalter oben, Sprungziele, Scrollspy)
-    const syncHeight = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    const syncHeight = () => {
+      const root = document.documentElement, page = document.getElementById("inner_wrapper");
+      root.style.setProperty("--header-h", `${header.offsetHeight}px`);
+      root.style.setProperty("--np-bar", `${page ? page.offsetWidth - page.clientWidth : 0}px`);   // Breite des Scrollbalkens (custom.css, Scrollbar)
+    };
     syncHeight();
     if (window.ResizeObserver) new ResizeObserver(syncHeight).observe(header);
     window.addEventListener("resize", syncHeight);

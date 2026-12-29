@@ -14,4 +14,6 @@
 // 0.3.5 Import: both columns end on the same line (m-cols), Merge moved to the left column.
 //
 // 0.3.6  New chart colors in the design tokens.
-export const VERSION = "0.3.6";
+// 0.3.7  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
+//        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
+export const VERSION = "0.3.7";

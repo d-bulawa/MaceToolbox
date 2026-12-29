@@ -4,6 +4,7 @@
 
 html { scroll-behavior: auto; }
 html.lb-noscroll, html.lb-noscroll body { overflow: hidden; }
+html:has(.lb-reader) { scrollbar-gutter: auto; }   /* covers the whole window */
 body { margin: 0; }
 * { -webkit-tap-highlight-color: transparent; }
 button { font-family: var(--font-sans); }

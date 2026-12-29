@@ -4,6 +4,7 @@
 
 html { scroll-behavior: auto; }
 html.ab-noscroll, html.ab-noscroll body { overflow: hidden; }
+html:has(.ab-full) { scrollbar-gutter: auto; }   /* covers the whole window */
 body { margin: 0; }
 body.ab-hasmini .ab-main { padding-bottom: 120px; }
 * { -webkit-tap-highlight-color: transparent; }
