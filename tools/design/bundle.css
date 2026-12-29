@@ -11,6 +11,13 @@ html:has(> .m-page) { min-height: 100%; }
 /* Page body: the same content width in every tool (--page-w), centred, with the header's side margins.
    Working areas (tree, map, floor plan) stay full width and offer Full Screen (shared/fullscreen.js) instead. */
 .m-main { box-sizing: border-box; width: 100%; max-width: calc(var(--page-w) + 2 * var(--space-8)); margin-left: auto; margin-right: auto; }
+/* Boxes side by side: all columns of an arrangement end on the same line. m-cols goes on the grid; a column with several
+   boxes gets m-col, its last box (or the one with data-m-grow) takes the free room. Boxes next to each other inside may
+   differ. A box that should stay in sight beside a long column stretches too, its content goes into m-stick. */
+.m-cols { align-items: stretch; }
+.m-col { display: flex; flex-direction: column; min-width: 0; }
+.m-col:not(:has(> [data-m-grow])) > :last-child, .m-col > [data-m-grow] { flex: 1 0 auto; }
+.m-stick { position: sticky; top: calc(var(--m-head, 92px) + var(--space-5)); display: flex; flex-direction: column; gap: inherit; min-width: 0; }
 body[data-m-full] :is(.m-header, [class*="-verbadge"], [class*="-version"]) { display: none; }
 .m-grad { background: linear-gradient(135deg, var(--accent-from) 0%, var(--accent-to) 100%); }
 

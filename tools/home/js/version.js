@@ -88,4 +88,5 @@
 // 0.25.0 Stairs may turn a quarter at the bottom with wedge-shaped steps (turn), closed or open (riser), with
 //        their own handrail colour (railColor); geometry in model/stairs.js.
 // 0.25.1 Straight stairs may have closed steps too (riser): same strings, newel and handrail, open below.
-export const VERSION = "0.25.1";
+// 0.25.2 Device list: rooms of a row have the same height.
+export const VERSION = "0.25.2";

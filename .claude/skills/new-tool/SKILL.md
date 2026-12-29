@@ -40,6 +40,7 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 | Start | `enhanceControls()`, `backHistory()` (with `{read, apply}` unless views route by hash), `initLang()`, `initTheme()` |
 | Hero image | `heroImage({ src: "../../images/heroes/<folder>.webp", focus })`, `hero.set("full")`, `hero.attach(header)`, `hero.space` after the header; `hero.toStart()` on a new view; `"slim"` for editors, detail pages with their own picture and full-height views. Until the picture exists leave `heroImage` and its preload out (plain header) |
 | Page width | `m-main` on `main` and on banner/toolbar hosts |
+| Boxes side by side | `m-cols` on the grid, `m-col` on columns with several boxes, `m-stick` for content that stays in sight: all columns end on the same line |
 | Header | `.m-header`; left `launcherLogo(logo, { current: "<Card Name>", dashboardUrl })`, no Home button; center tabs with icons; right save/sync state, search, bell, tool buttons, primary button, avatar |
 | Profile menu | the avatar (`paintAvatar`) opens `profileMenu()`; the tool's options as `settings`, storage and demo hints as `notes`, `wipe` when data is kept on the device. No other settings menu |
 | Popovers, sheets | `popover.js` (bottom sheet with a working grip on phones); own sheets need `sheetGrip()` + `sheetDrag()`, `aria-modal="true"` and close on Escape |

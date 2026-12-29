@@ -27,9 +27,9 @@ export function mountImport(app, root) {
     if (s.conn.status !== "online") { clear(host, h("div", { class: "m-empty ab-empty" }, h("b", { text: t("Not Connected") }))); return; }
     if (!app.canImport()) { clear(host, h("div", { class: "m-empty ab-empty" }, h("b", { text: t("No Permission") }), h("span", { text: t("This Audiobookshelf user may not upload or change audiobooks.") }))); return; }
     clear(host,
-      h("div", { class: "ab-importgrid" },
-        h("div", { class: "ab-importcol" }, folderPanel(), uploadPanel()),
-        h("div", { class: "ab-importcol" }, categorizePanel(), mergePanel(), sourcesPanel())));
+      h("div", { class: "ab-importgrid m-cols" },
+        h("div", { class: "ab-importcol m-col" }, folderPanel(), uploadPanel(), mergePanel()),
+        h("div", { class: "ab-importcol m-col" }, categorizePanel(), sourcesPanel())));
   }
 
   // ── NAS folder ──

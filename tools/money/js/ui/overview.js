@@ -85,7 +85,7 @@ export function mountOverview(app, root) {
       return body.append(h("div", { class: "mn-empty" }, h("b", {}, t("Nothing in this period")), h("p", {}, t("No bookings match the filters. Choose another period or reset the filters."))));
     }
 
-    const grid = h("div", { class: "mn-ovgrid" });
+    const grid = h("div", { class: "mn-ovgrid m-cols" });
     body.append(grid);
 
     // 1) months

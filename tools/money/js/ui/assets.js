@@ -114,7 +114,7 @@ export function mountAssets(app, root) {
     if (points.length < 2) curve = h("p", { class: "m-hint mn-pad" }, t("The curve appears once an asset has values from two different days."));
     else if (mode.curve === "table") curve = table([t("Month"), t("Value")], monthEndBalances(points).map((m) => [month(m.ym, "long"), money(m.balance, cur)]));
     else { curve = h("div", { class: "mn-chartbox" }); lineChart(curve, points, { describe: t("Value over time, {n} data points. Use the table view for the values.", { n: points.length }) }); }
-    return h("div", { class: "mn-ovgrid" }, card("split", t("Allocation"), split), card("curve", t("Value over Time"), curve));
+    return h("div", { class: "mn-ovgrid m-cols" }, card("split", t("Allocation"), split), card("curve", t("Value over Time"), curve));
   }
 
   const quantity = (a) => (a.qty == null ? null : `${num(a.qty, 8).replace(/([.,]\d*?)0+$/, "$1").replace(/[.,]$/, "")} ${t(a.unit || "pieces")}`);

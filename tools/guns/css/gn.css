@@ -224,8 +224,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .gn-targetthumb { flex: none; width: 96px; height: 96px; border-radius: var(--radius-md); overflow: hidden; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
 .gn-overlaybody { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 .gn-overlayfig, .gn-targetfig .m-target { border-radius: var(--radius-md); overflow: hidden; }
-.gn-targetlayout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.gn-targetside { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.gn-targetlayout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-4); }
+.gn-targetside { gap: var(--space-4); }
 .gn-hint { margin: 0; }
 .gn-table summary { cursor: pointer; font: 700 14px/1.3 var(--font-sans); min-height: 32px; display: flex; align-items: center; }
 .gn-table .m-table { margin-top: var(--space-3); }
@@ -420,7 +420,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 span.gn-gunhero { display: grid; place-items: center; color: var(--text-2); }
 
 /* Home graph */
-.gn-glayout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-3); align-items: start; }
+.gn-glayout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-3); }
 .gn-gstage { position: relative; border-radius: var(--radius-lg); background-color: var(--surface); border: 1px solid var(--line); overflow: hidden; }
 .gn-graph { display: block; width: 100%; height: min(70vh, 640px); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .gn-graph:active { cursor: grabbing; }

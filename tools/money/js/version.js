@@ -46,4 +46,5 @@
 // 0.9.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.10.0 Assets section: digital (stocks, funds, crypto, NFTs …) and physical (real estate, land, gold, jewelry …) with quantity,
 //        value history, purchase price, allocation and value curve, shared like an account; Total Wealth on the Overview.
-export const VERSION = "0.10.0";
+// 0.10.1 Charts beside each other end on the same line (m-cols), the chart fills its box; the last month label is no longer cut off.
+export const VERSION = "0.10.1";

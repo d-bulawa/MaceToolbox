@@ -21,9 +21,10 @@ export function mountFiles(app, root) {
   const { store, reg } = app;
   const input = picker((f) => app.addFiles(f));
   const listHost = h("div", { class: "pe-filelist-host" });
-  const side = h("aside", { class: "pe-side m-panel pe-card" });
+  const side = h("div", { class: "m-stick" });
+  const sideCard = h("aside", { class: "pe-side m-panel pe-card" }, side);
 
-  const drop = h("div", { class: "m-dropzone pe-drop", tabindex: "-1" },
+  const drop = h("div", { class: "m-dropzone pe-drop", tabindex: "-1", "data-m-grow": "" },
     icon("upload", { cls: "pe-dropico" }),
     h("b", { text: t("Drop Files Here") }),
     h("span", { text: t("PDFs, images (JPG, PNG, WebP) and text files. Office documents need the PDF backend.") }),
@@ -35,7 +36,7 @@ export function mountFiles(app, root) {
   drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); if (e.dataTransfer?.files?.length) app.addFiles(e.dataTransfer.files); });
 
-  clear(root, h("div", { class: "pe-files" }, h("section", { class: "pe-filescol" }, drop, listHost), side));
+  clear(root, h("div", { class: "pe-files m-cols" }, h("section", { class: "pe-filescol m-col" }, drop, listHost), sideCard));
 
   let disposeDrag = null;
   function renderList() {
@@ -108,7 +109,7 @@ export function mountFiles(app, root) {
 
   // The hero image gives up as much room as the Combine box needs to end inside the window (no page scrollbar).
   const stacked = matchMedia("(max-width: 760px)");   // same breakpoint as .pe-files in pe.css
-  const fit = () => app.fitHero(stacked.matches ? 0 : side.offsetHeight + parseFloat(getComputedStyle(root).paddingBottom));
+  const fit = () => app.fitHero(stacked.matches ? 0 : side.offsetHeight + 2 * side.offsetTop + parseFloat(getComputedStyle(root).paddingBottom));
   const sideSize = new ResizeObserver(fit);
   sideSize.observe(side);
   window.addEventListener("resize", fit);

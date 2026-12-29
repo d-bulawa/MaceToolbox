@@ -170,8 +170,8 @@ img { transition: opacity .2s ease; }
 
 /* ── import ── */
 .ab-import { display: flex; flex-direction: column; gap: var(--space-4); }
-.ab-importgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
-.ab-importcol { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.ab-importgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.ab-importcol { gap: var(--space-5); }
 .ab-panel { gap: 12px; padding: 18px 20px; border-radius: var(--radius-xl); }
 .ab-panelhead { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 16px/1.2 var(--font-sans); color: var(--text); }
 .ab-panelico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
