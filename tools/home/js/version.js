@@ -90,4 +90,6 @@
 // 0.25.1 Straight stairs may have closed steps too (riser): same strings, newel and handrail, open below.
 // 0.25.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 // 0.25.3 Device list: rooms of a row have the same height.
-export const VERSION = "0.25.3";
+//
+// 0.25.4  New chart colors in the design tokens.
+export const VERSION = "0.25.4";

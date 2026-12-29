@@ -542,16 +542,59 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-table .m-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .m-notice[data-level="ok"]::before { background: var(--online); }
 
-/* Area charts: the fill is always a vertical gradient, opaque at the top and fully transparent at the bottom.
-   Draw the area with areaPath() from tools/shared/chart.js; set the colour with --m-area on the svg (default accent). */
+/* Charts. Colors: series take --chart-N in the order 1 3 6 2 4 5 7 (CHART_ORDER in tools/shared/chart.js, checked for
+   color-blind people); a single trend line is the pair teal line (chart-2) on azure area (chart-3). Fills are
+   always gradients: opaque at the value, fading towards the baseline (areaPath, barFill, .m-bar). Every chart has a
+   tooltip per segment and a table twin; several charts on one page filter each other (crossFilter). */
 .m-area { stroke: none; }
 .m-area-grad stop { stop-color: var(--m-area, var(--accent)); }
 .m-area-grad stop:first-child { stop-opacity: 1; }
 .m-area-grad stop:last-child { stop-opacity: 0; }
+.m-bar-grad stop { stop-color: var(--c, var(--accent)); }
+.m-bar-grad stop:last-child { stop-opacity: .4; }
+/* HTML bar: --c its color, data-up = grows upwards, data-left = grows to the left */
+.m-bar { --to: right; background: linear-gradient(to var(--to), color-mix(in srgb, var(--c, var(--accent)) 40%, transparent), var(--c, var(--accent))); }
+.m-bar[data-up] { --to: top; }
+.m-bar[data-left] { --to: left; }
 
-/* Charts (SVG, Mace Guns): dashed grid, hairline axis, small ticks; marks take their colour from --c, set with
-   data-c="1"…"7" (or "other") on the mark or a parent, which maps to the --chart-N tokens. Bars, a line with
-   ring dots and a min–max range whisker. Every chart needs a table twin (values never only in the picture). */
+/* A segment: hover lifts it, a pick (data-on) leaves the others dimmed (data-dim) */
+.m-datum { outline: none; transition: opacity .18s ease, filter .18s ease; }
+.m-datum[data-pick], .m-chart-hit[data-pick] { cursor: pointer; }
+.m-datum[data-dim] { opacity: .28; }
+.m-datum[data-dim]:hover { opacity: .6; }
+.m-datum:hover { filter: brightness(1.12) saturate(1.1); }
+.m-datum:focus-visible, .m-chart-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.m-chart-hit { fill: transparent; stroke: none; outline: none; touch-action: pan-y; }
+.m-chart-band { fill: var(--accent-soft); stroke: none; }
+.m-chart-scrub { visibility: hidden; pointer-events: none; }
+.m-chart-scrub[data-on] { visibility: visible; }
+.m-chart-cross { stroke: var(--text-2); stroke-width: 1; opacity: .6; }
+.m-chart-hot { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
+.m-chart-end { fill: var(--c); stroke: var(--surface); stroke-width: 1.5; }
+
+/* What is picked in the charts: chips (filterChips) and at most one action; stays in sight below the header */
+.m-xf { position: sticky; top: calc(var(--m-head, 92px) + 8px); z-index: 6; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.m-xf .m-filterchips { margin: 0; }
+.m-subnavwrap .m-xf { top: calc(var(--m-head, 92px) + 64px); }   /* below the sub-section tabs, which stick there too */
+
+/* The tooltip of every chart (chartTip): value first, series name after it, short line in the series color */
+.m-charttip { position: fixed; left: 0; top: 0; z-index: 200; max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box; padding: 9px 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-pop); color: var(--text); font: 500 12.5px/1.4 var(--font-sans); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s ease; }
+.m-charttip[data-on] { opacity: 1; visibility: visible; }
+.m-charttip-title { font-weight: 600; color: var(--text-2); font-size: 12px; }
+.m-charttip-row { display: flex; align-items: center; gap: 7px; }
+.m-charttip-row i { flex: none; width: 12px; height: 3px; border-radius: var(--radius-pill); }
+.m-charttip-row i[hidden] { display: none; }
+.m-charttip-row b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-charttip-row span { color: var(--text-2); overflow-wrap: anywhere; }
+.m-charttip-note { color: var(--text-2); font-size: 11.5px; }
+
+/* Sparkline: the small trend graph in key figures and list rows (sparkline() draws it at the size of this box) */
+.m-spark, .m-trend { --c: var(--chart-2); --m-area: var(--chart-3); }
+.m-spark { display: block; flex: none; width: 110px; height: 44px; }
+.m-spark svg { display: block; overflow: visible; }
+
+/* SVG charts: dashed grid, hairline axis, small ticks; marks take their color from --c, set with data-c="1"…"7"
+   (or "other") on the mark or a parent. Bars, a line with ring dots and a min–max range whisker. */
 .m-chart { display: block; max-width: 100%; overflow: visible; }
 .m-chart-grid { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 2 4; }
 .m-chart-axis { stroke: var(--chart-grid); stroke-width: 1; }
@@ -568,6 +611,8 @@ button.m-qty { border: 0; background: none; padding: 0; font: inherit; font-weig
 .m-chart-line { fill: none; stroke: var(--c, var(--chart-1)); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .m-chart-dot { fill: var(--surface); stroke: var(--c, var(--chart-1)); stroke-width: 2.2; }
 .m-chart-range { stroke: var(--c, var(--chart-1)); stroke-width: 2; stroke-linecap: round; opacity: .45; }
+.m-chart-range[data-dim] { opacity: .12; }
+.m-chart-dot[data-dim] { stroke-opacity: .3; }
 .m-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 11.5px/1.3 var(--font-sans); color: var(--text-2); }
 .m-chart-key { display: inline-flex; align-items: center; gap: 6px; }
 .m-chart-key::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c, var(--chart-1)); }

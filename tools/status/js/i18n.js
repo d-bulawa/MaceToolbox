@@ -33,3 +33,5 @@ export function ago(d, now = Date.now()) {
   if (abs < 86400) return rtf.format(Math.round(sec / 3600), "hour");
   return rtf.format(Math.round(sec / 86400), "day");
 }
+/** "Dec 29, 14:35" in the interface language. */
+export const fmtStamp = (d) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

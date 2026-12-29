@@ -1,8 +1,9 @@
 // Statistics section: result trend per discipline and gun (average per series, min–max whisker = spread),
 // best values, shots and costs per month, per gun, how long the ammunition lasts, and the service state of
-// every gun. Every chart has a table twin ("Show as Table").
-import { h, icon, btn, clear, seg, select } from "./dom.js";
+// every gun. Every chart has a table twin ("Show as Table"). A month picked in one chart filters the page (crossFilter).
+import { h, icon, clear, seg, select } from "./dom.js";
 import { barChart, trendChart } from "./charts.js";
+import { crossFilter } from "../../../shared/chart.js";
 import { gunName } from "./guns.js";
 import { ammoName } from "./ammo.js";
 import { filterSessions, resultTrend, bests, byMonth, byGun, ammoRange } from "../model/stats.js";
@@ -16,11 +17,14 @@ import { t, tn } from "../i18n.js";
 
 const PERIODS = [["12m", "12 Months"], ["year", "This Year"], ["all", "All"]];
 const view = listView("stats", { filters: { period: "12m", gunId: "", discipline: "" } });
+let onPick = () => {};
+const xf = crossFilter(() => onPick());                         // the month picked in a chart
 const filters = view.f;                                        // kept while the page is open
 
 export function mountStats(app, root) {
   const { store } = app;
   const draw = () => clear(root, page(app, draw));
+  onPick = draw;
   draw();
   const unsub = store.subscribe((changed) => { if (changed.has("book")) draw(); });
   return { destroy: unsub };
@@ -40,6 +44,9 @@ function page(app, redraw) {
   if (filters.gunId && !book.guns[filters.gunId]) filters.gunId = "";
   const { from, to } = range(filters.period, filterSessions(book));
   const sessions = filterSessions(book, { gunId: filters.gunId, discipline: filters.discipline, from, to });
+  const months = byMonth(book, sessions, monthOf(from), monthOf(to));
+  if (xf.get("month") && !months.some((m) => m.ym === xf.get("month") && m.sessions)) xf.drop("month");
+  const ym = xf.get("month"), inMonth = ym ? sessions.filter((x) => monthOf(x.date) === ym) : sessions;
   const chips = [
     filters.period !== "12m" ? [t(PERIODS.find(([k]) => k === filters.period)[1]), () => { filters.period = "12m"; redraw(); }] : null,
     view.chip(redraw, "gunId", gunName(book.guns[filters.gunId] || {})), view.chip(redraw, "discipline", filters.discipline),
@@ -59,11 +66,12 @@ function page(app, redraw) {
     wrap.append(maintenanceCard(app));
     return wrap;
   }
-  wrap.append(h("div", { class: "gn-statgrid" }, 
+  if (xf.size) wrap.append(h("div", { class: "m-xf", role: "status" }, filterChips(xf.chips())));
+  wrap.append(h("div", { class: "gn-statgrid" },
     // pairs of the same kind side by side, so both cards of a row are equally high: charts, tables, lists
     trendCard(app, sessions),
-    monthCard(app, sessions, from, to, "shots"), monthCard(app, sessions, from, to, "cost"),
-    bestsCard(app, sessions), gunCard(app, sessions),
+    monthCard(months, "shots"), monthCard(months, "cost"),
+    bestsCard(app, inMonth), gunCard(app, inMonth),
     ammoCard(app), maintenanceCard(app)));
   return wrap;
 }
@@ -91,12 +99,13 @@ function trendCard(app, sessions) {
   const title = disc ? t("Result Trend: {d}", { d: disc }) : t("Result Trend");
   if (pts.length < 1) return h("section", { class: "gn-card gn-pane gn-stat gn-wide2" }, h("h3", { class: "m-section-title" }, t("Result Trend")), h("p", { class: "m-hint" }, t("No series results in this period.")));
   const box = h("div", { class: "gn-chartbox" });
-  trendChart(box, pts.map((p) => ({ date: p.date, y: p.avg, lo: p.min, hi: p.max, title: t("{date}: average {a} per series, from {lo} to {hi}", { date: F.date(p.date), a: F.dec(p.avg, 1), lo: F.dec(p.min, 1), hi: F.dec(p.max, 1) }) })),
-    { describe: t("Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.", { d: disc || "–", n: pts.length }), fmt: (v) => F.dec(v, v % 1 ? 1 : 0), xLabel: F.shortDate, c: "1" });
+  trendChart(box, pts.map((p) => ({ date: p.date, y: p.avg, lo: p.min, hi: p.max, off: xf.off("month", monthOf(p.date)),
+    tip: { title: F.date(p.date), rows: [{ color: "var(--chart-2)", value: F.dec(p.avg, 1), label: t("Average per Series") }, { value: `${F.dec(p.min, 1)} – ${F.dec(p.max, 1)}`, label: t("Weakest to Best Series") }, { value: F.int(p.n), label: t("Series") }] } })),
+    { describe: t("Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.", { d: disc || "–", n: pts.length }), fmt: (v) => F.dec(v, v % 1 ? 1 : 0), xLabel: F.shortDate, onPick: (p) => pickMonth(monthOf(p.date)) });
   const tbl = table([[t("Date")], [t("Series"), 1], [t("Average"), 1], [t("Weakest"), 1], [t("Best"), 1], [t("Spread (SD)"), 1]],
     [...pts].reverse().map((p) => [F.date(p.date), F.int(p.n), F.dec(p.avg, 1), F.dec(p.min, 1), F.dec(p.max, 1), p.sd == null ? "–" : F.dec(p.sd, 2)]));
   return chartCard(title, box, tbl, { wide: true,
-    aside: h("div", { class: "m-chart-legend" }, h("span", { class: "m-chart-key", "data-c": "1" }, t("Average per Series")), h("span", { class: "gn-whiskerkey" }, t("Weakest to Best Series"))),
+    aside: h("div", { class: "m-chart-legend" }, h("span", { class: "m-chart-key", "data-c": "2" }, t("Average per Series")), h("span", { class: "gn-whiskerkey" }, t("Weakest to Best Series"))),
     note: discs.length > 1 && !filters.discipline ? t("Showing the discipline with the most sessions. Pick a discipline in the filter to see another.") : null });
 }
 function filtersDisc(discs) {
@@ -114,14 +123,15 @@ function bestsCard(app, sessions) {
       : h("p", { class: "m-hint" }, t("No series results in this period.")));
 }
 
-function monthCard(app, sessions, from, to, kind) {
-  const months = byMonth(app.book, sessions, monthOf(from), monthOf(to));
+const pickMonth = (ym) => xf.toggle("month", ym, F.month(ym));
+
+function monthCard(months, kind) {
   const box = h("div", { class: "gn-chartbox" });
   const val = (m) => (kind === "shots" ? m.shots : m.cents);
   const fmtV = kind === "shots" ? (v) => F.int(v) : (v) => F.money(v, { digits: 0 });
   const total = months.reduce((a, m) => a + val(m), 0);
-  barChart(box, months.map((m) => ({ label: F.month(m.ym, "short"), value: val(m), title: `${F.month(m.ym)}: ${fmtV(val(m))}` })),
-    { describe: kind === "shots" ? t("Shots per month, {n} in total.", { n: F.int(total) }) : t("Costs per month, {n} in total.", { n: F.money(total, { digits: 0 }) }), fmt: kind === "shots" ? F.int : (v) => F.money(v, { digits: 0 }), c: kind === "shots" ? "3" : "2" });
+  barChart(box, months.map((m) => ({ key: m.ym, label: F.month(m.ym, "short"), name: F.month(m.ym), value: val(m), empty: !m.sessions, text: fmtV(val(m)), unit: kind === "shots" ? t("Shots") : t("Costs"), note: m.sessions ? tn(m.sessions, "{n} session", "{n} sessions") : "" })),
+    { describe: kind === "shots" ? t("Shots per month, {n} in total.", { n: F.int(total) }) : t("Costs per month, {n} in total.", { n: F.money(total, { digits: 0 }) }), fmt: kind === "shots" ? F.int : (v) => F.money(v, { digits: 0 }), c: kind === "shots" ? "3" : "1", picked: xf.get("month"), onPick: (it) => pickMonth(it.key) });
   const unpriced = months.reduce((a, m) => a + m.unpriced, 0);
   const tbl = table([[t("Month")], [t("Sessions"), 1], [kind === "shots" ? t("Shots") : t("Costs"), 1]], [...months].reverse().filter((m) => m.sessions).map((m) => [F.month(m.ym), F.int(m.sessions), fmtV(val(m))]));
   return chartCard(kind === "shots" ? t("Shots per Month") : t("Costs per Month"), box, tbl,

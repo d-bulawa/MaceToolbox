@@ -5,10 +5,11 @@ import { h, icon, clear } from "./dom.js";
 import { t, tn } from "../i18n.js";
 import { money, date, pctText } from "./fmt.js";
 import { mountFilters } from "./filters.js";
+import { trend } from "./charts.js";
 import { catNamer } from "./cats.js";
 import { buildView } from "../model/view.js";
 import { matchesQuery } from "../model/stats.js";
-import { detectRecurring, recurringTotals, upcoming, CANCELLABLE } from "../model/recurring.js";
+import { detectRecurring, recurringTotals, recurringHistory, upcoming, CANCELLABLE } from "../model/recurring.js";
 
 const INTERVAL_LABEL = { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" };
 
@@ -50,9 +51,11 @@ export function mountRecurring(app, root) {
     if (v.skipped.length) body.append(h("div", { class: "m-notice", role: "status", "data-level": "warn" }, h("span", {}, t("Accounts in another currency are left out: {names}.", { names: v.skipped.map((d) => d.name).join(", ") }))));
     const tot = recurringTotals(shown);
     const next = upcoming(shown, 1)[0];
+    const past = recurringHistory(shown, v.all[v.all.length - 1]?.date, anchor);
+    const graph = (label, factor) => trend(past.map((p) => ({ ym: p.ym, value: p.perMonth * factor })), { currency: cur, tone: 1, label: t("{name}: trend by month", { name: label }) });
     body.append(h("div", { class: "mn-kpis", role: "group", "aria-label": t("Key Figures") },
-      kpi(t("Per Month"), money(tot.perMonth, cur), t("Active contracts, converted to months")),
-      kpi(t("Per Year"), money(tot.perYear, cur), tn(tot.count, "{n} active contract", "{n} active contracts")),
+      kpi(t("Per Month"), money(tot.perMonth, cur), t("Active contracts, converted to months"), graph(t("Per Month"), 1)),
+      kpi(t("Per Year"), money(tot.perYear, cur), tn(tot.count, "{n} active contract", "{n} active contracts"), graph(t("Per Year"), 12)),
       kpi(t("Next Debit"), next ? money(next.amount, cur) : "–", next ? `${date(next.nextDate)} · ${next.payee}` : t("Nothing expected")),
       kpi(t("Found"), String(found.length), tn(found.filter((x) => !x.active).length, "{n} ended", "{n} ended"))));
     if (!shown.length) {
@@ -67,13 +70,13 @@ export function mountRecurring(app, root) {
 
     const many = s.accounts.length > 1;
     const table = h("table", { class: "m-table mn-rows mn-rtable" },
-      h("thead", {}, h("tr", {}, [t("Payee"), t("Interval"), t("Amount"), t("Per Month"), t("Last"), t("Next")].map((c, i) => h("th", { scope: "col", class: i >= 2 && i <= 3 ? "m-num" : null }, c)))),
+      h("thead", {}, h("tr", {}, [t("Payee"), t("Interval"), t("Trend"), t("Amount"), t("Per Month"), t("Last"), t("Next")].map((c, i) => h("th", { scope: "col", class: i >= 3 && i <= 4 ? "m-num" : null }, c)))),
       h("tbody", {}, shown.map((x) => row(x, name, cur, many, s))),
-      h("tfoot", {}, h("tr", {}, h("th", { scope: "row", colspan: 3 }, tn(shown.filter((x) => x.active).length, "Total · {n} active contract", "Total · {n} active contracts")), h("td", { class: "m-num", "data-label": t("Per Month") }, money(tot.perMonth, cur)), h("td", { colspan: 2, class: "m-hint" }, `${money(tot.perYear, cur)} / ${t("Year")}`))));
+      h("tfoot", {}, h("tr", {}, h("th", { scope: "row", colspan: 4 }, tn(shown.filter((x) => x.active).length, "Total · {n} active contract", "Total · {n} active contracts")), h("td", { class: "m-num", "data-label": t("Per Month") }, money(tot.perMonth, cur)), h("td", { colspan: 2, class: "m-hint" }, `${money(tot.perYear, cur)} / ${t("Year")}`))));
     body.append(table);
   }
 
-  const kpi = (label, value, sub) => h("div", { class: "mn-kpi" }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), sub ? h("span", { class: "mn-kposub m-hint" }, sub) : null);
+  const kpi = (label, value, sub, graph) => h("div", { class: "mn-kpi" }, h("div", { class: "mn-kpitext" }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), sub ? h("span", { class: "mn-kposub m-hint" }, sub) : null), graph);
 
   function row(x, name, cur, many, s) {
     const hint = [];
@@ -91,6 +94,7 @@ export function mountRecurring(app, root) {
     return h("tr", { "data-active": String(x.active) },
       h("td", { "data-label": t("Payee"), class: "mn-rwho" }, details),
       h("td", { "data-label": t("Interval") }, t(INTERVAL_LABEL[x.interval])),
+      h("td", { "data-label": t("Trend"), class: "mn-trendcol" }, trend(x.history.map((e) => ({ date: e.date, value: e.amount })), { currency: cur, tone: 1, cls: "mn-rowtrend" }) || "–"),
       h("td", { "data-label": t("Amount"), class: "m-num" }, money(x.amount, cur)),
       h("td", { "data-label": t("Per Month"), class: "m-num mn-amt" }, money(x.perMonth, cur)),
       h("td", { "data-label": t("Last"), class: "mn-date" }, date(x.lastDate)),

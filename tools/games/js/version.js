@@ -14,4 +14,6 @@
 // 0.5.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.5.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
 // 0.5.2 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
-export const VERSION = "0.5.2";
+//
+// 0.5.3  New chart colors in the design tokens. Badge text mixed with the text color for contrast.
+export const VERSION = "0.5.3";

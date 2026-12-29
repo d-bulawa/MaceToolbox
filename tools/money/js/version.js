@@ -48,4 +48,7 @@
 //        value history, purchase price, allocation and value curve, shared like an account; Total Wealth on the Overview.
 // 0.10.1 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
 // 0.10.2 Charts beside each other end on the same line (m-cols), the chart fills its box; the last month label is no longer cut off.
-export const VERSION = "0.10.2";
+//
+// 0.11.0  Trend graphs in the key figures, total wealth, category rows, assets, accounts and recurring costs.
+//        Every chart has a tooltip per value; month, category, type or day picked in one chart filters the others.
+export const VERSION = "0.11.0";

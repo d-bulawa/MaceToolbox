@@ -56,3 +56,7 @@ Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode
 
 ## Hero image (0.4.0)
 `hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on all three views. `fitMap()` measures the map height as if the picture were already gone (`hero.room`); until then `--m-hero-rest` shortens `.tv-work`, so its buttons stay inside the window. `hero.fill(host)`: wheel and drag scroll the picture away first.
+
+## Interactive charts
+
+Rules in root CLAUDE.md "Charts". Statistics: dimensions `person`, `continent`, `year`; key figures and fact cards follow every pick.

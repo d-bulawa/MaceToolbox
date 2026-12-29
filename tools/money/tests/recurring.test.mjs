@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { detectRecurring, recurringTotals, upcoming, purposeKey, perMonth, INTERVALS } from "../js/model/recurring.js";
+import { detectRecurring, recurringTotals, upcoming, purposeKey, perMonth, INTERVALS, recurringHistory } from "../js/model/recurring.js";
 import { annotate, latestDate } from "../js/model/stats.js";
 import { categoryContext } from "../js/model/categories.js";
 import { addMonths, addDays } from "../js/model/dates.js";
@@ -93,4 +93,12 @@ test("sample data: the contracts are found, shopping is not", () => {
   assert.equal(r.find((x) => x.payee === "StreamBox").change.to, 1299);
   assert.equal(r.find((x) => x.payee === "Muster Versicherung AG").interval, "quarterly");
   assert.ok(r.every((x) => x.active));
+});
+
+test("the history of the monthly costs ends at today's total and follows a new contract", () => {
+  const list = run([...monthly("A Dienst", -1000, "2026-01-15", 6), ...monthly("B Dienst", -2000, "2026-03-05", 4)], "2026-06-20");
+  const h = recurringHistory(list, "2026-01-01", "2026-06-20");
+  assert.deepEqual(h.map((x) => x.perMonth), [1000, 1000, 3000, 3000, 3000, 3000]);
+  assert.equal(h.at(-1).perMonth, recurringTotals(list).perMonth);
+  assert.deepEqual(recurringHistory(list, "", ""), []);
 });

@@ -1,12 +1,14 @@
 // Entry point: picks the transport (the real services, or the fake home server with ?mock=1 / config
 // "demo"), loads all four sources in parallel, redraws the cards and refreshes every minute.
 
-import { initLang, initTheme, applyTheme, t } from "./i18n.js";
+import { initLang, initTheme, applyTheme, t, fmtStamp } from "./i18n.js";
 import * as S from "./settings.js";
 import { createStore } from "./store.js";
 import { VERSION } from "./version.js";
 import { loadAll } from "./data/sources.js";
 import { createMockTransport, MOCK_CONFIG } from "./data/mock.js";
+import { chartTip } from "../../shared/chart.js";
+import { filterChips } from "../../shared/viewbar.js";
 import { h, clear } from "./ui/dom.js";
 import { closePopover } from "./ui/popover.js";
 import { mountHeader } from "./ui/header.js";
@@ -39,7 +41,7 @@ async function start() {
   const config = await loadConfig();
   const mock = MOCK_PARAM || config.demo === true;
   const fake = mock ? createMockTransport({ state: params.get("state") || "" }) : null;
-  const store = createStore({ results: LOADING(), loading: true, updatedAt: null });
+  const store = createStore({ results: LOADING(), loading: true, updatedAt: null, at: null });
   const root = document.getElementById("app");
   let headerRef = null, unsubRender = null;
 
@@ -63,6 +65,7 @@ async function start() {
     return {
       mock,
       urls: { kuma: cfg.kuma.url, speed: cfg.speed.url, wud: cfg.wud.url, dns: cfg.dns.url },
+      at: store.get().at, pickAt: (at) => { chartTip.hide(); store.set({ at }); },   // the time picked in a chart (ms)
       openSetup: () => openProfile(app, document.querySelector(".m-avatar")),
     };
   }
@@ -85,9 +88,9 @@ async function start() {
       const { results, loading } = store.get();
       const c = ctx();
       clear(banner, renderBanner(results, { loading }));
-      clear(grid, servicesCard(results.kuma, c), speedCard(results.speed, c), updatesCard(results.wud, c), dnsCard(results.dns, c));
+      clear(grid, c.at != null ? h("div", { class: "m-xf st-xf", role: "status" }, filterChips([[t("As of {when}", { when: fmtStamp(c.at) }), () => c.pickAt(null)]])) : null, servicesCard(results.kuma, c), speedCard(results.speed, c), updatesCard(results.wud, c), dnsCard(results.dns, c));
     }
-    unsubRender = store.subscribe((changed) => { if (changed.has("results") || changed.has("loading")) render(); });
+    unsubRender = store.subscribe((changed) => { if (changed.has("results") || changed.has("loading") || changed.has("at")) render(); });
     render();
   }
 

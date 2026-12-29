@@ -125,7 +125,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-overview { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-ovbody { display: flex; flex-direction: column; gap: var(--space-4); }
 .mn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-.mn-kpi { display: flex; flex-direction: column; gap: 3px; padding: var(--space-4); min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.mn-kpi { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--space-4); min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.mn-kpitext { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mn-kpi .m-spark { flex: 0 1 110px; min-width: 56px; }
 .mn-kpilabel { font: 600 11px/1.3 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
 .mn-kpi b { font: 700 22px/1.2 var(--font-sans); letter-spacing: -0.015em; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-kpi[data-tone="in"] b { color: var(--chart-2); }
@@ -144,14 +146,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mn-tick { fill: var(--text-2); font: 500 11px var(--font-sans); }
 .mn-c1 { fill: var(--chart-1); stroke: var(--chart-1); } .mn-c2 { fill: var(--chart-2); stroke: var(--chart-2); } .mn-c3 { fill: var(--chart-3); stroke: var(--chart-3); } .mn-c4 { fill: var(--chart-4); stroke: var(--chart-4); }
 .mn-c5 { fill: var(--chart-5); stroke: var(--chart-5); } .mn-c6 { fill: var(--chart-6); stroke: var(--chart-6); } .mn-c7 { fill: var(--chart-7); stroke: var(--chart-7); } .mn-cother { fill: var(--chart-other); stroke: var(--chart-other); }
-rect.mn-c1, rect.mn-c2 { stroke: none; }
 .mn-donut circle[class^="mn-c"] { fill: none; }
 .mn-donut-track { stroke: var(--surface-2); }
 .mn-donut-top { fill: var(--text); font: 700 15px var(--font-sans); }
 .mn-donut-sub { fill: var(--text-2); font: 500 11px var(--font-sans); }
-.mn-line { stroke: var(--chart-3); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.mn-svg { --m-area: var(--chart-3); }   /* area fill: shared .m-area gradient */
-.mn-dot { fill: var(--chart-3); stroke: var(--surface); stroke-width: 2; }
+.mn-dot { fill: var(--chart-2); stroke: var(--surface); stroke-width: 2; }
+.mn-dot-cat { fill: var(--chart-1); }
 .mn-legend { display: flex; gap: 16px; margin: 0 0 4px; padding: 0; list-style: none; font: 600 12px/1.3 var(--font-sans); color: var(--text-2); }
 .mn-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .mn-sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex: none; }
@@ -163,9 +163,11 @@ rect.mn-c1, rect.mn-c2 { stroke: none; }
 .mn-catbtn { all: unset; display: block; width: 100%; box-sizing: border-box; cursor: pointer; border-radius: var(--radius-md); }
 .mn-catbtn:hover, .mn-catbtn[aria-pressed="true"] { background: var(--surface-2); }
 .mn-catbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.mn-catrow { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 44px; align-items: center; gap: 8px; padding: 6px 8px; font: 500 13px/1.3 var(--font-sans); }
+.mn-catrow { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto 44px; align-items: center; gap: 8px; padding: 6px 8px; font: 500 13px/1.3 var(--font-sans); }
 li > .mn-catrow { padding-left: 8px; }
+.mn-cattrend { width: 64px; height: 24px; }
 .mn-catname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-catrow .mn-catamt { min-width: 76px; text-align: right; }
 .mn-catamt { font-variant-numeric: tabular-nums; font-weight: 600; }
 .mn-catpct { text-align: right; font-variant-numeric: tabular-nums; }
 .mn-pad { padding: var(--space-4) 0; }
@@ -180,7 +182,10 @@ li > .mn-catrow { padding-left: 8px; }
 .mn-wealthbar { display: flex; gap: 3px; height: 12px; border-radius: var(--radius-pill); overflow: hidden; }
 .mn-wealthbar i { flex: 1 1 0; min-width: 4px; }
 .mn-wealthparts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-.mn-wealthpart { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 12px 14px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; }
+.mn-wealthtrend { flex: 1 1 240px; height: 60px; }
+.mn-wealthpart .m-spark { flex: 0 1 110px; min-width: 56px; }
+.mn-wealthtext { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.mn-wealthpart { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 12px 14px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; }
 .mn-wealthpart:hover { border-color: var(--accent); }
 .mn-wealthname { display: flex; align-items: center; gap: 8px; font: 600 12.5px/1.3 var(--font-sans); color: var(--text-2); }
 .mn-wealthpart b { font: 700 18px/1.25 var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -197,7 +202,11 @@ button.mn-assetrow:hover { border-color: var(--accent); }
 .mn-assetwhat { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mn-assetwhat b { font: 700 14px/1.3 var(--font-sans); }
 .mn-assetnote { font-style: italic; }
-.mn-assetval { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; }
+.mn-rowtrend { width: 120px; height: 36px; }
+.mn-acctbal { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mn-acctbal b { font: 700 20px/1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.mn-accttrend { flex: 0 1 260px; height: 52px; }
+.mn-assetval { min-width: 134px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; }
 .mn-assetval b { font: 700 15px/1.3 var(--font-sans); white-space: nowrap; }
 .mn-assetval [data-up] { color: var(--chart-2); }
 .mn-assetedit { width: 16px; height: 16px; color: var(--text-2); }
@@ -207,9 +216,11 @@ button.mn-assetrow:hover { border-color: var(--accent); }
   .mn-wealth { padding: var(--space-4); }
   .mn-wealthsum { font-size: 27px; }
   .mn-wealthparts { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .mn-wealthpart { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
-  .mn-wealthpart b { grid-row: 1 / span 2; grid-column: 2; font-size: 16px; }
-  .mn-wealthpart .m-hint { padding-left: 20px; }
+  .mn-wealthpart b { font-size: 16px; }
+  .mn-wealthhead { flex-wrap: wrap; }
+  .mn-wealthtrend { flex: 1 1 100%; height: 52px; }
+  .mn-rowtrend { width: 64px; height: 30px; }
+  .mn-assetval { min-width: 0; }
   .mn-main .mn-kpis3 .mn-kpi:first-child { grid-column: 1 / -1; }
   .mn-assetrow { padding: 12px; gap: 10px; }
   .mn-assetedit { display: none; }
@@ -304,6 +315,8 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
 
 /* ── medium screens ── */
 
+@media (max-width: 1100px) { .mn-kpis:not(.mn-kpis3) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ── phones: tables become cards ── */
 @media (max-width: 760px) {
   .mn-verbadge { display: none; }
@@ -333,7 +346,9 @@ button.mn-cattag[data-manual="true"]::after { content: ""; display: inline-block
   .mn-tx-table tbody tr:hover > td { background: transparent; }
 
   .mn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mn-kpi { flex-direction: column; align-items: stretch; justify-content: flex-start; }
   .mn-kpi b { font-size: 18px; }
+  .mn-kpi .m-spark { flex: none; width: 100%; height: 34px; margin-top: auto; }
   .mn-ovgrid { grid-template-columns: minmax(0, 1fr); }
   .mn-catbody { grid-template-columns: minmax(0, 1fr); }
   .mn-chartcard { padding: var(--space-4); }

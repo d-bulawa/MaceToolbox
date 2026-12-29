@@ -84,7 +84,7 @@ export const DE = {
   "Statistics": "Auswertung", "Period": "Zeitraum", "12 Months": "12 Monate", "This Year": "Dieses Jahr", "All": "Alles", "All Disciplines": "Alle Disziplinen",
   "Statistics appear once you have logged sessions.": "Die Auswertung erscheint, sobald du Termine erfasst hast.", "Show as Table": "Als Tabelle zeigen",
   "Result Trend: {d}": "Ergebnisverlauf: {d}", "Result Trend": "Ergebnisverlauf", "No series results in this period.": "Keine Serienergebnisse in diesem Zeitraum.",
-  "{date}: average {a} per series, from {lo} to {hi}": "{date}: Schnitt {a} je Serie, von {lo} bis {hi}",
+ 
   "Average per series over time for {d}, {n} sessions; the vertical lines show the spread from the weakest to the best series.": "Schnitt je Serie im Zeitverlauf für {d}, {n} Termine; die senkrechten Linien zeigen die Streuung von der schwächsten bis zur besten Serie.",
   "Average": "Schnitt", "Weakest": "Schwächste", "Best": "Beste", "Spread (SD)": "Streuung (SD)",
   "Average per Series": "Schnitt je Serie", "Weakest to Best Series": "Schwächste bis beste Serie",

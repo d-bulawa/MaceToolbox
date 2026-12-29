@@ -63,7 +63,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .st-state[data-s="down"] { color: var(--alert); }
 .st-mstat { grid-area: stat; font: 500 12px/1.3 var(--font-sans); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .st-beats { grid-area: beats; display: flex; gap: 2px; height: 20px; align-items: stretch; }
-.st-beats i { flex: 1 1 0; min-width: 2px; border-radius: 2px; background: var(--online); }
+.st-beats i { flex: 1 1 0; min-width: 0; border-radius: 2px; background: var(--online); }
 .st-beats i[data-s="slow"] { background: var(--warn); }
 .st-beats i[data-s="down"] { background: var(--alert); }
 .st-beats i[data-s="paused"], .st-beats i[data-s="unknown"] { background: var(--muted); }
@@ -73,9 +73,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-vis
 .st-speed { display: flex; flex-direction: column; gap: var(--space-4); }
 .st-fig { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .st-fig figcaption { font: 600 11px/1.2 var(--font-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.st-spark { display: block; width: 100%; height: 64px; overflow: visible; }
-.st-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.st-spark { --m-area: var(--accent); }   /* area fill: shared .m-area gradient */
+.st-spark { width: 100%; height: 84px; }
+.st-xf { grid-column: 1 / -1; }
 .st-updates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .st-updates li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--surface-2); font: 500 12.5px/1.3 var(--font-sans); }
 .st-updates b { font: 700 13px/1.3 var(--font-sans); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

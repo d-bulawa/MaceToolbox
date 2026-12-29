@@ -1,6 +1,7 @@
 // Body silhouette (front and back) drawn from tapered limbs and muscle plates; each muscle zone is filled by its heat level
 // (data-level 0..4, colors in hl.css: neutral surface → accent orange; never red, red is for alerts only).
 import { h, svgEl } from "./dom.js";
+import { tipOn } from "../../../shared/chart.js";
 import { t } from "../i18n.js";
 import { ZONE_LABEL } from "../data/muscles.js";
 import { limb, oval, mirrorPath } from "./geom.js";
@@ -57,7 +58,7 @@ const FRONT_LINES = ["M70 125H90M70 145H90M80 106V168"];
 const SCAPULA = "M58 76Q66 90 63 108";
 const BACK_LINES = ["M80 60V180", "M80 190V218", SCAPULA, mirrorPath(SCAPULA)];
 
-function figure(shapes, lines, heat, dx, onZone, onPick) {
+function figure(shapes, lines, heat, dx, onZone, onPick, tip) {
   const g = svgEl("g", { transform: `translate(${dx} 0)` });
   // The silhouette twice: a stroked layer for the outline, then the fill on top, so the parts merge without seams.
   const base = shapes.filter(([, zone]) => !zone);
@@ -69,9 +70,7 @@ function figure(shapes, lines, heat, dx, onZone, onPick) {
     n.setAttribute("class", "hl-zone");
     n.setAttribute("data-zone", zone);
     n.setAttribute("data-level", String(level));
-    const title = svgEl("title");
-    title.textContent = `${t(ZONE_LABEL[zone])}: ${t(LEVEL_LABEL[level])}`;
-    n.append(title);
+    tipOn(n, () => tip(zone, level));
     n.addEventListener("pointerenter", () => onZone(zone));
     n.addEventListener("pointerleave", () => onZone(null));
     n.addEventListener("click", () => onPick(zone));
@@ -85,9 +84,9 @@ function figure(shapes, lines, heat, dx, onZone, onPick) {
  * The two figures; onZone(zone|null) highlights the zone in the list next to it on hover, onPick(zone) fires on a
  * click (keyboard users pick through the zone list). The returned figure has select(zone|null) to mark a zone.
  */
-export function bodyMap(heat, { onZone = () => {}, onPick = () => {}, selected = null } = {}) {
+export function bodyMap(heat, { onZone = () => {}, onPick = () => {}, selected = null, tip = (zone, level) => ({ title: t(ZONE_LABEL[zone]), rows: [{ value: t(LEVEL_LABEL[level]) }] }) } = {}) {
   const svg = svgEl("svg", { viewBox: "0 0 360 400", class: "hl-body", role: "img", "aria-label": t("Trained muscle zones, front and back") });
-  svg.append(figure(FRONT, FRONT_LINES, heat, 0, onZone, onPick), figure(BACK, BACK_LINES, heat, 200, onZone, onPick));
+  svg.append(figure(FRONT, FRONT_LINES, heat, 0, onZone, onPick, tip), figure(BACK, BACK_LINES, heat, 200, onZone, onPick, tip));
   const fig = h("figure", { class: "hl-bodyfig" }, svg,
     h("figcaption", { class: "hl-bodycap" }, h("span", { text: t("Front View") }), h("span", { text: t("Back View") })));
   fig.select = (zone) => {

@@ -5,6 +5,8 @@ import { h, icon, btn, select, clear } from "./dom.js";
 import { t, tn } from "../i18n.js";
 import { money, date, maskIban } from "./fmt.js";
 import { openShareDialog, loadUsers } from "./sharing.js";
+import { trend } from "./charts.js";
+import { balanceSeries, monthEndBalances } from "../model/stats.js";
 import { people } from "../model/sharing.js";
 
 export const KIND_LABELS = { giro: "Checking Account", savings: "Savings Account", card: "Credit Card", depot: "Securities Account" };
@@ -35,6 +37,7 @@ export function mountAccounts(app, root) {
         h("div", { class: "mn-itemtitle" }, h("b", {}, doc.name),
           h("span", { class: "m-hint" }, [t(KIND_LABELS[doc.kind] || KIND_LABELS.giro), doc.bank ? doc.bank[0].toUpperCase() + doc.bank.slice(1) : null, doc.iban ? maskIban(doc.iban) : null, doc.currency].filter(Boolean).join(" · "))),
         h("span", { class: "m-tag", "data-accent": owner ? "" : null }, t(ROLE_LABELS[doc.role] || "Read Only"))),
+      balance(doc),
       h("div", { class: "mn-chips" },
         h("span", { class: "m-tag" }, tn(n, "{n} booking", "{n} bookings")),
         dates.length ? h("span", { class: "m-tag" }, `${date(dates[0])} – ${date(dates[dates.length - 1])}`) : null,
@@ -56,6 +59,16 @@ export function mountAccounts(app, root) {
         btn(t("Delete"), () => { deleting = doc.id; draw(); }, { variant: "ghost", cls: "mn-small", iconName: "trash" })));
     }
     return el;
+  }
+
+  /** Newest balance with its trend by month; without a statement balance only the trend of the changes is known. */
+  function balance(doc) {
+    const { points, estimated } = balanceSeries([doc]), last = points[points.length - 1];
+    if (!last) return null;
+    return h("div", { class: "mn-acctbal" },
+      h("div", { class: "mn-kpitext" }, h("span", { class: "mn-kpilabel" }, t("Balance")), h("b", {}, money(last.balance, doc.currency)),
+        h("span", { class: "m-hint" }, estimated ? t("Some accounts have no statement balance yet, so their part is only an estimate.") : t("As of {date}", { date: date(last.date) }))),
+      trend(monthEndBalances(points).map((p) => ({ ym: p.ym, value: p.balance })), { currency: doc.currency, label: t("{name}: trend by month", { name: doc.name }), cls: "mn-accttrend" }));
   }
 
   /** Who has access (owner view): names with roles, and the Share button. */

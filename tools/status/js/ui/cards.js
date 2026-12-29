@@ -1,8 +1,9 @@
 // The banner and the four source cards. Colors: green dot = online, yellow = slow, red = offline
 // (always with the word next to it); accent orange only marks what needs a look (data-hot).
 import { h, icon } from "./dom.js";
-import { beatStrip, sparkline } from "./charts.js";
-import { t, tn, num, ago } from "../i18n.js";
+import { beatStrip, beatTime, entryAt, speedChart } from "./charts.js";
+import { tipOn } from "../../../shared/chart.js";
+import { t, tn, num, ago, fmtStamp } from "../i18n.js";
 import { summarize } from "../data/normalize.js";
 
 // Brand names of the services are never translated.
@@ -62,14 +63,16 @@ export function servicesCard(r, ctx) {
   return card("kuma", t("Services"), r, ctx, () => {
     const list = r.data.monitors;
     if (!list.length) return empty(t("No monitors on this status page yet."));
-    const online = list.filter((m) => m.status === "up").length;
+    // at a picked time every monitor shows its state of then; older than its heartbeats = no data
+    const seen = list.map((m) => { if (ctx.at == null) return m; const b = entryAt(m.beats, ctx.at, (x) => beatTime(x.at)); return { ...m, status: b?.s || "unknown", ping: b?.ping ?? null }; });
+    const online = seen.filter((m) => m.status === "up").length;
     return h("div", {},
       h("p", { class: "st-count", text: t("{up} of {all} Online", { up: num(online), all: num(list.length) }) }),
-      h("ul", { class: "st-monitors" }, list.map((m) => h("li", { class: "st-monitor", dataset: { s: m.status, level: LEVEL[m.status] } },
+      h("ul", { class: "st-monitors" }, seen.map((m) => h("li", { class: "st-monitor", dataset: { s: m.status, level: LEVEL[m.status] } },
         h("div", { class: "st-mname" }, h("b", { text: m.name }), m.group ? h("span", { text: m.group }) : null),
         stateChip(m.status),
         h("span", { class: "st-mstat", text: [m.uptime != null ? `${num(m.uptime * 100, 1)} %` : "", m.ping != null ? `${num(m.ping)} ms` : ""].filter(Boolean).join(" · ") }),
-        beatStrip(m.beats)))));
+        beatStrip(m.beats, { at: ctx.at, onPick: ctx.pickAt, tip: (b) => ({ title: fmtStamp(beatTime(b.at)), rows: [{ value: WORD[b.s](), color: `var(--${{ up: "online", slow: "warn", down: "alert" }[b.s] || "muted"})` }, b.ping != null ? { value: `${num(b.ping)} ms` } : null] }) })))));
   });
 }
 
@@ -78,11 +81,12 @@ export function speedCard(r, ctx) {
   return card("speed", t("Internet Speed"), r, ctx, () => {
     const { latest, history } = r.data;
     if (!latest) return empty(t("No speed test results yet."));
-    const dl = history.map((x) => x.down);
+    const tests = history.filter((x) => x.down != null);
+    const shown = (ctx.at != null && entryAt(tests, ctx.at, (x) => Date.parse(x.at))) || latest;
     return h("div", { class: "st-speed" },
-      h("div", { class: "m-kpis" }, kpi(num(latest.down, 0), t("Download Mbit/s")), kpi(num(latest.up, 0), t("Upload Mbit/s")), kpi(latest.ping != null ? num(latest.ping, 0) : "–", t("Ping ms"))),
-      dl.length > 1 ? h("figure", { class: "st-fig" }, sparkline(dl, t("Download, last {n} tests", { n: num(dl.length) })), h("figcaption", { text: t("Download, last {n} tests", { n: num(dl.length) }) })) : null,
-      h("p", { class: "st-note", text: t("Last test {when}", { when: ago(latest.at) }) }));
+      h("div", { class: "m-kpis" }, kpi(num(shown.down, 0), t("Download Mbit/s")), kpi(num(shown.up, 0), t("Upload Mbit/s")), kpi(shown.ping != null ? num(shown.ping, 0) : "–", t("Ping ms"))),
+      tests.length > 1 ? h("figure", { class: "st-fig" }, speedChart(tests, { at: ctx.at, onPick: ctx.pickAt, label: t("Download, last {n} tests", { n: num(tests.length) }), title: (x) => fmtStamp(x.at), text: (x) => num(x.down, 0), unit: t("Download Mbit/s") }), h("figcaption", { text: t("Download, last {n} tests", { n: num(tests.length) }) })) : null,
+      h("p", { class: "st-note", text: shown === latest ? t("Last test {when}", { when: ago(latest.at) }) : t("Test {when}", { when: ago(shown.at) }) }));
   });
 }
 
@@ -109,14 +113,14 @@ export function dnsCard(r, ctx) {
     const pct = Math.round(d.blockedShare * 1000) / 10;
     return h("div", {},
       h("div", { class: "m-kpis" }, kpi(num(d.queries), t("Queries")), kpi(num(d.blocked), t("Blocked")), kpi(`${num(d.avgMs)} ms`, t("Avg Time"))),
-      share(pct),
+      share(pct, d),
       h("p", { class: "st-note", text: t("{pct} % blocked", { pct: num(pct, 1) }) }));
   });
 }
 
 /** Thin bar showing the blocked share; the width comes from the custom property --p (set via setProperty). */
-function share(pct) {
+function share(pct, d) {
   const bar = h("div", { class: "st-share", role: "img", "aria-label": t("{pct} % blocked", { pct: num(pct, 1) }) }, h("i"));
   bar.style.setProperty("--p", `${Math.min(100, Math.max(0, pct))}%`);
-  return bar;
+  return tipOn(bar, () => ({ title: t("Queries"), rows: [{ color: "var(--accent)", value: num(d.blocked), label: t("Blocked") }, { color: "var(--muted)", value: num(d.queries - d.blocked), label: t("Allowed") }] }));
 }

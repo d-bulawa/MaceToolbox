@@ -230,7 +230,6 @@ export const DE = {
   "Share %": "Anteil",
   "Spending by category, {n} categories. Use the table view for the values.": "Ausgaben nach Kategorie, {n} Kategorien. Die Werte stehen in der Tabellenansicht.",
   "Spent": "Ausgegeben",
-  "Show these bookings": "Diese Buchungen anzeigen",
   "Spending by Category": "Ausgaben nach Kategorie",
   "Biggest item: {name} with {share}": "Größter Posten: {name} mit {share}",
   "Not enough data for a balance curve.": "Zu wenige Daten für einen Kontostandverlauf.",
@@ -495,4 +494,10 @@ export const DE = {
   "oz": "oz",
   "m²": "m²",
   "ha": "ha",
+  // charts (0.11.0)
+  "since the point before": "seit dem Punkt davor",
+  "{name}: trend by month": "{name}: Verlauf nach Monaten",
+  "{name}: trend over time": "{name}: Verlauf über die Zeit",
+  "Filter the other charts": "Die anderen Diagramme filtern",
+  "Trend": "Verlauf",
 };

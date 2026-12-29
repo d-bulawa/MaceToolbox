@@ -84,3 +84,7 @@ Profile menu = `profileMenu()` from `tools/shared/profile.js` (person, Dark Mode
 
 ## Hero image (0.14.0)
 `hero` in `js/main.js` (`heroImage()`, root `CLAUDE.md` "UI standards"). Open on Home, the lists and the library, slim on one entry and on forms (`heroMode()` in `main.js`). From 901px Home fills the window: `#app` is higher by `--m-hero-room`, the graph shorter by `--m-hero-rest`, and `hero.fill(svg)` scrolls the picture away before the wheel zooms.
+
+## Interactive charts
+
+Rules in root CLAUDE.md "Charts". Statistics › Overview: dimension `month`, picked in the trend, shots or costs chart; filters Best Values and Per Gun. Ammunition range and maintenance do not depend on the period.

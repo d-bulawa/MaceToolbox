@@ -37,9 +37,9 @@ No Kuma/Speedtest/WUD/AdGuard instance existed when this was written (NAS not bu
 
 The header logo is `launcherLogo()` from `tools/shared/launcher.js`: it opens the tool overview (Dashboard tile, favorites, all tools, list from the dashboard's `np-apps`). There is no separate Home/Back-to-Dashboard button; do not add one.
 
-## Area charts
+## Interactive charts
 
-The fill under a line is always the shared gradient: `areaPath(svg, d, cls)` from `tools/shared/chart.js` (bundle.css `.m-area`, opaque at the top, transparent at the bottom). Only the colour is set here, via `--m-area` on the svg.
+Rules in root CLAUDE.md "Charts". A time picked on a heartbeat or a speed test (`pickAt`, store `at`) is what the services and speed cards show; Updates and DNS have no history and stay on now. Heartbeat bars have mouse/tap tooltips only (40 per service would flood the tab order).
 
 ## Browser Back
 `backHistory()` from `tools/shared/history.js` (see root `CLAUDE.md`): Back closes an open sheet or dialog first, then goes to the previous view. Views route by hash already (`main.js`); `backHistory()` only adds the overlay part.

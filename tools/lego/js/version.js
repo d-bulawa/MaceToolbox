@@ -16,4 +16,6 @@
 // 0.5.0 Set page: add booklets from files with a plus box and sort them by drag and drop (Grown-Up Mode), LEGO's page and
 //       removing next to heart and star, tags in a row of their own. Files and progress belong to a booklet, not its number.
 // 0.5.1 Dropdown lists and menus stay at their field, the date picker has no scrollbar, scrollbars stay inside rounded corners (shared).
-export const VERSION = "0.5.1";
+//
+// 0.5.2  New chart colors in the design tokens.
+export const VERSION = "0.5.2";
