@@ -11,5 +11,6 @@
 // 0.3.3 The screen reliably stays on while instructions are open (asked again with every tap, silent video as a fallback).
 // 0.3.4 "Add Set" takes the number from the number keys and the numpad too.
 // 0.4.0 Tags instead of one category (a set can have several, also own ones), filter, sort, group and small tag pictures
-//       stay while scrolling, choosing booklets only in Grown-Up Mode, previews of booklets from files, button "BUILD".
+//       stay while scrolling, choosing booklets only in Grown-Up Mode, previews of booklets from files, button "BUILD",
+//       a crossed-out booklet marks sets without instructions.
 export const VERSION = "0.4.0";

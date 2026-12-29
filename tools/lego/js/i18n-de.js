@@ -14,7 +14,7 @@ export const DE = {
   "For grown-ups: download the booklet at LEGO and choose the file here. It then opens page by page and stays on this device.": "Für Erwachsene: Das Heft bei LEGO herunterladen und die Datei hier auswählen. Danach geht es Seite für Seite auf und bleibt auf diesem Gerät.",
   "Number on the Box": "Nummer auf der Schachtel", "Clear": "Leeren", "Delete Last Digit": "Letzte Ziffer löschen", "Searching…": "Suche …", "Sets": "Sets", "Back": "Zurück", "Close": "Schließen",
   "Set {n} is not in the list. Add it anyway?": "Set {n} ist nicht in der Liste. Trotzdem hinzufügen?", "Set {n} is unknown.": "Set {n} ist unbekannt.",
-  "Booklet {n}": "Heft {n}", "Booklets": "Hefte", "Next Booklet": "Nächstes Heft", "Previous Booklet": "Voriges Heft", "BUILD": "BAUEN", "Open at LEGO": "Bei LEGO öffnen", "More Like This": "Ähnliche Sets", "{p}% built": "{p} % gebaut",
+  "Booklet {n}": "Heft {n}", "Booklets": "Hefte", "Next Booklet": "Nächstes Heft", "Previous Booklet": "Voriges Heft", "BUILD": "BAUEN", "No Instructions": "Keine Anleitung", "Open at LEGO": "Bei LEGO öffnen", "More Like This": "Ähnliche Sets", "{p}% built": "{p} % gebaut",
   "For Grown-Ups": "Für Erwachsene", "Remove Set": "Set entfernen", "{name} removed.": "{name} entfernt.", "Undo": "Rückgängig",
   "Instructions": "Bauanleitung", "Page Back": "Seite zurück", "Next Page": "Nächste Seite", "Page {n} of {of}": "Seite {n} von {of}", "Bigger": "Größer", "Smaller": "Kleiner", "Cut Double Pages": "Doppelseiten teilen", "Loading…": "Lädt …",
   "Built!": "Gebaut!", "Great! On to booklet {n}.": "Super! Weiter mit Heft {n}.", "You did it!": "Geschafft!",

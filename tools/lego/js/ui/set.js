@@ -2,7 +2,7 @@
 // covers, heart and star. A set that is not in the collection yet shows a big plus instead of heart and star.
 import { h, icon, iconButton, clear } from "./dom.js";
 import { picture } from "./picture.js";
-import { toggles, tagName } from "./collection.js";
+import { toggles, tagName, noBooklets } from "./collection.js";
 import { resultCard } from "./add.js";
 import { TAGS, tagOf, tagId } from "../model/tags.js";
 import { openSheet } from "./sheet.js";
@@ -80,7 +80,8 @@ export function renderSet(app, root) {
       h("div", { class: "lg-setpic" }, picture(app, set, { cls: "lg-hugepic" })),
       h("div", { class: "lg-setside" },
         h("h2", { class: "m-heading lg-setname" }, name),
-        h("div", { class: "lg-bigfacts" }, fact("hash", id, t("Number")), set.tags.map((id) => fact(tagOf(id).icon, tagName(id), t("Tag"))), set.pieces ? fact("brick", num(set.pieces), t("Pieces")) : null, set.age ? fact("age", `${set.age}+`, t("Age")) : null, set.year ? fact("year", String(set.year), t("Year")) : null),
+        h("div", { class: "lg-bigfacts" }, fact("hash", id, t("Number")), set.tags.map((id) => fact(tagOf(id).icon, tagName(id), t("Tag"))), set.pieces ? fact("brick", num(set.pieces), t("Pieces")) : null, set.age ? fact("age", `${set.age}+`, t("Age")) : null, set.year ? fact("year", String(set.year), t("Year")) : null,
+          mine && noBooklets(app, set) ? h("span", { class: "lg-bigfact lg-nobook" }, icon("nobook"), t("No Instructions")) : null),
         mine ? build : h("button", { type: "button", class: "lg-build", "data-fk": "build", onclick: () => app.add(set) }, icon("plus"), h("span", {}, t("Add to My Sets"))),
         mine ? h("div", { class: "lg-settoggles" }, toggles(app, set)) : null)),
     count ? h("section", { class: "lg-books", "aria-label": t("Booklets") }, books.map((_, i) => booklet(app, set, i))) : null,

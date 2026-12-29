@@ -28,15 +28,19 @@ export function toggles(app, set, scope = "") {
 /** How far the child is in all booklets of a set, 0 … 1. */
 export const setProgress = (app, set) => (app.booklets(set) ? Array.from({ length: app.booklets(set) }).reduce((s, _, i) => s + progressOf(app.progress(set.id, i + 1)), 0) / app.booklets(set) : 0);
 
+/** No booklet at LEGO and none from a file (not while they are still looked up). */
+export const noBooklets = (app, set) => !app.booklets(set) && !app.looking.has(set.id);
+
 /** scope: the group the card stands in, because a set with several tags is there more than once. */
 export function setCard(app, set, scope = "") {
   const name = nameIn(set), p = setProgress(app, set);
   return h("article", { class: "m-card lg-card" },
-    h("button", { type: "button", class: "lg-open", "data-fk": `set-${set.id}${scope}`, "aria-label": `${name}, ${set.id}`, onclick: () => app.go({ view: "set", id: set.id }) },
+    h("button", { type: "button", class: "lg-open", "data-fk": `set-${set.id}${scope}`, "aria-label": `${name}, ${set.id}${noBooklets(app, set) ? `, ${t("No Instructions")}` : ""}`, onclick: () => app.go({ view: "set", id: set.id }) },
       picture(app, set),
       h("span", { class: "lg-cardtext" },
         h("span", { class: "lg-name" }, name),
-        h("span", { class: "lg-facts" }, h("span", { class: "lg-no" }, set.id), set.pieces ? h("span", { class: "lg-fact", title: t("Pieces") }, icon("brick"), num(set.pieces)) : null, set.age ? h("span", { class: "lg-fact", title: t("Age") }, icon("age"), `${set.age}+`) : null))),
+        h("span", { class: "lg-facts" }, h("span", { class: "lg-no" }, set.id), set.pieces ? h("span", { class: "lg-fact", title: t("Pieces") }, icon("brick"), num(set.pieces)) : null, set.age ? h("span", { class: "lg-fact", title: t("Age") }, icon("age"), `${set.age}+`) : null,
+          noBooklets(app, set) ? h("span", { class: "lg-fact lg-nobook", role: "img", title: t("No Instructions"), "aria-label": t("No Instructions") }, icon("nobook")) : null))),
     h("div", { class: "lg-cardacts" }, toggles(app, set, scope)),
     p > 0 && !set.built ? h("div", { class: "lg-bar", role: "img", "aria-label": t("{p}% built", { p: Math.round(p * 100) }) }, h("i", { style: { width: `${Math.max(4, p * 100)}%` } })) : null);
 }
