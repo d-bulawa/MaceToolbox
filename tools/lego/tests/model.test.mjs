@@ -1,7 +1,7 @@
 // node --test tools/lego/tests/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normSet, normalizeMap, emptyMap, setsOf, enrich } from "../js/model/book.js";
+import { normSet, normalizeMap, emptyMap, setsOf, enrich, bookList, reorder, oldKey } from "../js/model/book.js";
 import { autoTags, tagId, usedTags, mainTag } from "../js/model/tags.js";
 import { filterSets, sortSets, groupSets, matches, sizeOf } from "../js/model/view.js";
 import { isSpread, leavesOf, progressOf } from "../js/model/pages.js";
@@ -44,6 +44,14 @@ test("enrich fills gaps only and reports nothing new as null", () => {
   const full = enrich(typed, { name: "Fire Station", nameDe: "Feuerwache", pieces: 540, books: ["6400453"] });
   assert.equal(full.name, "Fire Station"); assert.deepEqual(full.tags, ["fire"]); assert.equal(full.fav, true); assert.equal(full.books.length, 1);
   assert.equal(enrich(full, { name: "Other", pieces: 1, books: ["6400453"] }), null);
+});
+test("booklets: own files next to LEGO's, any order, only where the file is", () => {
+  const s = normSet({ id: "60419", books: ["6492957", "fabc1", "6492958", "fabc1", "../x"] });
+  assert.deepEqual(s.books, ["6492957", "fabc1", "6492958"]);
+  assert.deepEqual(bookList(s, []), ["6492957", "6492958"]); assert.deepEqual(bookList(s, ["fabc1", "fzzz9"]), ["6492957", "fabc1", "6492958", "fzzz9"]);
+  assert.deepEqual(reorder(s, ["6492958", "6492957"]), ["6492958", "6492957", "fabc1"]);
+  assert.equal(oldKey(s, 3), "6492958"); assert.equal(oldKey(s, 4), "fold4");
+  assert.deepEqual(enrich(normSet({ id: "60320", books: ["fabc1"] }), { books: ["6400453"] }).books, ["6400453", "fabc1"]);
 });
 test("search by number from the start and by words of the German title", () => {
   const find = (q) => names(starter.filter((s) => matches(s, q)));

@@ -12,7 +12,7 @@ import { t } from "../i18n.js";
 const ZOOM = 2.2, MAX_ZOOM = 5;
 
 export function mountReader(app, { id, book }) {
-  const set = app.find(id), pdfId = set?.books[book - 1], total = set ? app.booklets(set) : 0, many = total > 1;
+  const set = app.find(id), pdfId = set ? app.legoBook(id, book) : "", total = set ? app.booklets(set) : 0, many = total > 1;
   const prevFocus = document.activeElement;
   let doc = null, leaf = 0, zoom = 1, gone = false, turn = 0, cache = new Map(), finished = false, cover = false;
 

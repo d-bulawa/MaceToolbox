@@ -10,7 +10,7 @@ import { deviceLocal, memoryLocal } from "./data/local.js";
 import { httpTransport, directTransport } from "./data/http.js";
 import { mockTransport } from "./data/mock.js";
 import { STARTER, OWNED } from "./data/starter.js";
-import { setsOf, normSet, enrich } from "./model/book.js";
+import { setsOf, normSet, enrich, isLego, hasLego, bookList, reorder, oldKey } from "./model/book.js";
 import { matches, nameIn } from "./model/view.js";
 import { mainTag } from "./model/tags.js";
 import { h, icon, clear } from "./ui/dom.js";
@@ -63,9 +63,13 @@ async function start() {
   const starter = new Map(STARTER.map((s) => [s.id, normSet(s)]));
   const found = new Map();        // sets the server found, by number
   const searches = new Map();     // query → { loading, failed, ids }
-  let kept = new Set();           // booklets stored on this device ("60419/1")
+  const kept = new Set();         // booklets stored on this device ("60419/6492957", own ones "60419/f…")
   let progress = S.getJson("progress", {}), origin = { view: "all" };
-  const thumbs = new Map();       // first pages of kept booklets, "60419/1" → address of the picture
+  const thumbs = new Map();       // first pages of kept booklets, same key → address of the picture
+  let busy = false;               // a booklet is being dragged: the page is not built anew
+  const filesOf = (id) => [...kept].filter((k) => k.startsWith(`${id}/`)).map((k) => k.slice(id.length + 1));
+  /** Files, progress and page cutting belong to a booklet, not to its number, so the order can change. */
+  const keyOf = (id, no) => { const set = app.find(id), b = set && bookList(set, filesOf(id))[no - 1]; return `${id}/${b || `fold${no}`}`; };
   const common = (a, b) => a.tags.filter((x) => b.tags.includes(x)).length;
   const trail = [];               // the pages before this one, to go back instead of adding another entry
 
@@ -125,21 +129,46 @@ async function start() {
     redraw: () => draw(), remount: () => mount(),
 
     // ── instructions ──
-    progress: (id, book) => progress[`${id}/${book}`] || null,
-    setProgress(id, book, p) { progress = { ...progress, [`${id}/${book}`]: p }; if (!MOCK) S.setJson("progress", progress); },
-    split: (id, book) => S.get(`split-${id}-${book}`, ""), setSplit: (id, book, v) => S.set(`split-${id}-${book}`, v),
+    progress: (id, book) => progress[keyOf(id, book)] || null,
+    setProgress(id, book, p) { progress = { ...progress, [keyOf(id, book)]: p }; if (!MOCK) S.setJson("progress", progress); },
+    split: (id, book) => S.get(`split-${keyOf(id, book)}`, ""), setSplit: (id, book, v) => S.set(`split-${keyOf(id, book)}`, v),
     async booklet(id, book) {
-      const kept = await local.getPdf(`${id}/${book}`).catch(() => null);
-      return kept ? { data: new Uint8Array(await kept.arrayBuffer()) } : transport.pdf(id, app.find(id).books[book - 1]);
+      const kept = await local.getPdf(keyOf(id, book)).catch(() => null);
+      return kept ? { data: new Uint8Array(await kept.arrayBuffer()) } : transport.pdf(id, app.legoBook(id, book));
     },
+    /** A file for this booklet, instead of LEGO's. */
     async keepPdf(id, book, file) {
-      const key = `${id}/${book}`;
+      const key = keyOf(id, book);
+      if (!(await isPdf(file))) return;
       await local.putPdf(key, file); await local.dropPdf(`thumb:${key}`);
       thumbs.delete(key); kept.add(key); draw();
     },
+    /** More booklets from files, after the others. */
+    async addBooks(id, files) {
+      for (const [i, file] of [...files].entries()) {
+        if (!(await isPdf(file))) continue;
+        const own = `f${Date.now().toString(36)}${i}`, shown = bookList(app.find(id), filesOf(id));
+        try { await local.putPdf(`${id}/${own}`, file); } catch (err) { console.warn("Mace Lego:", err); toast(t("The booklet could not be saved on this device.")); return; }
+        kept.add(`${id}/${own}`);
+        await app.orderBooks(id, [...shown, own], "Booklet added");
+      }
+    },
+    orderBooks: (id, shown, summary = "Booklets sorted") => app.change(id, { books: reorder(app.find(id), shown) }, summary),
+    /** Takes a file of a grown-up off this device; LEGO's booklets stay. */
+    async removeBook(id, own) {
+      const key = `${id}/${own}`, file = await local.getPdf(key), before = app.find(id).books;
+      await local.dropPdf(key); await local.dropPdf(`thumb:${key}`);
+      thumbs.delete(key); kept.delete(key);
+      await app.change(id, { books: before.filter((b) => b !== own) }, "Booklet removed"); draw();
+      snack(t("Booklet removed."), t("Undo"), async () => { await local.putPdf(key, file); kept.add(key); await app.change(id, { books: before }, "Booklet restored"); draw(); });
+    },
+    books: (set) => bookList(set, filesOf(set.id)),
+    /** LEGO's id of a booklet, "" for an own file. */
+    legoBook(id, book) { const b = keyOf(id, book).split("/")[1]; return isLego(b) ? b : ""; },
+    setBusy(on) { busy = on; if (!on) draw(); },
     /** Preview of a booklet chosen from a file: its first page, drawn once and kept on the device. */
     thumb(id, book) {
-      const key = `${id}/${book}`;
+      const key = keyOf(id, book);
       if (!kept.has(key)) return Promise.reject(new Error("No file"));
       if (!thumbs.has(key)) {
         const p = (async () => {
@@ -152,17 +181,46 @@ async function start() {
       }
       return thumbs.get(key);
     },
-    kept: (id, book) => kept.has(`${id}/${book}`),
     /** Can this booklet be read page by page here? Without the server only when a grown-up chose the file. */
-    opens: (id, book) => kept.has(`${id}/${book}`) || (transport.kind !== "direct" && !!app.find(id)?.books[book - 1]),
+    opens: (id, book) => kept.has(keyOf(id, book)) || (transport.kind !== "direct" && !!app.legoBook(id, book)),
     /** Number of booklets, whether they open here or only show their cover. */
-    booklets(set) { let n = set.books.length; while (kept.has(`${set.id}/${n + 1}`)) n++; return n; },
+    booklets: (set) => app.books(set).length,
 
     reconnect() { transport = makeTransport(); searches.clear(); openRepo(); },
     async wipe() { await local.clear(); for (const k of ["progress", "sort", "group", "closed"]) S.set(k, null); location.hash = ""; location.reload(); },
   };
   window.lgApp = app;
   addKeys(app);
+
+  async function isPdf(file) {
+    const ok = (await file.slice(0, 1024).text()).includes("%PDF-");
+    if (!ok) toast(t("This file is not a PDF."));
+    return ok;
+  }
+  /** The booklets on this device, once the collection is loaded. Before 0.5.0 files, progress and page cutting were stored by the number of the booklet. */
+  let filesLoaded = null;
+  const filesReady = new Promise((resolve) => { filesLoaded = resolve; });
+  let filesAsked = false;
+  async function loadFiles() {
+    if (filesAsked) return;
+    filesAsked = true;
+    const byNumber = /^(\d{3,7})\/(\d{1,2})$/, moved = (key) => { const [, id, no] = byNumber.exec(key), set = app.find(id); return `${id}/${set ? oldKey(set, Number(no)) : `fold${no}`}`; };
+    try {
+      progress = Object.fromEntries(Object.entries(progress).map(([k, v]) => [byNumber.test(k) ? moved(k) : k, v]));
+      if (!MOCK) {
+        S.setJson("progress", progress);
+        for (const k of Object.keys(localStorage)) { const m = /^lg-split-(\d{3,7})-(\d{1,2})$/.exec(k); if (m) { S.set(`split-${moved(`${m[1]}/${m[2]}`)}`, localStorage.getItem(k)); localStorage.removeItem(k); } }
+      }
+      for (const k of await local.pdfKeys()) {
+        if (/^thumb:.*\/\d{1,2}$/.test(k)) { await local.dropPdf(k); continue; }
+        if (!byNumber.test(k)) { if (!k.startsWith("thumb:")) kept.add(k); continue; }
+        const to = moved(k);
+        await local.putPdf(to, await local.getPdf(k)); await local.dropPdf(k);
+        kept.add(to);
+      }
+    } catch (err) { console.warn("Mace Lego: booklets on this device:", err); }
+    filesLoaded(); draw();
+  }
 
   let askTimer = 0;
   function ask(q) {
@@ -182,9 +240,10 @@ async function start() {
   }
   /** Booklets and missing facts of a set from the server. */
   async function lookup(id) {
+    await filesReady;
     if (MOCK || app.looking.has(id)) return;
     const set = app.find(id);
-    if (set?.books.length && (set.age || !server)) return;
+    if (set && hasLego(set) && (set.age || !server)) return;
     app.looking.add(id); draw();
     try {
       const info = await transport.lookup(id);
@@ -195,7 +254,8 @@ async function start() {
   }
   /** Sets added before the German titles were known get theirs, and their booklets. */
   async function fillTitles() {
-    for (const { id } of app.sets().filter((s) => !s.nameDe || !s.books.length)) {
+    await filesReady;
+    for (const { id } of app.sets().filter((s) => !s.nameDe || !hasLego(s))) {
       const info = await transport.lookup(id).catch(() => null), next = info && app.has(id) && enrich(repo.map.sets[id], info);
       if (next) await repo.change((m) => { m.sets[id] = next; return m; }, `Set ${id} completed`);
     }
@@ -239,7 +299,7 @@ async function start() {
   function draw() {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
-      if (!headerRef) return;
+      if (!headerRef || busy) return;
       const { view } = state.get();
       const fk = document.activeElement?.dataset?.fk;
       bindHeader(); headerRef.render();
@@ -269,7 +329,7 @@ async function start() {
   async function openRepo() {
     unsubRepo?.();
     repo = createRepo({ local, transport, defaults: { seed } });
-    unsubRepo = repo.subscribe(() => draw());
+    unsubRepo = repo.subscribe(() => { loadFiles(); draw(); });   // first call: the copy on this device is loaded
     await repo.open();
   }
   window.addEventListener("storage", (e) => {
@@ -279,7 +339,6 @@ async function start() {
   window.addEventListener("online", () => repo.sync());
   document.addEventListener("visibilitychange", () => { if (!document.hidden && server && Date.now() - (repo.state.lastSync || 0) > 60_000) repo.sync(); });
 
-  local.pdfKeys().then((keys) => { kept = new Set(keys); draw(); }).catch(() => {});
   const ready = openRepo();   // the device copy is there after the first turn, the server answers later
   mount();
   await ready;
