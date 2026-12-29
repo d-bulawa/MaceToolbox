@@ -15,14 +15,16 @@ const TEXT = {
 };
 const tx = (k) => (TEXT[getLang()] || TEXT.en)[k];
 
+// [card name, shown name, folder, icon/picture]. The shown name is the English tool name of the title
+// "Mace <Name>", in every UI language, never translated.
 // Fallback without the dashboard's list: own tools only, relative to this file (works under /<repo>/ too)
 const OWN = [
-  ["Audiobooks", "Hörbücher", "audiobooks", "audiobooks"], ["Family Tree", "Stammbaum", "family", "family-tree"], ["Games", "Spiele", "games", "games"],
-  ["Health", "Gesundheit", "health", "health"],
-  ["Lego", "Lego", "lego", "lego"], ["Library", "Library", "library", "library"], ["Meals", "Rezepte", "meals", "meals"], ["Military", "Militär", "military", "military"],
-  ["Money", "Finanzen", "money", "money"], ["Music Player", "Music Player", "music-player", "music-player"],
-  ["PDF Editor", "PDF Editor", "pdf-editor", "pdf-editor"], ["Smart Home", "Smart Home", "home", "smart-home"],
-  ["Status", "Status", "status", "status"], ["Travel", "Reisen", "travel", "travel"],
+  ["Audiobooks", "Audiobooks", "audiobooks", "audiobooks"], ["Family Tree", "Family", "family", "family-tree"], ["Games", "Games", "games", "games"],
+  ["Health", "Health", "health", "health"],
+  ["Lego", "Lego", "lego", "lego"], ["Library", "Library", "library", "library"], ["Meals", "Meals", "meals", "meals"], ["Military", "Military", "military", "military"],
+  ["Money", "Money", "money", "money"], ["Music Player", "Music", "music-player", "music-player"],
+  ["PDF Editor", "PDF", "pdf-editor", "pdf-editor"], ["Smart Home", "Home", "home", "smart-home"],
+  ["Status", "Status", "status", "status"], ["Travel", "Travel", "travel", "travel"],
 ];
 // tools whose card image is still an svg placeholder without the name baked in
 const SVG_TILES = new Set([]);
@@ -38,8 +40,8 @@ function readApps() {
   }
   return {
     dashboard: null,
-    items: OWN.map(([name, de, dir, slug]) => ({
-      name, de, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.${SVG_TILES.has(slug) ? "svg" : "webp"}`), titled: !SVG_TILES.has(slug),
+    items: OWN.map(([name, label, dir, slug]) => ({
+      name, label, href: here(`../${dir}/index.html`), img: here(`../../images/tiles/${slug}.${SVG_TILES.has(slug) ? "svg" : "webp"}`), titled: !SVG_TILES.has(slug),
       icon: here(`../../images/icons/${slug}.png`),
     })),
   };
@@ -102,14 +104,14 @@ export function launcherLogo(img, { current = "", dashboardUrl = "" } = {}) {
 
 function content(current, dashboardUrl) {
   const data = readApps();
-  const de = getLang() === "de";
   const favs = readFavorites();
   const byName = new Map(data.items.map((it) => [it.name, it]));
-  const labelOf = (it) => (de ? it.de || it.name : it.name);
+  // lists stored before Toolbox 0.29.2 have no label
+  const labelOf = (it) => it.label || OWN.find(([name]) => name === it.name)?.[1] || it.name;
   const mk = (it) => tile({ ...it, label: labelOf(it), current: it.name === current });
   const favItems = favs.filter((n) => byName.has(n)).map((n) => byName.get(n));
   const rest = data.items.filter((it) => !favs.includes(it.name))
-    .sort((a, b) => labelOf(a).localeCompare(labelOf(b), "de"));
+    .sort((a, b) => labelOf(a).localeCompare(labelOf(b), "en"));
   const dash = data.dashboard || dashboardUrl || here("../../");
   const root = h("div", { class: "lx-root" },
     h("div", { class: "lx-grid lx-top" }, tile({ label: tx("dashboard"), href: dash, logo: here("../../images/logo.png") })));
