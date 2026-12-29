@@ -6,8 +6,11 @@ const str = (s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").tr
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const validIso = (s) => { if (!ISO.test(s)) return false; const d = new Date(`${s}T00:00:00Z`); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
 
-export const KINDS = ["giro", "savings", "card", "depot"];
-export const LIMITS = { txns: 100_000, statements: 2_000, rules: 1_000, dismissed: 5_000 };
+// "assets" is not a bank account: it holds a person's other assets (stocks, crypto, real estate, gold …), with
+// the same owner, shares, versions and backups as an account.
+export const KINDS = ["giro", "savings", "card", "depot", "assets"];
+export const ASSET_TYPES = ["stock", "fund", "bond", "crypto", "nft", "digital", "realestate", "land", "metal", "jewelry", "watch", "vehicle", "art", "physical"];
+export const LIMITS = { txns: 100_000, statements: 2_000, rules: 1_000, dismissed: 5_000, assets: 2_000, values: 2_000 };
 
 export function checkMeta(m, { partial = false } = {}) {
   if (!isObj(m)) throw new Error("Bad account");
@@ -34,6 +37,26 @@ export function checkTxn(id, t, account) {
   };
 }
 
+export function checkAsset(id, a, today = new Date(Date.now() + 86400000).toISOString().slice(0, 10)) {
+  if (!isObj(a) || a.id !== id || !/^[a-f0-9]{16}$/.test(id)) throw new Error("Broken asset entry");
+  const name = str(a.name, 80);
+  if (!name) throw new Error("The asset needs a name");
+  if (!ASSET_TYPES.includes(a.type)) throw new Error("Unknown asset type");
+  const cents = (v) => Number.isSafeInteger(v) && v >= 0;
+  const day = (d) => validIso(d) && d <= today;   // one day of slack for time zones
+  if (!Array.isArray(a.values) || !a.values.length || a.values.length > LIMITS.values) throw new Error("The asset needs a value");
+  const byDate = new Map();
+  for (const v of a.values) {
+    if (!isObj(v) || !day(v.date) || !cents(v.value)) throw new Error("Asset values must be whole cents with a date that is not in the future");
+    byDate.set(v.date, v.value);
+  }
+  if (a.qty != null && !(Number.isFinite(a.qty) && a.qty > 0 && a.qty <= 1e15)) throw new Error("Bad asset quantity");
+  if (a.cost != null && !cents(a.cost)) throw new Error("Bad purchase price");
+  if (a.bought && !day(a.bought)) throw new Error("Bad purchase date");
+  return { id, type: a.type, name, qty: a.qty ?? null, unit: str(a.unit, 12), cost: a.cost ?? null, bought: a.bought || null, note: str(a.note, 300),
+    values: [...byDate].map(([date, value]) => ({ date, value })).sort((x, y) => x.date.localeCompare(y.date)) };
+}
+
 export function checkData(body, account) {
   if (!isObj(body)) throw new Error("Bad data");
   if (!isObj(body.txns) || Object.keys(body.txns).length > LIMITS.txns) throw new Error("Bookings missing or too many");
@@ -52,5 +75,8 @@ export function checkData(body, account) {
   });
   const customCats = list(body.categories, 100, "categories").map((c) => ({ id: str(c.id, 40), name: str(c.name, 40), color: str(c.color, 20) }));
   const dismissed = isObj(body.dismissed) ? Object.fromEntries(Object.entries(body.dismissed).slice(0, LIMITS.dismissed).map(([k, v]) => [str(k, 120), str(v, 30)])) : {};
-  return { txns, statements, rules, categories: customCats, dismissed };
+  if (account.kind !== "assets") return { txns, statements, rules, categories: customCats, dismissed };
+  if (!isObj(body.assets) || Object.keys(body.assets).length > LIMITS.assets) throw new Error("Assets missing or too many");
+  const assets = Object.fromEntries(Object.entries(body.assets).map(([id, a]) => [id, checkAsset(id, a)]));
+  return { txns, statements, rules, categories: customCats, dismissed, assets };
 }

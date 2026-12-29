@@ -8,6 +8,7 @@ import { barChart, lineChart, donut } from "./charts.js";
 import { catNamer } from "./cats.js";
 import { computeAlerts, alertsSection } from "./alerts.js";
 import { buildView } from "../model/view.js";
+import { wealth } from "../model/assets.js";
 import { totals, byMonth, byCategory, topN, balanceSeries, monthEndBalances } from "../model/stats.js";
 
 const CLASSES = ["mn-c1", "mn-c2", "mn-c3", "mn-c4", "mn-c5", "mn-c6", "mn-c7"];
@@ -16,9 +17,10 @@ const pct = (x) => `${num(x * 100, x > 0 && x < 0.1 ? 1 : 0)} %`;
 export function mountOverview(app, root) {
   const { store } = app;
   const mode = { months: "chart", cats: "chart", balance: "chart" };
+  const wbox = h("div");
   const fbox = h("div");
   const body = h("div", { class: "mn-ovbody" });
-  clear(root, h("div", { class: "mn-overview" }, fbox, body));
+  clear(root, h("div", { class: "mn-overview" }, wbox, fbox, body));
   const filters = mountFilters(app, fbox, { search: false });
 
   const card = (key, title, hint, content, redraw, { wide = false } = {}) => {
@@ -30,6 +32,27 @@ export function mountOverview(app, root) {
 
   function kpi(label, value, sub, { tone } = {}) {
     return h("div", { class: "mn-kpi", "data-tone": tone || null }, h("span", { class: "mn-kpilabel" }, label), h("b", {}, value), sub ? h("span", { class: "mn-kposub m-hint" }, sub) : null);
+  }
+
+  /** Everything owned today: accounts plus digital and physical assets. Not touched by the filters below. */
+  function drawWealth() {
+    const s = store.get(), w = wealth(s.docs, s.vaults);
+    clear(wbox);
+    if (!w.accountCount && !w.digitalCount && !w.physicalCount) return;
+    const parts = [
+      ["accounts", t("Bank Accounts"), w.accounts, tn(w.accountCount, "{n} account", "{n} accounts"), "c3", () => app.setTab("accounts")],
+      ["digital", t("Digital Assets"), w.digital, tn(w.digitalCount, "{n} asset", "{n} assets"), "c1", () => openAssets("digital")],
+      ["physical", t("Physical Assets"), w.physical, tn(w.physicalCount, "{n} asset", "{n} assets"), "c2", () => openAssets("physical")]];
+    const openAssets = (group) => { store.set({ assetGroup: group }); app.setTab("assets"); };
+    const plus = parts.reduce((a, p) => a + Math.max(0, p[2]), 0);
+    const hints = [w.estimated ? t("Some accounts have no statement balance yet, so their part is only an estimate.") : "", w.skipped.length ? t("Other currencies are left out: {names}.", { names: w.skipped.map((d) => (d.kind === "assets" ? t("Assets") : d.name)).join(", ") }) : ""].filter(Boolean);
+    wbox.append(h("section", { class: "mn-card mn-wealth", "aria-label": t("Total Wealth") },
+      h("div", { class: "mn-wealthhead" }, h("div", {}, h("h2", { class: "mn-kpilabel" }, t("Total Wealth")), h("b", { class: "mn-wealthsum" }, money(w.total, w.currency))),
+        w.digitalCount || w.physicalCount ? null : h("button", { type: "button", class: "m-btn mn-small", "data-variant": "ghost", onclick: () => { store.set({ assetGroup: "all", assetForm: true }); app.setTab("assets"); } }, icon("plus", { cls: "" }), h("span", {}, t("Add Asset")))),
+      plus ? h("div", { class: "mn-wealthbar", "aria-hidden": "true" }, parts.filter((p) => p[2] > 0).map((p) => h("i", { class: `mn-bg-${p[4]}`, style: { flexGrow: String(p[2] / plus) } }))) : null,
+      h("div", { class: "mn-wealthparts" }, parts.map(([key, label, value, sub, color, go]) => h("button", { type: "button", class: "mn-wealthpart", "data-part": key, onclick: go },
+        h("span", { class: "mn-wealthname" }, h("i", { class: `mn-sw mn-bg-${color}` }), label), h("b", {}, money(value, w.currency)), h("span", { class: "m-hint" }, sub)))),
+      hints.length ? h("p", { class: "m-hint mn-wealthhint" }, hints.join(" ")) : null));
   }
 
   function table(head, rows, numCols = []) {
@@ -127,7 +150,8 @@ export function mountOverview(app, root) {
     grid.append(balEl);
   }
 
+  drawWealth();
   draw();
-  const unsub = store.subscribe((changed) => { if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) draw(); });
+  const unsub = store.subscribe((changed) => { if (changed.has("docs") || changed.has("vaults")) drawWealth(); if (changed.has("docs") || changed.has("accounts") || changed.has("filters")) draw(); });
   return { destroy() { unsub(); filters.destroy(); } };
 }

@@ -44,4 +44,6 @@
 // 0.8.4 New standard dark mode: neutral near-black (tools/design/tokens.json), the same in every tool.
 // 0.9.0 Hero image that scrolls away to a header backdrop (shared/hero.js).
 // 0.9.1 Scrollbars look as on the dashboard, on the page and in every inner area (tools/design/bundle.css).
-export const VERSION = "0.9.1";
+// 0.10.0 Assets section: digital (stocks, funds, crypto, NFTs …) and physical (real estate, land, gold, jewelry …) with quantity,
+//        value history, purchase price, allocation and value curve, shared like an account; Total Wealth on the Overview.
+export const VERSION = "0.10.0";

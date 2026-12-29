@@ -5,6 +5,8 @@ Loaded when you work in `money-api/`. Frontend: `tools/money/CLAUDE.md`. Node 22
 ## Data layout
 `accounts/<id>.json` (meta, shares, transactions, statements, version), `backups/<id>/` (7 days all, then daily to 90 days, then monthly), `trash/` (deleted accounts), `users.json`, `changes.jsonl` (who/what/when, **no contents**). Files 0600, dirs 0700. Encryption at rest = encrypted Synology shared folder (README); the key is never stored next to the data.
 
+An account of `kind: "assets"` holds a person's other assets (`assets` map, checked by `checkAsset`) instead of bookings; same rights and backups, not counted in `/api/summary`, and `kind` cannot change to or from it. Saving it without `assets` is refused (400).
+
 ## API
 `/api/health` (no auth; `{auth}`), `whoami`, `users`, `accounts` (GET/POST), `accounts/:id` (GET/PATCH/DELETE), `accounts/:id/data` (PUT, needs `If-Match` version, 409 returns the current doc), `accounts/:id/shares` (PUT, owner only), `accounts/:id/backups`, `backups/:bid/restore`, `changes`.
 
