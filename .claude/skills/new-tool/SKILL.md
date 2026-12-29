@@ -43,6 +43,7 @@ hero (1920 × 500 px, dark, motif near the middle or right), round orange icon, 
 | Header | `.m-header`; left `launcherLogo(logo, { current: "<Card Name>", dashboardUrl })`, no Home button; center tabs with icons; right save/sync state, search, bell, tool buttons, primary button, avatar |
 | Profile menu | the avatar (`paintAvatar`) opens `profileMenu()`; the tool's options as `settings`, storage and demo hints as `notes`, `wipe` when data is kept on the device. No other settings menu |
 | Popovers, sheets | `popover.js` (bottom sheet with a working grip on phones); own sheets need `sheetGrip()` + `sheetDrag()`, `aria-modal="true"` and close on Escape |
+| Rounded lists that scroll | class `m-scrollbox` (popovers, dialogs and cards do it themselves), the scrolling body at the round bottom of a dialog `m-scrollend`: the scrollbar stays inside the corners |
 
 ### Use when the tool has it
 | Has | Use | Never |
