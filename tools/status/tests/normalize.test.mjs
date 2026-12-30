@@ -2,7 +2,7 @@
 import { test } from "node:test";
 globalThis.location ??= new URL("https://dashboard.example/");   // sources.js resolves addresses against the page origin
 import assert from "node:assert/strict";
-import { normalizeKuma, normalizeSpeed, normalizeWud, normalizeDns, summarize, toMbps } from "../js/data/normalize.js";
+import { normalizeKuma, normalizeSpeed, normalizeWud, normalizeDns, summarize, toMbps, utc } from "../js/data/normalize.js";
 import { createMockTransport, MOCK_CONFIG } from "../js/data/mock.js";
 import { loadAll } from "../js/data/sources.js";
 
@@ -68,4 +68,11 @@ test("mock server through the real sources: default, down, empty, offline", asyn
 test("unconfigured sources and https pages", async () => {
   const r = await loadAll({ kuma: { url: "" }, speed: { url: "", key: "" }, wud: { url: "" }, dns: { url: "" } }, { transport: async () => { throw new Error("no call expected"); } });
   assert.deepEqual(Object.values(r).map((x) => x.state), ["unconfigured", "unconfigured", "unconfigured", "unconfigured"]);
+});
+
+test("times without a zone are UTC", () => {
+  assert.equal(utc("2026-12-30 03:31:45"), "2026-12-30T03:31:45Z");
+  assert.equal(utc("2026-12-30 03:30:43.728"), "2026-12-30T03:30:43.728Z");
+  assert.equal(utc("2026-12-30T10:00:00Z"), "2026-12-30T10:00:00Z");
+  assert.equal(utc(undefined), undefined);
 });

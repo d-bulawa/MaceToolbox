@@ -19,15 +19,15 @@ One page with four tiles over the monitoring tools of the NAS: **Uptime Kuma** (
 - Addresses and credentials only in `localStorage` (`st-kuma-url`, `st-kuma-slug`, `st-speed-url`, `st-speed-key`, `st-wud-url`, `st-dns-url`, `st-dns-user`, `st-dns-pass`). `config.json` (gitignored, template `config.example.json`) only holds default addresses and `dashboardUrl`/`demo`; never a key or password (served without login).
 - Red is used only for down/offline.
 
-## Endpoints used (NOT yet verified against running services)
+## Endpoints used (checked 2026-12-30)
 
-No Kuma/Speedtest/WUD/AdGuard instance existed when this was written (NAS not built yet), so the payload shapes come from the projects' docs and memory. **Check each against the real service on the first go-live and fix `normalize.js` + `mock.js` together.**
+Run through `sources.js` and the gateway against real containers: Uptime Kuma 2, Speedtest Tracker (hand-made result row, no real test), What's Up Docker 8 and AdGuard Home (no queries yet). When a service changes its answer, fix `normalize.js` + `mock.js` together.
 
 - Uptime Kuma: `GET /api/status-page/<slug>` and `/api/status-page/heartbeat/<slug>` (needs a published status page with that slug; the login-protected API is not used).
-- Speedtest Tracker: `GET /api/v1/results/latest` and `/api/v1/results?per_page=30` with `Authorization: Bearer <token>` (API token from the Speedtest Tracker user profile). `download`/`upload` are assumed to be bits per second (`toMbps`); verify.
-- What's Up Docker: `GET /api/containers` (`updateAvailable`).
+- Speedtest Tracker: `GET /api/v1/results/latest` and `/api/v1/results?per_page=30` with `Authorization: Bearer <token>` (API token from the Speedtest Tracker user profile). `download`/`upload` are bytes per second, `download_bits`/`upload_bits` bits (`toMbps` prefers those). Kuma and Speedtest Tracker send UTC times without a zone (`utc()`).
+- What's Up Docker: `GET /api/containers` (`updateAvailable`). **WUD 9 does not work yet:** it demands a login for every request and this tool sends none; use `getwud/wud:8`.
 - AdGuard Home: `GET /control/stats` (Basic auth if set).
-- All four need **CORS** for the dashboard origin or a reverse-proxy path on the dashboard origin; otherwise the tile shows "Offline". The tool tells https-dashboard-to-http-service (mixed content) apart (`insecure`).
+- Addresses in the profile: the gateway paths `/status/kuma`, `/status/speedtest`, `/status/wud`, `/status/adguard` (`gateway/Caddyfile`, GET and only the endpoints above; a new endpoint must be added there). Direct addresses need **CORS**, which Kuma does not offer, and https on an https dashboard; otherwise the tile shows "Offline". The tool tells https-dashboard-to-http-service (mixed content) apart (`insecure`).
 
 ## Tests
 

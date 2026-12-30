@@ -18,7 +18,7 @@ export function normalizeKuma(page, heartbeat) {
   const monitors = [];
   for (const g of page?.publicGroupList || []) {
     for (const m of g.monitorList || []) {
-      const beats = (lists[m.id] || []).slice(-BEATS).map((b) => ({ s: KUMA_STATUS[b.status] || "unknown", at: b.time, ping: b.ping ?? null }));
+      const beats = (lists[m.id] || []).slice(-BEATS).map((b) => ({ s: KUMA_STATUS[b.status] || "unknown", at: utc(b.time), ping: b.ping ?? null }));
       const last = beats[beats.length - 1];
       const up = uptimes[`${m.id}_24`];
       monitors.push({
@@ -34,6 +34,9 @@ export function normalizeKuma(page, heartbeat) {
   return { monitors };
 }
 
+/** Both services send UTC without a zone ("2026-12-30 03:31:45"); a browser would read that as local time. */
+export const utc = (s) => (typeof s === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d/.test(s) && !/(Z|[+-]\d\d:?\d\d)$/.test(s) ? `${s.replace(" ", "T")}Z` : s);
+
 /** Bits per second → Mbit/s, one decimal. Prefers `<key>_bits`, otherwise treats `<key>` as bytes per second. */
 export function toMbps(r, key) {
   const bits = r[`${key}_bits`] != null ? Number(r[`${key}_bits`]) : Number(r[key]) * 8;
@@ -42,7 +45,7 @@ export function toMbps(r, key) {
 
 /** Speedtest Tracker API v1: GET /api/v1/results/latest ({ data }) and GET /api/v1/results ({ data: [] }). */
 export function normalizeSpeed(latest, list) {
-  const one = (r) => ({ at: r.created_at || r.updated_at, down: toMbps(r, "download"), up: toMbps(r, "upload"), ping: r.ping != null ? Math.round(Number(r.ping) * 10) / 10 : null });
+  const one = (r) => ({ at: utc(r.created_at || r.updated_at), down: toMbps(r, "download"), up: toMbps(r, "upload"), ping: r.ping != null ? Math.round(Number(r.ping) * 10) / 10 : null });
   const rows = (list?.data || []).map(one).filter((r) => r.at && r.down != null).sort((a, b) => new Date(a.at) - new Date(b.at));
   const last = latest?.data ? one(latest.data) : rows[rows.length - 1] || null;
   return { latest: last && last.down != null ? last : null, history: rows };

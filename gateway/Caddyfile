@@ -22,6 +22,9 @@
 #   /audiobookshelf/… → Audiobookshelf (ABS_UPSTREAM, Standard audiobookshelf:80; Compose-Profil
 #            "audiobooks"), Backend von Mace Audiobooks. Pfad bleibt erhalten (ABS lauscht selbst unter
 #            /audiobookshelf), WebSocket inklusive; läuft der Container nicht, antwortet der Pfad mit 502
+#   /status/kuma|speedtest|wud|adguard/… → Überwachungsdienste für Mace Status (STATUS_*_UPSTREAM, IP:Port auf dem
+#            NAS). Nur GET und nur die Adressen, die das Tool liest; so braucht es weder CORS noch eigenes HTTPS.
+#            Schlüssel und Passwörter schickt der Browser selbst mit, der Proxy fügt nichts hinzu
 #   sonst  → Homepage (homepage:3000)
 # Music Assistant verlangt weiterhin sein Token; der Proxy fügt keine Zugangsdaten hinzu.
 {
@@ -72,6 +75,62 @@
 	handle /audiobookshelf* {
 		# Hörbücher hochladen kann groß sein: keine Begrenzung hier
 		reverse_proxy {$ABS_UPSTREAM}
+	}
+	handle_path /status/kuma/* {
+		@read {
+			method GET
+			path /api/status-page/*
+		}
+		handle @read {
+			reverse_proxy {$STATUS_KUMA_UPSTREAM} {
+				header_up Host {upstream_hostport}
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
+	handle_path /status/speedtest/* {
+		@read {
+			method GET
+			path /api/v1/results /api/v1/results/latest
+		}
+		handle @read {
+			reverse_proxy {$STATUS_SPEEDTEST_UPSTREAM} {
+				header_up Host {upstream_hostport}
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
+	handle_path /status/wud/* {
+		@read {
+			method GET
+			path /api/containers
+		}
+		handle @read {
+			reverse_proxy {$STATUS_WUD_UPSTREAM} {
+				header_up Host {upstream_hostport}
+			}
+		}
+		handle {
+			respond 404
+		}
+	}
+	handle_path /status/adguard/* {
+		@read {
+			method GET
+			path /control/stats
+		}
+		handle @read {
+			reverse_proxy {$STATUS_ADGUARD_UPSTREAM} {
+				header_up Host {upstream_hostport}
+			}
+		}
+		handle {
+			respond 404
+		}
 	}
 	handle {
 		reverse_proxy homepage:3000

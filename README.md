@@ -160,7 +160,7 @@ COMPOSE_PROFILES=audiobooks,music,pdf,komga
 | `audiobooks` | Hörbuch-Server für Mace Audiobooks | `AUDIOBOOKS_SHARE` = Ordner mit Hörbüchern |
 | `music` | Mace Music speichert Änderungen in die MP3-Dateien | `MUSIC_SHARE` = Musikordner |
 | `pdf` | Word und Excel nach PDF, Signatur mit Zertifikat | nichts |
-| `komga` | Comic-Server zum Testen von Mace Library | nichts |
+| `komga` | Comic- und E-Book-Server für Mace Library | `LIBRARY_SHARE` = Ordner mit Büchern |
 
 Danach `docker compose up -d` ausführen.
 
@@ -173,7 +173,7 @@ Danach `docker compose up -d` ausführen.
 
 <br>
 
-Ausführlich mit allen Befehlen, Sicherung und Pflege: **[Schritt-für-Schritt-Anleitung für die DS225+](https://claude.ai/artifact/PQSHFuCkEbr2ZbZpbBxKAD)** (privates Dokument, nur mit Freigabe lesbar). Hier die Kurzfassung:
+Ausführlich mit allen Befehlen, Ordnern, weiteren Diensten (Immich, Paperless-ngx und mehr), Sicherung und Pflege: **[Kompletter Setup-Guide für die DS225+](https://claude.ai/artifact/PQSHFuCkEbr2ZbZpbBxKAD)** (privates Dokument, nur mit Freigabe lesbar). Hier die Kurzfassung:
 
 **Vorbereiten**
 
