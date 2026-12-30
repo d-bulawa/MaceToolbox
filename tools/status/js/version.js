@@ -14,4 +14,5 @@
 // 0.5.1  Area of the speed chart in the color of its line.
 // 0.5.2  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
-export const VERSION = "0.5.2";
+// 0.5.3  Times from Uptime Kuma and Speedtest Tracker are read as UTC (they were off by one or two hours).
+export const VERSION = "0.5.3";

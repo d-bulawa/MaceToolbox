@@ -333,9 +333,9 @@ Schlanker Comic- und Ebook-Reader im Look des Dashboards, als reiner Browser-Cli
 - **Funktionen:** Tabs Comics und Ebooks; Cover-Raster (virtualisiert, auch für tausende Serien) mit Sortieren, Gruppieren und Filtern (je Tab gemerkt), Reihe „Weiterlesen“, Serienansicht mit Fortsetzen und Gelesen/Ungelesen. Comic-Reader immer im Vollbild auf Schwarz (Bildschirm/Breite/Höhe, nie verzerrt), Pfeiltasten, Tipp-Zonen, Wischen, Regler, Esc; Doppelseiten mit einzelnem Cover, Leserichtung L→R/R→L, Zoom per Doppeltipp, Webtoon-Modus (pro Serie gemerkt), am Bandende „Nächster Band“. Ebooks: PDFs, Magazine und Fixed-Layout-EPUBs seitenweise wie Comics, Text-EPUBs als durchgehender Text mit Schriftgröße, Zeilenabstand, Hell/Dunkel/Sepia und Inhaltsverzeichnis. Der Fortschritt geht verzögert an Komga zurück und gilt damit auch für andere Komga-Apps.
 - **Cover-Referenz:** Erster Treffer der Suche ist „Auf BatCave nach … suchen“; er öffnet dieselbe Suche auf batcave.biz in einem neuen Tab. Nur ein Link, das Tool lädt von dort nichts.
 - **Ohne Server testen:** `/tools/library/index.html?mock=1` (Beispielbibliothek mit Canvas-Bildern; Zustände `&state=empty|loading|offline|error`). Auf GitHub Pages läuft genau diese Demo.
-- **Komga einrichten** (NAS, eigener Container laut Komga-Doku, z. B. `gotson/komga`, Port 25600):
+- **Komga einrichten** (Compose-Profil `komga`, Port 25600; Bücherordner `LIBRARY_SHARE`, im Container `/data`, nur lesend):
   1. Zwei Bibliotheken anlegen, z. B. **Comics** (CBZ/CBR) und **Ebooks** (EPUB/PDF). Im Tool landen Serien automatisch im passenden Tab (EPUB/PDF → Ebooks, sonst Comics); eine feste Zuordnung je Bibliothek geht unter Profil › Bibliotheks-Tabs oder in `config.json` (`libraryTabs`).
-  2. **CORS:** Der Browser darf Komga nur abfragen, wenn Komga die Adresse des Dashboards erlaubt: Umgebungsvariable `KOMGA_CORS_ALLOWED_ORIGINS=http://<NAS>:3000` am Komga-Container (mehrere Adressen kommagetrennt, genau wie im Browser, ohne `/` am Ende). Fehlt sie, meldet das Tool „Komga nicht erreichbar“.
+  2. **CORS:** Der Browser darf Komga nur abfragen, wenn Komga die Adresse des Dashboards erlaubt: `KOMGA_CORS_ORIGINS=http://<NAS>:3080` in der `.env` (mehrere Adressen kommagetrennt, genau wie im Browser, ohne `/` am Ende). Fehlt sie, meldet das Tool „Komga nicht erreichbar“.
   3. **Eigener Benutzer:** In Komga unter Server-Einstellungen › Benutzer einen eigenen Benutzer nur für dieses Tool anlegen, mit der Rolle **Page Streaming** (sonst keine Seiten) und **nur den Bibliotheken, die hier gelesen werden**. Kein Admin.
   4. Als dieser Benutzer anmelden, unter Konto › **API-Schlüssel** einen Schlüssel erzeugen (gibt es ab Komga 1.20; getestet mit 1.30.2).
   5. Im Tool: Avatar › **Verbindung** → Komga-Adresse und API-Schlüssel (oder Benutzer/Passwort) → „Speichern und verbinden“. Das liegt nur im localStorage dieses Browsers (`lb-*`), **nie in `config.json`**: Dateien unter `/tools/` sind ohne Login abrufbar. `config.example.json` → `config.json` (gitignored) nur für die Standardadresse und Bibliotheks-Tabs.
@@ -350,12 +350,13 @@ Eine Seite für die Überwachungstools im Look des Dashboards: **Uptime Kuma** (
 
 - **Aufruf:** Karte „Status“ in der Gruppe Network & Security, Adresse `/tools/status/index.html`. Sprache und Hell/Dunkel kommen vom Dashboard.
 - **Ohne Dienste testen:** `/tools/status/index.html?mock=1` (Beispieldaten; Zustände `&state=empty|loading|offline|down`). Auf GitHub Pages läuft diese Demo.
-- **Verbinden (nach dem Go-live der Dienste):** Avatar › **Verbindung** → Adresse (und je nach Dienst Schlüssel) eintragen. Das liegt nur im localStorage dieses Browsers (`st-*`), nie in `config.json`.
+- **Verbinden (nach dem Go-live der Dienste):** Avatar › **Verbindung** → Adresse (und je nach Dienst Schlüssel) eintragen. Das liegt nur im localStorage dieses Browsers (`st-*`), nie in `config.json`. Als Adressen dienen die Pfade des Gateways: `/status/kuma`, `/status/speedtest`, `/status/wud` und `/status/adguard`. Wohin sie zeigen, steht in der `.env` (`STATUS_*_UPSTREAM`, IP:Port auf dem NAS).
   - Uptime Kuma: eine **Status-Seite** anlegen und veröffentlichen, deren Kürzel („Slug“) im Tool eintragen.
-  - Speedtest Tracker: API-Token im Benutzerprofil erzeugen.
+  - Speedtest Tracker: API-Token in den Einstellungen (API Tokens) mit dem Recht, Ergebnisse zu lesen.
   - AdGuard Home: Benutzer/Passwort, falls gesetzt.
-  - **CORS:** Der Browser darf die Dienste nur abfragen, wenn sie die Adresse des Dashboards erlauben (oder man leitet sie über den Nginx Proxy Manager auf die Dashboard-Adresse). Sonst steht „Offline“.
-- **Stand:** die Antwortformate der vier Dienste sind aus der Doku gebaut, aber noch nicht gegen laufende Instanzen geprüft; das passiert beim Go-live (siehe `tools/status/CLAUDE.md`).
+  - What's Up Docker: Version 8 nehmen (`getwud/wud:8`). Version 9 verlangt für jede Abfrage eine Anmeldung, die Mace Status noch nicht kann.
+  - Das Gateway lässt nur lesende Abfragen auf genau die Adressen durch, die das Tool braucht. Deshalb sind weder CORS noch eigenes HTTPS für die vier Dienste nötig.
+- **Stand:** am 30.12.2026 mit echten Containern über das Gateway geprüft (Uptime Kuma 2, Speedtest Tracker, What's Up Docker 8, AdGuard Home), noch nicht auf dem NAS.
 - **Tests:** `node --test "tools/status/tests/*.test.mjs"` und `NODE_PATH=$(npm root -g) node scripts/check-tools.mjs status`.
 
 ## Mace Health (`tools/health/`, Training und Gesundheit)

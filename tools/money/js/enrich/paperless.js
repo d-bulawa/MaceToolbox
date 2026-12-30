@@ -6,10 +6,10 @@
 //   client.docUrl(id)      → string | ""         address of the document in Paperless
 // A Doc is { id, title, created (ISO date), correspondent (name or ""), amounts: cents[] }.
 //
-// UNVERIFIED (from the Paperless-ngx REST documentation, never run against a real server):
+// Checked on 2026-12-30 against Paperless-ngx 3.6.3 (documents and correspondents; monetary fields still from the docs):
 //   GET {base}/api/documents/?created__date__gte=..&created__date__lte=..&page_size=100&ordering=-created
 //   GET {base}/api/correspondents/?page_size=1000
-//   Authorization: Token <token>; Accept: application/json; version=5
+//   Authorization: Token <token>; Accept: application/json (no "version=": 3.6 answers 406 to API versions below 9)
 //   a document has id, title, created, correspondent (id or null), content (OCR text), custom_fields [{field, value}]
 //   a monetary custom field comes as "EUR12.34". Calling the server straight from the browser needs CORS to be
 //   allowed for this dashboard's address in Paperless (PAPERLESS_CORS_ALLOWED_HOSTS).
@@ -91,7 +91,7 @@ export class HttpPaperless {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 20000);
     let res;
-    try { res = await fetch(`${this.base}${path}`, { headers: { Authorization: `Token ${this.token}`, Accept: "application/json; version=5" }, signal: ctrl.signal, cache: "no-store", credentials: "omit" }); }
+    try { res = await fetch(`${this.base}${path}`, { headers: { Authorization: `Token ${this.token}`, Accept: "application/json" }, signal: ctrl.signal, cache: "no-store", credentials: "omit" }); }
     catch { throw new Error("Paperless is not reachable"); }
     finally { clearTimeout(timer); }
     if (res.status === 401 || res.status === 403) throw new Error("Paperless refused the token");

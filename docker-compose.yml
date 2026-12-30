@@ -71,6 +71,10 @@ services:
       - GAMES_API_UPSTREAM=${GAMES_API_UPSTREAM:-games-api:8795}
       - LEGO_API_UPSTREAM=${LEGO_API_UPSTREAM:-lego-api:8796}
       - ABS_UPSTREAM=${ABS_UPSTREAM:-audiobookshelf:80}
+      - STATUS_KUMA_UPSTREAM=${STATUS_KUMA_UPSTREAM:-uptime-kuma:3001}
+      - STATUS_SPEEDTEST_UPSTREAM=${STATUS_SPEEDTEST_UPSTREAM:-speedtest-tracker:80}
+      - STATUS_WUD_UPSTREAM=${STATUS_WUD_UPSTREAM:-whatsupdocker:3000}
+      - STATUS_ADGUARD_UPSTREAM=${STATUS_ADGUARD_UPSTREAM:-adguard:3000}
     ports:
       - "${GATEWAY_PORT:-3080}:80"
     volumes:
@@ -504,11 +508,14 @@ services:
       - TZ=${TZ:-Europe/Berlin}
       # Adresse(n) des Dashboards, damit der Browser Komga aus der Library abfragen darf (CORS)
       - KOMGA_CORS_ALLOWED_ORIGINS=${KOMGA_CORS_ORIGINS:-http://localhost:3000}
+      # Java begrenzen, sonst nimmt sich Komga bis zu einem Viertel des RAM
+      - JAVA_TOOL_OPTIONS=${KOMGA_JAVA_OPTIONS:--Xmx512m}
     ports:
       - "${KOMGA_PORT:-25600}:25600"
     volumes:
       - ./komga-config:/config
-      - ./library-sample:/data:ro
+      # Comics und E-Books, nur lesend (NAS z. B. /volume1/books)
+      - ${LIBRARY_SHARE:-./library-sample}:/data:ro
     restart: unless-stopped
 
   # ── Optional: Audiobookshelf als Backend von Mace Audiobooks (tools/audiobooks) ─────────

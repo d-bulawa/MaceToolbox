@@ -155,7 +155,7 @@
 
     - Paperless-ngx:
         icon: paperless-ngx.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8000"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8000"
         description: Scan, tag and archive documents.
         # Go-live: server: nas, container: paperless-ngx und das Widget unten aktivieren
         # widget:
@@ -262,7 +262,7 @@
 
     - Immich:
         icon: immich.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:2283"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:2283"
         description: Back up, sort and share photos and videos.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -274,7 +274,7 @@
 
     - Jellyfin:
         icon: jellyfin.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8096"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8096"
         description: Open-source media server for movies, shows and music.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -328,7 +328,7 @@
 
     - Plex:
         icon: plex.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:32400/web"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:32400/web"
         description: Stream movies, shows and videos on any device.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -349,22 +349,22 @@
 
 
 - Network & Security:
-    # AdGuard: Setup-Oberfläche startet auf Port 3000 (Homepage) → auf 3080 legen. Fällt das NAS aus, fällt DNS aus.
+    # AdGuard: Setup-Oberfläche startet auf Port 3000 (Homepage) → auf 3053 legen (3080 ist das Gateway). Fällt das NAS aus, fällt DNS aus.
     - AdGuard Home:
         icon: adguard-home.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3080"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:3053"
         description: Block ads and trackers for the whole network.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
         #   type: adguard
-        #   url: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3080"
+        #   url: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3053"
         #   username: "{{HOMEPAGE_VAR_ADGUARD_USER}}"
         #   password: "{{HOMEPAGE_VAR_ADGUARD_PASS}}"
         #   fields: ["queries", "blocked", "filtered", "latency"]
 
     - Dozzle:
         icon: dozzle.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8888"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8888"
         description: Watch live logs of all containers.
 
     # Nur Überwachung: custom.js blendet die Karte immer aus (CONFIG.monitorOnly), der Status-Punkt
@@ -377,7 +377,7 @@
 
     - Grafana:
         icon: grafana.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3003"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:3003"
         description: Long-term charts for energy, climate and fitness data.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -400,7 +400,7 @@
     # DSM belegt Port 80/443: einfacher ist DSMs eigener Reverse Proxy, dann entfällt diese Karte.
     - Nginx Proxy Manager:
         icon: nginx-proxy-manager.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:81"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:81"
         description: Reverse proxy with HTTPS certificates for your services.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -441,7 +441,7 @@
 
     - Speedtest Tracker:
         icon: speedtest-tracker.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8765"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8765"
         description: Track your internet speed over time.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -467,12 +467,12 @@
     # TAK-/Meshtastic-Webseiten nutzen teils Port 5000 (kollidiert mit DSM): beim Go-live Port umlegen.
     - TAK / Meshtastic Node:
         icon: mdi-radio-tower
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8087"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8087"
         description: Situational awareness server for ATAK clients and the mesh network.
 
     - Uptime Kuma:
         icon: uptime-kuma.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3001"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:3001"
         description: Check that every service is reachable and get alerts.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -483,12 +483,12 @@
 
     - Vaultwarden:
         icon: vaultwarden.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8081"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8082"
         description: Self-hosted password manager for the family.
 
     - What's Up Docker:
         icon: whats-up-docker.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3004"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:3004"
         description: See which container images have updates.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -500,7 +500,7 @@
 - Automation & Dev:
     - Forgejo:
         icon: forgejo.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:3002"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:3002"
         description: Own Git server for configs and dashboard code.
         # Go-live: Widget einkommentieren (Werte in .env)
         # widget:
@@ -511,13 +511,13 @@
 
     - n8n:
         icon: n8n.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:5678"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:5678"
         description: Workflows that connect APIs, webhooks and AI.
 
     # n8n und Node-RED nur eines von beiden betreiben (n8n für APIs, Node-RED für HA-nahe Logik).
     - Node-RED:
         icon: node-red.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:1880"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:1880"
         description: Flow-based automation close to Home Assistant.
 
 
@@ -536,7 +536,7 @@
 
     - Syncthing:
         icon: syncthing.png
-        # href: "{{HOMEPAGE_VAR_NAS_URL_BASE}}:8384"
+        # href: "{{HOMEPAGE_VAR_NAS_LINK}}:8384"
         description: Sync folders between your PC and the NAS.
 
     - Synology DS225+:

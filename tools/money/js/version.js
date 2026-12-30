@@ -57,4 +57,5 @@
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
 // 0.13.0  Expenses of 200 € or more stand in orange in Transactions and Recurring; the amount is set in the profile menu.
 //        Alert summary line: a number only when there is more than one of a kind.
-export const VERSION = "0.13.0";
+// 0.13.1  Paperless-ngx 3 no longer refuses the request (it answered 406 to the old API version).
+export const VERSION = "0.13.1";
