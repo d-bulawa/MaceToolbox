@@ -420,6 +420,7 @@ export const DE = {
   "Middle Names": "Zweite Vornamen",
   "and": "und",
   "Day, month and year are each optional, e.g. only the year or only day and month.": "Tag, Monat und Jahr sind jeweils optional, z. B. nur das Jahr oder nur Tag und Monat.",
+  "“Between” needs both dates. The year alone is enough for each.": "„Zwischen“ braucht beide Daten. Je Datum reicht das Jahr.",
   "Not a valid date. Check the day (1–31) and the year (up to 4 digits).": "Kein gültiges Datum. Prüfe den Tag (1–31) und das Jahr (bis 4 Ziffern).",
   "Shown instead of the first name in the tree and the list.": "Wird im Baum und in der Liste statt des Vornamens angezeigt.",
   "Optional. Used for words like aunt or uncle.": "Optional. Bestimmt Bezeichnungen wie Tante oder Onkel.",
