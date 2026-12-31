@@ -125,6 +125,9 @@ export function dateInput(date, { label, onChange } = {}) {
   const hint = h("span", { class: "m-hint", id: `${id}-h`, "aria-live": "polite" });
   for (const c of [...a.controls, ...b.controls]) c.setAttribute("aria-describedby", hint.id);
   const sync = () => { bRow.hidden = q.value !== "between"; };
+  const used = () => (q.value === "between" ? [a, b] : [a]);
+  const blank = () => used().every((x) => x.empty());
+  const valid = () => blank() || used().every((x) => x.get());
   const value = () => {
     const v1 = a.get();
     if (!v1) return null;
@@ -133,10 +136,12 @@ export function dateInput(date, { label, onChange } = {}) {
   const send = (d) => { if (onChange) afterInput(() => onChange(d)); };
   const check = (commit) => {
     sync();
-    if (a.empty()) { hint.textContent = t("Day, month and year are each optional, e.g. only the year or only day and month."); a.controls.forEach((c) => c.removeAttribute("aria-invalid")); if (commit) send(null); return; }
-    const ok = a.get() && (q.value !== "between" || b.get());
-    if (!ok) { hint.textContent = t("Not a valid date. Check the day (1–31) and the year (up to 4 digits)."); a.controls.forEach((c) => c.setAttribute("aria-invalid", "true")); return; }
-    a.controls.forEach((c) => c.removeAttribute("aria-invalid"));
+    [...a.controls, ...b.controls].forEach((c) => c.removeAttribute("aria-invalid"));
+    if (blank()) { hint.textContent = t("Day, month and year are each optional, e.g. only the year or only day and month."); if (commit) send(null); return; }
+    const wrong = used().filter((x) => !x.empty() && !x.get());
+    if (wrong.length) { hint.textContent = t("Not a valid date. Check the day (1–31) and the year (up to 4 digits)."); wrong.forEach((x) => x.controls.forEach((c) => c.setAttribute("aria-invalid", "true"))); return; }
+    // "between" with one date still empty is unfinished, not wrong
+    if (!valid()) { hint.textContent = t("“Between” needs both dates. The year alone is enough for each."); return; }
     const d = value();
     hint.textContent = isDate(d) ? formatDate(d, getLang()) : "";
     if (commit) send(d);
@@ -148,7 +153,7 @@ export function dateInput(date, { label, onChange } = {}) {
   check(false);
   const el = h("div", { class: "m-field fam-datefield" }, h("label", { class: "m-label", for: id }, label),
     h("div", { class: "fam-date" }, q, a.el), bRow, hint);
-  return { el, value, focus: () => a.focus(), controls: { q, d: a.controls[0], m: a.controls[1], y: a.controls[2] } };
+  return { el, value, valid, focus: () => (used().find((x) => !x.get()) || a).focus(), controls: { q, d: a.controls[0], m: a.controls[1], y: a.controls[2] } };
 }
 
 /** Gives the date controls stable keys, so the panel can keep focus across re-renders. */

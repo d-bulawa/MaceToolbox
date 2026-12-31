@@ -60,13 +60,14 @@ export function attachmentsSection(app, person, { edit }) {
     const tag = input(f.tag ? t(f.tag) : "", { list: "fam-tags" });
     const dt = dateInput(f.date, { label: t("Date") });
     const form = h("form", { class: "fam-attform" },
-      field(t("Title"), ti), h("div", { class: "fam-grid2" }, dt.el, field(t("Tag"), tag)),
+      field(t("Title"), ti), dt.el, field(t("Tag"), tag),
       h("datalist", { id: "fam-tags" }, TAGS.map((x) => h("option", { value: t(x) }))),
       h("div", { class: "fam-formbar" },
         h("button", { type: "button", class: "m-btn", "data-variant": "ghost", onclick: () => form.replaceWith(row) }, t("Cancel")),
         h("button", { type: "submit", class: "m-btn" }, t("Save"))));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!dt.valid()) { dt.focus(); return; } // the hint below the date says what is missing
       // store tags in English when they match a known one, so they translate
       const raw = tag.value.trim();
       const known = TAGS.find((x) => x.toLowerCase() === raw.toLowerCase() || t(x).toLowerCase() === raw.toLowerCase());

@@ -61,4 +61,6 @@
 // 0.23.0  Statistics: a segment picked in one chart filters all others and the key figures; shared tooltip, gradient bars.
 // 0.23.1  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
-export const VERSION = "0.23.1";
+// 0.23.2  Attachment form: date and tag each have their own full-width row (day and year were covered by the tag).
+//        Dates: "between" with one date still empty is no longer called invalid; the hint says that a year is enough.
+export const VERSION = "0.23.2";
