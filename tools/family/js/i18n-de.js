@@ -236,6 +236,8 @@ export const DE = {
   "Privacy and More": "Privatsphäre und mehr",
   "Private": "Privat",
   "Profile Photo": "Profilfoto",
+  "Documents": "Dokumente",
+  "Images": "Bilder",
   "Photos": "Fotos",
   "Profile: Dark Mode, Language and Connection": "Profil: Dunkelmodus, Sprache und Verbindung",
   "Redo: {what}": "Wiederholen: {what}",

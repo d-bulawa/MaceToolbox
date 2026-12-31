@@ -63,4 +63,5 @@
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
 // 0.23.2  Attachment form: date and tag each have their own full-width row (day and year were covered by the tag).
 //        Dates: "between" with one date still empty is no longer called invalid; the hint says that a year is enough.
-export const VERSION = "0.23.2";
+// 0.23.3  Attachments: documents and images in separate groups, each sorted by name (was: one list by date).
+export const VERSION = "0.23.3";
