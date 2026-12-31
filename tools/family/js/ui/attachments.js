@@ -5,27 +5,34 @@ import { h, icon } from "./dom.js";
 import { openLightbox, confirmInline } from "./dialogs.js";
 import { toast } from "./popover.js";
 import { field, input, dateInput } from "./forms.js";
-import { t, tn, getLang, formatBytes } from "../i18n.js";
-import { formatDate, isDate, sortKey } from "../model/dates.js";
+import { t, tn, getLang, locale, formatBytes } from "../i18n.js";
+import { formatDate, isDate } from "../model/dates.js";
 import { checkFile, ACCEPT, MAX_FILE_MB } from "../data/store.js";
 import { displayName } from "../model/model.js";
 
 const kindOf = (type) => (type?.startsWith("image/") ? "image" : type === "application/pdf" ? "pdf" : "text");
 const TAGS = ["Certificate", "Photo", "Letter", "Document"];
 
-// Attachments of a person as stored files, oldest first (the order of the list and the lightbox).
+// Attachments of a person as stored files: documents first, then images, each by the shown name
+// ("Page 2" before "Page 10"). The order of the list and the lightbox.
+const isImage = (f) => kindOf(f.type) === "image";
+const titleOf = (f) => f.title || f.name || "";
 const filesOf = (app, person) => (person.attachments || []).map((id) => app.ctl.tree.files[id]).filter(Boolean)
-  .sort((a, b) => (sortKey(a.date) ?? 9999) - (sortKey(b.date) ?? 9999));
+  .sort((a, b) => isImage(a) - isImage(b) || titleOf(a).localeCompare(titleOf(b), locale(), { numeric: true, sensitivity: "base" }));
 const itemOf = (app, f) => ({ kind: kindOf(f.type), title: f.title || f.name, sub: [isDate(f.date) ? formatDate(f.date, getLang()) : "", formatBytes(f.size)].filter(Boolean).join(" · "), load: () => app.ctl.files.get(f.id) });
 
 // Lightbox items of a person's image attachments (the profile photo gallery continues with them).
-export const attachmentImages = (app, person) => filesOf(app, person).filter((f) => kindOf(f.type) === "image").map((f) => itemOf(app, f));
+export const attachmentImages = (app, person) => filesOf(app, person).filter(isImage).map((f) => itemOf(app, f));
 
 export function attachmentsSection(app, person, { edit }) {
   const files = filesOf(app, person);
   const section = h("section", { class: "fam-section", "aria-labelledby": `att-${person.id}` });
   const title = h("h3", { class: "m-section-title", id: `att-${person.id}` }, files.length ? t("Attachments · {n}", { n: files.length }) : t("Attachments"));
-  const list = h("div", { class: "fam-attlist" });
+  const group = (key, label, n) => (n ? h("div", { class: "fam-attlist", role: "group", "aria-labelledby": `att-${key}-${person.id}` },
+    h("h4", { class: "fam-atthead", id: `att-${key}-${person.id}` }, `${label} · ${n}`)) : null);
+  const nImages = files.filter(isImage).length;
+  const docs = group("docs", t("Documents"), files.length - nImages);
+  const images = group("images", t("Images"), nImages);
   const items = files.map((f) => itemOf(app, f));
 
   files.forEach((f, i) => {
@@ -52,7 +59,7 @@ export function attachmentsSection(app, person, { edit }) {
       }));
       row.append(editBtn, del);
     }
-    list.append(row);
+    (kind === "image" ? images : docs).append(row);
   });
 
   function editMeta(row, f) {
@@ -115,6 +122,6 @@ export function attachmentsSection(app, person, { edit }) {
     drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); upload([...e.dataTransfer.files]); });
   }
   if (!files.length && !edit) return null;
-  section.append(...[title, files.length ? list : null, drop].filter(Boolean));
+  section.append(...[title, docs, images, drop].filter(Boolean));
   return section;
 }
