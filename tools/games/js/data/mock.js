@@ -81,7 +81,7 @@ function buildLibrary(now = Date.now()) {
       category: cats.length > 1 ? "Mixed" : cats[0], categories: cats,
       source: SOURCE[plats[0]] || "psn", playtime_hours: Math.round(per.reduce((s, x) => s + x.hours, 0) * 10) / 10,
       last_played: last, rating, age_rating: usk, genres, themes, release_date: release,
-      summary: `Sample entry for the demo: ${title} with invented playtime. In the real library this text comes from IGDB.`,
+      summary: `Sample entry for the demo: ${title} with invented playtime. In the real library this text comes from IGDB. It usually tells in a few sentences what the game is about, where the story takes place, whom you play and what makes it special. Long descriptions are cut after three lines here, so that playtime, platforms and your own guides stay close at hand; the rest opens with one tap.`,
     };
     if (per.length > 1) g.entries = sorted.map((x) => ({ title, platform: x.platform, category: CATEGORY(x.platform), source: SOURCE[x.platform] || "psn", playtime_hours: x.hours, last_played: x.hours ? last : null }));
     return g;

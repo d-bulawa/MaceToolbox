@@ -20,4 +20,6 @@
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
 // 0.6.0  Details: own links to guides and interactive maps per game (stored in games-api), and an online search
 //        that adds the game's title to the words typed in.
-export const VERSION = "0.6.0";
+// 0.7.0  Details rearranged: age rating first, genres and themes side by side with "+X", favorite as an icon button,
+//        summary preview with "read more", guides and maps at the end. Official USK colors.
+export const VERSION = "0.7.0";
