@@ -2,6 +2,7 @@
 // covers (the cards show their drawn fallback) and no links to any real account. ?state=empty|loading|offline
 // shows the other screens.
 import { ApiError } from "./api.js";
+import { getJson, setJson } from "../settings.js";
 
 // [title, platforms, genres, themes, usk, rating, release (dd/mm/yyyy), hours per platform, last played (days ago)]
 const ROWS = [
@@ -124,6 +125,13 @@ function buildFree(now = Date.now()) {
   return { updated: new Date(now - 2 * 3600000).toISOString(), count: items.length, new_count: 1, items, new_items: [items[0]], errors: [], wishlist };
 }
 
+// Links added in the demo stay in this browser (gm-demo-links), so the form can really be tried out.
+const LINKS = [
+  { id: "demo-1", game: "Elden Ring", url: "https://mapgenie.io/elden-ring", label: "Interactive Map" },
+  { id: "demo-2", game: "Elden Ring", url: "https://eldenring.wiki.fextralife.com/Elden+Ring+Wiki", label: "" },
+  { id: "demo-3", game: "Stardew Valley", url: "https://stardewvalleywiki.com/", label: "Official Wiki" },
+];
+
 export function mockTransport({ state = "" } = {}) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const lib = buildLibrary();
@@ -148,6 +156,15 @@ export function mockTransport({ state = "" } = {}) {
     },
     async free() { await gate(); return state === "empty" ? { updated: null, count: 0, new_count: 0, items: [], new_items: [], errors: [] } : buildFree(); },
     async status() { await gate(); return status; },
+    async links() { await gate(); return getJson("demo-links") || LINKS; },
+    async saveLink({ id, game, url, label = "" }) {
+      await wait(120);
+      const all = getJson("demo-links") || LINKS;
+      const link = id ? { ...all.find((l) => l.id === id), url, label } : { id: `demo-${Date.now()}`, game, url, label };
+      setJson("demo-links", id ? all.map((l) => (l.id === id ? link : l)) : [...all, link]);
+      return link;
+    },
+    async deleteLink(id) { await wait(120); setJson("demo-links", (getJson("demo-links") || LINKS).filter((l) => l.id !== id)); },
     async sync(job = "sync") {
       await wait(300);
       status[job].last = { ...status[job].last, updated: new Date().toISOString() };

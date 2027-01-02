@@ -6,6 +6,8 @@ import {
   isFavorite, toggleFavorite, groupFree, releaseKey, presentPlatforms, wishlistOf, daysUntil,
 } from "../js/model/library.js";
 
+import { normalizeUrl, linkHost, linksOf, searchUrl } from "../js/model/links.js";
+
 const G = [
   { title: "Injustice 2", platform: "Multiple", platforms: ["PS4", "Steam"], categories: ["Console", "PC"], playtime_hours: 950, last_played: "2019-02-17T00:00:00Z", age_rating: 16, rating: 8.1, genres: "Fighting", release_date: "16/05/2017", steam_appid: "627270",
     entries: [{ title: "Injustice 2", platform: "PS4" }, { title: "Injustice™ 2", platform: "Steam" }] },
@@ -90,4 +92,24 @@ test("daysUntil counts calendar days", () => {
   assert.equal(daysUntil("2026-12-21", now), 0);
   assert.equal(daysUntil("2027-01-20", now), 30);
   assert.equal(daysUntil("", now), null);
+});
+
+test("web addresses: scheme added, anything but http(s) refused", () => {
+  assert.equal(normalizeUrl(" mapgenie.io/elden-ring "), "https://mapgenie.io/elden-ring");
+  assert.equal(normalizeUrl("http://nas:8080/x"), "http://nas:8080/x");
+  assert.equal(normalizeUrl("maps.test:8080/a b"), "https://maps.test:8080/a%20b");
+  for (const bad of ["", "guide", "javascript:alert(1)", "ftp://a.test", "mailto:me@a.test", "https://me:pw@a.test"]) assert.equal(normalizeUrl(bad), "", bad);
+  assert.equal(linkHost("https://www.ign.com/wikis"), "ign.com");
+});
+
+test("links belong to every store title of a merged game", () => {
+  const links = [{ id: "1", game: "Injustice™ 2" }, { id: "2", game: "Celeste" }, { id: "3", game: "Injustice 2" }];
+  assert.deepEqual(linksOf(links, G[0]).map((l) => l.id), ["1", "3"]);
+  assert.deepEqual(linksOf(null, G[0]), []);
+});
+
+test("online search carries the game as context", () => {
+  const q = (g, words) => new URL(searchUrl(g, words)).searchParams.get("q");
+  assert.equal(q({ title: "Injustice™ 2 (PlayStation®5)" }, "  best  gear "), "Injustice 2 game best gear");
+  assert.equal(q({ title: "Control" }, "map & guide"), "Control game map & guide");
 });
