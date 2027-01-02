@@ -13,6 +13,7 @@ import { createHistory } from "./model/history.js";
 import { pagesFromSources } from "./model/pages.js";
 import { createBackend } from "./data/backend.js";
 import { createRegistry, ingest, sourceFor, addPdfSource, bytesOf } from "./data/sources.js";
+import { readDrop, expandDrop } from "./data/drop.js";
 import { loadPdfLib } from "./pdf/lib.js";
 import { exportPdf } from "./pdf/export.js";
 import { makeSample } from "./pdf/sample.js";
@@ -116,8 +117,30 @@ async function start() {
       finally { store.set({ busy: null }); }
     },
 
-    /** Adds files (input or drop). append: also add their pages to the end of the document. */
-    async addFiles(list, { append = false } = {}) {
+    /** A pending backend check decides about Office files; wait for it, but not forever. */
+    async backendSettled() {
+      if (store.get().backend.state === "loading") await Promise.race([statusCheck, new Promise((r) => setTimeout(r, 7000))]);
+    },
+
+    /** Adds what was dropped; a folder is replaced by the suitable files in it. Call it inside the drop event. */
+    async addDrop(dataTransfer, opts = {}) {
+      const dropped = readDrop(dataTransfer);
+      if (!dropped.some((d) => d.dir)) return app.addFiles(dropped.map((d) => d.file), opts);
+      const found = await app.busy(t("Reading folder…"), async () => {
+        await app.backendSettled();
+        return expandDrop(dropped, { office: app.backendOnline() });
+      });
+      if (!found) return;
+      if (!found.files.length) { toast(t("No suitable files in this folder."), { error: true }); return; }
+      if (found.skipped) toast(tn(found.skipped, "{n} unsuitable file was skipped.", "{n} unsuitable files were skipped."));
+      await app.addFiles(found.files, { ...opts, listOnly: true });
+    },
+
+    /**
+     * Adds files (input or drop). append: also add their pages to the end of the document.
+     * listOnly: a single PDF is listed like the others instead of being opened (from a folder).
+     */
+    async addFiles(list, { append = false, listOnly = false } = {}) {
       const files = [...list];
       if (!files.length) return;
       if (isPhone() || matchMedia("(pointer: coarse)").matches) {
@@ -125,7 +148,7 @@ async function start() {
         if (big.length) toast(t("Large file ({size}): on a phone this can be slow or run out of memory.", { size: fmtSize(Math.max(...big.map((f) => f.size))) }));
       }
       const entries = await app.busy(tn(files.length, "Reading {n} file…", "Reading {n} files…"), async () => {
-        if (store.get().backend.state === "loading") await Promise.race([statusCheck, new Promise((r) => setTimeout(r, 7000))]);
+        await app.backendSettled();
         const out = [];
         for (const f of files) out.push(await ingest(reg, f, { backendOnline: app.backendOnline(), backend }));
         return out;
@@ -136,7 +159,7 @@ async function start() {
       const d = history.state;
       let next = { ...d, files: [...d.files, ...entries.map((e) => e.id)] };
       const wasEmpty = !d.pages.length;
-      if (ok.length && (append || (wasEmpty && entries.length === 1 && ok[0].kind === "pdf"))) {
+      if (ok.length && (append || (!listOnly && wasEmpty && entries.length === 1 && ok[0].kind === "pdf"))) {
         const srcs = await app.busy(t("Preparing pages…"), () => app.sourcesOf(ok));
         if (srcs) next = { ...next, pages: [...d.pages, ...pagesFromSources(srcs)] };
         app.commit(next, append ? "Add Files" : "Open File");
@@ -273,10 +296,10 @@ async function start() {
   document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("pe-dragging"); });
   document.addEventListener("drop", (e) => {
     document.body.classList.remove("pe-dragging");
-    if (!e.dataTransfer?.files?.length) return;
+    if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
     e.preventDefault();
     if (e.target.closest?.(".pe-drop")) return;       // the drop zone handles its own drops
-    app.addFiles(e.dataTransfer.files, { append: history.state.pages.length > 0 });
+    app.addDrop(e.dataTransfer, { append: history.state.pages.length > 0 });
   });
   window.addEventListener("storage", (e) => {
     if (e.key === "theme-mode") applyTheme(e.newValue === "dark" ? "dark" : "light");
