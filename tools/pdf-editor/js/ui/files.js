@@ -34,7 +34,7 @@ export function mountFiles(app, root) {
     input);
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
-  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); if (e.dataTransfer?.files?.length) app.addFiles(e.dataTransfer.files); });
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); app.addDrop(e.dataTransfer); });
 
   clear(root, h("div", { class: "pe-files m-cols" }, h("section", { class: "pe-filescol m-col" }, drop, listHost), sideCard));
 
