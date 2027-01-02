@@ -210,6 +210,32 @@ class OpenServer(ServerCase):
         self.assertEqual(st, 400)
 
 
+    def test_links(self):
+        def post(data):
+            st, _, body = request(self.base + "/api/links", "POST", json.dumps(data).encode())
+            return st, json.loads(body)
+        links = lambda: json.loads(self.get("/api/links")[2])["links"]
+        self.assertEqual(links(), [])
+        st, one = post({"game": "Half-Life", "url": " https://maps.test/hl?a=1#x ", "label": " Map ", "extra": 1})
+        self.assertEqual((st, one["game"], one["url"], one["label"]), (201, "Half-Life", "https://maps.test/hl?a=1#x", "Map"))
+        two = post({"game": "Bloodborne", "url": "http://wiki.test/"})[1]
+        self.assertEqual(links(), [one, two])
+        st, changed = post({"id": one["id"], "url": "https://maps.test/2", "label": ""})
+        self.assertEqual((st, changed), (200, {**one, "url": "https://maps.test/2", "label": ""}))
+        self.assertEqual(post({"id": "nope", "url": "https://a.test"})[0], 404)
+        for bad in ("javascript:alert(1)", "maps.test", "https://", "https://u:p@maps.test", "https://a.test/a b", "https://[x", 7, None):
+            self.assertEqual(post({"game": "Half-Life", "url": bad})[0], 400, bad)
+        self.assertEqual(post({"url": "https://a.test"})[0], 400)
+        self.assertEqual(post([])[0], 400)
+        for _ in range(2):   # the second time it is already gone
+            self.assertEqual(request(f"{self.base}/api/links/{one['id']}", "DELETE")[0], 200)
+        self.assertEqual(links(), [two])
+        self.assertEqual(request(self.base + "/api/links", "DELETE")[0], 404)
+        self.assertEqual(request(f"{self.base}/api/links/{two['id']}", "DELETE", headers={"Origin": "http://evil.test"})[0], 403)
+        # a sync leaves them alone
+        subprocess.run([sys.executable, "gaming_db_init.py"], cwd=API, env={**os.environ, "GAMES_DATA_DIR": self.data}, check=True, capture_output=True)
+        self.assertEqual(links(), [two])
+
     def test_zz_own_game(self):   # last: it adds a game to the library
         AUTH = {"Authorization": "Bearer play-secret"}
         def play(*sessions, game="decks"):
@@ -258,6 +284,12 @@ class HAServer(ServerCase):
         st, _, body = self.get("/api/summary")
         self.assertEqual(st, 401)
         self.assertEqual(json.loads(body)["code"], "no-token")
+
+    def test_links_need_token(self):
+        self.assertEqual(self.get("/api/links")[0], 401)
+        self.assertEqual(request(self.base + "/api/links", "POST", b"{}")[0], 401)
+        self.assertEqual(request(self.base + "/api/links/x", "DELETE")[0], 401)
+        self.assertEqual(self.get("/api/links", Authorization="Bearer upload-secret")[0], 401)
 
     def test_rejected_token(self):
         st, _, body = self.get("/api/summary", Authorization="Bearer nope")

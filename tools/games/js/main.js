@@ -49,7 +49,7 @@ async function start() {
     sort: pick(S.get("sort"), SORTS.map((x) => x[0]), DEFAULT_SORT),
     q: "", filters: new Set(), genres: new Set(), favOnly: false, filtersOpen: false,
     favs: new Set(S.getJson("favorites", []) || []),
-    data: null, free: null, phase: "loading", error: null, visibleGames: null, visibleAssets: null,
+    data: null, free: null, links: null, linksFailed: false, phase: "loading", error: null, visibleGames: null, visibleAssets: null,
   });
   const root = document.getElementById("app");
   let headerRef = null, unsubRender = null, etag = "";
@@ -57,7 +57,7 @@ async function start() {
   const app = {
     store, config, mock, transport: makeTransport(),
     remount: () => mount(),
-    reconnect() { app.transport = makeTransport(); etag = ""; store.set({ data: null, free: null, phase: "loading", error: null }); app.reload(); },
+    reconnect() { app.transport = makeTransport(); etag = ""; store.set({ data: null, free: null, links: null, linksFailed: false, phase: "loading", error: null }); app.reload(); },
     openDetail: (g) => openDetail(app, g),
     toggleFav(g) {
       const favs = toggleFavorite(store.get().favs, g);
@@ -66,7 +66,8 @@ async function start() {
     },
     async reload() {
       const tr = app.transport;
-      const [lib, free] = await Promise.allSettled([tr.library(etag), tr.free()]);
+      const before = store.get().links;
+      const [lib, free, links] = await Promise.allSettled([tr.library(etag), tr.free(), tr.links()]);
       if (tr !== app.transport) return;            // reconnected meanwhile
       const patch = {};
       if (lib.status === "fulfilled") {
@@ -74,7 +75,18 @@ async function start() {
         patch.phase = "ready"; patch.error = null;
       } else if (!store.get().data) { patch.phase = "error"; patch.error = lib.reason; }
       if (free.status === "fulfilled") patch.free = free.value;
+      patch.linksFailed = links.status === "rejected";
+      if (!patch.linksFailed && store.get().links === before) patch.links = links.value;   // not over a link saved meanwhile
       store.set(patch);
+    },
+    async saveLink(link) {
+      const saved = await app.transport.saveLink(link);
+      const all = store.get().links || [];
+      store.set({ links: all.some((l) => l.id === saved.id) ? all.map((l) => (l.id === saved.id ? saved : l)) : [...all, saved] });
+    },
+    async deleteLink(id) {
+      await app.transport.deleteLink(id);
+      store.set({ links: (store.get().links || []).filter((l) => l.id !== id) });
     },
   };
 

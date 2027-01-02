@@ -18,4 +18,6 @@
 // 0.5.3  New chart colors in the design tokens. Badge text mixed with the text color for contrast.
 // 0.5.4  The page keeps the room of its scrollbar: nothing shifts between tabs with and without one.
 //        Input fields keep one corner radius at every height; tag fields stay on one line with a "+ X" chip.
-export const VERSION = "0.5.4";
+// 0.6.0  Details: own links to guides and interactive maps per game (stored in games-api), and an online search
+//        that adds the game's title to the words typed in.
+export const VERSION = "0.6.0";

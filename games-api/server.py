@@ -10,6 +10,9 @@ Epic/GOG/Amazon, IGDB metadata, free-games tracker) on its own schedule and serv
   GET  /api/library   games_summary.json (ETag, gzip): all_games, fab_assets, totals
   GET  /api/free      current free games (PS Plus, Epic, Steam, Luna), new ones marked; Steam wishlist sales and releases
   GET  /api/status    last sync / free-games run, running flag, next runs, missing credentials
+  GET  /api/links     links added to games (guides, maps): {links: [{id, game, url, label}]}
+  POST /api/links     add one ({game, url, label}, 201) or change one ({id, url, label})
+  DELETE /api/links/<id>
   POST /api/sync      start a sync now (202, 409 while one runs)
   POST /api/play      play sessions of Dennis' own games (GAMES_PLAY_TOKEN only)
   POST /api/heroic    upload of the Heroic export from the Windows PC (GAMES_UPLOAD_TOKEN only)
@@ -35,7 +38,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 ENV = os.environ.get
 PORT = int(ENV("GAMES_PORT", "8795"))
@@ -334,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, If-None-Match")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
             self.send_header("Access-Control-Expose-Headers", "ETag")
             self.send_header("Access-Control-Max-Age", "600")
 
@@ -380,6 +383,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.handle_safe(self._post)
 
+    def do_DELETE(self):
+        self.handle_safe(self._delete)
+
     def handle_safe(self, fn):
         try:
             if not self.origin_ok():
@@ -414,6 +420,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(200, d)
         if r == "/api/library":
             return self.library()
+        if r == "/api/links":
+            import gaming_links
+            return self.json(200, {"links": gaming_links.all_links()})
         return self.error(404, "Not found")
 
     def library(self):
@@ -477,7 +486,32 @@ class Handler(BaseHTTPRequestHandler):
             if not JOBS.start(job):
                 return self.json(409, {"error": "Already running", "code": "running"})
             return self.json(202, {"started": job})
+        if r == "/api/links":
+            return self.save_link()
         return self.error(404, "Not found")
+
+    def _delete(self):
+        r = self.route()
+        if not r.startswith("/api/"):
+            return self.error(404, "Not found")
+        authenticate(self)
+        link_id = r.removeprefix("/api/links/")
+        if link_id == r or not link_id:
+            return self.error(404, "Not found")
+        import gaming_links
+        gaming_links.delete(link_id)
+        return self.json(200, {"deleted": link_id})
+
+    def save_link(self):
+        import gaming_links
+        try:
+            payload = json.loads(self.read_body().decode("utf-8"))
+            link = gaming_links.save(payload)
+        except KeyError:
+            return self.error(404, "This link no longer exists", "unknown-link")
+        except (ValueError, UnicodeDecodeError) as e:
+            return self.error(400, f"Invalid link: {e}")
+        return self.json(200 if payload.get("id") else 201, link)
 
     def play(self):
         if not PLAY_TOKEN:
