@@ -13,6 +13,7 @@ Epic/GOG/Amazon, IGDB metadata, free-games tracker) on its own schedule and serv
   GET  /api/links     links added to games (guides, maps): {links: [{id, game, url, label}]}
   POST /api/links     add one ({game, url, label}, 201) or change one ({id, url, label})
   DELETE /api/links/<id>
+  POST /api/redeemed  mark a free game as redeemed or not ({id, redeemed})
   POST /api/sync      start a sync now (202, 409 while one runs)
   POST /api/play      play sessions of Dennis' own games (GAMES_PLAY_TOKEN only)
   POST /api/heroic    upload of the Heroic export from the Windows PC (GAMES_UPLOAD_TOKEN only)
@@ -38,7 +39,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 ENV = os.environ.get
 PORT = int(ENV("GAMES_PORT", "8795"))
@@ -293,12 +294,18 @@ def clean_heroic(payload) -> dict:
 def summary() -> dict:
     s = read_json("games_summary.json", {}) or {}
     f = read_json("free_games.json", {}) or {}
+    new = f.get("new_items") or []
+    if new:   # a redeemed game is no news any more (orange box on the dashboard card)
+        import gaming_redeemed
+        new_count = len(new) - len(gaming_redeemed.among(new))
+    else:
+        new_count = f.get("new_count", 0)
     return {
         "total_games": s.get("total_games", 0),
         "total_hours": round(s.get("total_hours") or 0),
         "total_assets": s.get("total_assets", 0),
         "free_now": f.get("count", 0),
-        "free_new": f.get("new_count", 0),
+        "free_new": new_count,
         "wishlist_sales": len((f.get("wishlist") or {}).get("sales") or []),
         "wishlist_releases": len((f.get("wishlist") or {}).get("releases") or []),
         "updated": s.get("updated"),
@@ -414,9 +421,11 @@ class Handler(BaseHTTPRequestHandler):
         if r == "/api/free":
             d = read_json("free_games.json")
             if d is None:
-                return self.json(200, {"updated": None, "count": 0, "new_count": 0, "items": [], "new_items": [], "errors": []})
+                return self.json(200, {"updated": None, "count": 0, "new_count": 0, "items": [], "new_items": [], "errors": [], "redeemed": []})
             d.pop("seen_ids", None)
             d.pop("wishlist_seen", None)
+            import gaming_redeemed
+            d["redeemed"] = gaming_redeemed.among(d.get("items") or [])
             return self.json(200, d)
         if r == "/api/library":
             return self.library()
@@ -488,6 +497,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(202, {"started": job})
         if r == "/api/links":
             return self.save_link()
+        if r == "/api/redeemed":
+            return self.redeemed()
         return self.error(404, "Not found")
 
     def _delete(self):
@@ -501,6 +512,17 @@ class Handler(BaseHTTPRequestHandler):
         import gaming_links
         gaming_links.delete(link_id)
         return self.json(200, {"deleted": link_id})
+
+    def redeemed(self):
+        import gaming_redeemed
+        try:
+            result = gaming_redeemed.mark(json.loads(self.read_body().decode("utf-8")),
+                                          (read_json("free_games.json", {}) or {}).get("items") or [])
+        except KeyError:
+            return self.error(404, "This game is no longer free", "unknown-item")
+        except (ValueError, UnicodeDecodeError) as e:
+            return self.error(400, f"Invalid request: {e}")
+        return self.json(200, result)
 
     def save_link(self):
         import gaming_links

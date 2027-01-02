@@ -20,6 +20,7 @@ const PATHS = {
   caret: '<path d="m6 9 6 6 6-6"/>',
   gamepad: '<path d="M7 8h10a5 5 0 0 1 4.6 7l-.5 1.2a2.6 2.6 0 0 1-4.3.8L15 15H9l-1.8 2a2.6 2.6 0 0 1-4.3-.8L2.4 15A5 5 0 0 1 7 8z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="16" cy="11" r=".7"/><circle cx="17.6" cy="13" r=".7"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/>',
+  monitor: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
 };
 

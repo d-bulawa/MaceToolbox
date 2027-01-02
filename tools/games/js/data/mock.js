@@ -103,6 +103,7 @@ function buildFree(now = Date.now()) {
     { id: "epic:sample quest", store: "Epic Games Store", title: "Sample Quest", systems: "PC", type: "free_to_keep", url: "https://store.epicgames.com/", availability: `${d(-2)} → ${d(5)}` },
     { id: "epic:demo racer", store: "Epic Games Store", title: "Demo Racer", systems: "PC", type: "free_to_keep", url: "https://store.epicgames.com/", availability: `${d(-2)} → ${d(5)}` },
     { id: "playstation:example odyssey", store: "PS Plus", title: "Example Odyssey", systems: "PS5, PS4", type: "subscription_game", url: "https://blog.playstation.com/", availability: "This Month" },
+    { id: "playstation:mock legends", store: "PS Plus", title: "Mock Legends: Complete Edition", systems: "PS4", type: "subscription_game", url: "https://blog.playstation.com/", availability: "This Month" },
     { id: "luna:epic:sample harbor", store: "Amazon Luna", title: "Sample Harbor", systems: "PC (Epic)", type: "prime_game", url: "https://luna.amazon.de/claims/home", availability: "" },
     { id: "luna:aga:mock garden", store: "Amazon Luna", title: "Mock Garden", systems: "PC (Amazon Games)", type: "prime_game", url: "https://luna.amazon.de/claims/home", availability: "" },
     { id: "steam:placeholder tactics", store: "Steam", title: "Placeholder Tactics", systems: "PC", type: "free_to_keep", url: "https://store.steampowered.com/", availability: "Limited time — check store page" },
@@ -132,6 +133,8 @@ const LINKS = [
   { id: "demo-3", game: "Stardew Valley", url: "https://stardewvalleywiki.com/", label: "Official Wiki" },
 ];
 
+const REDEEMED = ["epic:demo racer"];   // marks set in the demo stay in this browser, too (gm-demo-redeemed)
+
 export function mockTransport({ state = "" } = {}) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const lib = buildLibrary();
@@ -154,8 +157,13 @@ export function mockTransport({ state = "" } = {}) {
       if (etag === "mock") return { notModified: true };
       return { data: lib, etag: "mock" };
     },
-    async free() { await gate(); return state === "empty" ? { updated: null, count: 0, new_count: 0, items: [], new_items: [], errors: [] } : buildFree(); },
+    async free() { await gate(); return state === "empty" ? { updated: null, count: 0, new_count: 0, items: [], new_items: [], errors: [] } : { ...buildFree(), redeemed: getJson("demo-redeemed") || REDEEMED }; },
     async status() { await gate(); return status; },
+    async setRedeemed(id, on) {
+      await wait(120);
+      const rest = (getJson("demo-redeemed") || REDEEMED).filter((x) => x !== id);
+      setJson("demo-redeemed", on ? [...rest, id] : rest);
+    },
     async links() { await gate(); return getJson("demo-links") || LINKS; },
     async saveLink({ id, game, url, label = "" }) {
       await wait(120);

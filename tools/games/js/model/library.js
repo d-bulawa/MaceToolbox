@@ -141,18 +141,31 @@ export function toggleFavorite(favs, g) {
   return next;
 }
 
-/** Free games grouped by store, new ones first inside a store. */
-export function groupFree(items = [], newItems = []) {
-  const fresh = new Set(newItems.map((i) => i.id));
-  const by = new Map();
-  for (const it of items) {
+/** The stores games-api watches: [store name, its reader in the backend (error ids)]. One column each, also when empty. */
+export const FREE_STORES = [["PS Plus", "get_ps_plus"], ["Epic Games Store", "get_epic"], ["Steam", "get_steam"], ["Amazon Luna", "get_luna"]];
+
+/** Columns of the free games: {store, items, failed}. New ones first, redeemed ones last. */
+export function freeColumns(free) {
+  const fresh = new Set((free?.new_items || []).map((i) => i.id)), done = new Set(free?.redeemed || []);
+  const failed = new Set((free?.errors || []).map((e) => String(e.id || "").replace(/^error:/, "")));
+  const cols = new Map(FREE_STORES.map(([store, reader]) => [store, { store, items: [], failed: failed.has(reader) }]));
+  for (const it of free?.items || []) {
     const store = it.store || "Other";
-    if (!by.has(store)) by.set(store, []);
-    by.get(store).push({ ...it, isNew: fresh.has(it.id) });
+    if (!cols.has(store)) cols.set(store, { store, items: [], failed: false });
+    const redeemed = done.has(it.id);
+    cols.get(store).items.push({ ...it, redeemed, isNew: fresh.has(it.id) && !redeemed });
   }
-  for (const list of by.values()) list.sort((a, b) => Number(b.isNew) - Number(a.isNew) || String(a.title).localeCompare(String(b.title)));
-  return [...by.entries()];
+  for (const c of cols.values()) c.items.sort((a, b) => Number(a.redeemed) - Number(b.redeemed) || Number(b.isNew) - Number(a.isNew) || String(a.title).localeCompare(String(b.title)));
+  return [...cols.values()];
 }
+
+/** /api/free with one game marked as redeemed or not; the same object when nothing changes. */
+export function withRedeemed(free, id, on) {
+  const list = free?.redeemed || [];
+  if (!free || list.includes(id) === on) return free;
+  return { ...free, redeemed: on ? [...list, id] : list.filter((x) => x !== id) };
+}
+export const newFree = (free) => (free?.new_items || []).filter((i) => !(free.redeemed || []).includes(i.id));
 
 /** Steam wishlist part of /api/free: sales (new ones first, then biggest discount) and releases (soonest first).
  *  `on` is false when the backend has no Steam id (section hidden). */

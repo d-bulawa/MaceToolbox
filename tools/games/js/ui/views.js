@@ -1,12 +1,13 @@
-// The three libraries: games (grid or list, with the filter panel), free games and FAB assets,
+// The three tabs: games (grid or list, with the filter panel), monitor (free games, wishlist) and FAB assets,
 // plus the loading, empty and error screens.
 
 import { h, clear, icon } from "./dom.js";
 import { openPopover, menuKeys } from "./popover.js";
 import {
   FILTER_GROUPS, visibleGames, genreCounts, presentPlatforms, coverUrl, platformsOf, platformKind, platformLabel,
-  hoursParts, playtimeShort, isFavorite, groupFree, genresOf, releaseKey, wishlistOf, daysUntil,
+  hoursParts, playtimeShort, isFavorite, freeColumns, genresOf, releaseKey, wishlistOf, daysUntil,
 } from "../model/library.js";
+import { STORE_LOGOS } from "./logos.js";
 import { t, tg, num, locale, getLang } from "../i18n.js";
 
 // ── small pieces ──
@@ -181,36 +182,62 @@ export function gamesView(app, host) {
   return host;
 }
 
-// ── free games ──
+// ── monitor: free games (one column per store) and the Steam wishlist ──
 
-export function freeView(app, host) {
+const warn = (text) => h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } }, h("span", { text }));
+
+export function monitorView(app, host) {
   const f = app.store.get().free;
-  const groups = groupFree(f?.items || [], f?.new_items || []);
   const wish = wishlistOf(f);
-  const notices = (f?.errors || []).map((e) => h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } },
-    h("span", { text: t("One source could not be read: {msg}", { msg: String(e.title || "").replace(/^get_(\w+) failed: /, "") }) })));
-  if (wish.error) notices.push(h("div", { class: "m-notice gm-notice", dataset: { level: "warn" } },
-    h("span", { text: t("The Steam wishlist could not be read: {msg}", { msg: wish.error }) })));
-  const wishSections = [
-    wish.sales.length ? freeSection(t("Wishlist Sales"), t("Games from your Steam wishlist that are on sale right now."), wish.sales.map(saleItem)) : null,
-    wish.releases.length ? freeSection(t("Wishlist Releases"), t("Games from your Steam wishlist that come out soon."), wish.releases.map(releaseItem)) : null,
+  const notices = (f.errors || []).map((e) => warn(t("One source could not be read: {msg}", { msg: String(e.title || "").replace(/^get_(\w+) failed: /, "") })));
+  const wishParts = [
+    wish.sales.length ? wishGroup(t("On Sale"), wish.sales.map(saleItem)) : null,
+    wish.releases.length ? wishGroup(t("Coming Soon"), wish.releases.map(releaseItem)) : null,
   ].filter(Boolean);
-  if (!groups.length && !wishSections.length) {
-    return clear(host, ...notices, emptyState("gift", t("No Free Games Right Now"), t("PS Plus, Epic, Steam and Amazon Luna are checked every few hours.")));
-  }
-  return clear(host, ...notices, h("div", { class: "gm-free" },
-    groups.map(([store, items]) => freeSection(store, "", items.map((it) => freeCard(it, {
-      isNew: it.isNew,
-      meta: [it.systems, it.type === "subscription_game" ? t("With PS Plus") : it.type === "prime_game" ? t("With Prime") : t("Free to Keep"), it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability].filter(Boolean).join(" · "),
-    })))),
-    wishSections));
+  return clear(host, h("div", { class: "gm-free" },
+    h("section", { class: "gm-freegroup" }, h("h2", { class: "m-heading gm-freehead", text: t("Free Games") }), notices,
+      h("div", { class: "gm-stores" }, freeColumns(f).map((c) => storeColumn(app, host, c)))),
+    h("section", { class: "gm-freegroup" }, h("h2", { class: "m-heading gm-freehead", text: t("Wishlist") }),
+      wish.error ? warn(t("The Steam wishlist could not be read: {msg}", { msg: wish.error })) : null,
+      wishParts.length ? wishParts : wish.error ? null : h("p", { class: "gm-freesub", text: wish.on ? t("No game from your Steam wishlist is on sale or coming out soon.") : t("The Steam wishlist is not set up on the server (GAMES_STEAM_ID).") }))));
 }
 
-function freeSection(title, sub, cards) {
-  return h("section", { class: "gm-freegroup" },
-    h("h2", { class: "m-heading gm-freehead", text: title }),
-    sub ? h("p", { class: "gm-freesub", text: sub }) : null,
-    h("div", { class: "gm-freelist" }, cards));
+const STORE_TITLE = { "Epic Games Store": "Epic Games" };
+const STORE_TERMS = { "PS Plus": "With Subscription", "Amazon Luna": "With Prime" };
+
+function storeLogo(store) {
+  const svg = icon("gift", { cls: "gm-storelogo" });
+  if (STORE_LOGOS[store]) { svg.innerHTML = `<path d="${STORE_LOGOS[store]}"/>`; svg.dataset.brand = ""; }
+  return svg;
+}
+
+function storeColumn(app, host, { store, items, failed }) {
+  return h("section", { class: "gm-store", "aria-label": store },
+    h("header", { class: "gm-storehead" }, storeLogo(store),
+      h("div", { class: "gm-storename" }, h("h3", { text: STORE_TITLE[store] || store }), h("span", { text: t(STORE_TERMS[store] || "Free to Keep") }))),
+    items.length ? h("ul", { class: "gm-storelist" }, items.map((it) => storeGame(app, host, it)))
+      : h("p", { class: "gm-storeempty", text: failed ? t("This store could not be read.") : t("Nothing free right now.") }));
+}
+
+function storeGame(app, host, it) {
+  const when = it.availability === "This Month" ? t("This Month") : it.availability === "Limited time — check store page" ? t("Limited Time") : it.availability;
+  const link = /^https:\/\//.test(it.url || "");
+  const mark = h("button", { type: "button", class: "m-chip gm-redeem", "aria-pressed": String(it.redeemed), dataset: { id: it.id },
+    title: t(it.redeemed ? "Mark as not redeemed" : "Mark as Redeemed"),
+    onclick: () => {
+      app.setRedeemed(it.id, !it.redeemed);
+      [...host.querySelectorAll(".gm-redeem")].find((b) => b.dataset.id === it.id)?.focus({ preventScroll: true });   // the list was redrawn
+    } }, icon("check", { cls: "" }), t(it.redeemed ? "Redeemed" : "Mark as Redeemed"));
+  return h("li", { class: "gm-storegame", dataset: { ...(it.isNew ? { new: "" } : {}), ...(it.redeemed ? { redeemed: "" } : {}) } },
+    h("div", { class: "gm-storetitle" },
+      link ? h("a", { href: it.url, target: "_blank", rel: "noopener noreferrer", title: t("Open in Store") }, it.title, icon("external")) : h("b", { text: it.title }),
+      it.isNew ? h("span", { class: "gm-newpill", text: t("New") }) : null),
+    h("div", { class: "gm-freemeta", text: [it.systems, when].filter(Boolean).join(" · ") }),
+    mark);
+}
+
+function wishGroup(title, cards) {
+  return h("div", { class: "gm-wishgroup" }, h("h3", { class: "gm-wishhead", text: title }), h("div", { class: "gm-freelist" }, cards));
 }
 
 function freeCard(it, { isNew = false, meta = "", price = null, thumb = null, pill = null } = {}) {
