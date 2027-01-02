@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   matches, comparator, visibleGames, genreCounts, coverUrl, platformKind, playtimeShort, hoursParts,
-  isFavorite, toggleFavorite, groupFree, releaseKey, presentPlatforms, wishlistOf, daysUntil,
+  isFavorite, toggleFavorite, freeColumns, newFree, withRedeemed, releaseKey, presentPlatforms, wishlistOf, daysUntil,
 } from "../js/model/library.js";
 
 import { normalizeUrl, linkHost, linksOf, searchUrl } from "../js/model/links.js";
@@ -65,12 +65,24 @@ test("favorites: any store title counts, unstar removes all", () => {
   assert.deepEqual([...f], ["Half-Life"]);
 });
 
-test("free games grouped by store, new first", () => {
-  const items = [{ id: "a", store: "Epic", title: "B" }, { id: "b", store: "Epic", title: "A" }, { id: "c", store: "Steam", title: "C" }];
-  const g = groupFree(items, [{ id: "a" }]);
-  assert.equal(g[0][0], "Epic");
-  assert.equal(g[0][1][0].title, "B");
-  assert.ok(g[0][1][0].isNew);
+test("free games: four store columns, new first, redeemed last", () => {
+  const free = { items: [{ id: "a", store: "Steam", title: "A" }, { id: "b", store: "Steam", title: "B" }, { id: "c", store: "Steam", title: "C" }, { id: "x", store: "Itch", title: "X" }],
+    new_items: [{ id: "a" }, { id: "c" }], errors: [{ id: "error:get_epic" }], redeemed: ["a"] };
+  const cols = freeColumns(free);
+  assert.deepEqual(cols.map((c) => c.store), ["PS Plus", "Epic Games Store", "Steam", "Amazon Luna", "Itch"]);
+  assert.deepEqual(cols.map((c) => c.failed), [false, true, false, false, false]);
+  assert.deepEqual(cols[2].items.map((i) => [i.id, i.isNew, i.redeemed]), [["c", true, false], ["b", false, false], ["a", false, true]]);
+  assert.deepEqual(newFree(free).map((i) => i.id), ["c"]);
+  assert.equal(freeColumns({}).length, 4);
+});
+
+test("marking a free game as redeemed", () => {
+  const free = { items: [] };
+  const on = withRedeemed(free, "a", true);
+  assert.deepEqual(on.redeemed, ["a"]);
+  assert.equal(withRedeemed(on, "a", true), on);
+  assert.deepEqual(withRedeemed(on, "a", false).redeemed, []);
+  assert.equal(withRedeemed(null, "a", true), null);
 });
 
 test("wishlist: hidden when skipped, new sales first, releases by date", () => {

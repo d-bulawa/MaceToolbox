@@ -210,6 +210,21 @@ class OpenServer(ServerCase):
         self.assertEqual(st, 400)
 
 
+    def test_redeemed(self):
+        def post(data):
+            return request(self.base + "/api/redeemed", "POST", json.dumps(data).encode())[0]
+        free = lambda: json.loads(self.get("/api/free")[2])
+        new = lambda: json.loads(self.get("/api/summary")[2])["free_new"]
+        self.assertEqual((free()["redeemed"], new()), ([], 1))
+        self.assertEqual(post({"id": "epic:a", "redeemed": True}), 200)
+        self.assertEqual(post({"id": "epic:a", "redeemed": True}), 200)   # twice is fine
+        self.assertEqual((free()["redeemed"], new(), free()["count"]), (["epic:a"], 0, 2))
+        self.assertEqual(post({"id": "epic:a", "redeemed": False}), 200)
+        self.assertEqual((free()["redeemed"], new()), ([], 1))
+        self.assertEqual(post({"id": "epic:gone", "redeemed": True}), 404)
+        for bad in ([], {"id": "epic:a"}, {"id": 1, "redeemed": True}, {"id": "epic:a", "redeemed": 1}):
+            self.assertEqual(post(bad), 400, bad)
+
     def test_links(self):
         def post(data):
             st, _, body = request(self.base + "/api/links", "POST", json.dumps(data).encode())
@@ -289,6 +304,7 @@ class HAServer(ServerCase):
         self.assertEqual(self.get("/api/links")[0], 401)
         self.assertEqual(request(self.base + "/api/links", "POST", b"{}")[0], 401)
         self.assertEqual(request(self.base + "/api/links/x", "DELETE")[0], 401)
+        self.assertEqual(request(self.base + "/api/redeemed", "POST", b"{}")[0], 401)
         self.assertEqual(self.get("/api/links", Authorization="Bearer upload-secret")[0], 401)
 
     def test_rejected_token(self):

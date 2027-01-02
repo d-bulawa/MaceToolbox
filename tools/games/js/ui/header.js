@@ -1,5 +1,5 @@
 // Page header in the Mace layout: brand (logo opens the tool overview, "Mace Games", count line) on the
-// left, the library tabs (Games, Free, Assets) centered, then search, filter, sort and view as round icon
+// left, the library tabs (Games, Monitor, Assets) centered, then search, filter, sort and view as round icon
 // buttons and the avatar. On phones the tabs move to their own centered row and the tools below them.
 
 import { h, clear, icon, iconButton } from "./dom.js";
@@ -8,11 +8,11 @@ import { currentUser, paintAvatar } from "../../../shared/account.js";
 import { openPopover, closePopover, menuKeys } from "./popover.js";
 import { openProfile } from "./profile.js";
 import { headerSearch } from "../../../shared/search.js";
-import { SORTS } from "../model/library.js";
+import { SORTS, newFree } from "../model/library.js";
 import * as S from "../settings.js";
 import { t, num, tn, ago } from "../i18n.js";
 
-const LIBS = [["games", "Games", "gamepad"], ["free", "Free", "gift"], ["assets", "Assets", "cube"]];
+const LIBS = [["games", "Games", "gamepad"], ["monitor", "Monitor", "monitor"], ["assets", "Assets", "cube"]];
 
 export function mountHeader(app, root) {
   const { store } = app;
@@ -54,17 +54,17 @@ export function mountHeader(app, root) {
   function render() {
     const s = store.get();
     for (const b of tabs) b.setAttribute("aria-current", String(b.dataset.lib === s.lib));
-    const counts = { games: s.data?.all_games?.length, free: s.free?.items?.length, assets: s.data?.fab_assets?.length };
+    const counts = { games: s.data?.all_games?.length, monitor: s.free?.items?.length, assets: s.data?.fab_assets?.length };
     for (const b of tabs) {
       const n = counts[b.dataset.lib];
       b.querySelector(".gm-tabcount").textContent = n ? num(n) : "";
-      b.toggleAttribute("data-new", b.dataset.lib === "free" && (s.free?.new_items?.length || 0) > 0);
+      b.toggleAttribute("data-new", b.dataset.lib === "monitor" && newFree(s.free).length > 0);
     }
     const games = s.lib === "games";
     filterBtn.hidden = !games;
     sortBtn.hidden = !games;
     viewBtn.hidden = !games;
-    search.hidden = s.lib === "free";
+    search.hidden = s.lib === "monitor";
     search.setLabel(s.lib === "assets" ? t("Search Assets") : t("Search Games"));
     search.setValue(s.q);
     const n = s.filters.size + s.genres.size + (s.favOnly ? 1 : 0);
@@ -85,13 +85,15 @@ export function mountHeader(app, root) {
 
 function subtitleText(app, s) {
   if (s.phase === "loading" && !s.data) return t("Loading…");
-  if (!s.data && s.lib !== "free") return app.mock ? t("Sample data (demo)") : "";
+  if (!s.data && s.lib !== "monitor") return app.mock ? t("Sample data (demo)") : "";
   const demo = app.mock ? ` · ${t("Sample data")}` : "";
-  if (s.lib === "free") {
+  if (s.lib === "monitor") {
     const f = s.free;
     if (!f) return "";
     const parts = [tn(f.items?.length || 0, "{n} free now", "{n} free now")];
-    if (f.new_items?.length) parts.push(tn(f.new_items.length, "{n} new", "{n} new"));
+    const fresh = newFree(f).length;
+    if (fresh) parts.push(tn(fresh, "{n} new", "{n} new"));
+    if (f.redeemed?.length) parts.push(tn(f.redeemed.length, "{n} redeemed", "{n} redeemed"));
     if (f.updated) parts.push(t("checked {time}", { time: ago(f.updated) }));
     return parts.join(" · ") + demo;
   }

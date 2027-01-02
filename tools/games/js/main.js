@@ -7,13 +7,14 @@ import { createStore } from "./store.js";
 import { VERSION } from "./version.js";
 import { httpTransport } from "./data/api.js";
 import { mockTransport } from "./data/mock.js";
-import { DEFAULT_SORT, SORTS, toggleFavorite } from "./model/library.js";
+import { DEFAULT_SORT, SORTS, toggleFavorite, withRedeemed } from "./model/library.js";
 import { h, clear } from "./ui/dom.js";
 import { closePopover } from "./ui/popover.js";
 import { mountHeader } from "./ui/header.js";
+import { toast } from "./ui/popover.js";
 import { openProfile, errorText } from "./ui/profile.js";
 import { openDetail, closeDetail } from "./ui/detail.js";
-import { filterPanel, gamesView, freeView, assetsView, emptyState, loadingState } from "./ui/views.js";
+import { filterPanel, gamesView, monitorView, assetsView, emptyState, loadingState } from "./ui/views.js";
 import { backHistory } from "../../shared/history.js";
 import { heroImage } from "../../shared/hero.js";
 import { enhanceControls } from "../../shared/controls.js";
@@ -32,6 +33,8 @@ async function loadConfig() {
   } catch { return {}; }
 }
 
+// "free" was the name of the monitor tab until 0.8.0 (stored setting, old links)
+const libOf = (v) => (v === "free" ? "monitor" : pick(v, ["games", "monitor", "assets"], "games"));
 const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 
 async function start() {
@@ -44,7 +47,7 @@ async function start() {
     : httpTransport({ base: S.get("server") || config.serverUrl || "/games-api", token: S.get("token") || "" }));
 
   const store = createStore({
-    lib: pick(S.get("lib"), ["games", "free", "assets"], "games"),
+    lib: libOf(S.get("lib")),
     view: pick(S.get("view"), ["grid", "list"], "grid"),
     sort: pick(S.get("sort"), SORTS.map((x) => x[0]), DEFAULT_SORT),
     q: "", filters: new Set(), genres: new Set(), favOnly: false, filtersOpen: false,
@@ -79,6 +82,13 @@ async function start() {
       if (!patch.linksFailed && store.get().links === before) patch.links = links.value;   // not over a link saved meanwhile
       store.set(patch);
     },
+    /** Shown at once; taken back with a message when the server does not accept it. */
+    async setRedeemed(id, on) {
+      const show = (v) => store.set({ free: withRedeemed(store.get().free, id, v) });
+      show(on);
+      try { await app.transport.setRedeemed(id, on); show(on); }   // again: a reload may have come in between
+      catch (e) { show(!on); toast(t("Could not be saved: {msg}", { msg: errorText(e) }), { error: true }); }
+    },
     async saveLink(link) {
       const saved = await app.transport.saveLink(link);
       const all = store.get().links || [];
@@ -90,8 +100,8 @@ async function start() {
     },
   };
 
-  // Browser Back: "#/games" | "#/free" | "#/assets" (the game dialog is an overlay of its own).
-  const nav = backHistory({ read: () => store.get().lib, apply: (lib) => { const id = ["games", "free", "assets"].includes(lib) ? lib : "games"; S.set("lib", id); store.set({ lib: id }); } });
+  // Browser Back: "#/games" | "#/monitor" | "#/assets" (the game dialog is an overlay of its own).
+  const nav = backHistory({ read: () => store.get().lib, apply: (lib) => { const id = libOf(lib); S.set("lib", id); store.set({ lib: id }); } });
   store.subscribe((changed) => { if (changed.has("lib")) nav.sync(); });
 
   const hero = app.hero = heroImage({ src: "../../images/heroes/games.webp", focus: "57%" });
@@ -119,8 +129,8 @@ async function start() {
     }
     function render() {
       const s = store.get();
-      if (s.lib === "free") {
-        if (s.free) return freeView(app, main);
+      if (s.lib === "monitor") {
+        if (s.free) return monitorView(app, main);
         return clear(main, s.phase === "error" ? errorScreen(app, s.error) : loadingState());
       }
       if (!s.data) return clear(main, s.phase === "error" ? errorScreen(app, s.error) : loadingState());

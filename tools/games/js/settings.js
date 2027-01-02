@@ -2,7 +2,8 @@
 // Home Assistant token) lives here only, never in config.json or the repo.
 //   gm-server, gm-token          games-api address (default /games-api) and the user's HA token
 //   gm-favorites                 starred games (JSON array of store titles)
-//   gm-view, gm-lib, gm-sort     grid|list, games|free|assets, "<column>|asc|desc"
+//   gm-view, gm-lib, gm-sort     grid|list, games|monitor|assets, "<column>|asc|desc"
+//   gm-demo-redeemed             free games marked as redeemed in the demo
 //   gm-demo-links                links added in the demo (the real ones are in games-api)
 const PREFIX = "gm-";
 export function get(key, fallback = null) { try { const v = localStorage.getItem(PREFIX + key); return v == null ? fallback : v; } catch { return fallback; } }

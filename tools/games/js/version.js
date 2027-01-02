@@ -22,4 +22,6 @@
 //        that adds the game's title to the words typed in.
 // 0.7.0  Details rearranged: age rating first, genres and themes side by side with "+X", favorite as an icon button,
 //        summary preview with "read more", guides and maps at the end. Official USK colors.
-export const VERSION = "0.7.0";
+// 0.8.0  Tab "Free" is now "Monitor" with the sections Free Games (one column per store with its logo) and
+//        Wishlist; free games can be marked as redeemed (stored in games-api).
+export const VERSION = "0.8.0";

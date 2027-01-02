@@ -1,7 +1,8 @@
 // Transport to games-api (games-api/server.py, gateway path /games-api). Same interface as the mock:
 //   health() → {ok, auth, sources}      library(etag) → {data, etag} | {notModified}
 //   links() → [{id, game, url, label}]   saveLink({game|id, url, label}) → link   deleteLink(id)
-//   free() → {items, new_items, errors, updated}    status() → {sync, free, sources}    sync(job) → {started}
+//   setRedeemed(id, on)
+//   free() → {items, redeemed: [id], new_items, errors, updated}    status() → {sync, free, sources}    sync(job) → {started}
 // Errors are ApiError with kind: unconfigured | insecure | offline | auth | empty | running | error.
 import { serviceBase } from "../../../shared/net.js";
 
@@ -42,6 +43,7 @@ export function httpTransport({ base, token }) {
     },
     free: () => json("/api/free"),
     status: () => json("/api/status"),
+    setRedeemed: (id, redeemed) => json("/api/redeemed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, redeemed }) }),
     links: async () => (await json("/api/links")).links || [],
     saveLink: (link) => json("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(link) }),
     deleteLink: (id) => json(`/api/links/${encodeURIComponent(id)}`, { method: "DELETE" }),
