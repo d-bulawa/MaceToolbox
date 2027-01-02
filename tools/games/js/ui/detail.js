@@ -1,10 +1,12 @@
-// Detail dialog of one game: cover, platforms, favorite, KPIs (playtime, last played, release, score),
-// guides and maps (own links, online search), the per-store rows of a merged game, genres, themes and the IGDB summary.
+// Detail dialog of one game: cover, age rating and platforms, genres and themes side by side, favorite, the
+// IGDB summary (cut, "read more"), KPIs (playtime, last played, release, score), the per-store rows of a
+// merged game, and at the end guides and maps (own links, online search).
 
-import { h, icon } from "./dom.js";
+import { h, iconButton } from "./dom.js";
 import { closePopover } from "./popover.js";
 import { sheetDrag } from "../../../shared/sheet-drag.js";
 import { cover, platformBadge, uskBadge, fmtHours, fmtDate, fmtRelease } from "./views.js";
+import { readMore, tagLine } from "./fit.js";
 import { guidesSection } from "./guides.js";
 import { platformsOf, genresOf, themesOf, isFavorite } from "../model/library.js";
 import { t, tg, num } from "../i18n.js";
@@ -27,39 +29,36 @@ export function openDetail(app, g) {
   closeDetail();
   const last = document.activeElement;
   const plats = platformsOf(g);
-  const fav = h("button", { type: "button", class: "m-chip gm-detailfav" });
+  const fav = iconButton("star", t("Favorite"), () => { app.toggleFav(g); paint(); }, { cls: "gm-detailfav" });
   const paint = () => {
     const on = isFavorite(app.store.get().favs, g);
     fav.setAttribute("aria-pressed", String(on));
-    fav.replaceChildren(icon("star", { cls: "gm-chipstar" }), t(on ? "Favorite" : "Add to Favorites"));
+    fav.title = t(on ? "Remove from Favorites" : "Add to Favorites");
   };
-  fav.addEventListener("click", () => { app.toggleFav(g); paint(); });
   paint();
-  const tags = (list) => h("div", { class: "gm-tags" }, list.map((x) => h("span", { class: "gm-tag", text: tg(x) })));
+  const tags = (label, list) => (list.length ? h("div", { class: "gm-tagcol" }, h("div", { class: "m-label gm-flabel", text: t(label) }), tagLine(list.map(tg))) : null);
   const kpi = (value, label) => h("div", { class: "m-kpi" }, h("b", { text: value }), h("span", { text: label }));
   const guides = guidesSection(app, g);
-  const closeBtn = h("button", { type: "button", class: "m-circle gm-detailclose", "aria-label": t("Close"), title: t("Close"), onclick: closeDetail }, icon("close", { cls: "" }));
+  const closeBtn = iconButton("close", t("Close"), closeDetail);
   const dialog = h("div", { class: "m-dialog gm-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "gm-detailtitle", tabindex: "-1" },
-    closeBtn,
+    h("div", { class: "gm-detailtools" }, fav, closeBtn),
     h("div", { class: "gm-detailhead" },
       cover(g, { cls: "gm-detailcover" }),
       h("div", { class: "gm-detailinfo" },
         h("h2", { class: "m-dialog-title gm-detailtitle", id: "gm-detailtitle", text: g.title }),
-        h("div", { class: "gm-badges gm-detailbadges" }, plats.map((p) => platformBadge(p)), uskBadge(g.age_rating)),
-        fav)),
+        h("div", { class: "gm-badges gm-detailbadges" }, uskBadge(g.age_rating), plats.length ? h("span", { class: "gm-badgesep", "aria-hidden": "true" }) : null, plats.map((p) => platformBadge(p))),
+        h("div", { class: "gm-tagcols" }, tags("Genres", genresOf(g)), tags("Themes", themesOf(g))))),
+    g.summary ? readMore(g.summary) : null,
     h("div", { class: "m-kpis gm-detailkpis" },
       kpi(fmtHours(g.playtime_hours), t(plats.length > 1 ? "Total Playtime" : "Playtime")),
       kpi(fmtDate(g.last_played), t("Last Played")),
       kpi(fmtRelease(g), t("Released")),
       kpi(g.rating ? num(g.rating, 1) : "–", t("Score"))),
-    guides.el,
     g.entries && g.entries.length > 1 ? h("section", { class: "gm-detailsec" }, h("div", { class: "m-label gm-flabel", text: t("Platforms") }),
       h("div", { class: "gm-plats" }, g.entries.map((e) => h("div", { class: "gm-plat" },
         platformBadge(e.platform), h("span", { class: "gm-plattitle", title: e.title, text: e.title }),
         h("span", { class: "gm-plathours", text: fmtHours(e.playtime_hours) }), h("span", { class: "gm-platlast", text: fmtDate(e.last_played) }))))) : null,
-    genresOf(g).length ? h("section", { class: "gm-detailsec" }, h("div", { class: "m-label gm-flabel", text: t("Genres") }), tags(genresOf(g))) : null,
-    themesOf(g).length ? h("section", { class: "gm-detailsec" }, h("div", { class: "m-label gm-flabel", text: t("Themes") }), tags(themesOf(g))) : null,
-    g.summary ? h("section", { class: "gm-detailsec" }, h("div", { class: "m-label gm-flabel", text: t("Summary") }), h("p", { class: "gm-summary", text: g.summary })) : null);
+    guides.el);
   const root = h("div", { class: "gm-dialoghost" }, h("div", { class: "m-scrim gm-scrim", onclick: closeDetail }), dialog);
   const onKey = (e) => {
     if (e.key === "Escape") { e.preventDefault(); if (!guides.cancel(e.target)) closeDetail(); }
